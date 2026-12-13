@@ -14,7 +14,9 @@ The [catalog](src/catalog.ts) groups excerpts by doctrine topic and tradition. E
 
 Dates refer to the work, edition or public adoption, not the English translation. Calvin uses the 1559 edition, the Baptist confession uses its 1689 adoption, and Philaret uses the 1839 revision. Ellipses indicate cuts. The collection is selective and does not establish a consensus within any tradition.
 
-The topic outline draws on the systematic approach of Herman Bavinck and Wayne Grudem. It is an editorial synthesis. Future collections could cover God, creation, humanity and sin, Christ, salvation, the church, and last things. Earlier Christian witnesses could be grouped as shared sources to avoid assigning modern affiliations retrospectively.
+The topic outline draws on the systematic approach of Herman Bavinck and Wayne Grudem. It is an editorial synthesis. Future collections could cover God, creation, humanity and sin, Christ, salvation, the church, and last things.
+
+The Early Church category groups shared historical sources separately from the five later traditions. Its excerpts link to English translations hosted by New Advent. Dates prefixed with “c.” are approximate. Select a quotation to see its context, including attribution and dating notes.
 
 ## Assets
 
@@ -27,3 +29,9 @@ Use historical artwork from documented sources and avoid AI-generated imagery. H
 [Leo XIII](https://commons.wikimedia.org/wiki/File:Papa_Leone_XIII_%283x4_cropped%29.jpeg).
 
 The MIT license covers the project code. Source texts, portraits, and bundled fonts retain their respective rights and licenses.
+
+## Deployment
+
+Push to `master` to publish [theochron.com](https://theochron.com) through [GitHub Actions](https://github.com/spidercam/theochron/actions/workflows/pages.yml). The workflow type-checks and builds the app, tests the production output in Chrome, and deploys `dist/` to GitHub Pages only after those checks pass. To redeploy the same revision, run the workflow manually on `master`.
+
+GitHub Pages manages the custom domain and TLS certificate. Cloudflare provides DNS only. The apex points to GitHub Pages, and `www` aliases `spidercam.github.io`. The workflow needs no Cloudflare credentials.

@@ -10,6 +10,23 @@ try {
   await p.evaluate(() => document.fonts.ready);
 
   const click = async (selector) => p.locator(selector).first().click();
+  const early = p.locator(".trad").filter({ hasText: "Early Church" });
+  assert.equal(await p.locator(".date").first().innerText(), "c. 96");
+  await p.getByRole("button", { name: "Clear all" }).click();
+  await early.click();
+  assert.equal(await p.locator("article").count(), 8);
+  assert.equal(await p.locator('footer a[href*="newadvent.org"]').count(), 8);
+  await p.locator("footer a").first().click({ trial: true });
+  for (const button of await p.locator(".open").all()) {
+    await button.click();
+    assert.match(
+      await p.locator("dialog a").getAttribute("href"),
+      /^https:\/\/www\.newadvent\.org\/fathers\/\d+\.htm#:~:text=.+/,
+    );
+    assert.ok(await p.locator("dialog .context").isVisible());
+    await p.keyboard.press("Escape");
+  }
+  await p.getByRole("button", { name: "Select all" }).click();
   await click(".save");
   await p.reload();
   await click(".saved");
@@ -17,20 +34,20 @@ try {
   await click(".open");
   assert.match(
     await p.locator("dialog a").getAttribute("href"),
-    /bookofconcord/,
+    /newadvent.*1010/,
   );
   await p.keyboard.press("Escape");
   await click("nav button");
-  await click(".trad");
-  assert.equal(await p.locator("article").count(), 12);
+  await early.click();
+  assert.equal(await p.locator("article").count(), 14);
   await p.locator("select").selectOption("1");
   assert.equal(await p.locator(".date").first().innerText(), "1965");
   await p.getByText("Compare", { exact: true }).first().click();
-  assert.equal(await p.locator(".compare section").count(), 4);
-  await click(".trad");
   assert.equal(await p.locator(".compare section").count(), 5);
+  await early.click();
+  assert.equal(await p.locator(".compare section").count(), 6);
   await p.getByText("Sources", { exact: true }).first().click();
-  assert.equal(await p.locator("a.source").count(), 10);
+  assert.equal(await p.locator("a.source").count(), 18);
   await click("nav button");
   await p.locator("select").selectOption("0");
   for (const width of [1024, 920, 768, 669, 390, 320]) {

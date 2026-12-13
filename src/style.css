@@ -14,23 +14,31 @@
     14px "Inter Variable",
     sans-serif;
 }
-.t0 {
+.early-church {
+  --accent: #a24a59;
+  --dark: #823343;
+}
+.context {
+  margin-top: 16px;
+  font-size: 14px;
+}
+.lutheran {
   --accent: #df7528;
   --dark: #aa4c0b;
 }
-.t1 {
+.reformed {
   --accent: #379068;
   --dark: #226947;
 }
-.t2 {
+.baptist {
   --accent: #467dc6;
   --dark: #275d9c;
 }
-.t3 {
+.roman-catholic {
   --accent: #9065bd;
   --dark: #744699;
 }
-.t4 {
+.eastern-orthodox {
   --accent: #d3a023;
   --dark: #865f05;
 }
@@ -307,6 +315,7 @@ article {
   margin-bottom: 20px;
 }
 .date {
+  white-space: nowrap;
   position: absolute;
   top: 28px;
   left: 0;
@@ -418,6 +427,18 @@ footer {
   border-top: 1px solid #eeede8;
   padding-top: 14px;
 }
+footer a {
+  display: inline;
+  position: relative;
+}
+footer a:hover {
+  text-decoration: underline;
+}
+footer a svg.lucide {
+  width: 13px;
+  height: 13px;
+  vertical-align: -2px;
+}
 footer svg.lucide {
   width: 16px;
 }
@@ -474,6 +495,7 @@ em {
   flex-wrap: wrap;
 }
 .compact strong {
+  white-space: nowrap;
   font-size: 12px;
 }
 .compare p {

@@ -29,6 +29,7 @@ import {
 import {
   entries,
   works,
+  displayYear,
   traditions,
   topics,
   type Entry,
@@ -56,7 +57,12 @@ const topicIcons = [
   Glasses,
   Church,
 ];
-const color = (name: Tradition) => "t" + traditions.indexOf(name);
+const color = (name: Tradition) => name.toLowerCase().replaceAll(" ", "-");
+function sourceLink(entry: Entry) {
+  if (entry.tradition !== "Early Church") return entry.url;
+  const start = entry.quote.replace(/^… /, "").split(" ").slice(0, 7).join(" ");
+  return entry.url + "#:~:text=" + encodeURIComponent(start);
+}
 function Badge({ name }: { name: Tradition }) {
   return (
     <span className={"badge " + color(name)}>
@@ -160,7 +166,7 @@ function App() {
       >
         {!compact && (
           <div className="date">
-            {e.year}
+            {displayYear(e)}
             <i />
           </div>
         )}
@@ -178,14 +184,20 @@ function App() {
                 {e.author}
               </button>
             </h3>
-            {compact ? <strong>{e.year}</strong> : <Badge name={e.tradition} />}
+            {compact ? (
+              <strong>{displayYear(e)}</strong>
+            ) : (
+              <Badge name={e.tradition} />
+            )}
             {bookmark(e)}
           </div>
           <blockquote>“{e.quote}”</blockquote>
           <footer>
             <BookOpen />
             <span>
-              <em>{e.title}</em>, {e.section}
+              <a href={sourceLink(e)} target="_blank" rel="noreferrer">
+                <em>{e.title}</em>, {e.section} <ExternalLink />
+              </a>
             </span>
             <span className="tag">{e.topic}</span>
           </footer>
@@ -245,8 +257,8 @@ function App() {
           </div>
           <h1>Scripture</h1>
           <p>
-            Explore the doctrine of Scripture across five Christian traditions
-            through the words of theologians and historic confessions.
+            Trace the doctrine of Scripture from the early Church Fathers
+            through the writings and confessions of five Christian traditions.
           </p>
         </section>
         <div className="layout">
@@ -256,16 +268,23 @@ function App() {
             aria-expanded={filters}
           >
             <SlidersHorizontal />
-            Filters {topic} · {active.length} traditions
+            Filters {topic} · {active.length}{" "}
+            {active.length === 1 ? "category" : "categories"}
             <ChevronDown />
           </button>
           <aside className={filters ? "show" : ""}>
             <div className="sidehead">
-              Traditions
+              Categories
               <button
-                onClick={() => setActive(active.length === 5 ? [] : traditions)}
+                onClick={() =>
+                  setActive(
+                    active.length === traditions.length ? [] : traditions,
+                  )
+                }
               >
-                {active.length === 5 ? "Clear all" : "Select all"}
+                {active.length === traditions.length
+                  ? "Clear all"
+                  : "Select all"}
               </button>
             </div>
             {traditions.map((t) => (
@@ -374,7 +393,7 @@ function App() {
                     <h3>
                       {w.title} <ArrowUpRight />
                     </h3>
-                    {w.author} · {w.year}
+                    {w.author} · {displayYear(w)}
                   </a>
                 );
               })
@@ -402,12 +421,13 @@ function App() {
             </button>
             <Badge name={detail.tradition} />
             <h2>
-              {detail.author} · {detail.year}
+              {detail.author} · {displayYear(detail)}
             </h2>
             <blockquote>“{detail.quote}”</blockquote>
             <em>{detail.title}</em>, {detail.section}
+            {detail.context && <p className="context">{detail.context}</p>}
             <div className="actions">
-              <a href={detail.url} target="_blank" rel="noreferrer">
+              <a href={sourceLink(detail)} target="_blank" rel="noreferrer">
                 Read source <ExternalLink />
               </a>
               <button
@@ -422,9 +442,9 @@ function App() {
                       ", " +
                       detail.section +
                       " (" +
-                      detail.year +
+                      displayYear(detail) +
                       "). " +
-                      detail.url,
+                      sourceLink(detail),
                   );
                   setCopied(true);
                 }}

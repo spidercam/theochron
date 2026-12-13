@@ -1,4 +1,5 @@
 export const traditions = [
+  "Early Church",
   "Lutheran",
   "Reformed",
   "Baptist",
@@ -18,6 +19,8 @@ export type Tradition = (typeof traditions)[number];
 export type Topic = (typeof topics)[number];
 type Work = {
   year: number;
+  approximate?: boolean;
+  context?: string;
   author: string;
   portrait?: string;
   tradition: Tradition;
@@ -25,6 +28,83 @@ type Work = {
   url: string;
 };
 export const works = {
+  clement: {
+    year: 96,
+    author: "Clement of Rome",
+    title: "First Letter to the Corinthians",
+    tradition: "Early Church",
+    url: "https://www.newadvent.org/fathers/1010.htm",
+    context:
+      "The church in Rome addressed this letter to Corinth. The letter names no individual author and is traditionally attributed to Clement.",
+    approximate: true,
+  },
+  irenaeus: {
+    year: 180,
+    author: "Irenaeus of Lyons",
+    title: "Against Heresies",
+    tradition: "Early Church",
+    url: "https://www.newadvent.org/fathers/0103228.htm",
+    context:
+      "Irenaeus distinguishes the perfection of Scripture from the limits of human understanding.",
+    approximate: true,
+  },
+  heathen: {
+    year: 318,
+    author: "Athanasius of Alexandria",
+    title: "Against the Heathen",
+    tradition: "Early Church",
+    url: "https://www.newadvent.org/fathers/2801.htm",
+    context:
+      "Athanasius goes on to commend earlier teachers as guides to interpretation. The date of this treatise is disputed.",
+    approximate: true,
+  },
+  cyril: {
+    year: 350,
+    author: "Cyril of Jerusalem",
+    title: "Catechetical Lectures",
+    tradition: "Early Church",
+    url: "https://www.newadvent.org/fathers/310104.htm",
+    context:
+      "Cyril asks those preparing for baptism to test even his own teaching against Scripture.",
+    approximate: true,
+  },
+  festal: {
+    year: 367,
+    author: "Athanasius of Alexandria",
+    title: "Festal Letter 39",
+    tradition: "Early Church",
+    url: "https://www.newadvent.org/fathers/2806039.htm",
+    context:
+      "“These” refers to the books Athanasius lists in §§4–5. In §7 he distinguishes other books recommended for instruction.",
+  },
+  basil: {
+    year: 375,
+    author: "Basil of Caesarea",
+    title: "On the Holy Spirit",
+    tradition: "Early Church",
+    url: "https://www.newadvent.org/fathers/3203.htm",
+    context:
+      "Basil is discussing beliefs and practices preserved in the Church. He gives both forms of transmission equal force.",
+  },
+  augustine: {
+    year: 397,
+    author: "Augustine of Hippo",
+    title: "On Christian Doctrine",
+    tradition: "Early Church",
+    url: "https://www.newadvent.org/fathers/12022.htm",
+    context:
+      "Augustine advises readers to use clear passages to help explain obscure ones. The date refers to the first phase of composition.",
+    approximate: true,
+  },
+  vincent: {
+    year: 434,
+    author: "Vincent of Lérins",
+    title: "Commonitory",
+    tradition: "Early Church",
+    url: "https://www.newadvent.org/fathers/3506.htm",
+    context:
+      "Vincent appeals to the Church’s inherited interpretation in response to conflicting readings of Scripture.",
+  },
   smalcald: {
     year: 1537,
     author: "Martin Luther",
@@ -102,6 +182,9 @@ export const works = {
     url: "https://www.vatican.va/content/dam/wss/archive/hist_councils/ii_vatican_council/documents/vat-ii_const_19651118_dei-verbum_en.html",
   },
 } satisfies Record<string, Work>;
+export function displayYear(work: Work) {
+  return work.approximate ? `c. ${work.year}` : String(work.year);
+}
 function excerpt(
   work: keyof typeof works,
   section: string,
@@ -118,6 +201,55 @@ function excerpt(
   };
 }
 export const entries = [
+  excerpt(
+    "clement",
+    "45",
+    "Inspiration",
+    "Look carefully into the Scriptures, which are the true utterances of the Holy Spirit.",
+  ),
+  excerpt(
+    "irenaeus",
+    "II.28.2",
+    "Inspiration",
+    "… the Scriptures are indeed perfect, since they were spoken by the Word of God and His Spirit; …",
+  ),
+  excerpt(
+    "heathen",
+    "§1",
+    "Sufficiency",
+    "… the sacred and inspired Scriptures are sufficient to declare the truth …",
+  ),
+  excerpt(
+    "cyril",
+    "IV.17",
+    "Authority",
+    "For this salvation which we believe depends not on ingenious reasoning, but on demonstration of the Holy Scriptures.",
+  ),
+  excerpt(
+    "festal",
+    "§6",
+    "Canon",
+    "In these alone is proclaimed the doctrine of godliness. Let no man add to these, neither let him take ought from these.",
+  ),
+  excerpt(
+    "basil",
+    "XXVII.66",
+    "Tradition",
+    '… some we possess derived from written teaching; others we have received delivered to us "in a mystery" by the tradition of the apostles; …',
+  ),
+  excerpt(
+    "augustine",
+    "II.9.14",
+    "Clarity",
+    "For among the things that are plainly laid down in Scripture are to be found all matters that concern faith and the manner of life …",
+  ),
+  excerpt(
+    "vincent",
+    "II.5",
+    "Interpretation",
+    "… owing to the depth of Holy Scripture, all do not accept it in one and the same sense, …",
+  ),
+
   excerpt(
     "smalcald",
     "II.II.15",
