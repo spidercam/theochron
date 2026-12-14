@@ -101,6 +101,13 @@ type Props = {
   onJumpToEntry: (id: string) => void;
 };
 
+// Frame the first fork on narrow screens, leaving room to swipe in both directions.
+function frameFirstSplit(map: HTMLDivElement | null) {
+  if (map && map.scrollWidth > map.clientWidth) {
+    map.scrollLeft = map.scrollWidth * 0.46 - map.clientWidth / 2;
+  }
+}
+
 export function TraditionTree({
   matchingIds,
   activeTraditions,
@@ -176,9 +183,7 @@ export function TraditionTree({
             <span className="branch-sub-desktop">
               c. 96 – 1965 · Select a split or node to inspect
             </span>
-            <span className="branch-sub-mobile">
-              Swipe map horizontally to explore splits →
-            </span>
+            <span className="branch-sub-mobile">Swipe to explore splits</span>
           </div>
         </div>
         <button
@@ -194,7 +199,7 @@ export function TraditionTree({
 
       {open && (
         <>
-          <div className="branch-scroll">
+          <div className="branch-scroll" ref={frameFirstSplit}>
             <svg
               className="branch-svg"
               viewBox="0 0 860 318"
@@ -208,7 +213,7 @@ export function TraditionTree({
                   y1="26"
                   x2="345"
                   y2="292"
-                  stroke="#d5d2c7"
+                  stroke="#a7b6d1"
                   strokeWidth="1"
                   strokeDasharray="3 4"
                 />
@@ -217,7 +222,7 @@ export function TraditionTree({
                   y1="26"
                   x2="445"
                   y2="292"
-                  stroke="#d5d2c7"
+                  stroke="#a7b6d1"
                   strokeWidth="1"
                   strokeDasharray="3 4"
                 />
@@ -226,7 +231,7 @@ export function TraditionTree({
                   y1="220"
                   x2="610"
                   y2="292"
-                  stroke="#d5d2c7"
+                  stroke="#a7b6d1"
                   strokeWidth="1"
                   strokeDasharray="3 4"
                 />
@@ -478,8 +483,8 @@ export function TraditionTree({
                           width={m.id === "schism-1054" ? 90 : 108}
                           height="20"
                           rx="10"
-                          fill={isSelected ? "#204e43" : "#f2efe5"}
-                          stroke={isSelected ? "#204e43" : "#cfc9b8"}
+                          fill={isSelected ? "#193f81" : "#f2efe5"}
+                          stroke={isSelected ? "#193f81" : "#cfc9b8"}
                           strokeWidth="1"
                         />
                         <text
@@ -497,8 +502,8 @@ export function TraditionTree({
                     {/* Diamond split junction marker */}
                     <polygon
                       points={`${pos.x},${pos.y - 7.5} ${pos.x + 7.5},${pos.y} ${pos.x},${pos.y + 7.5} ${pos.x - 7.5},${pos.y}`}
-                      fill={isSelected ? "#204e43" : "#fffefa"}
-                      stroke={isSelected ? "#204e43" : "#6b5a42"}
+                      fill={isSelected ? "#193f81" : "#fffefa"}
+                      stroke={isSelected ? "#193f81" : "#6b5a42"}
                       strokeWidth="2"
                     />
                     {m.id === "baptist-17c" && (
@@ -507,7 +512,7 @@ export function TraditionTree({
                         y={pos.y + 22}
                         textAnchor="end"
                         className="svg-sublabel"
-                        fill={isSelected ? "#204e43" : "#6c675b"}
+                        fill={isSelected ? "#193f81" : "#6c675b"}
                         fontWeight={isSelected ? 650 : 500}
                       >
                         17th c.
@@ -553,7 +558,7 @@ export function TraditionTree({
                         cy={y}
                         r={isHovered ? 10.5 : 8.5}
                         fill="none"
-                        stroke={isHovered ? fill : "#204e43"}
+                        stroke={isHovered ? fill : "#193f81"}
                         strokeWidth={isHovered ? 1.8 : 1.3}
                         opacity={isHovered ? 0.55 : 0.75}
                       />

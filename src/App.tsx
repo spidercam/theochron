@@ -1,3 +1,4 @@
+import { Tracery } from "./components/Tracery";
 import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import {
   Bookmark,
@@ -340,19 +341,21 @@ export function App() {
           </button>
         </div>
       </header>
-      <main className="wrap">
+      <main>
         <section className="hero">
-          <div className="eyebrow">
-            Systematic Theology <span /> Doctrine 01
+          <div className="wrap">
+            <Tracery />
+            <div className="eyebrow">
+              Systematic Theology <span /> Doctrine 01
+            </div>
+            <h1>Scripture</h1>
+            <p>
+              Explore how five Christian traditions understand Scripture through
+              the words of the Church Fathers, reformers, and confessions.
+            </p>
           </div>
-          <h1>Scripture</h1>
-          <p>
-            Trace the doctrine of Scripture from the early Church Fathers
-            through the historical splits and confessions of five Christian
-            traditions.
-          </p>
         </section>
-        <div className="layout">
+        <div className="wrap layout">
           <button
             type="button"
             className="mobile"
