@@ -1,5 +1,12 @@
 import { Tracery } from "./components/Tracery";
-import { useState, useEffect, useRef, useMemo, useCallback } from "react";
+import {
+  useState,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useMemo,
+  useCallback,
+} from "react";
 import {
   Bookmark,
   Search,
@@ -27,9 +34,10 @@ import {
 } from "lucide-react";
 import {
   entries,
+  entriesById,
   works,
   displayYear,
-  sourceLink,
+  domId,
   traditions,
   traditionMeta,
   traditionClass,
@@ -38,6 +46,7 @@ import {
   type Tradition,
   type Topic,
 } from "./catalog";
+import { copyText, formatCitation } from "./utils";
 import { Badge } from "./components/Badge";
 import { TraditionTree } from "./components/TraditionTree";
 import { QuoteCard } from "./components/QuoteCard";
@@ -52,6 +61,10 @@ const tabs = {
 };
 type Tab = keyof typeof tabs;
 type TimelineMode = "stream" | "branches";
+
+const tabNames = Object.keys(tabs) as Tab[];
+const traditionSet = new Set<string>(traditions);
+const topicSet = new Set<string>(topics);
 
 const topicIcons = [
   Scale,
@@ -70,6 +83,85 @@ function isMacPlatform() {
   );
 }
 
+type UrlState = {
+  tab: Tab;
+  timelineMode: TimelineMode;
+  active: readonly Tradition[];
+  topic: Topic | undefined;
+  query: string;
+  reverse: boolean;
+  detail: Entry | undefined;
+};
+
+function readUrlState(): UrlState {
+  if (typeof window === "undefined") {
+    return {
+      tab: "Timeline",
+      timelineMode: "stream",
+      active: traditions,
+      topic: undefined,
+      query: "",
+      reverse: false,
+      detail: undefined,
+    };
+  }
+  const params = new URLSearchParams(window.location.search);
+
+  const rawTab = params.get("tab");
+  const tab: Tab =
+    rawTab && tabNames.includes(rawTab as Tab) ? (rawTab as Tab) : "Timeline";
+
+  const rawView = params.get("view");
+  const timelineMode: TimelineMode =
+    rawView === "branches" ? "branches" : "stream";
+
+  let active: readonly Tradition[] = traditions;
+  if (params.has("traditions")) {
+    const raw = params.get("traditions") ?? "";
+    if (raw === "none") {
+      active = [];
+    } else if (raw) {
+      const parsed = raw
+        .split(",")
+        .filter((t): t is Tradition => traditionSet.has(t));
+      if (parsed.length) active = parsed;
+    }
+  }
+
+  const rawTopic = params.get("topic");
+  const topic: Topic | undefined =
+    rawTopic && topicSet.has(rawTopic) ? (rawTopic as Topic) : undefined;
+
+  const query = params.get("q") ?? "";
+  const reverse = params.get("sort") === "newest";
+
+  const rawQuote = params.get("quote");
+  const detail = rawQuote ? entriesById.get(rawQuote) : undefined;
+
+  return { tab, timelineMode, active, topic, query, reverse, detail };
+}
+
+function buildUrlSearch(state: UrlState): string {
+  const params = new URLSearchParams();
+  if (state.tab !== "Timeline") params.set("tab", state.tab);
+  if (state.tab === "Timeline" && state.timelineMode === "branches") {
+    params.set("view", "branches");
+  }
+  if (state.active.length !== traditions.length) {
+    params.set(
+      "traditions",
+      state.active.length ? state.active.join(",") : "none",
+    );
+  }
+  if (state.topic) params.set("topic", state.topic);
+  const trimmed = state.query.trim();
+  if (trimmed) params.set("q", trimmed);
+  if (state.reverse) params.set("sort", "newest");
+  if (state.detail) params.set("quote", state.detail.id);
+  const qs = params.toString();
+  return qs ? `?${qs}` : "";
+}
+
 export function App() {
   const [tab, setTab] = useState<Tab>("Timeline");
   const [timelineMode, setTimelineMode] = useState<TimelineMode>("stream");
@@ -81,20 +173,85 @@ export function App() {
   const [detail, setDetail] = useState<Entry>();
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
   const [copiedAll, setCopiedAll] = useState(false);
-  const [saved, setSaved] = useState<string[]>(() => {
+  const [mac, setMac] = useState(true);
+  const [saved, setSaved] = useState<string[]>([]);
+
+  const search = useRef<HTMLInputElement>(null);
+  const highlightTimer = useRef<number | undefined>(undefined);
+  const hydrated = useRef(false);
+  const savedRef = useRef<string[]>([]);
+  const lastHistoryKey = useRef("");
+  const lastNavSignature = useRef("Timeline|");
+  const storageWarned = useRef(false);
+
+  // Hydrate client-only state (platform, localStorage bookmarks, URL params) synchronously on mount
+  useLayoutEffect(() => {
+    setMac(isMacPlatform());
+
     try {
       const parsed = JSON.parse(
         localStorage.getItem("theochron.saved") || "[]",
       );
-      return Array.isArray(parsed) ? parsed : [];
+      if (Array.isArray(parsed)) {
+        const clean = parsed.filter((x): x is string => typeof x === "string");
+        savedRef.current = clean;
+        setSaved(clean);
+      }
     } catch {
-      return [];
+      // Ignore storage access errors in private browsing
     }
-  });
 
-  const search = useRef<HTMLInputElement>(null);
-  const highlightTimer = useRef<number | undefined>(undefined);
-  const mac = useMemo(() => isMacPlatform(), []);
+    const applyUrl = () => {
+      const next = readUrlState();
+      setTab(next.tab);
+      setTimelineMode(next.timelineMode);
+      setActive(next.active);
+      setTopic(next.topic);
+      setQuery(next.query);
+      setReverse(next.reverse);
+      setDetail(next.detail);
+      lastHistoryKey.current = buildUrlSearch(next);
+      lastNavSignature.current = `${next.tab}|${next.detail?.id ?? ""}`;
+    };
+
+    applyUrl();
+    hydrated.current = true;
+
+    window.addEventListener("popstate", applyUrl);
+    return () => window.removeEventListener("popstate", applyUrl);
+  }, []);
+
+  // Sync view & filter state to URL synchronously on commit without breaking hydration
+  useLayoutEffect(() => {
+    if (!hydrated.current) return;
+    const nextSearch = buildUrlSearch({
+      tab,
+      timelineMode,
+      active,
+      topic,
+      query,
+      reverse,
+      detail,
+    });
+    if (nextSearch === lastHistoryKey.current) return;
+
+    const navSignature = `${tab}|${detail?.id ?? ""}`;
+    const shouldPush = navSignature !== lastNavSignature.current;
+    lastHistoryKey.current = nextSearch;
+    lastNavSignature.current = navSignature;
+
+    const nextUrl =
+      window.location.pathname + nextSearch + window.location.hash;
+    try {
+      if (shouldPush) {
+        window.history.pushState(null, "", nextUrl);
+      } else {
+        window.history.replaceState(null, "", nextUrl);
+      }
+    } catch {
+      // Ignore restricted history environments
+    }
+  }, [tab, timelineMode, active, topic, query, reverse, detail]);
 
   useEffect(() => {
     function shortcut(e: KeyboardEvent) {
@@ -136,18 +293,26 @@ export function App() {
   }, []);
 
   const save = useCallback((id: string) => {
-    setSaved((prev) => {
-      const next = prev.includes(id)
-        ? prev.filter((x) => x !== id)
-        : [...prev, id];
-      try {
-        localStorage.setItem("theochron.saved", JSON.stringify(next));
-      } catch {
-        alert("Bookmarks are available only until you reload this page.");
+    const prev = savedRef.current;
+    const next = prev.includes(id)
+      ? prev.filter((x) => x !== id)
+      : [...prev, id];
+    savedRef.current = next;
+    setSaved(next);
+    try {
+      localStorage.setItem("theochron.saved", JSON.stringify(next));
+    } catch {
+      if (!storageWarned.current) {
+        storageWarned.current = true;
+        console.warn(
+          "Bookmarks are available only until you reload this page.",
+        );
       }
-      return next;
-    });
+    }
   }, []);
+
+  const savedSet = useMemo(() => new Set(saved), [saved]);
+  const activeSet = useMemo(() => new Set(active), [active]);
 
   function reset() {
     setActive(traditions);
@@ -179,7 +344,7 @@ export function App() {
   }
 
   function jumpToEntry(id: string) {
-    const el = document.getElementById("quote-" + id);
+    const el = document.getElementById(domId(id));
     if (!el) return;
     el.scrollIntoView({ behavior: "smooth", block: "center" });
     setHighlightedId(id);
@@ -196,7 +361,7 @@ export function App() {
     () =>
       entries.filter(
         (e) =>
-          (tab !== "Saved" || saved.includes(e.id)) &&
+          (tab !== "Saved" || savedSet.has(e.id)) &&
           (!normalizedQuery ||
             [
               e.author,
@@ -212,12 +377,12 @@ export function App() {
               .toLowerCase()
               .includes(normalizedQuery)),
       ),
-    [tab, saved, normalizedQuery],
+    [tab, savedSet, normalizedQuery],
   );
 
   const selected = useMemo(
-    () => base.filter((e) => active.includes(e.tradition)),
-    [base, active],
+    () => base.filter((e) => activeSet.has(e.tradition)),
+    [base, activeSet],
   );
 
   const results = useMemo(
@@ -228,15 +393,40 @@ export function App() {
     [selected, topic, reverse],
   );
 
+  const traditionCounts = useMemo(() => {
+    const counts = new Map<Tradition, number>();
+    for (const e of base) {
+      if (!topic || e.topic === topic) {
+        counts.set(e.tradition, (counts.get(e.tradition) ?? 0) + 1);
+      }
+    }
+    return counts;
+  }, [base, topic]);
+
+  const topicCounts = useMemo(() => {
+    const counts = new Map<Topic, number>();
+    for (const e of selected) {
+      counts.set(e.topic, (counts.get(e.topic) ?? 0) + 1);
+    }
+    return counts;
+  }, [selected]);
+
   const matchingIds = useMemo(
     () => new Set(results.map((e) => e.id)),
     [results],
   );
 
-  const sources = useMemo(
-    () => [...new Set(results.map((e) => e.work))],
-    [results],
-  );
+  const entriesByWork = useMemo(() => {
+    const map = new Map<keyof typeof works, Entry[]>();
+    for (const e of results) {
+      const list = map.get(e.work) ?? [];
+      list.push(e);
+      map.set(e.work, list);
+    }
+    return map;
+  }, [results]);
+
+  const sources = useMemo(() => [...entriesByWork.keys()], [entriesByWork]);
 
   const count = tab === "Sources" ? sources.length : results.length;
   const hasFilters =
@@ -245,26 +435,9 @@ export function App() {
     active.length !== traditions.length;
 
   async function copyAllSaved() {
-    const text = results
-      .map(
-        (e) =>
-          `“${e.quote}” — ${e.author}, ${e.title}, ${e.section} (${displayYear(e)}). ${sourceLink(e)}`,
-      )
-      .join("\n\n");
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopiedAll(true);
-    } catch {
-      const area = document.createElement("textarea");
-      area.value = text;
-      area.style.position = "fixed";
-      area.style.opacity = "0";
-      document.body.appendChild(area);
-      area.select();
-      document.execCommand("copy");
-      area.remove();
-      setCopiedAll(true);
-    }
+    const text = results.map(formatCitation).join("\n\n");
+    await copyText(text);
+    setCopiedAll(true);
   }
 
   return (
@@ -279,13 +452,13 @@ export function App() {
             Theochron
           </button>
           <nav aria-label="Primary views">
-            {(Object.keys(tabs) as Tab[]).slice(0, 3).map((t) => {
+            {tabNames.slice(0, 3).map((t) => {
               const Icon = tabs[t];
               return (
                 <button
                   type="button"
                   key={t}
-                  aria-current={tab === t ? "true" : undefined}
+                  aria-current={tab === t ? "page" : undefined}
                   onClick={() => navigate(t)}
                 >
                   <Icon />
@@ -302,7 +475,7 @@ export function App() {
               aria-label="Search quotations"
               placeholder="Search quotes, authors…"
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onInput={(e) => setQuery(e.currentTarget.value)}
               onKeyDown={(e) => {
                 if (e.key === "Escape") {
                   if (query) {
@@ -333,7 +506,7 @@ export function App() {
             type="button"
             className="saved"
             aria-label="Saved quotations"
-            aria-current={tab === "Saved" ? "true" : undefined}
+            aria-current={tab === "Saved" ? "page" : undefined}
             onClick={() => navigate("Saved")}
           >
             <Bookmark fill={tab === "Saved" ? "currentColor" : "none"} />
@@ -384,20 +557,19 @@ export function App() {
               </button>
             </div>
             {traditions.map((t) => {
-              const traditionCount = base.filter(
-                (e) => e.tradition === t && (!topic || e.topic === topic),
-              ).length;
+              const traditionCount = traditionCounts.get(t) ?? 0;
               const isSolo = active.length === 1 && active[0] === t;
+              const isOn = activeSet.has(t);
               return (
                 <div className="trad-row" key={t}>
                   <button
                     type="button"
                     className={"trad " + traditionClass(t)}
-                    aria-pressed={active.includes(t)}
+                    aria-pressed={isOn}
                     onClick={() => toggleTradition(t)}
                   >
                     <span className="trad-check">
-                      {active.includes(t) && <Check strokeWidth={3} />}
+                      {isOn && <Check strokeWidth={3} />}
                     </span>
                     <span className="trad-name">{t}</span>
                     <small>{traditionCount}</small>
@@ -419,6 +591,9 @@ export function App() {
             <div className="sidehead">Topics</div>
             {[undefined, ...topics].map((t, i) => {
               const Icon = i ? topicIcons[i - 1] : Layers;
+              const topicCount = t
+                ? (topicCounts.get(t) ?? 0)
+                : selected.length;
               return (
                 <button
                   type="button"
@@ -429,9 +604,7 @@ export function App() {
                 >
                   <Icon />
                   {t || "All topics"}
-                  <small>
-                    {selected.filter((e) => !t || e.topic === t).length}
-                  </small>
+                  <small>{topicCount}</small>
                 </button>
               );
             })}
@@ -484,7 +657,7 @@ export function App() {
                 <select
                   aria-label="Sort by date"
                   value={Number(reverse)}
-                  onChange={(e) => setReverse(e.target.value === "1")}
+                  onChange={(e) => setReverse(e.currentTarget.value === "1")}
                 >
                   <option value="0">Oldest first</option>
                   <option value="1">Newest first</option>
@@ -534,7 +707,7 @@ export function App() {
               <TraditionTree
                 matchingIds={matchingIds}
                 activeTraditions={active}
-                savedIds={saved}
+                savedSet={savedSet}
                 onToggleTradition={toggleTradition}
                 onSelectEntry={setDetail}
                 onJumpToEntry={jumpToEntry}
@@ -593,7 +766,7 @@ export function App() {
             ) : tab === "Compare" ? (
               <div className="compare">
                 {traditions
-                  .filter((t) => active.includes(t))
+                  .filter((t) => activeSet.has(t))
                   .map((t) => {
                     const list = results.filter((e) => e.tradition === t);
                     return (
@@ -610,7 +783,7 @@ export function App() {
                               key={e.id}
                               entry={e}
                               compact
-                              saved={saved.includes(e.id)}
+                              saved={savedSet.has(e.id)}
                               highlighted={highlightedId === e.id}
                               onToggleSave={save}
                               onOpen={setDetail}
@@ -628,7 +801,7 @@ export function App() {
               <div className="sources-list">
                 {sources.map((key) => {
                   const w = works[key];
-                  const workEntries = results.filter((e) => e.work === key);
+                  const workEntries = entriesByWork.get(key) ?? [];
                   const workTopics = [
                     ...new Set(workEntries.map((e) => e.topic)),
                   ];
@@ -672,7 +845,7 @@ export function App() {
                 mode={timelineMode}
                 entries={results}
                 reverse={reverse}
-                savedIds={saved}
+                savedSet={savedSet}
                 highlightedId={highlightedId}
                 onToggleSave={save}
                 onOpen={setDetail}
@@ -684,7 +857,7 @@ export function App() {
                   <QuoteCard
                     key={e.id}
                     entry={e}
-                    saved={saved.includes(e.id)}
+                    saved={savedSet.has(e.id)}
                     highlighted={highlightedId === e.id}
                     onToggleSave={save}
                     onOpen={setDetail}
@@ -699,7 +872,7 @@ export function App() {
       <QuoteModal
         entry={detail}
         list={results}
-        saved={detail ? saved.includes(detail.id) : false}
+        saved={detail ? savedSet.has(detail.id) : false}
         onClose={() => setDetail(undefined)}
         onSelect={setDetail}
         onToggleSave={save}

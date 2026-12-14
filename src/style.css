@@ -1,6 +1,9 @@
 * {
   box-sizing: border-box;
 }
+body {
+  margin: 0;
+}
 :root {
   --paper: #f6f7fa;
   --surface: #ffffff;
@@ -9,11 +12,12 @@
   --blue-soft: #e2ebfc;
   --line: #d3d9e4;
   --muted: #596780;
-  --serif: "Source Serif 4 Variable", Georgia, serif;
+  --serif: "Source Serif 4 Variable", "Source Serif 4 Fallback", Georgia, serif;
   background: var(--paper);
   color: var(--ink);
   font:
     14px "Inter Variable",
+    "Inter Fallback",
     sans-serif;
   -webkit-font-smoothing: antialiased;
 }
@@ -129,11 +133,11 @@ nav button,
   color: #414f69;
   position: relative;
 }
-[aria-current="true"] {
+[aria-current="page"] {
   color: var(--blue);
   font-weight: 650;
 }
-[aria-current="true"]:after {
+[aria-current="page"]:after {
   content: "";
   height: 3px;
   position: absolute;
@@ -222,20 +226,6 @@ kbd {
 .sidehead {
   border-bottom: 1px solid var(--line);
   padding-bottom: 10px;
-}
-.branch-scroll {
-  background: radial-gradient(#294f8b18 0.8px, transparent 1px) center / 16px
-    16px;
-}
-.branch-card {
-  border-top: 3px solid #1c396d;
-}
-.branch-title svg.lucide {
-  stroke: #a06522;
-}
-
-.milestone-pills .milestone-pill {
-  border-radius: 3px;
 }
 .svg-era,
 .svg-tick {
@@ -552,6 +542,7 @@ select {
 .branch-card {
   background: var(--surface);
   border: 1px solid var(--line);
+  border-top: 3px solid #1c396d;
   border-radius: 3px;
   box-shadow: 0 2px 6px #322e1b08;
   margin-bottom: 26px;
@@ -574,6 +565,7 @@ select {
 }
 .branch-title svg.lucide {
   color: var(--blue);
+  stroke: #a06522;
   width: 19px;
   height: 19px;
 }
@@ -611,6 +603,8 @@ select {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
   padding: 12px 12px 6px;
+  background: radial-gradient(#294f8b18 0.8px, transparent 1px) center / 16px
+    16px;
 }
 .branch-svg {
   display: block;
@@ -676,7 +670,7 @@ select {
 }
 .milestone-pill {
   padding: 5px 11px;
-  border-radius: 999px;
+  border-radius: 3px;
   font-size: 12px;
   font-weight: 550;
   color: #344764;
@@ -949,6 +943,10 @@ article {
   padding-left: 100px;
   margin-bottom: 20px;
 }
+.timeline article:nth-child(n + 6) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 220px;
+}
 .date {
   white-space: nowrap;
   position: absolute;
@@ -1012,8 +1010,6 @@ article.highlighted .paper {
   flex: none;
   border-radius: 100%;
   object-fit: cover;
-  object-position: 50% 20%;
-  filter: grayscale(1) sepia(0.27);
   display: grid;
   place-items: center;
   background: #eeede6;

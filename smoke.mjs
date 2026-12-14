@@ -1,13 +1,96 @@
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
+
+const appUrl = process.env.APP_URL || "http://127.0.0.1:5173/";
+
+// Verify pre-rendered HTML when running against a production preview build
+const rawHtml = await fetch(appUrl).then((r) => r.text());
+if (!rawHtml.includes("/@vite/client")) {
+  assert.match(rawHtml, /<h1>Scripture<\/h1>/, "SSG HTML should include hero");
+  assert.match(rawHtml, /<article\b/, "SSG HTML should include quote cards");
+  assert.match(
+    rawHtml,
+    /<link\s+rel="preload"\s+as="font"/,
+    "SSG HTML should preload primary fonts",
+  );
+  assert.match(rawHtml, /<style>/, "SSG HTML should inline critical CSS");
+}
+
 const browser = await chromium.launch({ channel: "chrome" });
 try {
   const p = await browser.newPage({ viewport: { width: 1350, height: 940 } });
   p.setDefaultTimeout(4500);
-  p.on("pageerror", console.error);
-  await p.goto(process.env.APP_URL || "http://127.0.0.1:5173/");
+
+  const pageErrors = [];
+  const consoleErrors = [];
+  const failedRequests = [];
+  p.on("pageerror", (err) => pageErrors.push(err.message));
+  p.on("console", (msg) => {
+    if (msg.type() === "error") consoleErrors.push(msg.text());
+  });
+  p.on("response", (res) => {
+    if (res.status() >= 400) {
+      failedRequests.push(`${res.status()} ${res.url()}`);
+    }
+  });
+
+  await p.goto(appUrl);
   await p.waitForSelector("article");
   await p.evaluate(() => document.fonts.ready);
+
+  // Verify valid HTML5 DOM IDs (no whitespace)
+  const invalidIds = await p.evaluate(() =>
+    [...document.querySelectorAll("article[id]")]
+      .map((el) => el.id)
+      .filter((id) => /\s/.test(id)),
+  );
+  assert.deepEqual(invalidIds, [], "Article IDs must not contain whitespace");
+
+  // Verify accessible SVG group & tabpanel semantics + non-overlapping SVG nodes
+  assert.equal(await p.locator(".branch-svg").getAttribute("role"), "group");
+  assert.ok(await p.locator("#milestone-panel[role='tabpanel']").isVisible());
+  const overlappingPairs = await p.evaluate(() => {
+    const nodes = [
+      ...document.querySelectorAll(".svg-node circle[r='11']"),
+    ].map((c) => ({
+      cx: Number(c.getAttribute("cx")),
+      cy: Number(c.getAttribute("cy")),
+    }));
+    const overlaps = [];
+    for (let i = 0; i < nodes.length; i++) {
+      for (let j = i + 1; j < nodes.length; j++) {
+        if (
+          nodes[i].cy === nodes[j].cy &&
+          Math.abs(nodes[i].cx - nodes[j].cx) < 16
+        ) {
+          overlaps.push([nodes[i], nodes[j]]);
+        }
+      }
+    }
+    return overlaps;
+  });
+  assert.deepEqual(
+    overlappingPairs,
+    [],
+    "SVG timeline nodes in the same lane must not overlap",
+  );
+
+  // Verify lazy-loaded WebP portraits
+  const portraitAttrs = await p.evaluate(() =>
+    [...document.querySelectorAll("article .author img")].map((img) => ({
+      src: img.getAttribute("src"),
+      loading: img.getAttribute("loading"),
+      width: img.getAttribute("width"),
+      height: img.getAttribute("height"),
+    })),
+  );
+  assert.ok(portraitAttrs.length > 0, "Should render author portraits");
+  for (const img of portraitAttrs) {
+    assert.match(img.src ?? "", /\.webp(\?|$)/);
+    assert.equal(img.loading, "lazy");
+    assert.equal(img.width, "44");
+    assert.equal(img.height, "44");
+  }
 
   const click = async (selector) => p.locator(selector).first().click();
   const early = p.locator(".trad").filter({ hasText: "Early Church" });
@@ -65,12 +148,14 @@ try {
   await p.locator("input").fill("Calvin");
   assert.equal(await p.locator("article").count(), 1);
 
-  // Verify new branching timeline, milestones, Branches view, and modal navigation
+  // Verify branching timeline, keyboard milestone tabs, Branches view, and modal navigation
   await p.setViewportSize({ width: 1350, height: 940 });
   await p.getByRole("button", { name: "Reset all" }).click();
   assert.ok(await p.locator(".branch-svg").isVisible());
   assert.equal(await p.locator(".split-divider").count(), 3);
-  await p.getByRole("tab", { name: /Protestant Reformation/ }).click();
+  const schismTab = p.getByRole("tab", { name: /Great Schism/ });
+  await schismTab.focus();
+  await p.keyboard.press("ArrowRight");
   assert.match(
     await p.locator(".branch-inspector").innerText(),
     /sola Scriptura/i,
@@ -82,9 +167,72 @@ try {
   await p.locator(".svg-node").first().click();
   assert.ok(await p.locator("dialog[open]").isVisible());
   assert.equal(await p.locator(".modal-pos").innerText(), "1 / 22");
+  assert.match(p.url(), /[?&]quote=/);
   await p.keyboard.press("ArrowRight");
   assert.equal(await p.locator(".modal-pos").innerText(), "2 / 22");
-  await p.keyboard.press("Escape");
+
+  // Browser Back navigates modal history cleanly
+  await p.goBack();
+  assert.equal(await p.locator(".modal-pos").innerText(), "1 / 22");
+  await p.goBack();
+  assert.equal(await p.locator("dialog[open]").count(), 0);
+
+  // Deep link directly to filtered Compare view + open quote
+  const deepUrl = new URL(appUrl);
+  deepUrl.searchParams.set("tab", "Compare");
+  deepUrl.searchParams.set("topic", "Authority");
+  await p.goto(deepUrl.href);
+  await p.waitForSelector(".compare");
+  assert.equal(
+    await p
+      .getByRole("button", { name: "Compare" })
+      .getAttribute("aria-current"),
+    "page",
+  );
+  assert.equal(
+    await p
+      .locator(".topic-strip button")
+      .filter({ hasText: "Authority" })
+      .getAttribute("aria-pressed"),
+    "true",
+  );
+
+  // Scroll through page so lazy WebP portraits load and verify none fail
+  await p.goto(appUrl);
+  await p.waitForSelector("article");
+  await p.evaluate(async () => {
+    for (const img of document.querySelectorAll("img")) {
+      img.scrollIntoView();
+    }
+    await Promise.all(
+      [...document.querySelectorAll("img")].map(
+        (img) =>
+          img.complete ||
+          new Promise((resolve) => {
+            img.addEventListener("load", resolve, { once: true });
+            img.addEventListener("error", resolve, { once: true });
+          }),
+      ),
+    );
+  });
+  const brokenImages = await p.evaluate(() =>
+    [...document.querySelectorAll("img")]
+      .filter((img) => img.naturalWidth === 0)
+      .map((img) => img.src),
+  );
+  assert.deepEqual(brokenImages, [], "All portrait images must load cleanly");
+
+  assert.deepEqual(pageErrors, [], `Unexpected page errors: ${pageErrors}`);
+  assert.deepEqual(
+    consoleErrors,
+    [],
+    `Unexpected console errors: ${consoleErrors}`,
+  );
+  assert.deepEqual(
+    failedRequests,
+    [],
+    `Failed network requests: ${failedRequests}`,
+  );
 
   console.log("Smoke checks passed");
 } finally {

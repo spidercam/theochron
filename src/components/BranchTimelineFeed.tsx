@@ -16,7 +16,7 @@ type Props = {
   mode: "stream" | "branches";
   entries: readonly Entry[];
   reverse: boolean;
-  savedIds: readonly string[];
+  savedSet: ReadonlySet<string>;
   highlightedId: string | null;
   onToggleSave: (id: string) => void;
   onOpen: (entry: Entry) => void;
@@ -89,7 +89,7 @@ export function BranchTimelineFeed({
   mode,
   entries,
   reverse,
-  savedIds,
+  savedSet,
   highlightedId,
   onToggleSave,
   onOpen,
@@ -120,7 +120,7 @@ export function BranchTimelineFeed({
                   key={entry.id}
                   entry={entry}
                   compact
-                  saved={savedIds.includes(entry.id)}
+                  saved={savedSet.has(entry.id)}
                   highlighted={highlightedId === entry.id}
                   onToggleSave={onToggleSave}
                   onOpen={onOpen}
@@ -184,7 +184,7 @@ export function BranchTimelineFeed({
                             key={entry.id}
                             entry={entry}
                             compact
-                            saved={savedIds.includes(entry.id)}
+                            saved={savedSet.has(entry.id)}
                             highlighted={highlightedId === entry.id}
                             onToggleSave={onToggleSave}
                             onOpen={onOpen}
@@ -235,7 +235,7 @@ export function BranchTimelineFeed({
             ))}
             <QuoteCard
               entry={entry}
-              saved={savedIds.includes(entry.id)}
+              saved={savedSet.has(entry.id)}
               highlighted={highlightedId === entry.id}
               onToggleSave={onToggleSave}
               onOpen={onOpen}

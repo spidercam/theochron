@@ -6,7 +6,7 @@ A historical reader for systematic theology. The first collection covers Scriptu
 
 Run `npm ci` and `npm run dev -- --host 127.0.0.1`. With that server running and Google Chrome installed, run `npm test` in another terminal for the Playwright smoke test. Set `APP_URL` if using a different port. Run `npm run build` for a type-checked static site in `dist/`.
 
-React and TypeScript run in the browser. Vite bundles the catalog, fonts, and interface. Saved quotations use browser local storage.
+Preact and TypeScript run in the browser. Vite pre-renders the initial HTML at build time, inlines the stylesheet, and bundles the catalog, subsetted Latin fonts (Inter and Source Serif 4, SIL OFL 1.1), and interface. Saved quotations use browser local storage, and view/filter state syncs with URL query parameters for deep linking.
 
 ## Editorial scope
 
@@ -20,8 +20,8 @@ The Early Church category groups shared historical sources separately from the f
 
 ## Assets
 
-Use historical artwork from documented sources and avoid AI-generated imagery. Historical portrait thumbnails come from Wikimedia Commons.
-[Martin Luther](https://commons.wikimedia.org/wiki/File:Lucas_Cranach_d.Ä._-_Martin_Luther,_1528_(Veste_Coburg).jpg),
+Use historical artwork from documented sources and avoid AI-generated imagery. Historical portrait thumbnails are cropped 96×96 WebP derivatives of Wikimedia Commons originals:
+[Martin Luther](<https://commons.wikimedia.org/wiki/File:Lucas_Cranach_d.Ä._-_Martin_Luther,_1528_(Veste_Coburg).jpg>),
 [John Calvin](https://commons.wikimedia.org/wiki/File:Portrait_john_calvin.jpg),
 [Dositheos](https://commons.wikimedia.org/wiki/File:Πατριάρχης_Ιεροσολύμων_Δοσίθεος.jpg),
 [Philaret](https://commons.wikimedia.org/wiki/File:Filareto_Drozdov.jpg),

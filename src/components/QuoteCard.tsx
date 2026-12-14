@@ -1,11 +1,13 @@
 import { BookOpen, Bookmark, ExternalLink, Landmark, Info } from "lucide-react";
 import {
   displayYear,
+  domId,
   sourceLink,
   traditionClass,
   type Entry,
   type Topic,
 } from "../catalog";
+import { portraits } from "../portraits";
 import { Badge } from "./Badge";
 
 type Props = {
@@ -29,7 +31,7 @@ export function QuoteCard({
 }: Props) {
   return (
     <article
-      id={"quote-" + entry.id}
+      id={domId(entry.id)}
       className={
         traditionClass(entry.tradition) +
         (compact ? " compact" : "") +
@@ -45,7 +47,14 @@ export function QuoteCard({
       <div className="paper">
         <div className="author">
           {entry.portrait ? (
-            <img alt="" src={"/" + entry.portrait + ".jpg"} />
+            <img
+              alt=""
+              src={portraits[entry.portrait]}
+              width={44}
+              height={44}
+              loading="lazy"
+              decoding="async"
+            />
           ) : (
             <span className="seal" aria-hidden="true">
               <Landmark />

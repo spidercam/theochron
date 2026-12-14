@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import {
   GitBranch,
   ChevronUp,
@@ -95,7 +95,7 @@ const AXIS_TICKS: readonly { label: string; x: number }[] = [
 type Props = {
   matchingIds: ReadonlySet<string>;
   activeTraditions: readonly Tradition[];
-  savedIds: readonly string[];
+  savedSet: ReadonlySet<string>;
   onToggleTradition: (t: Tradition) => void;
   onSelectEntry: (e: Entry) => void;
   onJumpToEntry: (id: string) => void;
@@ -111,7 +111,7 @@ function frameFirstSplit(map: HTMLDivElement | null) {
 export function TraditionTree({
   matchingIds,
   activeTraditions,
-  savedIds,
+  savedSet,
   onToggleTradition,
   onSelectEntry,
   onJumpToEntry,
@@ -120,8 +120,11 @@ export function TraditionTree({
   const [hoveredEntry, setHoveredEntry] = useState<Entry | null>(null);
   const [selectedMilestone, setSelectedMilestone] =
     useState<SplitMilestone | null>(splitMilestones[0]);
+  const lastPointerType = useRef<string>("mouse");
 
   const nodes = useMemo<PlottedNode[]>(() => {
+    const MIN_GAP = 17;
+    const MAX_X = 730;
     const byTradition = new Map<Tradition, Entry[]>();
     for (const entry of entries) {
       const list = byTradition.get(entry.tradition) ?? [];
@@ -132,20 +135,29 @@ export function TraditionTree({
     for (const [tradition, list] of byTradition) {
       const sorted = [...list].sort((a, b) => a.year - b.year);
       const y = LANE_Y[tradition];
+      const laneNodes: PlottedNode[] = [];
       let lastX = -Infinity;
       for (const entry of sorted) {
         let x = yearToX(entry.year);
         if (tradition === "Baptist" && x < 638) {
           x = 638;
         }
-        if (x - lastX < 17) {
-          x = lastX + 17;
+        if (x - lastX < MIN_GAP) {
+          x = lastX + MIN_GAP;
         }
-        // Keep within right edge of track before labels
-        if (x > 730) x = 730;
         lastX = x;
-        result.push({ entry, x, y });
+        laneNodes.push({ entry, x, y });
       }
+      // Keep within right edge of track while preserving minimum spacing
+      if (laneNodes.length > 0 && laneNodes[laneNodes.length - 1].x > MAX_X) {
+        laneNodes[laneNodes.length - 1].x = MAX_X;
+        for (let i = laneNodes.length - 2; i >= 0; i--) {
+          if (laneNodes[i + 1].x - laneNodes[i].x < MIN_GAP) {
+            laneNodes[i].x = laneNodes[i + 1].x - MIN_GAP;
+          }
+        }
+      }
+      result.push(...laneNodes);
     }
     return result;
   }, []);
@@ -203,7 +215,7 @@ export function TraditionTree({
             <svg
               className="branch-svg"
               viewBox="0 0 860 318"
-              role="img"
+              role="group"
               aria-label="Branching timeline showing the Early Church splitting at the 1054 Great Schism into Eastern Orthodox and Western Christianity, the 1517 Protestant Reformation branching Lutheran and Reformed from Roman Catholic, and the 17th-century Baptist movement branching from Reformed."
             >
               {/* Subtle vertical era guide lines */}
@@ -525,7 +537,7 @@ export function TraditionTree({
               {/* Quotation Nodes */}
               {nodes.map(({ entry, x, y }) => {
                 const matched = matchingIds.has(entry.id);
-                const isSaved = savedIds.includes(entry.id);
+                const isSaved = savedSet.has(entry.id);
                 const isHovered = hoveredEntry?.id === entry.id;
                 const fill = COLORS[entry.tradition];
                 return (
@@ -539,9 +551,25 @@ export function TraditionTree({
                     role="button"
                     tabIndex={0}
                     aria-label={`${entry.author}, ${displayYear(entry)} — ${entry.title} (${entry.topic})`}
-                    onMouseEnter={() => setHoveredEntry(entry)}
+                    onPointerDown={(e) => {
+                      lastPointerType.current = e.pointerType;
+                    }}
+                    onMouseEnter={() => {
+                      if (lastPointerType.current !== "touch") {
+                        setHoveredEntry(entry);
+                      }
+                    }}
                     onFocus={() => setHoveredEntry(entry)}
-                    onClick={() => onSelectEntry(entry)}
+                    onClick={() => {
+                      if (
+                        lastPointerType.current === "touch" &&
+                        hoveredEntry?.id !== entry.id
+                      ) {
+                        setHoveredEntry(entry);
+                        return;
+                      }
+                      onSelectEntry(entry);
+                    }}
                     onKeyDown={(e) => {
                       if (e.key === "Enter" || e.key === " ") {
                         e.preventDefault();
@@ -639,25 +667,63 @@ export function TraditionTree({
               </div>
             ) : (
               <div className="inspector-milestone">
-                <div className="milestone-pills" role="tablist">
-                  {splitMilestones.map((m) => (
-                    <button
-                      key={m.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={selectedMilestone?.id === m.id}
-                      className={
-                        "milestone-pill" +
-                        (selectedMilestone?.id === m.id ? " active" : "")
-                      }
-                      onClick={() => setSelectedMilestone(m)}
-                    >
-                      {m.label} · {m.title}
-                    </button>
-                  ))}
+                <div
+                  className="milestone-pills"
+                  role="tablist"
+                  aria-label="Historical splits"
+                >
+                  {splitMilestones.map((m, idx) => {
+                    const isSelected = selectedMilestone?.id === m.id;
+                    return (
+                      <button
+                        key={m.id}
+                        id={`milestone-tab-${m.id}`}
+                        type="button"
+                        role="tab"
+                        aria-selected={isSelected}
+                        aria-controls="milestone-panel"
+                        tabIndex={isSelected ? 0 : -1}
+                        className={
+                          "milestone-pill" + (isSelected ? " active" : "")
+                        }
+                        onClick={() => setSelectedMilestone(m)}
+                        onKeyDown={(e) => {
+                          let nextIdx = -1;
+                          if (e.key === "ArrowRight") {
+                            nextIdx = (idx + 1) % splitMilestones.length;
+                          } else if (e.key === "ArrowLeft") {
+                            nextIdx =
+                              (idx - 1 + splitMilestones.length) %
+                              splitMilestones.length;
+                          } else if (e.key === "Home") {
+                            nextIdx = 0;
+                          } else if (e.key === "End") {
+                            nextIdx = splitMilestones.length - 1;
+                          }
+                          if (nextIdx >= 0) {
+                            e.preventDefault();
+                            const nextMilestone = splitMilestones[nextIdx];
+                            setSelectedMilestone(nextMilestone);
+                            document
+                              .getElementById(
+                                `milestone-tab-${nextMilestone.id}`,
+                              )
+                              ?.focus();
+                          }
+                        }}
+                      >
+                        {m.label} · {m.title}
+                      </button>
+                    );
+                  })}
                 </div>
                 {selectedMilestone && (
-                  <div className="milestone-body">
+                  <div
+                    id="milestone-panel"
+                    role="tabpanel"
+                    aria-labelledby={`milestone-tab-${selectedMilestone.id}`}
+                    className="milestone-body"
+                  >
                     <div className="milestone-branches">
                       <Badge name={selectedMilestone.from} subtle />
                       <span className="split-arrow" aria-hidden="true">

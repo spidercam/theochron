@@ -1,3 +1,5 @@
+import type { PortraitKey } from "./portraits";
+
 export const traditions = [
   "Early Church",
   "Lutheran",
@@ -110,6 +112,16 @@ export function traditionClass(name: Tradition) {
   return name.toLowerCase().replaceAll(" ", "-");
 }
 
+export function domId(entryId: string) {
+  return (
+    "quote-" +
+    entryId
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "")
+  );
+}
+
 export function sourceLink(entry: Entry) {
   if (entry.tradition !== "Early Church") return entry.url;
   const start = entry.quote.replace(/^… /, "").split(" ").slice(0, 7).join(" ");
@@ -120,7 +132,7 @@ type Work = {
   approximate?: boolean;
   context?: string;
   author: string;
-  portrait?: string;
+  portrait?: PortraitKey;
   tradition: Tradition;
   title: string;
   url: string;
@@ -434,3 +446,6 @@ export const entries = [
   ),
 ];
 export type Entry = (typeof entries)[number];
+export const entriesById: ReadonlyMap<string, Entry> = new Map(
+  entries.map((entry) => [entry.id, entry]),
+);

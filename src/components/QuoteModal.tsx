@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   Bookmark,
   Check,
@@ -10,6 +10,8 @@ import {
   X,
 } from "lucide-react";
 import { displayYear, sourceLink, traditionMeta, type Entry } from "../catalog";
+import { portraits } from "../portraits";
+import { copyText, formatCitation } from "../utils";
 import { Badge } from "./Badge";
 
 type Props = {
@@ -37,7 +39,7 @@ export function QuoteModal({
   const next =
     index >= 0 && index < list.length - 1 ? list[index + 1] : undefined;
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const dialog = modal.current;
     if (!dialog) return;
     if (entry) {
@@ -54,7 +56,7 @@ export function QuoteModal({
     return () => window.clearTimeout(timer);
   }, [copied]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!entry) return;
     function onKey(e: KeyboardEvent) {
       if (e.key === "ArrowLeft" && prev) {
@@ -70,33 +72,8 @@ export function QuoteModal({
   }, [entry, prev, next, onSelect]);
 
   async function copyCitation(target: Entry) {
-    const text =
-      "“" +
-      target.quote +
-      "” — " +
-      target.author +
-      ", " +
-      target.title +
-      ", " +
-      target.section +
-      " (" +
-      displayYear(target) +
-      "). " +
-      sourceLink(target);
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(true);
-    } catch {
-      const area = document.createElement("textarea");
-      area.value = text;
-      area.style.position = "fixed";
-      area.style.opacity = "0";
-      document.body.appendChild(area);
-      area.select();
-      document.execCommand("copy");
-      area.remove();
-      setCopied(true);
-    }
+    await copyText(formatCitation(target));
+    setCopied(true);
   }
 
   return (
@@ -107,7 +84,7 @@ export function QuoteModal({
       }
       onClose={onClose}
       onClick={(e) => {
-        if (e.target === modal.current) modal.current.close();
+        if (e.target === modal.current) modal.current?.close();
       }}
     >
       {entry && (
@@ -128,7 +105,14 @@ export function QuoteModal({
           </div>
           <div className="detail-author">
             {entry.portrait ? (
-              <img alt="" src={"/" + entry.portrait + ".jpg"} />
+              <img
+                alt=""
+                src={portraits[entry.portrait]}
+                width={44}
+                height={44}
+                loading="lazy"
+                decoding="async"
+              />
             ) : (
               <span className="seal" aria-hidden="true">
                 <Landmark />
