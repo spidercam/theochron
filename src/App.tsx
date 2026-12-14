@@ -1,3 +1,8 @@
+import {
+  DoctrinePicker,
+  SearchDialog,
+  matchesQuery,
+} from "./components/LibraryDialog";
 import { Tracery } from "./components/Tracery";
 import {
   useState,
@@ -31,7 +36,7 @@ import {
   GitBranch,
   AlignLeft,
   Copy,
-  BookOpen,
+  Library,
   Triangle,
   Globe,
   Eye,
@@ -76,7 +81,6 @@ type TimelineMode = "stream" | "branches";
 
 const tabNames = Object.keys(tabs) as Tab[];
 const traditionSet = new Set<string>(traditions);
-const doctrineIcons = { scripture: BookOpen, god: Triangle, creation: Globe };
 const topicIcons = {
   Authority: Scale,
   Inspiration: Feather,
@@ -105,6 +109,7 @@ function isMacPlatform() {
 }
 
 type UrlState = {
+  allDoctrines: boolean;
   doctrine: Doctrine;
   tab: Tab;
   timelineMode: TimelineMode;
@@ -118,6 +123,7 @@ type UrlState = {
 function readUrlState(): UrlState {
   if (typeof window === "undefined") {
     return {
+      allDoctrines: false,
       doctrine: "scripture",
       tab: "Timeline",
       timelineMode: "stream",
@@ -151,6 +157,7 @@ function readUrlState(): UrlState {
     }
   }
 
+  const allDoctrines = tab !== "Saved" && params.get("scope") === "all";
   const detail = entriesById.get(params.get("quote") ?? "");
   const rawTopic = params.get("topic");
   const topicDoctrine = doctrineKeys.find((key) =>
@@ -158,21 +165,33 @@ function readUrlState(): UrlState {
   );
   const requested = doctrineKeys.find((key) => key === params.get("doctrine"));
   const doctrine =
-    tab === "Saved"
+    tab === "Saved" || allDoctrines
       ? (requested ?? "scripture")
       : (detail?.doctrine ?? requested ?? topicDoctrine ?? "scripture");
   const topic =
-    topicDoctrine && (tab === "Saved" || topicDoctrine === doctrine)
+    topicDoctrine &&
+    (allDoctrines || tab === "Saved" || topicDoctrine === doctrine)
       ? (rawTopic as Topic)
       : undefined;
   const query = params.get("q") ?? "";
   const reverse = params.get("sort") === "newest";
 
-  return { doctrine, tab, timelineMode, active, topic, query, reverse, detail };
+  return {
+    allDoctrines,
+    doctrine,
+    tab,
+    timelineMode,
+    active,
+    topic,
+    query,
+    reverse,
+    detail,
+  };
 }
 
 function buildUrlSearch(state: UrlState): string {
   const params = new URLSearchParams();
+  if (state.allDoctrines) params.set("scope", "all");
   if (state.doctrine !== "scripture") params.set("doctrine", state.doctrine);
   if (state.tab !== "Timeline") params.set("tab", state.tab);
   if (state.tab === "Timeline" && state.timelineMode === "branches") {
@@ -196,6 +215,7 @@ function buildUrlSearch(state: UrlState): string {
 export function App() {
   const [doctrine, setDoctrine] = useState<Doctrine>("scripture");
   const current = doctrines[doctrine];
+  const [allDoctrines, setAllDoctrines] = useState(false);
   const [tab, setTab] = useState<Tab>("Timeline");
   const [timelineMode, setTimelineMode] = useState<TimelineMode>("stream");
   const [active, setActive] = useState<readonly Tradition[]>(traditions);
@@ -209,7 +229,7 @@ export function App() {
   const [mac, setMac] = useState(true);
   const [saved, setSaved] = useState<string[]>([]);
 
-  const search = useRef<HTMLInputElement>(null);
+  const [overlay, setOverlay] = useState<"search" | "doctrines">();
   const highlightTimer = useRef<number | undefined>(undefined);
   const hydrated = useRef(false);
   const savedRef = useRef<string[]>([]);
@@ -235,7 +255,9 @@ export function App() {
     }
 
     const applyUrl = () => {
+      setOverlay(undefined);
       const next = readUrlState();
+      setAllDoctrines(next.allDoctrines);
       setDoctrine(next.doctrine);
       setTab(next.tab);
       setTimelineMode(next.timelineMode);
@@ -245,7 +267,7 @@ export function App() {
       setReverse(next.reverse);
       setDetail(next.detail);
       lastHistoryKey.current = buildUrlSearch(next);
-      lastNavSignature.current = `${next.doctrine}|${next.tab}|${next.detail?.id ?? ""}`;
+      lastNavSignature.current = `${next.allDoctrines ? "all" : next.doctrine}|${next.tab}|${next.detail?.id ?? ""}`;
     };
 
     applyUrl();
@@ -259,6 +281,7 @@ export function App() {
   useLayoutEffect(() => {
     if (!hydrated.current) return;
     const nextSearch = buildUrlSearch({
+      allDoctrines,
       doctrine,
       tab,
       timelineMode,
@@ -270,7 +293,7 @@ export function App() {
     });
     if (nextSearch === lastHistoryKey.current) return;
 
-    const navSignature = `${doctrine}|${tab}|${detail?.id ?? ""}`;
+    const navSignature = `${allDoctrines ? "all" : doctrine}|${tab}|${detail?.id ?? ""}`;
     const shouldPush = navSignature !== lastNavSignature.current;
     lastHistoryKey.current = nextSearch;
     lastNavSignature.current = navSignature;
@@ -286,7 +309,17 @@ export function App() {
     } catch {
       // Ignore restricted history environments
     }
-  }, [doctrine, tab, timelineMode, active, topic, query, reverse, detail]);
+  }, [
+    allDoctrines,
+    doctrine,
+    tab,
+    timelineMode,
+    active,
+    topic,
+    query,
+    reverse,
+    detail,
+  ]);
 
   useEffect(() => {
     function shortcut(e: KeyboardEvent) {
@@ -294,8 +327,7 @@ export function App() {
       if (dialogOpen) return;
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        search.current?.focus();
-        search.current?.select();
+        setOverlay("search");
         return;
       }
       if (
@@ -308,7 +340,7 @@ export function App() {
         !(e.target instanceof HTMLSelectElement)
       ) {
         e.preventDefault();
-        search.current?.focus();
+        setOverlay("search");
       }
     }
     window.addEventListener("keydown", shortcut);
@@ -356,22 +388,31 @@ export function App() {
   }
 
   function navigate(t: Tab) {
-    if (tab === "Saved" || t === "Saved") reset();
+    if (tab === "Saved" || t === "Saved") {
+      reset();
+      setAllDoctrines(false);
+    }
     setTab(t);
     setFilters(false);
     window.scrollTo(0, 0);
   }
 
   function selectDoctrine(key: Doctrine) {
+    setAllDoctrines(false);
     setDoctrine(key);
     setTopic(undefined);
     setFilters(false);
     if (tab === "Saved") setTab("Timeline");
   }
+  const heading =
+    tab === "Saved"
+      ? "Saved quotations"
+      : allDoctrines
+        ? "All doctrines"
+        : current.title;
   useEffect(() => {
-    document.title =
-      "Theochron · " + (tab === "Saved" ? "Saved" : current.title);
-  }, [tab, current]);
+    document.title = "Theochron · " + heading;
+  }, [heading]);
 
   function toggleTradition(t: Tradition) {
     setActive((prev) =>
@@ -407,8 +448,9 @@ export function App() {
     () => entries.filter((e) => e.doctrine === doctrine),
     [doctrine],
   );
-  const topics: readonly Topic[] =
-    tab === "Saved"
+  const topics: readonly Topic[] = allDoctrines
+    ? [...new Set(entries.map((e) => e.topic))]
+    : tab === "Saved"
       ? [
           ...new Set(
             entries
@@ -418,35 +460,18 @@ export function App() {
         ]
       : current.topics;
   const matches = useMemo(
-    () =>
-      entries.filter(
-        (e) =>
-          !normalizedQuery ||
-          [
-            doctrines[e.doctrine].title,
-            doctrines[e.doctrine].label,
-            e.author,
-            e.quote,
-            e.title,
-            e.section,
-            e.topic,
-            e.tradition,
-            e.year,
-            e.context ?? "",
-          ]
-            .join(" ")
-            .toLowerCase()
-            .includes(normalizedQuery),
-      ),
+    () => entries.filter((e) => matchesQuery(e, normalizedQuery)),
     [normalizedQuery],
   );
 
   const base = useMemo(
     () =>
       matches.filter((e) =>
-        tab === "Saved" ? savedSet.has(e.id) : e.doctrine === doctrine,
+        tab === "Saved"
+          ? savedSet.has(e.id)
+          : allDoctrines || e.doctrine === doctrine,
       ),
-    [matches, tab, savedSet, doctrine],
+    [matches, tab, savedSet, doctrine, allDoctrines],
   );
   const selected = useMemo(
     () => base.filter((e) => activeSet.has(e.tradition)),
@@ -535,41 +560,27 @@ export function App() {
               );
             })}
           </nav>
-          <label className="search">
-            <Search />
-            <input
-              ref={search}
-              type="search"
+          <div className="search">
+            <button
+              className="search-trigger"
               aria-label="Search quotations"
-              placeholder="Search quotes, authors…"
-              value={query}
-              onInput={(e) => setQuery(e.currentTarget.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Escape") {
-                  if (query) {
-                    setQuery("");
-                  } else {
-                    search.current?.blur();
-                  }
-                }
-              }}
-            />
-            {query ? (
+              aria-haspopup="dialog"
+              onClick={() => setOverlay("search")}
+            >
+              <Search />
+              <span>{query || "Search quotes, authors…"}</span>
+              {!query && <kbd>{mac ? "⌘ K" : "Ctrl K"}</kbd>}
+            </button>
+            {query && (
               <button
-                type="button"
                 className="clear-search"
                 aria-label="Clear search"
-                onClick={() => {
-                  setQuery("");
-                  search.current?.focus();
-                }}
+                onClick={() => setQuery("")}
               >
                 <X />
               </button>
-            ) : (
-              <kbd>{mac ? "⌘ K" : "Ctrl K"}</kbd>
             )}
-          </label>
+          </div>
           <button
             type="button"
             className="saved"
@@ -588,43 +599,28 @@ export function App() {
             <Tracery />
             <div className="eyebrow">
               Systematic Theology <span />{" "}
-              {tab === "Saved"
-                ? "All doctrines"
-                : "Doctrine 0" + (doctrineKeys.indexOf(doctrine) + 1)}
+              {allDoctrines
+                ? "Library"
+                : tab === "Saved"
+                  ? "All doctrines"
+                  : "Doctrine " +
+                    String(doctrineKeys.indexOf(doctrine) + 1).padStart(2, "0")}
             </div>
-            <h1>{tab === "Saved" ? "Saved quotations" : current.title}</h1>
+            <h1>{heading}</h1>
             <p>
               {tab === "Saved"
-                ? "Your bookmarks from all three doctrines, saved in this browser."
-                : current.description}
+                ? "Your bookmarks from all doctrines, saved in this browser."
+                : allDoctrines
+                  ? "Explore quotations from every doctrine across the Christian traditions."
+                  : current.description}
             </p>
-            <div
-              className="doctrines"
-              role="group"
-              aria-label="Browse doctrines"
+            <button
+              className="browse-doctrines"
+              aria-haspopup="dialog"
+              onClick={() => setOverlay("doctrines")}
             >
-              {doctrineKeys.map((key) => {
-                const Icon = doctrineIcons[key];
-                const total = matches.filter(
-                  (e) => e.doctrine === key && activeSet.has(e.tradition),
-                ).length;
-                return (
-                  <button
-                    key={key}
-                    type="button"
-                    aria-pressed={tab !== "Saved" && key === doctrine}
-                    onClick={() => selectDoctrine(key)}
-                  >
-                    <Icon />
-                    <span>{doctrines[key].label}</span>
-                    <small>
-                      {total}
-                      <span> {total === 1 ? "quote" : "quotes"}</span>
-                    </small>
-                  </button>
-                );
-              })}
-            </div>
+              <Library /> Browse doctrines <ChevronDown />
+            </button>
           </div>
         </section>
         <div className="wrap layout">
@@ -802,10 +798,10 @@ export function App() {
               </div>
             )}
 
-            {tab === "Timeline" && (
+            {tab === "Timeline" && (!allDoctrines || matches.length > 0) && (
               <TraditionTree
-                key={doctrine}
-                entries={collection}
+                key={allDoctrines ? "all" : doctrine}
+                entries={allDoctrines ? matches : collection}
                 matchingIds={matchingIds}
                 activeTraditions={active}
                 savedSet={savedSet}
@@ -883,6 +879,7 @@ export function App() {
                             <QuoteCard
                               key={e.id}
                               entry={e}
+                              showDoctrine={allDoctrines}
                               compact
                               saved={savedSet.has(e.id)}
                               highlighted={highlightedId === e.id}
@@ -943,6 +940,7 @@ export function App() {
               </div>
             ) : tab === "Timeline" ? (
               <BranchTimelineFeed
+                showDoctrine={allDoctrines}
                 mode={timelineMode}
                 entries={results}
                 reverse={reverse}
@@ -971,6 +969,38 @@ export function App() {
           </section>
         </div>
       </main>
+      {overlay === "doctrines" && (
+        <DoctrinePicker
+          current={allDoctrines || tab === "Saved" ? undefined : doctrine}
+          entries={matches.filter((e) => activeSet.has(e.tradition))}
+          onSelect={(key) => {
+            setOverlay(undefined);
+            selectDoctrine(key);
+          }}
+          onDismiss={() => setOverlay(undefined)}
+        />
+      )}
+      {overlay === "search" && (
+        <SearchDialog
+          query={query}
+          entries={[...entries].sort(
+            (a, b) => (a.year - b.year) * (reverse ? -1 : 1),
+          )}
+          onApply={(value, entry) => {
+            setOverlay(undefined);
+            setTopic(undefined);
+            setActive(traditions);
+            setFilters(false);
+            setAllDoctrines(!entry);
+            if (entry) setDoctrine(entry.doctrine);
+            if (tab === "Saved" || entry) setTab("Timeline");
+            window.scrollTo(0, 0);
+            setQuery(value);
+            setDetail(entry);
+          }}
+          onDismiss={() => setOverlay(undefined)}
+        />
+      )}
       <QuoteModal
         entry={detail}
         list={results}

@@ -145,12 +145,18 @@ try {
   }
   await click(".mobile");
   await p.locator(".topic").filter({ hasText: "Authority" }).click();
+  await click(".search-trigger");
   await p.locator("input").fill("Calvin");
-  assert.equal(await p.locator("article").count(), 1);
+  await p.keyboard.press("Enter");
+  assert.equal(await p.locator("article").count(), 2);
+  assert.equal(await p.locator("h1").innerText(), "All doctrines");
+  assert.doesNotMatch(p.url(), /topic=/);
 
   // Verify branching timeline, keyboard milestone tabs, Branches view, and modal navigation
   await p.setViewportSize({ width: 1350, height: 940 });
   await p.getByRole("button", { name: "Reset all" }).click();
+  assert.equal(await p.locator("article").count(), 58);
+  await p.goto(appUrl);
   assert.ok(await p.locator(".branch-svg").isVisible());
   assert.equal(await p.locator(".split-divider").count(), 3);
   const schismTab = p.getByRole("tab", { name: /Great Schism/ });
@@ -199,8 +205,10 @@ try {
 
   // Each collection owns its timeline and topics. Saved spans the library.
   await p.goto(appUrl);
-  const chooseDoctrine = (name) =>
-    p.locator(".doctrines button").filter({ hasText: name }).click();
+  const chooseDoctrine = async (name) => {
+    await click(".browse-doctrines");
+    await p.locator(".doctrines button").filter({ hasText: name }).click();
+  };
   await chooseDoctrine("Theology Proper");
   assert.match(p.url(), /doctrine=god/);
   assert.equal(await p.locator("h1").innerText(), "The Doctrine of God");
@@ -226,8 +234,34 @@ try {
     "Creation",
     "Theology Proper",
   ]);
-  await chooseDoctrine("Creation");
+  // Global search also reaches unsaved entries from Saved.
+  await p.keyboard.press("Control+k");
+  assert.equal(await p.locator(".search-results button").count(), 58);
   await p.locator("input").fill("Aquinas");
+  await p.keyboard.press("Enter");
+  assert.match(p.url(), /scope=all/);
+  await p.reload();
+  await p.getByRole("heading", { name: "All doctrines" }).waitFor();
+  assert.equal(await p.locator("article").count(), 4);
+  assert.deepEqual(
+    new Set(await p.locator(".saved-doctrine").allTextContents()),
+    new Set(["Theology Proper", "Creation"]),
+  );
+  await chooseDoctrine("Scripture");
+  await p.keyboard.press("Control+k");
+  await p.locator("input").fill("Aquinas");
+  assert.equal(await p.locator(".search-results button").count(), 4);
+  await p.keyboard.press("ArrowDown");
+  await p.keyboard.press("Enter");
+  await p.locator(".detail").waitFor();
+  assert.match(p.url(), /doctrine=(god|creation)/);
+  assert.doesNotMatch(p.url(), /scope=all/);
+  await p.keyboard.press("Escape");
+  await p.keyboard.press("/");
+  await p.locator("input").fill("nonexistent");
+  assert.equal(await p.locator(".search-results button").count(), 0);
+  await p.keyboard.press("Escape");
+  await p.locator(".library-dialog").waitFor({ state: "detached" });
   assert.equal(await p.locator("article").count(), 2);
   await chooseDoctrine("Theology Proper");
   assert.equal(await p.locator("article").count(), 2);

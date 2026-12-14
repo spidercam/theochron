@@ -13,6 +13,7 @@ import { Badge } from "./Badge";
 import { QuoteCard } from "./QuoteCard";
 
 type Props = {
+  showDoctrine: boolean;
   mode: "stream" | "branches";
   entries: readonly Entry[];
   reverse: boolean;
@@ -86,6 +87,7 @@ const POST_SPLIT_GROUPS: readonly {
 ];
 
 export function BranchTimelineFeed({
+  showDoctrine,
   mode,
   entries,
   reverse,
@@ -117,6 +119,7 @@ export function BranchTimelineFeed({
             <div className="root-grid">
               {earlyEntries.map((entry) => (
                 <QuoteCard
+                  showDoctrine={showDoctrine}
                   key={entry.id}
                   entry={entry}
                   compact
@@ -181,6 +184,7 @@ export function BranchTimelineFeed({
                         </p>
                         {list.map((entry) => (
                           <QuoteCard
+                            showDoctrine={showDoctrine}
                             key={entry.id}
                             entry={entry}
                             compact
@@ -234,6 +238,7 @@ export function BranchTimelineFeed({
               </div>
             ))}
             <QuoteCard
+              showDoctrine={showDoctrine}
               entry={entry}
               saved={savedSet.has(entry.id)}
               highlighted={highlightedId === entry.id}
