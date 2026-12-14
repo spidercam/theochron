@@ -122,7 +122,7 @@ try {
   await p.keyboard.press("Escape");
   await click("nav button");
   await early.click();
-  assert.equal(await p.locator("article").count(), 14);
+  assert.equal(await p.locator("article").count(), 16);
   await p.locator("select").selectOption("1");
   assert.equal(await p.locator(".date").first().innerText(), "1965");
   await p.getByText("Compare", { exact: true }).first().click();
@@ -130,7 +130,7 @@ try {
   await early.click();
   assert.equal(await p.locator(".compare section").count(), 6);
   await p.getByText("Sources", { exact: true }).first().click();
-  assert.equal(await p.locator("a.source").count(), 18);
+  assert.equal(await p.locator("a.source").count(), 20);
   await click("nav button");
   await p.locator("select").selectOption("0");
   for (const width of [1024, 920, 768, 669, 390, 320]) {
@@ -166,14 +166,14 @@ try {
   await p.getByRole("button", { name: "Stream" }).click();
   await p.locator(".svg-node").first().click();
   assert.ok(await p.locator("dialog[open]").isVisible());
-  assert.equal(await p.locator(".modal-pos").innerText(), "1 / 22");
+  assert.equal(await p.locator(".modal-pos").innerText(), "1 / 24");
   assert.match(p.url(), /[?&]quote=/);
   await p.keyboard.press("ArrowRight");
-  assert.equal(await p.locator(".modal-pos").innerText(), "2 / 22");
+  assert.equal(await p.locator(".modal-pos").innerText(), "2 / 24");
 
   // Browser Back navigates modal history cleanly
   await p.goBack();
-  assert.equal(await p.locator(".modal-pos").innerText(), "1 / 22");
+  assert.equal(await p.locator(".modal-pos").innerText(), "1 / 24");
   await p.goBack();
   assert.equal(await p.locator("dialog[open]").count(), 0);
 

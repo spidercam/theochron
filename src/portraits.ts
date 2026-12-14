@@ -1,13 +1,17 @@
+import bavinck from "./assets/portraits/bavinck.webp";
 import calvin from "./assets/portraits/calvin.webp";
 import dositheus from "./assets/portraits/dositheus.webp";
+import kuyper from "./assets/portraits/kuyper.webp";
 import leo from "./assets/portraits/leo.webp";
 import luther from "./assets/portraits/luther.webp";
 import philaret from "./assets/portraits/philaret.webp";
 import spurgeon from "./assets/portraits/spurgeon.webp";
 
 export const portraits = {
+  bavinck,
   calvin,
   dositheus,
+  kuyper,
   leo,
   luther,
   philaret,

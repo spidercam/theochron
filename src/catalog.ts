@@ -276,6 +276,14 @@ export const works = {
     title: "The Bible",
     url: "https://www.spurgeon.org/sermons/the-bible",
   },
+  kuyper: {
+    year: 1888,
+    author: "Abraham Kuyper",
+    portrait: "kuyper",
+    tradition: "Reformed",
+    title: "The Work of the Holy Spirit",
+    url: "https://www.ccel.org/ccel/kuyper/holy_spirit.vi.iv.v.html",
+  },
   leo: {
     year: 1893,
     author: "Pope Leo XIII",
@@ -283,6 +291,14 @@ export const works = {
     tradition: "Roman Catholic",
     title: "Providentissimus Deus",
     url: "https://www.vatican.va/content/leo-xiii/en/encyclicals/documents/hf_l-xiii_enc_18111893_providentissimus-deus.html",
+  },
+  bavinck: {
+    year: 1908,
+    author: "Herman Bavinck",
+    portrait: "bavinck",
+    tradition: "Reformed",
+    title: "The Philosophy of Revelation",
+    url: "https://www.ccel.org/ccel/bavinck/revelation.ii.html",
   },
   vatican: {
     year: 1965,
@@ -427,10 +443,22 @@ export const entries = [
     "This Bible is a book of authority; it is an authorized book, for God has written it.",
   ),
   excerpt(
+    "kuyper",
+    "Vol. I, Ch. IV, XVI",
+    "Inspiration",
+    "Hence inspiration is the name of that all-comprehensive operation of the Holy Spirit whereby He has bestowed on the Church a complete and infallible Scripture. We call this operation all-comprehensive, for it was organic, not mechanical.",
+  ),
+  excerpt(
     "leo",
     "§20",
     "Inspiration",
     "For all the books which the Church receives as sacred and canonical, are written wholly and entirely, with all their parts, at the dictation of the Holy Ghost; …",
+  ),
+  excerpt(
+    "bavinck",
+    "Lecture I",
+    "Inspiration",
+    "Even as Christ the Son of God is from above, and yet his birth from Mary was in preparation for centuries, so every word of God in special revelation is both spoken from above and yet brought to us along the pathway of history.",
   ),
   excerpt(
     "vatican",

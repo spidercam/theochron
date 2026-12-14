@@ -26,7 +26,9 @@ Use historical artwork from documented sources and avoid AI-generated imagery. H
 [Dositheos](https://commons.wikimedia.org/wiki/File:Πατριάρχης_Ιεροσολύμων_Δοσίθεος.jpg),
 [Philaret](https://commons.wikimedia.org/wiki/File:Filareto_Drozdov.jpg),
 [Charles Spurgeon](https://commons.wikimedia.org/wiki/File:Charles_Haddon_Spurgeon_by_Alexander_Melville.jpg),
-[Leo XIII](https://commons.wikimedia.org/wiki/File:Papa_Leone_XIII_%283x4_cropped%29.jpeg).
+[Abraham Kuyper](<https://commons.wikimedia.org/wiki/File:Abraham_Kuyper_1905_(1).jpg>),
+[Leo XIII](https://commons.wikimedia.org/wiki/File:Papa_Leone_XIII_%283x4_cropped%29.jpeg),
+[Herman Bavinck](https://commons.wikimedia.org/wiki/File:HermanBavinckBig.jpg).
 
 The MIT license covers the project code. Source texts, portraits, and bundled fonts retain their respective rights and licenses.
 
