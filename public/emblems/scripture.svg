@@ -1,40 +1,29 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-110 -88 220 176" fill="none" stroke="#744625" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
- <defs>
-  <g id="beam" stroke="#ab762f">
-   <path d="M0-33V-78M4-34l3-27M8-35l5-32M12-36l3-13" stroke-width=".9"/>
-   <path d="M1-30 3-65 2-34Z" fill="#a36019" stroke="none"/>
-  </g>
-  <g id="leaf">
-   <path d="M0 0Q-10-8-3-23Q6-10 0 0Z" fill="#fdfaf2"/>
-   <path d="M0 0Q-4-12-3-19M-2-6l2-6M-3-10l-2-4" stroke-width=".8"/>
-  </g>
-  <g id="half">
-   <use href="#beam" transform="rotate(14)"/><use href="#beam" transform="rotate(28)"/><use href="#beam" transform="rotate(42)"/><use href="#beam" transform="rotate(56)"/><use href="#beam" transform="rotate(70)"/>
-   <path d="M0 43Q4 49 10 43Q39 31 86 40L71-15 64-15 66 1 0 0" fill="#865328" stroke-width="2"/>
-   <path d="M4 42Q33 28 83 37L68-13" stroke="#fff9eb" stroke-width="1.2"/>
-   <path d="M0-10C21-27 44-15 68-18L81 34Q36 27 0 42" fill="#fffaf0"/>
-   <g stroke-width=".85"><path d="M1 39Q27 24 79 32M3 36Q29 22 78 30M8 31Q24 21 75 28M2 32Q19 24 33 23"/></g>
-   <path d="M0 36C28 14 51 30 76 26L64-23C45-18 19-32 0-12Z" fill="#fffaf0" stroke-width="1.8"/>
-   <path d="M3 30Q5 8 2-10M6 22V-9M11-11Q21-18 34-16M13-9Q21-14 31-13M12-6Q25-13 40-10M13-3Q23-9 35-8M12 0Q23-6 35-5M12 3Q23-3 28-2M12 6Q19 1 37 1M12 9Q22 4 36 4M12 12Q23 6 38 7M12 15Q23 10 31 10M12 18Q21 13 39 13M12 21Q18 17 27 17M39-16Q50-14 59-16M42-13L58-13M43-10Q54-9 59-10M41-7L60-7M39-4Q54-3 58-4M42-1Q53 0 61-1M41 2L57 3M42 5Q51 6 63 5M42 8L61 9M43 11Q55 12 64 11M43 14L57 15M45 17L64 18" stroke-width="1"/>
-   <g transform="translate(0 3)">
-    <path d="M8 68Q54 51 95 4" />
-    <use href="#leaf" transform="translate(85 15) rotate(32) scale(.83)"/>
-    <use href="#leaf" transform="translate(76 25) rotate(21) scale(.73)"/>
-    <use href="#leaf" transform="translate(77 24) rotate(77) scale(.97)"/>
-    <use href="#leaf" transform="translate(66 34) rotate(90)"/>
-    <use href="#leaf" transform="translate(55 43) rotate(96)"/>
-    <use href="#leaf" transform="translate(40 52) rotate(108)"/>
-    <use href="#leaf" transform="translate(25 60) rotate(114)"/>
-    <use href="#leaf" transform="translate(51 45) rotate(48) scale(.67)"/>
-    <use href="#leaf" transform="translate(35 54) rotate(32) scale(.82)"/>
-    <use href="#leaf" transform="translate(18 63) rotate(27) scale(.88)"/>
-    <circle cx="81" cy="33" r="2.1"/><circle cx="69" cy="45" r="2"/><circle cx="54" cy="55" r="2"/>
-   </g>
-  </g>
- </defs>
- <use href="#beam"/>
- <path d="M-2-27V-48L-12-47V-52L-2-51L-3-61H3L2-51L12-52V-47L2-48L2-27Z" fill="#915120" stroke="#fffaf0" stroke-width="3" paint-order="stroke"/>
- <use href="#half"/><use href="#half" transform="scale(-1 1)"/>
- <path d="M-10 28Q-14 46-12 67L-7 62L-2 66Q-6 42-3 33Z" fill="#a26b32"/>
- <path d="M-8 31Q-11 40-10 61" stroke="#fffaf0" stroke-width=".8"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-110 -88 220 176" fill="none" stroke="#a47a40" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <g id="page">
+      <path d="M0-2Q20-16 58-12L68 34Q25 29 0 44Z"/>
+      <path d="M59-7h6l11 49Q28 35 0 48M66-1h5l12 50Q42 42 10 51Q4 56 0 56"/>
+      <g stroke="#b28c52" stroke-width="1.2">
+        <path d="M10 4Q25-3 49-1M11 11Q27 4 50 6M12 18Q28 11 51 13M13 25Q24 20 37 20"/>
+        <path d="M6 38 4 1"/>
+      </g>
+    </g>
+    <g id="light" stroke="#b28c52" stroke-width="1.15">
+      <path d="M8-51 14-75M15-52l7-13M22-44l21-21M21-35l33-17M14-25l26-7M30-20l37-7"/>
+      <path d="m54-40 1.2 4.8L60-31l-4.8 1.2L54-25l-1.2-4.8L48-31l4.8-1.2Z" fill="#b28c52" stroke="none"/>
+    </g>
+    <g id="olive" stroke-width="1.3">
+      <path d="M6 75Q35 72 66 54"/>
+      <path d="M21 72Q26 60 39 57 35 68 21 72ZM40 66Q46 54 56 53 52 62 40 66ZM53 61Q69 60 77 51 61 51 53 61ZM37 67Q48 75 61 66 49 63 37 67ZM18 73Q27 82 42 76 33 71 18 73Z"/>
+    </g>
+  </defs>
+  <use href="#light"/>
+  <use href="#light" transform="scale(-1 1)"/>
+  <path d="M-2-17Q-1-23-1.5-41L-15-40V-45L-1.5-44-2.5-57H2.5L1.5-44 15-45V-40L1.5-41Q1-23 2-17Z" fill="#a47a40" stroke-width=".8"/>
+  <use href="#page"/>
+  <use href="#page" transform="scale(-1 1)"/>
+  <path d="M-24 35Q-22 47-24 59L-18 54-12 60Q-10 48-12 38Z" fill="#fffdf7"/>
+  <path d="M-20 38Q-18 43-20 51" stroke-width="1"/>
+  <use href="#olive"/>
+  <use href="#olive" transform="scale(-1 1)"/>
 </svg>
