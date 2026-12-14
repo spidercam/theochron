@@ -1,3 +1,4 @@
+import { DoctrineIndex } from "./components/DoctrineIndex";
 import {
   DoctrinePicker,
   SearchDialog,
@@ -15,9 +16,6 @@ import {
 import {
   Bookmark,
   Search,
-  Columns2,
-  LibraryBig,
-  History,
   X,
   Check,
   ArrowDownWideNarrow,
@@ -70,16 +68,10 @@ import { QuoteCard } from "./components/QuoteCard";
 import { QuoteModal } from "./components/QuoteModal";
 import { BranchTimelineFeed } from "./components/BranchTimelineFeed";
 
-const tabs = {
-  Timeline: History,
-  Compare: Columns2,
-  Sources: LibraryBig,
-  Saved: Bookmark,
-};
-type Tab = keyof typeof tabs;
+const tabNames = ["Timeline", "Compare", "Sources", "Saved"] as const;
+type Tab = (typeof tabNames)[number];
 type TimelineMode = "stream" | "branches";
 
-const tabNames = Object.keys(tabs) as Tab[];
 const traditionSet = new Set<string>(traditions);
 const topicIcons = {
   Authority: Scale,
@@ -109,6 +101,7 @@ function isMacPlatform() {
 }
 
 type UrlState = {
+  home: boolean;
   allDoctrines: boolean;
   doctrine: Doctrine;
   tab: Tab;
@@ -123,6 +116,7 @@ type UrlState = {
 function readUrlState(): UrlState {
   if (typeof window === "undefined") {
     return {
+      home: true,
       allDoctrines: false,
       doctrine: "scripture",
       tab: "Timeline",
@@ -176,7 +170,19 @@ function readUrlState(): UrlState {
   const query = params.get("q") ?? "";
   const reverse = params.get("sort") === "newest";
 
+  const home = ![
+    "doctrine",
+    "tab",
+    "quote",
+    "view",
+    "traditions",
+    "scope",
+    "topic",
+    "q",
+    "sort",
+  ].some((key) => params.has(key));
   return {
+    home,
     allDoctrines,
     doctrine,
     tab,
@@ -191,8 +197,10 @@ function readUrlState(): UrlState {
 
 function buildUrlSearch(state: UrlState): string {
   const params = new URLSearchParams();
+  if (state.home) return "";
   if (state.allDoctrines) params.set("scope", "all");
-  if (state.doctrine !== "scripture") params.set("doctrine", state.doctrine);
+  if (!state.allDoctrines && state.tab !== "Saved")
+    params.set("doctrine", state.doctrine);
   if (state.tab !== "Timeline") params.set("tab", state.tab);
   if (state.tab === "Timeline" && state.timelineMode === "branches") {
     params.set("view", "branches");
@@ -213,6 +221,7 @@ function buildUrlSearch(state: UrlState): string {
 }
 
 export function App() {
+  const [home, setHome] = useState(true);
   const [doctrine, setDoctrine] = useState<Doctrine>("scripture");
   const current = doctrines[doctrine];
   const [allDoctrines, setAllDoctrines] = useState(false);
@@ -257,6 +266,8 @@ export function App() {
     const applyUrl = () => {
       setOverlay(undefined);
       const next = readUrlState();
+      setHome(next.home);
+      setFilters(false);
       setAllDoctrines(next.allDoctrines);
       setDoctrine(next.doctrine);
       setTab(next.tab);
@@ -267,11 +278,12 @@ export function App() {
       setReverse(next.reverse);
       setDetail(next.detail);
       lastHistoryKey.current = buildUrlSearch(next);
-      lastNavSignature.current = `${next.allDoctrines ? "all" : next.doctrine}|${next.tab}|${next.detail?.id ?? ""}`;
+      lastNavSignature.current = next.home
+        ? "home"
+        : `${next.allDoctrines ? "all" : next.doctrine}|${next.tab}|${next.detail?.id ?? ""}`;
     };
 
     applyUrl();
-    hydrated.current = true;
 
     window.addEventListener("popstate", applyUrl);
     return () => window.removeEventListener("popstate", applyUrl);
@@ -279,8 +291,13 @@ export function App() {
 
   // Sync view & filter state to URL synchronously on commit without breaking hydration
   useLayoutEffect(() => {
-    if (!hydrated.current) return;
+    // The initial render is the static index. Wait for applyUrl before writing history.
+    if (!hydrated.current) {
+      hydrated.current = true;
+      return;
+    }
     const nextSearch = buildUrlSearch({
+      home,
       allDoctrines,
       doctrine,
       tab,
@@ -293,7 +310,9 @@ export function App() {
     });
     if (nextSearch === lastHistoryKey.current) return;
 
-    const navSignature = `${allDoctrines ? "all" : doctrine}|${tab}|${detail?.id ?? ""}`;
+    const navSignature = home
+      ? "home"
+      : `${allDoctrines ? "all" : doctrine}|${tab}|${detail?.id ?? ""}`;
     const shouldPush = navSignature !== lastNavSignature.current;
     lastHistoryKey.current = nextSearch;
     lastNavSignature.current = navSignature;
@@ -310,6 +329,7 @@ export function App() {
       // Ignore restricted history environments
     }
   }, [
+    home,
     allDoctrines,
     doctrine,
     tab,
@@ -387,7 +407,23 @@ export function App() {
     setQuery("");
   }
 
+  function goHome() {
+    reset();
+    setTab("Timeline");
+    setHome(true);
+    setReverse(false);
+    setTimelineMode("stream");
+    setAllDoctrines(false);
+    setDoctrine("scripture");
+    setFilters(false);
+    window.scrollTo(0, 0);
+  }
+
   function navigate(t: Tab) {
+    if (home) {
+      setHome(false);
+      setAllDoctrines(t !== "Saved");
+    }
     if (tab === "Saved" || t === "Saved") {
       reset();
       setAllDoctrines(false);
@@ -398,14 +434,17 @@ export function App() {
   }
 
   function selectDoctrine(key: Doctrine) {
+    setHome(false);
+    window.scrollTo(0, 0);
     setAllDoctrines(false);
     setDoctrine(key);
     setTopic(undefined);
     setFilters(false);
     if (tab === "Saved") setTab("Timeline");
   }
-  const heading =
-    tab === "Saved"
+  const heading = home
+    ? "Systematic Theology"
+    : tab === "Saved"
       ? "Saved quotations"
       : allDoctrines
         ? "All doctrines"
@@ -537,24 +576,37 @@ export function App() {
     <>
       <header>
         <div className="wrap top">
-          <button
-            type="button"
-            className="brand"
-            onClick={() => navigate("Timeline")}
-          >
+          <button type="button" className="brand" onClick={goHome}>
+            <img src="/mark.svg" alt="" width="39" height="39" />
             Theochron
           </button>
           <nav aria-label="Primary views">
+            <a
+              href="./"
+              aria-current={home ? "page" : undefined}
+              onClick={(e) => {
+                if (
+                  e.metaKey ||
+                  e.ctrlKey ||
+                  e.shiftKey ||
+                  e.altKey ||
+                  e.button !== 0
+                )
+                  return;
+                e.preventDefault();
+                goHome();
+              }}
+            >
+              Doctrines
+            </a>
             {tabNames.slice(0, 3).map((t) => {
-              const Icon = tabs[t];
               return (
                 <button
                   type="button"
                   key={t}
-                  aria-current={tab === t ? "page" : undefined}
+                  aria-current={!home && tab === t ? "page" : undefined}
                   onClick={() => navigate(t)}
                 >
-                  <Icon />
                   {t}
                 </button>
               );
@@ -568,7 +620,7 @@ export function App() {
               onClick={() => setOverlay("search")}
             >
               <Search />
-              <span>{query || "Search quotes, authors…"}</span>
+              <span>{query || "Search"}</span>
               {!query && <kbd>{mac ? "⌘ K" : "Ctrl K"}</kbd>}
             </button>
             {query && (
@@ -593,382 +645,397 @@ export function App() {
           </button>
         </div>
       </header>
-      <main>
-        <section className="hero">
-          <div className="wrap">
-            <Tracery />
-            <div className="eyebrow">
-              Systematic Theology <span />{" "}
-              {allDoctrines
-                ? "Library"
-                : tab === "Saved"
-                  ? "All doctrines"
-                  : "Doctrine " +
-                    String(doctrineKeys.indexOf(doctrine) + 1).padStart(2, "0")}
-            </div>
-            <h1>{heading}</h1>
-            <p>
-              {tab === "Saved"
-                ? "Your bookmarks from all doctrines, saved in this browser."
-                : allDoctrines
-                  ? "Explore quotations from every doctrine across the Christian traditions."
-                  : current.description}
-            </p>
-            <button
-              className="browse-doctrines"
-              aria-haspopup="dialog"
-              onClick={() => setOverlay("doctrines")}
-            >
-              <Library /> Browse doctrines <ChevronDown />
-            </button>
-          </div>
-        </section>
-        <div className="wrap layout">
-          <button
-            type="button"
-            className="mobile"
-            onClick={() => setFilters(!filters)}
-            aria-expanded={filters}
-          >
-            <SlidersHorizontal />
-            Filters {topic ? `· ${topic}` : ""} · {active.length}{" "}
-            {active.length === 1 ? "category" : "categories"}
-            <ChevronDown />
-          </button>
-          <aside className={filters ? "show" : ""}>
-            <div className="sidehead">
-              Categories
+      {home ? (
+        <DoctrineIndex
+          onSelect={selectDoctrine}
+          onRead={(entry) => {
+            selectDoctrine(entry.doctrine);
+            setDetail(entry);
+          }}
+        />
+      ) : (
+        <main>
+          <section className="hero">
+            <div className="wrap">
+              <Tracery />
+              <div className="eyebrow">
+                Systematic Theology <span />{" "}
+                {allDoctrines
+                  ? "Library"
+                  : tab === "Saved"
+                    ? "All doctrines"
+                    : "Doctrine " +
+                      String(doctrineKeys.indexOf(doctrine) + 1).padStart(
+                        2,
+                        "0",
+                      )}
+              </div>
+              <h1>{heading}</h1>
+              <p>
+                {tab === "Saved"
+                  ? "Your bookmarks from all doctrines, saved in this browser."
+                  : allDoctrines
+                    ? "Explore quotations from every doctrine across the Christian traditions."
+                    : current.description}
+              </p>
               <button
-                type="button"
-                onClick={() =>
-                  setActive(
-                    active.length === traditions.length ? [] : traditions,
-                  )
-                }
+                className="browse-doctrines"
+                aria-haspopup="dialog"
+                onClick={() => setOverlay("doctrines")}
               >
-                {active.length === traditions.length
-                  ? "Clear all"
-                  : "Select all"}
+                <Library /> Browse doctrines <ChevronDown />
               </button>
             </div>
-            {traditions.map((t) => {
-              const traditionCount = traditionCounts.get(t) ?? 0;
-              const isSolo = active.length === 1 && active[0] === t;
-              const isOn = activeSet.has(t);
-              return (
-                <div className="trad-row" key={t}>
-                  <button
-                    type="button"
-                    className={"trad " + traditionClass(t)}
-                    aria-pressed={isOn}
-                    onClick={() => toggleTradition(t)}
-                  >
-                    <span className="trad-check">
-                      {isOn && <Check strokeWidth={3} />}
-                    </span>
-                    <span className="trad-name">{t}</span>
-                    <small>{traditionCount}</small>
-                  </button>
-                  <button
-                    type="button"
-                    className="only-btn"
-                    aria-label={
-                      isSolo ? `Show all categories` : `Show only ${t}`
-                    }
-                    onClick={() => soloTradition(t)}
-                  >
-                    {isSolo ? "All" : "Only"}
-                  </button>
-                </div>
-              );
-            })}
-            <hr />
-            <div className="sidehead">Topics</div>
-            {[undefined, ...topics].map((t) => {
-              const Icon = t ? topicIcons[t] : Layers;
-              const topicCount = t
-                ? (topicCounts.get(t) ?? 0)
-                : selected.length;
-              return (
+          </section>
+          <div className="wrap layout">
+            <button
+              type="button"
+              className="mobile"
+              onClick={() => setFilters(!filters)}
+              aria-expanded={filters}
+            >
+              <SlidersHorizontal />
+              Filters {topic ? `· ${topic}` : ""} · {active.length}{" "}
+              {active.length === 1 ? "category" : "categories"}
+              <ChevronDown />
+            </button>
+            <aside className={filters ? "show" : ""}>
+              <div className="sidehead">
+                Categories
                 <button
                   type="button"
-                  className="topic"
-                  key={t ?? "all"}
-                  aria-pressed={topic === t}
-                  onClick={() => setTopic(t)}
+                  onClick={() =>
+                    setActive(
+                      active.length === traditions.length ? [] : traditions,
+                    )
+                  }
                 >
-                  <Icon />
-                  {t || "All topics"}
-                  <small>{topicCount}</small>
+                  {active.length === traditions.length
+                    ? "Clear all"
+                    : "Select all"}
                 </button>
-              );
-            })}
-          </aside>
-          <section className="feed">
-            <div className="toolbar">
-              <h2>{tab}</h2>
-              <span className="count-pill" aria-live="polite">
-                {count} {tab === "Sources" ? "source" : "quote"}
-                {count === 1 ? "" : "s"}
-              </span>
-              {tab === "Timeline" && (
-                <div
-                  className="view-switch"
-                  role="group"
-                  aria-label="Timeline layout"
-                >
+              </div>
+              {traditions.map((t) => {
+                const traditionCount = traditionCounts.get(t) ?? 0;
+                const isSolo = active.length === 1 && active[0] === t;
+                const isOn = activeSet.has(t);
+                return (
+                  <div className="trad-row" key={t}>
+                    <button
+                      type="button"
+                      className={"trad " + traditionClass(t)}
+                      aria-pressed={isOn}
+                      onClick={() => toggleTradition(t)}
+                    >
+                      <span className="trad-check">
+                        {isOn && <Check strokeWidth={3} />}
+                      </span>
+                      <span className="trad-name">{t}</span>
+                      <small>{traditionCount}</small>
+                    </button>
+                    <button
+                      type="button"
+                      className="only-btn"
+                      aria-label={
+                        isSolo ? `Show all categories` : `Show only ${t}`
+                      }
+                      onClick={() => soloTradition(t)}
+                    >
+                      {isSolo ? "All" : "Only"}
+                    </button>
+                  </div>
+                );
+              })}
+              <hr />
+              <div className="sidehead">Topics</div>
+              {[undefined, ...topics].map((t) => {
+                const Icon = t ? topicIcons[t] : Layers;
+                const topicCount = t
+                  ? (topicCounts.get(t) ?? 0)
+                  : selected.length;
+                return (
                   <button
                     type="button"
-                    aria-pressed={timelineMode === "stream"}
-                    onClick={() => setTimelineMode("stream")}
+                    className="topic"
+                    key={t ?? "all"}
+                    aria-pressed={topic === t}
+                    onClick={() => setTopic(t)}
                   >
-                    <AlignLeft />
-                    <span>Stream</span>
+                    <Icon />
+                    {t || "All topics"}
+                    <small>{topicCount}</small>
                   </button>
+                );
+              })}
+            </aside>
+            <section className="feed">
+              <div className="toolbar">
+                <h2>{tab}</h2>
+                <span className="count-pill" aria-live="polite">
+                  {count} {tab === "Sources" ? "source" : "quote"}
+                  {count === 1 ? "" : "s"}
+                </span>
+                {tab === "Timeline" && (
+                  <div
+                    className="view-switch"
+                    role="group"
+                    aria-label="Timeline layout"
+                  >
+                    <button
+                      type="button"
+                      aria-pressed={timelineMode === "stream"}
+                      onClick={() => setTimelineMode("stream")}
+                    >
+                      <AlignLeft />
+                      <span>Stream</span>
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={timelineMode === "branches"}
+                      onClick={() => setTimelineMode("branches")}
+                    >
+                      <GitBranch />
+                      <span>Branches</span>
+                    </button>
+                  </div>
+                )}
+                {tab === "Saved" && results.length > 0 && (
                   <button
                     type="button"
-                    aria-pressed={timelineMode === "branches"}
-                    onClick={() => setTimelineMode("branches")}
+                    className="copy-all"
+                    onClick={copyAllSaved}
                   >
-                    <GitBranch />
-                    <span>Branches</span>
-                  </button>
-                </div>
-              )}
-              {tab === "Saved" && results.length > 0 && (
-                <button
-                  type="button"
-                  className="copy-all"
-                  onClick={copyAllSaved}
-                >
-                  {copiedAll ? <Check /> : <Copy />}
-                  {copiedAll ? "Copied all" : "Copy all"}
-                </button>
-              )}
-              <label className="sort">
-                <ArrowDownWideNarrow />
-                {reverse ? "Newest first" : "Oldest first"}
-                <ChevronDown />
-                <select
-                  aria-label="Sort by date"
-                  value={Number(reverse)}
-                  onChange={(e) => setReverse(e.currentTarget.value === "1")}
-                >
-                  <option value="0">Oldest first</option>
-                  <option value="1">Newest first</option>
-                </select>
-              </label>
-            </div>
-
-            {hasFilters && (
-              <div className="active-filters" aria-label="Active filters">
-                {active.length !== traditions.length && (
-                  <button
-                    type="button"
-                    className="filter-chip"
-                    onClick={() => setActive(traditions)}
-                  >
-                    Categories: {active.length}/{traditions.length}
-                    <X />
+                    {copiedAll ? <Check /> : <Copy />}
+                    {copiedAll ? "Copied all" : "Copy all"}
                   </button>
                 )}
-                {topic && (
+                <label className="sort">
+                  <ArrowDownWideNarrow />
+                  {reverse ? "Newest first" : "Oldest first"}
+                  <ChevronDown />
+                  <select
+                    aria-label="Sort by date"
+                    value={Number(reverse)}
+                    onChange={(e) => setReverse(e.currentTarget.value === "1")}
+                  >
+                    <option value="0">Oldest first</option>
+                    <option value="1">Newest first</option>
+                  </select>
+                </label>
+              </div>
+
+              {hasFilters && (
+                <div className="active-filters" aria-label="Active filters">
+                  {active.length !== traditions.length && (
+                    <button
+                      type="button"
+                      className="filter-chip"
+                      onClick={() => setActive(traditions)}
+                    >
+                      Categories: {active.length}/{traditions.length}
+                      <X />
+                    </button>
+                  )}
+                  {topic && (
+                    <button
+                      type="button"
+                      className="filter-chip"
+                      onClick={() => setTopic(undefined)}
+                    >
+                      Topic: {topic}
+                      <X />
+                    </button>
+                  )}
+                  {normalizedQuery && (
+                    <button
+                      type="button"
+                      className="filter-chip"
+                      onClick={() => setQuery("")}
+                    >
+                      “{query.trim()}”
+                      <X />
+                    </button>
+                  )}
+                  <button type="button" className="reset-link" onClick={reset}>
+                    Reset all
+                  </button>
+                </div>
+              )}
+
+              {tab === "Timeline" && (!allDoctrines || matches.length > 0) && (
+                <TraditionTree
+                  key={allDoctrines ? "all" : doctrine}
+                  entries={allDoctrines ? matches : collection}
+                  matchingIds={matchingIds}
+                  activeTraditions={active}
+                  savedSet={savedSet}
+                  onToggleTradition={toggleTradition}
+                  onSelectEntry={setDetail}
+                  onJumpToEntry={jumpToEntry}
+                />
+              )}
+
+              {tab === "Compare" && (
+                <div
+                  className="topic-strip"
+                  role="group"
+                  aria-label="Filter by topic"
+                >
                   <button
                     type="button"
-                    className="filter-chip"
+                    aria-pressed={!topic}
                     onClick={() => setTopic(undefined)}
                   >
-                    Topic: {topic}
-                    <X />
+                    All topics
                   </button>
-                )}
-                {normalizedQuery && (
-                  <button
-                    type="button"
-                    className="filter-chip"
-                    onClick={() => setQuery("")}
-                  >
-                    “{query.trim()}”
-                    <X />
-                  </button>
-                )}
-                <button type="button" className="reset-link" onClick={reset}>
-                  Reset all
-                </button>
-              </div>
-            )}
+                  {topics.map((t) => (
+                    <button
+                      type="button"
+                      key={t}
+                      aria-pressed={topic === t}
+                      onClick={() => setTopic(topic === t ? undefined : t)}
+                    >
+                      {t}
+                    </button>
+                  ))}
+                </div>
+              )}
 
-            {tab === "Timeline" && (!allDoctrines || matches.length > 0) && (
-              <TraditionTree
-                key={allDoctrines ? "all" : doctrine}
-                entries={allDoctrines ? matches : collection}
-                matchingIds={matchingIds}
-                activeTraditions={active}
-                savedSet={savedSet}
-                onToggleTradition={toggleTradition}
-                onSelectEntry={setDetail}
-                onJumpToEntry={jumpToEntry}
-              />
-            )}
-
-            {tab === "Compare" && (
-              <div
-                className="topic-strip"
-                role="group"
-                aria-label="Filter by topic"
-              >
-                <button
-                  type="button"
-                  aria-pressed={!topic}
-                  onClick={() => setTopic(undefined)}
-                >
-                  All topics
-                </button>
-                {topics.map((t) => (
-                  <button
-                    type="button"
-                    key={t}
-                    aria-pressed={topic === t}
-                    onClick={() => setTopic(topic === t ? undefined : t)}
-                  >
-                    {t}
-                  </button>
-                ))}
-              </div>
-            )}
-
-            {!count ? (
-              <div className="empty">
-                <ListFilter />
-                <h3>
-                  {tab === "Saved" && !saved.length
-                    ? "No saved quotations yet"
-                    : "No matching quotations"}
-                </h3>
-                <p>
-                  {tab === "Saved" && !saved.length
-                    ? "Bookmark excerpts from the timeline to build a reading list."
-                    : "Try broadening your selected categories, topic, or search term."}
-                </p>
-                {tab === "Saved" && !saved.length ? (
-                  <button type="button" onClick={() => navigate("Timeline")}>
-                    Browse the timeline
-                  </button>
-                ) : (
-                  <button type="button" onClick={reset}>
-                    Reset filters and search
-                  </button>
-                )}
-              </div>
-            ) : tab === "Compare" ? (
-              <div className="compare">
-                {traditions
-                  .filter((t) => activeSet.has(t))
-                  .map((t) => {
-                    const list = results.filter((e) => e.tradition === t);
+              {!count ? (
+                <div className="empty">
+                  <ListFilter />
+                  <h3>
+                    {tab === "Saved" && !saved.length
+                      ? "No saved quotations yet"
+                      : "No matching quotations"}
+                  </h3>
+                  <p>
+                    {tab === "Saved" && !saved.length
+                      ? "Bookmark excerpts from the timeline to build a reading list."
+                      : "Try broadening your selected categories, topic, or search term."}
+                  </p>
+                  {tab === "Saved" && !saved.length ? (
+                    <button type="button" onClick={() => navigate("Timeline")}>
+                      Browse the timeline
+                    </button>
+                  ) : (
+                    <button type="button" onClick={reset}>
+                      Reset filters and search
+                    </button>
+                  )}
+                </div>
+              ) : tab === "Compare" ? (
+                <div className="compare">
+                  {traditions
+                    .filter((t) => activeSet.has(t))
+                    .map((t) => {
+                      const list = results.filter((e) => e.tradition === t);
+                      return (
+                        <section key={t}>
+                          <div className="compare-head">
+                            <Badge name={t} />
+                            <span className="compare-meta">
+                              {traditionMeta[t].span}
+                            </span>
+                          </div>
+                          {list.length ? (
+                            list.map((e) => (
+                              <QuoteCard
+                                key={e.id}
+                                entry={e}
+                                showDoctrine={allDoctrines}
+                                compact
+                                saved={savedSet.has(e.id)}
+                                highlighted={highlightedId === e.id}
+                                onToggleSave={save}
+                                onOpen={setDetail}
+                                onSelectTopic={toggleTopicFromCard}
+                              />
+                            ))
+                          ) : (
+                            <p className="compare-empty">
+                              No matching excerpts.
+                            </p>
+                          )}
+                        </section>
+                      );
+                    })}
+                </div>
+              ) : tab === "Sources" ? (
+                <div className="sources-list">
+                  {sources.map((key) => {
+                    const w = works[key];
+                    const workEntries = entriesByWork.get(key) ?? [];
+                    const workTopics = [
+                      ...new Set(workEntries.map((e) => e.topic)),
+                    ];
                     return (
-                      <section key={t}>
-                        <div className="compare-head">
-                          <Badge name={t} />
-                          <span className="compare-meta">
-                            {traditionMeta[t].span}
+                      <a
+                        key={key}
+                        className={"source " + traditionClass(w.tradition)}
+                        href={w.url}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        <div className="source-top">
+                          <Badge name={w.tradition} />
+                          <span className="source-count">
+                            {workEntries.length}{" "}
+                            {workEntries.length === 1 ? "excerpt" : "excerpts"}
                           </span>
                         </div>
-                        {list.length ? (
-                          list.map((e) => (
-                            <QuoteCard
-                              key={e.id}
-                              entry={e}
-                              showDoctrine={allDoctrines}
-                              compact
-                              saved={savedSet.has(e.id)}
-                              highlighted={highlightedId === e.id}
-                              onToggleSave={save}
-                              onOpen={setDetail}
-                              onSelectTopic={toggleTopicFromCard}
-                            />
-                          ))
-                        ) : (
-                          <p className="compare-empty">No matching excerpts.</p>
+                        <h3>
+                          {w.title} <ArrowUpRight />
+                        </h3>
+                        <div className="source-byline">
+                          {w.author} · {displayYear(w)}
+                        </div>
+                        {"context" in w && w.context && (
+                          <p className="source-context">{w.context}</p>
                         )}
-                      </section>
+                        <div className="source-topics">
+                          {workTopics.map((wt) => (
+                            <span key={wt} className="tag">
+                              {wt}
+                            </span>
+                          ))}
+                        </div>
+                      </a>
                     );
                   })}
-              </div>
-            ) : tab === "Sources" ? (
-              <div className="sources-list">
-                {sources.map((key) => {
-                  const w = works[key];
-                  const workEntries = entriesByWork.get(key) ?? [];
-                  const workTopics = [
-                    ...new Set(workEntries.map((e) => e.topic)),
-                  ];
-                  return (
-                    <a
-                      key={key}
-                      className={"source " + traditionClass(w.tradition)}
-                      href={w.url}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      <div className="source-top">
-                        <Badge name={w.tradition} />
-                        <span className="source-count">
-                          {workEntries.length}{" "}
-                          {workEntries.length === 1 ? "excerpt" : "excerpts"}
-                        </span>
-                      </div>
-                      <h3>
-                        {w.title} <ArrowUpRight />
-                      </h3>
-                      <div className="source-byline">
-                        {w.author} · {displayYear(w)}
-                      </div>
-                      {"context" in w && w.context && (
-                        <p className="source-context">{w.context}</p>
-                      )}
-                      <div className="source-topics">
-                        {workTopics.map((wt) => (
-                          <span key={wt} className="tag">
-                            {wt}
-                          </span>
-                        ))}
-                      </div>
-                    </a>
-                  );
-                })}
-              </div>
-            ) : tab === "Timeline" ? (
-              <BranchTimelineFeed
-                showDoctrine={allDoctrines}
-                mode={timelineMode}
-                entries={results}
-                reverse={reverse}
-                savedSet={savedSet}
-                highlightedId={highlightedId}
-                onToggleSave={save}
-                onOpen={setDetail}
-                onSelectTopic={toggleTopicFromCard}
-              />
-            ) : (
-              <div className="timeline">
-                {results.map((e) => (
-                  <QuoteCard
-                    key={e.id}
-                    entry={e}
-                    showDoctrine
-                    saved={savedSet.has(e.id)}
-                    highlighted={highlightedId === e.id}
-                    onToggleSave={save}
-                    onOpen={setDetail}
-                    onSelectTopic={toggleTopicFromCard}
-                  />
-                ))}
-              </div>
-            )}
-          </section>
-        </div>
-      </main>
+                </div>
+              ) : tab === "Timeline" ? (
+                <BranchTimelineFeed
+                  showDoctrine={allDoctrines}
+                  mode={timelineMode}
+                  entries={results}
+                  reverse={reverse}
+                  savedSet={savedSet}
+                  highlightedId={highlightedId}
+                  onToggleSave={save}
+                  onOpen={setDetail}
+                  onSelectTopic={toggleTopicFromCard}
+                />
+              ) : (
+                <div className="timeline">
+                  {results.map((e) => (
+                    <QuoteCard
+                      key={e.id}
+                      entry={e}
+                      showDoctrine
+                      saved={savedSet.has(e.id)}
+                      highlighted={highlightedId === e.id}
+                      onToggleSave={save}
+                      onOpen={setDetail}
+                      onSelectTopic={toggleTopicFromCard}
+                    />
+                  ))}
+                </div>
+              )}
+            </section>
+          </div>
+        </main>
+      )}
       {overlay === "doctrines" && (
         <DoctrinePicker
           current={allDoctrines || tab === "Saved" ? undefined : doctrine}
@@ -987,6 +1054,7 @@ export function App() {
             (a, b) => (a.year - b.year) * (reverse ? -1 : 1),
           )}
           onApply={(value, entry) => {
+            setHome(false);
             setOverlay(undefined);
             setTopic(undefined);
             setActive(traditions);

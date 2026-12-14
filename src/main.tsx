@@ -1,6 +1,7 @@
 import { hydrate, render } from "preact";
 import "./fonts.css";
 import "./style.css";
+import "./index.css";
 import { App } from "./App";
 
 const root = document.getElementById("root")!;

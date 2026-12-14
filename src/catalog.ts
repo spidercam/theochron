@@ -12,6 +12,7 @@ export const doctrines = {
   scripture: {
     title: "Scripture",
     label: "Scripture",
+    summary: "The inspiration, authority, and interpretation of the Bible.",
     description:
       "Explore how five Christian traditions understand Scripture through the words of the Church Fathers, reformers, and confessions.",
     topics: [
@@ -27,6 +28,7 @@ export const doctrines = {
   god: {
     title: "The Doctrine of God",
     label: "Theology Proper",
+    summary: "The nature and attributes of God and the mystery of the Trinity.",
     description:
       "How can we know God? Read how Christians describe the divine attributes and confess one God in three persons.",
     topics: ["Knowing God", "Unity", "Attributes", "Simplicity", "Trinity"],
@@ -34,6 +36,8 @@ export const doctrines = {
   creation: {
     title: "God’s Work of Creation",
     label: "Creation",
+    summary:
+      "The origin of the world, the image of God, and divine providence.",
     description:
       "Trace what Christians have taught about creation out of nothing, the image of God, and God’s continuing care for the world.",
     topics: [

@@ -6,8 +6,12 @@ const appUrl = process.env.APP_URL || "http://127.0.0.1:5173/";
 // Verify pre-rendered HTML when running against a production preview build
 const rawHtml = await fetch(appUrl).then((r) => r.text());
 if (!rawHtml.includes("/@vite/client")) {
-  assert.match(rawHtml, /<h1>Scripture<\/h1>/, "SSG HTML should include hero");
-  assert.match(rawHtml, /<article\b/, "SSG HTML should include quote cards");
+  assert.match(
+    rawHtml,
+    /<h1>Systematic <em>Theology<\/em><\/h1>/,
+    "SSG HTML should include the doctrine index",
+  );
+  assert.equal(rawHtml.match(/class="volume"/g)?.length, 3);
   assert.match(
     rawHtml,
     /<link\s+rel="preload"\s+as="font"/,
@@ -35,6 +39,44 @@ try {
   });
 
   await p.goto(appUrl);
+  const cards = p.locator(".volume");
+  await cards.first().waitFor();
+  assert.deepEqual(await cards.locator("h2").allTextContents(), [
+    "Scripture",
+    "Theology Proper",
+    "Creation",
+  ]);
+  assert.deepEqual(await cards.locator(".volume-link").allTextContents(), [
+    "24 quotations",
+    "17 quotations",
+    "17 quotations",
+  ]);
+  await p.evaluate(async () =>
+    Promise.all([...document.images].map((img) => img.decode())),
+  );
+  await p.evaluate(() => document.fonts.ready);
+  for (const width of [320, 390, 768, 1024, 1350]) {
+    await p.setViewportSize({ width, height: 940 });
+    assert.ok(
+      await p.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+      "Index at " + width,
+    );
+  }
+  await p.getByRole("button", { name: "Next quotation" }).click();
+  await p.locator("figcaption button").click();
+  await p.locator(".detail").waitFor();
+  assert.match(p.url(), /doctrine=god/);
+  await p.keyboard.press("Escape");
+  await p.locator(".brand").click();
+  await cards.last().click();
+  assert.match(p.url(), /doctrine=creation/);
+  await p.reload();
+  await p.getByRole("heading", { name: "God’s Work of Creation" }).waitFor();
+  await p.goBack();
+  await cards.first().click();
+  assert.match(p.url(), /doctrine=scripture/);
   await p.waitForSelector("article");
   await p.evaluate(() => document.fonts.ready);
 
@@ -156,7 +198,7 @@ try {
   await p.setViewportSize({ width: 1350, height: 940 });
   await p.getByRole("button", { name: "Reset all" }).click();
   assert.equal(await p.locator("article").count(), 58);
-  await p.goto(appUrl);
+  await p.goto(new URL("?doctrine=scripture", appUrl).href);
   assert.ok(await p.locator(".branch-svg").isVisible());
   assert.equal(await p.locator(".split-divider").count(), 3);
   const schismTab = p.getByRole("tab", { name: /Great Schism/ });
@@ -204,7 +246,7 @@ try {
   );
 
   // Each collection owns its timeline and topics. Saved spans the library.
-  await p.goto(appUrl);
+  await p.goto(new URL("?doctrine=scripture", appUrl).href);
   const chooseDoctrine = async (name) => {
     await click(".browse-doctrines");
     await p.locator(".doctrines button").filter({ hasText: name }).click();
@@ -293,7 +335,7 @@ try {
   await p.setViewportSize({ width: 1350, height: 940 });
 
   // Request offscreen portraits too. Synchronous scrolling can skip lazy images.
-  await p.goto(appUrl);
+  await p.goto(new URL("?doctrine=scripture", appUrl).href);
   await p.waitForSelector("article");
   await p.evaluate(async () => {
     await Promise.all(

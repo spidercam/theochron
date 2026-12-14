@@ -235,7 +235,7 @@ export function TraditionTree({
                   y1="26"
                   x2="345"
                   y2="292"
-                  stroke="#a7b6d1"
+                  stroke="var(--rule)"
                   strokeWidth="1"
                   strokeDasharray="3 4"
                 />
@@ -244,7 +244,7 @@ export function TraditionTree({
                   y1="26"
                   x2="445"
                   y2="292"
-                  stroke="#a7b6d1"
+                  stroke="var(--rule)"
                   strokeWidth="1"
                   strokeDasharray="3 4"
                 />
@@ -253,7 +253,7 @@ export function TraditionTree({
                   y1="220"
                   x2="610"
                   y2="292"
-                  stroke="#a7b6d1"
+                  stroke="var(--rule)"
                   strokeWidth="1"
                   strokeDasharray="3 4"
                 />
@@ -505,8 +505,8 @@ export function TraditionTree({
                           width={m.id === "schism-1054" ? 90 : 108}
                           height="20"
                           rx="10"
-                          fill={isSelected ? "#193f81" : "#f2efe5"}
-                          stroke={isSelected ? "#193f81" : "#cfc9b8"}
+                          fill={isSelected ? "var(--red)" : "#f2efe5"}
+                          stroke={isSelected ? "var(--red)" : "#cfc9b8"}
                           strokeWidth="1"
                         />
                         <text
@@ -524,8 +524,8 @@ export function TraditionTree({
                     {/* Diamond split junction marker */}
                     <polygon
                       points={`${pos.x},${pos.y - 7.5} ${pos.x + 7.5},${pos.y} ${pos.x},${pos.y + 7.5} ${pos.x - 7.5},${pos.y}`}
-                      fill={isSelected ? "#193f81" : "#fffefa"}
-                      stroke={isSelected ? "#193f81" : "#6b5a42"}
+                      fill={isSelected ? "var(--red)" : "#fffefa"}
+                      stroke={isSelected ? "var(--red)" : "#6b5a42"}
                       strokeWidth="2"
                     />
                     {m.id === "baptist-17c" && (
@@ -534,7 +534,7 @@ export function TraditionTree({
                         y={pos.y + 22}
                         textAnchor="end"
                         className="svg-sublabel"
-                        fill={isSelected ? "#193f81" : "#6c675b"}
+                        fill={isSelected ? "var(--red)" : "#6c675b"}
                         fontWeight={isSelected ? 650 : 500}
                       >
                         17th c.
@@ -596,7 +596,7 @@ export function TraditionTree({
                         cy={y}
                         r={isHovered ? 10.5 : 8.5}
                         fill="none"
-                        stroke={isHovered ? fill : "#193f81"}
+                        stroke={isHovered ? fill : "var(--red)"}
                         strokeWidth={isHovered ? 1.8 : 1.3}
                         opacity={isHovered ? 0.55 : 0.75}
                       />

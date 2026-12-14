@@ -65,8 +65,7 @@ try {
     .filter(
       (f) =>
         f.endsWith(".woff2") &&
-        (f.startsWith("inter-latin-") ||
-          f.startsWith("source-serif-4-latin-")) &&
+        (f.startsWith("inter-latin-") || f.startsWith("eb-garamond-latin-")) &&
         !f.includes("italic"),
     )
     .sort();
