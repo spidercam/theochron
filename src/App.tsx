@@ -1079,7 +1079,7 @@ export function App() {
             if (entry) setDoctrine(entry.doctrine);
             if (tab === "Saved" || entry) setTab("Timeline");
             window.scrollTo(0, 0);
-            setQuery(value);
+            setQuery(entry ? "" : value);
             setDetail(entry);
           }}
           onDismiss={() => setOverlay(undefined)}

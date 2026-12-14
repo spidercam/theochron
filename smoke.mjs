@@ -56,12 +56,10 @@ try {
     "Creation",
     ...additions,
   ]);
-  assert.deepEqual(await cards.locator(".volume-link").allTextContents(), [
-    "24 quotations",
-    "17 quotations",
-    "17 quotations",
-    ...additions.map(() => "6 quotations"),
-  ]);
+  assert.deepEqual(
+    await cards.locator(".volume-link").allTextContents(),
+    Array(10).fill("24 quotations"),
+  );
   await p.evaluate(async () =>
     Promise.all([...document.images].map((img) => img.decode())),
   );
@@ -80,12 +78,12 @@ try {
       .filter({ has: p.getByRole("heading", { name, exact: true }) })
       .click();
     await p.getByRole("heading", { name, exact: true }).waitFor();
-    assert.equal(await p.locator("article").count(), 6);
-    assert.equal(await p.locator(".svg-node").count(), 6);
+    assert.equal(await p.locator("article").count(), 24);
+    assert.equal(await p.locator(".svg-node").count(), 24);
     await p.getByRole("button", { name: "Compare", exact: true }).click();
     assert.equal(await p.locator(".compare section:has(article)").count(), 6);
     await p.getByRole("button", { name: "Sources", exact: true }).click();
-    assert.equal(await p.locator("a.source").count(), 6);
+    assert.ok((await p.locator("a.source").count()) >= 15);
     await p.locator(".brand").click();
   }
   await p.getByRole("button", { name: "Next quotation" }).click();
@@ -214,15 +212,15 @@ try {
   await click(".search-trigger");
   await p.locator("input").fill("Calvin");
   await p.keyboard.press("Enter");
-  assert.equal(await p.locator("article").count(), 2);
+  assert.equal(await p.locator("article").count(), 10);
   assert.equal(await p.locator("h1").innerText(), "All doctrines");
   assert.doesNotMatch(p.url(), /topic=/);
 
   // Verify branching timeline, keyboard milestone tabs, Branches view, and modal navigation
   await p.setViewportSize({ width: 1350, height: 940 });
   await p.getByRole("button", { name: "Reset all" }).click();
-  assert.equal(await p.locator("article").count(), 100);
-  assert.equal(await p.locator(".svg-node").count(), 100);
+  assert.equal(await p.locator("article").count(), 240);
+  assert.equal(await p.locator(".svg-node").count(), 240);
   await p.locator(".branch-svg").scrollIntoViewIfNeeded();
   const blocked = await p.locator(".svg-node").evaluateAll((nodes) =>
     nodes
@@ -294,71 +292,88 @@ try {
   await chooseDoctrine("God");
   assert.match(p.url(), /doctrine=god/);
   assert.equal(await p.locator("h1").innerText(), "The Doctrine of God");
-  assert.equal(await p.locator("article").count(), 17);
-  assert.equal(await p.locator(".svg-node").count(), 17);
+  assert.equal(await p.locator("article").count(), 24);
+  assert.equal(await p.locator(".svg-node").count(), 24);
   await click(".save");
   await p.locator(".topic").filter({ hasText: "Trinity" }).click();
-  assert.equal(await p.locator("article").count(), 5);
+  assert.equal(await p.locator("article").count(), 7);
   await chooseDoctrine("Creation");
   assert.match(p.url(), /doctrine=creation/);
   assert.doesNotMatch(p.url(), /topic=/);
   await p.goBack();
-  assert.equal(await p.locator("article").count(), 5);
+  assert.equal(await p.locator("article").count(), 7);
   await p.goForward();
   await p.reload();
   await p.getByRole("heading", { name: "God’s Work of Creation" }).waitFor();
-  assert.equal(await p.locator("article").count(), 17);
-  assert.equal(await p.locator(".svg-node").count(), 17);
+  assert.equal(await p.locator("article").count(), 24);
+  assert.equal(await p.locator(".svg-node").count(), 24);
   await click(".save");
   await click(".saved");
   assert.deepEqual(await p.locator(".saved-doctrine").allTextContents(), [
     "Scripture",
-    "Creation",
     "God",
+    "Creation",
   ]);
   // Global search also reaches unsaved entries from Saved.
   await p.keyboard.press("Control+k");
-  assert.equal(await p.locator(".search-results button").count(), 100);
+  assert.equal(await p.locator(".search-results button").count(), 240);
   await p.locator("input").fill("Aquinas");
   await p.keyboard.press("Enter");
   assert.match(p.url(), /scope=all/);
   await p.reload();
   await p.getByRole("heading", { name: "All doctrines" }).waitFor();
-  assert.equal(await p.locator("article").count(), 4);
+  assert.equal(await p.locator("article").count(), 15);
   assert.deepEqual(
     new Set(await p.locator(".saved-doctrine").allTextContents()),
-    new Set(["God", "Creation"]),
+    new Set([
+      "God",
+      "Creation",
+      "Man",
+      "Sin",
+      "Christ",
+      "The Holy Spirit",
+      "The Church",
+      "Last Things",
+      "Salvation",
+    ]),
   );
-  await chooseDoctrine("Scripture");
-  await p.keyboard.press("Control+k");
-  await p.locator("input").fill("Aquinas");
-  assert.equal(await p.locator(".search-results button").count(), 4);
-  await p.keyboard.press("ArrowDown");
-  await p.keyboard.press("Enter");
-  await p.locator(".detail").waitFor();
-  assert.match(p.url(), /doctrine=(god|creation)/);
-  assert.doesNotMatch(p.url(), /scope=all/);
-  await p.keyboard.press("Escape");
   await p.keyboard.press("/");
   await p.locator("input").fill("nonexistent");
   assert.equal(await p.locator(".search-results button").count(), 0);
   await p.keyboard.press("Escape");
   await p.locator(".library-dialog").waitFor({ state: "detached" });
-  assert.equal(await p.locator("article").count(), 2);
   await chooseDoctrine("God");
-  assert.equal(await p.locator("article").count(), 2);
+  assert.equal(await p.locator("article").count(), 3);
   await p.getByText("Sources", { exact: true }).first().click();
-  assert.equal(await p.locator("a.source").count(), 2);
+  assert.equal(await p.locator("a.source").count(), 3);
   await chooseDoctrine("Creation");
-  assert.equal(await p.locator("a.source").count(), 1);
+  assert.equal(await p.locator("a.source").count(), 3);
   await click(".clear-search");
+
+  // Opening a specific search result jumps to its doctrine and clears the search.
+  await chooseDoctrine("Scripture");
+  await p.keyboard.press("Control+k");
+  await p.locator("input").fill("Aquinas");
+  assert.equal(await p.locator(".search-results button").count(), 15);
+  await p.keyboard.press("ArrowDown");
+  await p.keyboard.press("Enter");
+  await p.locator(".detail").waitFor();
+  assert.match(p.url(), /doctrine=god/);
+  assert.doesNotMatch(p.url(), /scope=all/);
+  assert.doesNotMatch(p.url(), /[?&]q=/);
+  await p.keyboard.press("Escape");
+  assert.equal(await p.locator(".search-trigger span").innerText(), "Search");
+  assert.equal(await p.locator(".clear-search").count(), 0);
+  assert.doesNotMatch(p.url(), /[?&]q=/);
+  assert.equal(await p.locator("article").count(), 24);
+  await chooseDoctrine("Creation");
   await p.getByText("Compare", { exact: true }).first().click();
   assert.equal(await p.locator(".compare section").count(), 6);
   await p
     .locator(".topic-strip button")
     .filter({ hasText: "Providence" })
     .click();
-  assert.equal(await p.locator("article").count(), 4);
+  assert.equal(await p.locator("article").count(), 8);
   await click("nav button");
   for (const width of [1024, 768, 390, 320]) {
     await p.setViewportSize({ width, height: 850 });

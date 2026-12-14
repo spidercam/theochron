@@ -123,8 +123,9 @@ export function TraditionTree({
     useState<SplitMilestone | null>(splitMilestones[0]);
   const lastPointerType = useRef<string>("mouse");
 
+  const dense = entries.length > 60;
   const nodes = useMemo<PlottedNode[]>(() => {
-    const MIN_GAP = 17;
+    const MIN_GAP = dense ? 12 : 17;
     const MAX_X = 730;
     const byTradition = new Map<Tradition, Entry[]>();
     for (const entry of entries) {
@@ -138,29 +139,37 @@ export function TraditionTree({
       const y = LANE_Y[tradition];
       // Stack nearby dates in busy lanes so quotations stay on their branch.
       const columns: { x: number; items: Entry[] }[] = [];
-      const capacity = sorted.length > 6 ? 3 : 1;
+      const capacity = dense ? 4 : sorted.length > 6 ? 3 : 1;
       const fork = MILESTONE_POS["baptist-17c"].x;
       const nearFork = (x: number) =>
         tradition === "Reformed" && Math.abs(x - fork) < MIN_GAP;
       for (const entry of sorted) {
         const previous = columns.at(-1);
         const date = yearToX(entry.year);
+        const western = tradition === "Roman Catholic" && entry.year < 1517;
+        const prevWestern = previous
+          ? tradition === "Roman Catholic" && previous.items[0].year < 1517
+          : false;
         if (
           previous &&
-          !(tradition === "Roman Catholic" && entry.year < 1517) &&
+          (dense ? western === prevWestern : !western) &&
           previous.items.length < capacity &&
           date < previous.x + MIN_GAP
         ) {
           previous.items.push(entry);
           continue;
         }
-        const start = tradition === "Baptist" ? 638 : 0;
+        const start =
+          tradition === "Baptist" ? (dense ? 622 : 638) : western ? 360 : 0;
         const x = Math.max(date, start, previous ? previous.x + MIN_GAP : 0);
         columns.push({ x: nearFork(x) ? fork + MIN_GAP : x, items: [entry] });
       }
       let limit = tradition === "Early Church" ? 320 : MAX_X;
       for (let i = columns.length - 1; i >= 0; i--) {
-        const x = Math.min(columns[i].x, limit);
+        const western =
+          tradition === "Roman Catholic" && columns[i].items[0].year < 1517;
+        const colLimit = western ? Math.min(limit, 430) : limit;
+        const x = Math.min(columns[i].x, colLimit);
         columns[i].x = nearFork(x) ? fork - MIN_GAP : x;
         limit = columns[i].x - MIN_GAP;
       }
@@ -177,7 +186,7 @@ export function TraditionTree({
       }
     }
     return result;
-  }, [entries]);
+  }, [entries, dense]);
 
   const countsByTradition = useMemo(() => {
     const map = new Map<Tradition, number>();
@@ -595,13 +604,26 @@ export function TraditionTree({
                     }}
                   >
                     {/* Invisible generous hit target */}
-                    <circle cx={x} cy={y} r="11" fill="transparent" />
+                    <circle
+                      cx={x}
+                      cy={y}
+                      r={dense ? 6 : 11}
+                      fill="transparent"
+                    />
                     {/* Hover or saved outer halo */}
                     {(isHovered || (isSaved && matched)) && (
                       <circle
                         cx={x}
                         cy={y}
-                        r={isHovered ? 10.5 : 8.5}
+                        r={
+                          dense
+                            ? isHovered
+                              ? 7.5
+                              : 6.2
+                            : isHovered
+                              ? 10.5
+                              : 8.5
+                        }
                         fill="none"
                         stroke={isHovered ? fill : "var(--red)"}
                         strokeWidth={isHovered ? 1.8 : 1.3}
@@ -611,10 +633,24 @@ export function TraditionTree({
                     <circle
                       cx={x}
                       cy={y}
-                      r={isHovered ? 7.2 : matched ? 5.6 : 4}
+                      r={
+                        dense
+                          ? isHovered
+                            ? 5.6
+                            : matched
+                              ? 4.2
+                              : 3
+                          : isHovered
+                            ? 7.2
+                            : matched
+                              ? 5.6
+                              : 4
+                      }
                       fill={matched ? fill : "#faf9f5"}
                       stroke={matched ? "#fffefa" : fill}
-                      strokeWidth={matched ? 2 : 1.4}
+                      strokeWidth={
+                        dense ? (matched ? 1.5 : 1.1) : matched ? 2 : 1.4
+                      }
                       opacity={matched ? 1 : 0.45}
                     />
                   </g>
