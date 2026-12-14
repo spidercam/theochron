@@ -202,7 +202,7 @@ kbd {
 }
 .hero .wrap {
   position: relative;
-  padding: 30px 0 32px;
+  padding: 26px 0 0;
 }
 .tracery {
   position: absolute;
@@ -239,7 +239,7 @@ kbd {
 
 @media (max-width: 900px) {
   .hero .wrap {
-    padding: 22px 0;
+    padding: 22px 0 0;
   }
 }
 @media (max-width: 640px) {
@@ -290,8 +290,8 @@ blockquote {
   margin: 0;
 }
 h1 {
-  font: 520 84px/1.03 var(--serif);
-  letter-spacing: -2.5px;
+  font: 520 clamp(48px, 5.3vw, 68px)/1.03 var(--serif);
+  letter-spacing: -0.035em;
   margin: 6px 0 12px;
   color: #fffaf0;
 }
@@ -1464,7 +1464,7 @@ dialog::backdrop {
   }
 
   h1 {
-    font-size: 64px;
+    font-size: clamp(26px, 6.8vw, 48px);
   }
   p {
     font-size: 14.5px;
@@ -1511,7 +1511,6 @@ dialog::backdrop {
   }
 
   h1 {
-    font-size: 48px;
     margin: 7px 0;
   }
   h2 {
@@ -1666,5 +1665,104 @@ dialog::backdrop {
   }
   .fork-arms {
     width: 82%;
+  }
+}
+
+/* Doctrine navigation */
+
+.doctrines {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: 23px;
+  border-radius: 7px 7px 0 0;
+  background: #081c40c9;
+  border: 1px solid #ffffff38;
+  border-bottom: none;
+}
+.doctrines button {
+  justify-content: flex-start;
+  padding: 15px clamp(14px, 2vw, 28px);
+  color: #edf3ff;
+  font-weight: 570;
+  gap: 12px;
+  border-radius: 6px 6px 0 0;
+}
+.doctrines button + button {
+  border-left: 1px solid #ffffff30;
+}
+.doctrines button:hover {
+  background: #ffffff17;
+}
+.doctrines button[aria-pressed="true"] {
+  background: #fffaf0;
+  color: #112957;
+}
+.doctrines button:focus-visible {
+  outline: 3px solid #ffda8e;
+  outline-offset: -4px;
+}
+.doctrines svg.lucide {
+  color: #ffda8e;
+  width: 21px;
+  height: 21px;
+}
+.doctrines [aria-pressed="true"] svg {
+  color: var(--blue);
+}
+.doctrines small {
+  margin-left: auto;
+  font-size: 12px;
+  opacity: 0.8;
+  font-weight: 450;
+  font-variant-numeric: tabular-nums;
+}
+.saved-doctrine {
+  color: var(--muted);
+  margin-top: 16px;
+  font-size: 12px;
+  font-weight: 600;
+}
+@media (min-width: 901px) {
+  aside {
+    max-height: calc(100dvh - 108px);
+    overflow-y: auto;
+  }
+}
+@media (max-width: 900px) {
+  .doctrines button {
+    gap: 7px;
+    font-size: 13px;
+  }
+  .doctrines small span {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  .doctrines {
+    margin-top: 16px;
+    grid-template-columns: 1fr 1.4fr 1fr;
+  }
+  .doctrines button {
+    padding: 10px 1px;
+    gap: 4px;
+    flex-wrap: wrap;
+    justify-content: center;
+    font-size: clamp(11px, 3vw, 13px);
+  }
+  .doctrines button > span {
+    order: 1;
+    width: 100%;
+  }
+  .doctrines svg.lucide {
+    width: 16px;
+    height: 16px;
+  }
+  .doctrines small {
+    margin: 0;
+    font-size: 11px;
+  }
+  .hero p {
+    max-width: 90%;
   }
 }

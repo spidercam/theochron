@@ -197,22 +197,76 @@ try {
     "true",
   );
 
-  // Scroll through page so lazy WebP portraits load and verify none fail
+  // Each collection owns its timeline and topics. Saved spans the library.
+  await p.goto(appUrl);
+  const chooseDoctrine = (name) =>
+    p.locator(".doctrines button").filter({ hasText: name }).click();
+  await chooseDoctrine("Theology Proper");
+  assert.match(p.url(), /doctrine=god/);
+  assert.equal(await p.locator("h1").innerText(), "The Doctrine of God");
+  assert.equal(await p.locator("article").count(), 17);
+  assert.equal(await p.locator(".svg-node").count(), 17);
+  await click(".save");
+  await p.locator(".topic").filter({ hasText: "Trinity" }).click();
+  assert.equal(await p.locator("article").count(), 5);
+  await chooseDoctrine("Creation");
+  assert.match(p.url(), /doctrine=creation/);
+  assert.doesNotMatch(p.url(), /topic=/);
+  await p.goBack();
+  assert.equal(await p.locator("article").count(), 5);
+  await p.goForward();
+  await p.reload();
+  await p.getByRole("heading", { name: "God’s Work of Creation" }).waitFor();
+  assert.equal(await p.locator("article").count(), 17);
+  assert.equal(await p.locator(".svg-node").count(), 17);
+  await click(".save");
+  await click(".saved");
+  assert.deepEqual(await p.locator(".saved-doctrine").allTextContents(), [
+    "Scripture",
+    "Creation",
+    "Theology Proper",
+  ]);
+  await chooseDoctrine("Creation");
+  await p.locator("input").fill("Aquinas");
+  assert.equal(await p.locator("article").count(), 2);
+  await chooseDoctrine("Theology Proper");
+  assert.equal(await p.locator("article").count(), 2);
+  await p.getByText("Sources", { exact: true }).first().click();
+  assert.equal(await p.locator("a.source").count(), 2);
+  await chooseDoctrine("Creation");
+  assert.equal(await p.locator("a.source").count(), 1);
+  await click(".clear-search");
+  await p.getByText("Compare", { exact: true }).first().click();
+  assert.equal(await p.locator(".compare section").count(), 6);
+  await p
+    .locator(".topic-strip button")
+    .filter({ hasText: "Providence" })
+    .click();
+  assert.equal(await p.locator("article").count(), 4);
+  await click("nav button");
+  for (const width of [1024, 768, 390, 320]) {
+    await p.setViewportSize({ width, height: 850 });
+    for (const name of ["Theology Proper", "Creation"]) {
+      await chooseDoctrine(name);
+      assert.ok(
+        await p.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+        name + " at " + width,
+      );
+    }
+  }
+  await p.setViewportSize({ width: 1350, height: 940 });
+
+  // Request offscreen portraits too. Synchronous scrolling can skip lazy images.
   await p.goto(appUrl);
   await p.waitForSelector("article");
   await p.evaluate(async () => {
-    for (const img of document.querySelectorAll("img")) {
-      img.scrollIntoView();
-    }
     await Promise.all(
-      [...document.querySelectorAll("img")].map(
-        (img) =>
-          img.complete ||
-          new Promise((resolve) => {
-            img.addEventListener("load", resolve, { once: true });
-            img.addEventListener("error", resolve, { once: true });
-          }),
-      ),
+      [...document.querySelectorAll("img")].map((img) => {
+        img.loading = "eager";
+        return img.decode();
+      }),
     );
   });
   const brokenImages = await p.evaluate(() =>

@@ -8,17 +8,47 @@ export const traditions = [
   "Roman Catholic",
   "Eastern Orthodox",
 ] as const;
-export const topics = [
-  "Authority",
-  "Inspiration",
-  "Canon",
-  "Clarity",
-  "Sufficiency",
-  "Interpretation",
-  "Tradition",
-] as const;
+export const doctrines = {
+  scripture: {
+    title: "Scripture",
+    label: "Scripture",
+    description:
+      "Explore how five Christian traditions understand Scripture through the words of the Church Fathers, reformers, and confessions.",
+    topics: [
+      "Authority",
+      "Inspiration",
+      "Canon",
+      "Clarity",
+      "Sufficiency",
+      "Interpretation",
+      "Tradition",
+    ],
+  },
+  god: {
+    title: "The Doctrine of God",
+    label: "Theology Proper",
+    description:
+      "How can we know God? Read how Christians describe the divine attributes and confess one God in three persons.",
+    topics: ["Knowing God", "Unity", "Attributes", "Simplicity", "Trinity"],
+  },
+  creation: {
+    title: "God’s Work of Creation",
+    label: "Creation",
+    description:
+      "Trace what Christians have taught about creation out of nothing, the image of God, and God’s continuing care for the world.",
+    topics: [
+      "Creator",
+      "Out of nothing",
+      "Created order",
+      "Image of God",
+      "Providence",
+    ],
+  },
+} as const;
+export type Doctrine = keyof typeof doctrines;
+export const doctrineKeys = Object.keys(doctrines) as Doctrine[];
 export type Tradition = (typeof traditions)[number];
-export type Topic = (typeof topics)[number];
+export type Topic = (typeof doctrines)[Doctrine]["topics"][number];
 
 export type TraditionMeta = {
   span: string;
@@ -137,7 +167,77 @@ type Work = {
   title: string;
   url: string;
 };
+const london = {
+  year: 1689,
+  author: "Particular Baptists",
+  tradition: "Baptist",
+  title: "Second London Baptist Confession of Faith",
+} as const;
+const summa = {
+  year: 1268,
+  approximate: true,
+  author: "Thomas Aquinas",
+  tradition: "Roman Catholic",
+} as const;
 export const works = {
+  incarnation: {
+    year: 318,
+    approximate: true,
+    author: "Athanasius of Alexandria",
+    tradition: "Early Church",
+    title: "On the Incarnation",
+    url: "https://www.newadvent.org/fathers/2802.htm",
+    context:
+      "Athanasius begins his account of the Incarnation with the origin of the world. The date of this treatise is disputed.",
+  },
+  simplicity: {
+    ...summa,
+    title: "Summa Theologiae · The simplicity of God",
+    url: "https://www.newadvent.org/summa/1003.htm",
+  },
+  unity: {
+    ...summa,
+    title: "Summa Theologiae · The unity of God",
+    url: "https://www.newadvent.org/summa/1011.htm",
+  },
+  creating: {
+    ...summa,
+    title: "Summa Theologiae · Creation",
+    url: "https://www.newadvent.org/summa/1045.htm",
+  },
+  augsburg: {
+    year: 1530,
+    author: "Lutheran princes and cities",
+    tradition: "Lutheran",
+    title: "Augsburg Confession",
+    url: "https://bookofconcord.org/augsburg-confession/of-god/",
+  },
+  large: {
+    year: 1529,
+    author: "Martin Luther",
+    portrait: "luther",
+    tradition: "Lutheran",
+    title: "Large Catechism",
+    url: "https://bookofconcord.org/large-catechism/apostles-creed/",
+  },
+  london: {
+    ...london,
+    url: "https://www.the1689confession.com/1689/chapter-1",
+  },
+  londonGod: {
+    ...london,
+    url: "https://www.the1689confession.com/1689/chapter-2",
+  },
+  londonCreation: {
+    ...london,
+    title: london.title + " · Of Creation",
+    url: "https://www.the1689confession.com/1689/chapter-4",
+  },
+  londonProvidence: {
+    ...london,
+    title: london.title + " · Of Divine Providence",
+    url: "https://www.the1689confession.com/1689/chapter-5",
+  },
   clement: {
     year: 96,
     author: "Clement of Rome",
@@ -253,13 +353,6 @@ export const works = {
     title: "Confession of Dositheos",
     url: "https://omologitis.org/wp-content/uploads/2011/08/Dositheos.pdf",
   },
-  london: {
-    year: 1689,
-    author: "Particular Baptists",
-    tradition: "Baptist",
-    title: "Second London Baptist Confession of Faith",
-    url: "https://www.the1689confession.com/1689/chapter-1",
-  },
   catechism: {
     year: 1839,
     author: "Philaret of Moscow",
@@ -311,21 +404,30 @@ export const works = {
 export function displayYear(work: Work) {
   return work.approximate ? `c. ${work.year}` : String(work.year);
 }
-function excerpt(
-  work: keyof typeof works,
-  section: string,
-  topic: Topic,
-  quote: string,
-) {
-  return {
-    ...(works[work] as Work),
-    work,
-    id: work + "-" + section,
-    section,
-    topic,
-    quote,
+function collection<D extends Doctrine>(doctrine: D) {
+  return (
+    work: keyof typeof works,
+    section: string,
+    topic: (typeof doctrines)[D]["topics"][number],
+    quote: string,
+    context?: string,
+  ) => {
+    return {
+      ...(works[work] as Work),
+      doctrine,
+      ...(context ? { context } : {}),
+      work,
+      id:
+        (doctrine === "scripture" ? "" : doctrine + "-") + work + "-" + section,
+      section,
+      topic,
+      quote,
+    };
   };
 }
+const excerpt = collection("scripture");
+const god = collection("god");
+const creation = collection("creation");
 export const entries = [
   excerpt(
     "clement",
@@ -471,6 +573,224 @@ export const entries = [
     "§10",
     "Tradition",
     "Sacred tradition and Sacred Scripture form one sacred deposit of the word of God, committed to the Church.",
+  ),
+  god(
+    "cyril",
+    "IV.4",
+    "Unity",
+    "… that God is One, alone unbegotten, without beginning, change, or variation …",
+    "Cyril rejects the idea that justice and goodness belong to two different gods.",
+  ),
+  god(
+    "cyril",
+    "IV.5",
+    "Attributes",
+    "… He is in all things and around all.",
+    "Cyril asks his hearers to consider whether the heavens can contain their maker.",
+  ),
+  god(
+    "cyril",
+    "IV.16",
+    "Trinity",
+    "Believe thou also in the Holy Ghost, and hold the same opinion concerning Him, which you have received to hold concerning the Father and the Son …",
+    "Cyril addresses candidates for baptism in Jerusalem.",
+  ),
+  god(
+    "simplicity",
+    "I, q. 3, a. 7",
+    "Simplicity",
+    "Therefore, it is clear that God is nowise composite, but is altogether simple.",
+    "For Aquinas, simplicity means that God is not composed of parts.",
+  ),
+  god(
+    "unity",
+    "I, q. 11, a. 3",
+    "Unity",
+    "If then many gods existed, they would necessarily differ from each other. Something therefore would belong to one which did not belong to another.",
+    "Aquinas argues that such a difference would be incompatible with infinite perfection.",
+  ),
+  god(
+    "large",
+    "II.7",
+    "Trinity",
+    "One God and one faith, but three persons, therefore also three articles or confessions.",
+  ),
+  god(
+    "augsburg",
+    "I.2",
+    "Simplicity",
+    "… there is one Divine Essence which is called and which is God: eternal, without body, without parts, of infinite power, wisdom, and goodness …",
+  ),
+  god(
+    "augsburg",
+    "I.3",
+    "Trinity",
+    "… yet there are three Persons, of the same essence and power, who also are coeternal, the Father, the Son, and the Holy Ghost.",
+  ),
+  god(
+    "westminster",
+    "2.1",
+    "Attributes",
+    "There is but one only, living, and true God, who is infinite in being and perfection …",
+  ),
+  god(
+    "westminster",
+    "2.2",
+    "Attributes",
+    "… his knowledge is infinite, infallible, and independent upon the creature …",
+  ),
+  god(
+    "westminster",
+    "2.3",
+    "Trinity",
+    "In the unity of the Godhead there be three persons, of one substance, power, and eternity …",
+  ),
+  god(
+    "londonGod",
+    "2.1",
+    "Knowing God",
+    "… whose essence cannot be comprehended by any but Himself …",
+    "The confession distinguishes what God reveals of himself from a complete grasp of his essence.",
+  ),
+  god(
+    "londonGod",
+    "2.2",
+    "Attributes",
+    "… He is the alone fountain of all being, of whom, through whom, and to whom are all things …",
+  ),
+  god(
+    "londonGod",
+    "2.3",
+    "Trinity",
+    "… each having the whole divine essence, yet the essence undivided …",
+    "The confession is speaking of the Father, the Son, and the Holy Spirit.",
+  ),
+  god(
+    "catechism",
+    "Q. 84",
+    "Knowing God",
+    "No. It is above all knowledge, not of men only, but of angels.",
+    "Philaret asks whether we can know the very essence of God.",
+  ),
+  god(
+    "catechism",
+    "Q. 86",
+    "Attributes",
+    "That God is a Spirit, eternal, all-good, omniscient, all-just, almighty, omnipresent, unchangeable, all-sufficing to himself, all-blessed.",
+  ),
+  god(
+    "catechism",
+    "Q. 95",
+    "Unity",
+    "… in the three Persons there is only one Tri-personal God.",
+    "Philaret is explaining the equal divine majesty of the three persons.",
+  ),
+  creation(
+    "incarnation",
+    "§3.1",
+    "Out of nothing",
+    "… out of nothing, and without its having any previous existence, God made the universe to exist through His word …",
+  ),
+  creation(
+    "incarnation",
+    "§3.3",
+    "Image of God",
+    "… but made them after His own image, giving them a portion even of the power of His own Word …",
+    "Athanasius connects humanity’s capacity for reason with participation in the divine Word.",
+  ),
+  creation(
+    "cyril",
+    "IV.4",
+    "Creator",
+    "There is then One Only God, the Maker both of souls and bodies …",
+    "Cyril rejects the claim that the soul and body have different creators.",
+  ),
+  creation(
+    "creating",
+    "I, q. 45, a. 6",
+    "Creator",
+    "Hence to create is not proper to any one Person, but is common to the whole Trinity.",
+  ),
+  creation(
+    "creating",
+    "I, q. 45, a. 4, reply 3",
+    "Out of nothing",
+    "… creation is the production of the whole being, and not only matter.",
+  ),
+  creation(
+    "large",
+    "II.13",
+    "Creator",
+    "… I am a creature of God; that is, that He has given and constantly preserves to me my body, soul, and life …",
+    "Luther explains the opening article of the Apostles’ Creed in the first person.",
+  ),
+  creation(
+    "large",
+    "II.17",
+    "Providence",
+    "… God the Father has not only given us all that we have and see before our eyes, but daily preserves and defends us against all evil and misfortune …",
+  ),
+  creation(
+    "westminster",
+    "4.1",
+    "Out of nothing",
+    "… in the beginning, to create, or make of nothing, the world, and all things therein whether visible or invisible …",
+  ),
+  creation(
+    "westminster",
+    "4.2",
+    "Image of God",
+    "… endued with knowledge, righteousness, and true holiness, after his own image …",
+  ),
+  creation(
+    "westminster",
+    "5.1",
+    "Providence",
+    "God the great Creator of all things doth uphold, direct, dispose, and govern all creatures, actions, and things, from the greatest even to the least …",
+  ),
+  creation(
+    "londonCreation",
+    "4.1",
+    "Created order",
+    "… to create or make the world, and all things therein, whether visible or invisible, in the space of six days, and all very good.",
+  ),
+  creation(
+    "londonCreation",
+    "4.2",
+    "Image of God",
+    "… being made after the image of God, in knowledge, righteousness, and true holiness …",
+  ),
+  creation(
+    "londonProvidence",
+    "5.3",
+    "Providence",
+    "God, in his ordinary providence makes use of means, yet is free to work without, above, and against them at His pleasure.",
+  ),
+  creation(
+    "catechism",
+    "Q. 97",
+    "Creator",
+    "This: that all was made by God, and that nothing can be without God.",
+    "Philaret explains what the Creed means by calling God the maker of heaven and earth.",
+  ),
+  creation(
+    "catechism",
+    "Q. 99",
+    "Created order",
+    "The invisible or spiritual world, to which belong the angels.",
+    "Philaret explains the word “invisible” in the Creed.",
+  ),
+  creation(
+    "catechism",
+    "Q. 111",
+    "Out of nothing",
+    "In the beginning God created from nothing the heaven and the earth; and the earth was without form and void.",
+  ),
+  creation(
+    "catechism",
+    "Q. 127",
+    "Providence",
+    "Divine providence is the constant energy of the almighty power, wisdom, and goodness of God, by which he preserves the being and faculties of his creatures …",
   ),
 ];
 export type Entry = (typeof entries)[number];

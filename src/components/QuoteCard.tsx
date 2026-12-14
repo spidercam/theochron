@@ -1,5 +1,6 @@
 import { BookOpen, Bookmark, ExternalLink, Landmark, Info } from "lucide-react";
 import {
+  doctrines,
   displayYear,
   domId,
   sourceLink,
@@ -12,6 +13,7 @@ import { Badge } from "./Badge";
 
 type Props = {
   entry: Entry;
+  showDoctrine?: boolean;
   compact?: boolean;
   saved: boolean;
   highlighted?: boolean;
@@ -22,6 +24,7 @@ type Props = {
 
 export function QuoteCard({
   entry,
+  showDoctrine,
   compact = false,
   saved,
   highlighted = false,
@@ -84,6 +87,11 @@ export function QuoteCard({
             <Bookmark fill={saved ? "currentColor" : "none"} />
           </button>
         </div>
+        {showDoctrine && (
+          <div className="saved-doctrine">
+            {doctrines[entry.doctrine].label}
+          </div>
+        )}
         <blockquote>“{entry.quote}”</blockquote>
         <footer>
           <BookOpen />

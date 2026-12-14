@@ -7,7 +7,6 @@ import {
   BookOpen,
 } from "lucide-react";
 import {
-  entries,
   displayYear,
   splitMilestones,
   type Entry,
@@ -93,6 +92,7 @@ const AXIS_TICKS: readonly { label: string; x: number }[] = [
 ];
 
 type Props = {
+  entries: readonly Entry[];
   matchingIds: ReadonlySet<string>;
   activeTraditions: readonly Tradition[];
   savedSet: ReadonlySet<string>;
@@ -109,6 +109,7 @@ function frameFirstSplit(map: HTMLDivElement | null) {
 }
 
 export function TraditionTree({
+  entries,
   matchingIds,
   activeTraditions,
   savedSet,
@@ -145,8 +146,17 @@ export function TraditionTree({
         if (x - lastX < MIN_GAP) {
           x = lastX + MIN_GAP;
         }
+        // Leave the fork diamond accessible when several excerpts share a date.
+        if (
+          tradition === "Reformed" &&
+          Math.abs(x - MILESTONE_POS["baptist-17c"].x) < MIN_GAP
+        ) {
+          x = MILESTONE_POS["baptist-17c"].x + MIN_GAP;
+        }
         lastX = x;
-        laneNodes.push({ entry, x, y });
+        // Medieval Western authors precede the separate Catholic lane.
+        const western = tradition === "Roman Catholic" && entry.year < 1517;
+        laneNodes.push({ entry, x, y: western ? 148 + (x - 345) * 0.3 : y });
       }
       // Keep within right edge of track while preserving minimum spacing
       if (laneNodes.length > 0 && laneNodes[laneNodes.length - 1].x > MAX_X) {
@@ -160,7 +170,7 @@ export function TraditionTree({
       result.push(...laneNodes);
     }
     return result;
-  }, []);
+  }, [entries]);
 
   const countsByTradition = useMemo(() => {
     const map = new Map<Tradition, number>();
@@ -170,7 +180,7 @@ export function TraditionTree({
       }
     }
     return map;
-  }, [matchingIds]);
+  }, [entries, matchingIds]);
 
   const isActive = (t: Tradition) => activeTraditions.includes(t);
   const westActive =
@@ -193,7 +203,7 @@ export function TraditionTree({
           <div>
             <strong>How Traditions Split</strong>
             <span className="branch-sub-desktop">
-              c. 96 – 1965 · Select a split or node to inspect
+              {entries.length} quotations · Select a split or node to inspect
             </span>
             <span className="branch-sub-mobile">Swipe to explore splits</span>
           </div>
@@ -282,7 +292,7 @@ export function TraditionTree({
 
               {/* 1054 -> Western Church trunk to 1517 */}
               <path
-                d="M 345 148 C 385 148, 395 178, 445 178"
+                d="M 345 148 L 445 178"
                 fill="none"
                 stroke="#7d6e8f"
                 strokeWidth="3"
@@ -291,7 +301,7 @@ export function TraditionTree({
               />
               <text
                 x="395"
-                y="181"
+                y="191"
                 textAnchor="middle"
                 className="svg-sublabel"
                 opacity={westActive ? 0.85 : 0.35}
@@ -550,7 +560,7 @@ export function TraditionTree({
                     }
                     role="button"
                     tabIndex={0}
-                    aria-label={`${entry.author}, ${displayYear(entry)} — ${entry.title} (${entry.topic})`}
+                    aria-label={`${entry.author}, ${displayYear(entry)} — ${entry.title}, ${entry.section} (${entry.topic})`}
                     onPointerDown={(e) => {
                       lastPointerType.current = e.pointerType;
                     }}

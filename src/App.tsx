@@ -31,6 +31,16 @@ import {
   GitBranch,
   AlignLeft,
   Copy,
+  BookOpen,
+  Triangle,
+  Globe,
+  Eye,
+  Circle,
+  Infinity as InfinityIcon,
+  Sparkles,
+  Users,
+  Orbit,
+  HandHeart,
 } from "lucide-react";
 import {
   entries,
@@ -41,7 +51,9 @@ import {
   traditions,
   traditionMeta,
   traditionClass,
-  topics,
+  doctrines,
+  doctrineKeys,
+  type Doctrine,
   type Entry,
   type Tradition,
   type Topic,
@@ -64,17 +76,26 @@ type TimelineMode = "stream" | "branches";
 
 const tabNames = Object.keys(tabs) as Tab[];
 const traditionSet = new Set<string>(traditions);
-const topicSet = new Set<string>(topics);
-
-const topicIcons = [
-  Scale,
-  Feather,
-  BookMarked,
-  Sun,
-  ScrollText,
-  Glasses,
-  Church,
-];
+const doctrineIcons = { scripture: BookOpen, god: Triangle, creation: Globe };
+const topicIcons = {
+  Authority: Scale,
+  Inspiration: Feather,
+  Canon: BookMarked,
+  Clarity: Sun,
+  Sufficiency: ScrollText,
+  Interpretation: Glasses,
+  Tradition: Church,
+  "Knowing God": Eye,
+  Unity: Circle,
+  Attributes: Sparkles,
+  Simplicity: InfinityIcon,
+  Trinity: Triangle,
+  Creator: Globe,
+  "Out of nothing": Sparkles,
+  "Created order": Orbit,
+  "Image of God": Users,
+  Providence: HandHeart,
+} satisfies Record<Topic, typeof Layers>;
 
 function isMacPlatform() {
   if (typeof navigator === "undefined") return true;
@@ -84,6 +105,7 @@ function isMacPlatform() {
 }
 
 type UrlState = {
+  doctrine: Doctrine;
   tab: Tab;
   timelineMode: TimelineMode;
   active: readonly Tradition[];
@@ -96,6 +118,7 @@ type UrlState = {
 function readUrlState(): UrlState {
   if (typeof window === "undefined") {
     return {
+      doctrine: "scripture",
       tab: "Timeline",
       timelineMode: "stream",
       active: traditions,
@@ -128,21 +151,29 @@ function readUrlState(): UrlState {
     }
   }
 
+  const detail = entriesById.get(params.get("quote") ?? "");
   const rawTopic = params.get("topic");
-  const topic: Topic | undefined =
-    rawTopic && topicSet.has(rawTopic) ? (rawTopic as Topic) : undefined;
-
+  const topicDoctrine = doctrineKeys.find((key) =>
+    doctrines[key].topics.some((t) => t === rawTopic),
+  );
+  const requested = doctrineKeys.find((key) => key === params.get("doctrine"));
+  const doctrine =
+    tab === "Saved"
+      ? (requested ?? "scripture")
+      : (detail?.doctrine ?? requested ?? topicDoctrine ?? "scripture");
+  const topic =
+    topicDoctrine && (tab === "Saved" || topicDoctrine === doctrine)
+      ? (rawTopic as Topic)
+      : undefined;
   const query = params.get("q") ?? "";
   const reverse = params.get("sort") === "newest";
 
-  const rawQuote = params.get("quote");
-  const detail = rawQuote ? entriesById.get(rawQuote) : undefined;
-
-  return { tab, timelineMode, active, topic, query, reverse, detail };
+  return { doctrine, tab, timelineMode, active, topic, query, reverse, detail };
 }
 
 function buildUrlSearch(state: UrlState): string {
   const params = new URLSearchParams();
+  if (state.doctrine !== "scripture") params.set("doctrine", state.doctrine);
   if (state.tab !== "Timeline") params.set("tab", state.tab);
   if (state.tab === "Timeline" && state.timelineMode === "branches") {
     params.set("view", "branches");
@@ -163,6 +194,8 @@ function buildUrlSearch(state: UrlState): string {
 }
 
 export function App() {
+  const [doctrine, setDoctrine] = useState<Doctrine>("scripture");
+  const current = doctrines[doctrine];
   const [tab, setTab] = useState<Tab>("Timeline");
   const [timelineMode, setTimelineMode] = useState<TimelineMode>("stream");
   const [active, setActive] = useState<readonly Tradition[]>(traditions);
@@ -181,7 +214,7 @@ export function App() {
   const hydrated = useRef(false);
   const savedRef = useRef<string[]>([]);
   const lastHistoryKey = useRef("");
-  const lastNavSignature = useRef("Timeline|");
+  const lastNavSignature = useRef("scripture|Timeline|");
   const storageWarned = useRef(false);
 
   // Hydrate client-only state (platform, localStorage bookmarks, URL params) synchronously on mount
@@ -203,6 +236,7 @@ export function App() {
 
     const applyUrl = () => {
       const next = readUrlState();
+      setDoctrine(next.doctrine);
       setTab(next.tab);
       setTimelineMode(next.timelineMode);
       setActive(next.active);
@@ -211,7 +245,7 @@ export function App() {
       setReverse(next.reverse);
       setDetail(next.detail);
       lastHistoryKey.current = buildUrlSearch(next);
-      lastNavSignature.current = `${next.tab}|${next.detail?.id ?? ""}`;
+      lastNavSignature.current = `${next.doctrine}|${next.tab}|${next.detail?.id ?? ""}`;
     };
 
     applyUrl();
@@ -225,6 +259,7 @@ export function App() {
   useLayoutEffect(() => {
     if (!hydrated.current) return;
     const nextSearch = buildUrlSearch({
+      doctrine,
       tab,
       timelineMode,
       active,
@@ -235,7 +270,7 @@ export function App() {
     });
     if (nextSearch === lastHistoryKey.current) return;
 
-    const navSignature = `${tab}|${detail?.id ?? ""}`;
+    const navSignature = `${doctrine}|${tab}|${detail?.id ?? ""}`;
     const shouldPush = navSignature !== lastNavSignature.current;
     lastHistoryKey.current = nextSearch;
     lastNavSignature.current = navSignature;
@@ -251,7 +286,7 @@ export function App() {
     } catch {
       // Ignore restricted history environments
     }
-  }, [tab, timelineMode, active, topic, query, reverse, detail]);
+  }, [doctrine, tab, timelineMode, active, topic, query, reverse, detail]);
 
   useEffect(() => {
     function shortcut(e: KeyboardEvent) {
@@ -327,6 +362,17 @@ export function App() {
     window.scrollTo(0, 0);
   }
 
+  function selectDoctrine(key: Doctrine) {
+    setDoctrine(key);
+    setTopic(undefined);
+    setFilters(false);
+    if (tab === "Saved") setTab("Timeline");
+  }
+  useEffect(() => {
+    document.title =
+      "Theochron · " + (tab === "Saved" ? "Saved" : current.title);
+  }, [tab, current]);
+
   function toggleTradition(t: Tradition) {
     setActive((prev) =>
       prev.includes(t) ? prev.filter((x) => x !== t) : [...prev, t],
@@ -357,29 +403,51 @@ export function App() {
 
   const normalizedQuery = query.trim().toLowerCase();
 
-  const base = useMemo(
+  const collection = useMemo(
+    () => entries.filter((e) => e.doctrine === doctrine),
+    [doctrine],
+  );
+  const topics: readonly Topic[] =
+    tab === "Saved"
+      ? [
+          ...new Set(
+            entries
+              .filter((e) => savedSet.has(e.id) || e.topic === topic)
+              .map((e) => e.topic),
+          ),
+        ]
+      : current.topics;
+  const matches = useMemo(
     () =>
       entries.filter(
         (e) =>
-          (tab !== "Saved" || savedSet.has(e.id)) &&
-          (!normalizedQuery ||
-            [
-              e.author,
-              e.quote,
-              e.title,
-              e.section,
-              e.topic,
-              e.tradition,
-              e.year,
-              e.context ?? "",
-            ]
-              .join(" ")
-              .toLowerCase()
-              .includes(normalizedQuery)),
+          !normalizedQuery ||
+          [
+            doctrines[e.doctrine].title,
+            doctrines[e.doctrine].label,
+            e.author,
+            e.quote,
+            e.title,
+            e.section,
+            e.topic,
+            e.tradition,
+            e.year,
+            e.context ?? "",
+          ]
+            .join(" ")
+            .toLowerCase()
+            .includes(normalizedQuery),
       ),
-    [tab, savedSet, normalizedQuery],
+    [normalizedQuery],
   );
 
+  const base = useMemo(
+    () =>
+      matches.filter((e) =>
+        tab === "Saved" ? savedSet.has(e.id) : e.doctrine === doctrine,
+      ),
+    [matches, tab, savedSet, doctrine],
+  );
   const selected = useMemo(
     () => base.filter((e) => activeSet.has(e.tradition)),
     [base, activeSet],
@@ -519,13 +587,44 @@ export function App() {
           <div className="wrap">
             <Tracery />
             <div className="eyebrow">
-              Systematic Theology <span /> Doctrine 01
+              Systematic Theology <span />{" "}
+              {tab === "Saved"
+                ? "All doctrines"
+                : "Doctrine 0" + (doctrineKeys.indexOf(doctrine) + 1)}
             </div>
-            <h1>Scripture</h1>
+            <h1>{tab === "Saved" ? "Saved quotations" : current.title}</h1>
             <p>
-              Explore how five Christian traditions understand Scripture through
-              the words of the Church Fathers, reformers, and confessions.
+              {tab === "Saved"
+                ? "Your bookmarks from all three doctrines, saved in this browser."
+                : current.description}
             </p>
+            <div
+              className="doctrines"
+              role="group"
+              aria-label="Browse doctrines"
+            >
+              {doctrineKeys.map((key) => {
+                const Icon = doctrineIcons[key];
+                const total = matches.filter(
+                  (e) => e.doctrine === key && activeSet.has(e.tradition),
+                ).length;
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    aria-pressed={tab !== "Saved" && key === doctrine}
+                    onClick={() => selectDoctrine(key)}
+                  >
+                    <Icon />
+                    <span>{doctrines[key].label}</span>
+                    <small>
+                      {total}
+                      <span> {total === 1 ? "quote" : "quotes"}</span>
+                    </small>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </section>
         <div className="wrap layout">
@@ -589,8 +688,8 @@ export function App() {
             })}
             <hr />
             <div className="sidehead">Topics</div>
-            {[undefined, ...topics].map((t, i) => {
-              const Icon = i ? topicIcons[i - 1] : Layers;
+            {[undefined, ...topics].map((t) => {
+              const Icon = t ? topicIcons[t] : Layers;
               const topicCount = t
                 ? (topicCounts.get(t) ?? 0)
                 : selected.length;
@@ -705,6 +804,8 @@ export function App() {
 
             {tab === "Timeline" && (
               <TraditionTree
+                key={doctrine}
+                entries={collection}
                 matchingIds={matchingIds}
                 activeTraditions={active}
                 savedSet={savedSet}
@@ -857,6 +958,7 @@ export function App() {
                   <QuoteCard
                     key={e.id}
                     entry={e}
+                    showDoctrine
                     saved={savedSet.has(e.id)}
                     highlighted={highlightedId === e.id}
                     onToggleSave={save}

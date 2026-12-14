@@ -1,6 +1,6 @@
 # Theochron
 
-A historical reader for systematic theology. The first collection covers Scripture through English excerpts from theologians, confessions, and councils.
+A historical reader for systematic theology. The collections cover Scripture, the doctrine of God (theology proper), and God’s work of creation through English excerpts from theologians, confessions, and councils.
 
 ## Local development
 
@@ -10,11 +10,13 @@ Preact and TypeScript run in the browser. Vite pre-renders the initial HTML at b
 
 ## Editorial scope
 
-The [catalog](src/catalog.ts) groups excerpts by doctrine topic and tradition. Each work supplies an author or issuing body, a historical date, and a link to the text. Each excerpt supplies its section and one editorial topic. Work keys and section labels form stable bookmark IDs.
+The [catalog](src/catalog.ts) groups excerpts by doctrine topic and tradition. Each work supplies an author or issuing body, a historical date, and a link to the text. Each excerpt supplies its section and one editorial topic. Work keys and section labels form stable bookmark IDs. The new collections prefix IDs with the doctrine key so the same passage can appear in different collections. Scripture retains its original IDs and default URL.
+
+Use `?doctrine=god` or `?doctrine=creation` to link to a collection. Changing collections retains search and category choices and clears the topic. The switcher counts reflect search and category filters across the library. Saved combines bookmarks across doctrines.
 
 Dates refer to the work, edition or public adoption, not the English translation. Calvin uses the 1559 edition, the Baptist confession uses its 1689 adoption, and Philaret uses the 1839 revision. Ellipses indicate cuts. The collection is selective and does not establish a consensus within any tradition.
 
-The topic outline draws on the systematic approach of Herman Bavinck and Wayne Grudem. It is an editorial synthesis. Future collections could cover God, creation, humanity and sin, Christ, salvation, the church, and last things.
+The topic outline draws on the systematic approach of Herman Bavinck and Wayne Grudem. It is an editorial synthesis. Future collections could cover humanity and sin, Christ, salvation, the church, and last things.
 
 The Early Church category groups shared historical sources separately from the five later traditions. Its excerpts link to English translations hosted by New Advent. Dates prefixed with “c.” are approximate. Select a quotation to see its context, including attribution and dating notes.
 
