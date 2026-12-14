@@ -91,6 +91,22 @@ const topicIcons = {
   "Created order": Orbit,
   "Image of God": Users,
   Providence: HandHeart,
+  "Body and soul": Users,
+  Vocation: HandHeart,
+  "The fall": GitBranch,
+  Transgression: Scale,
+  Incarnation: Users,
+  Redemption: HandHeart,
+  "Person of the Spirit": Triangle,
+  "Work of the Spirit": Feather,
+  Communion: Church,
+  Headship: Users,
+  Resurrection: Sun,
+  Judgment: Scale,
+  "Eternal life": InfinityIcon,
+  Grace: HandHeart,
+  Repentance: Eye,
+  "Saving faith": BookMarked,
 } satisfies Record<Topic, typeof Layers>;
 
 function isMacPlatform() {

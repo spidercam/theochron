@@ -136,38 +136,45 @@ export function TraditionTree({
     for (const [tradition, list] of byTradition) {
       const sorted = [...list].sort((a, b) => a.year - b.year);
       const y = LANE_Y[tradition];
-      const laneNodes: PlottedNode[] = [];
-      let lastX = -Infinity;
+      // Stack nearby dates in busy lanes so quotations stay on their branch.
+      const columns: { x: number; items: Entry[] }[] = [];
+      const capacity = sorted.length > 6 ? 3 : 1;
+      const fork = MILESTONE_POS["baptist-17c"].x;
+      const nearFork = (x: number) =>
+        tradition === "Reformed" && Math.abs(x - fork) < MIN_GAP;
       for (const entry of sorted) {
-        let x = yearToX(entry.year);
-        if (tradition === "Baptist" && x < 638) {
-          x = 638;
-        }
-        if (x - lastX < MIN_GAP) {
-          x = lastX + MIN_GAP;
-        }
-        // Leave the fork diamond accessible when several excerpts share a date.
+        const previous = columns.at(-1);
+        const date = yearToX(entry.year);
         if (
-          tradition === "Reformed" &&
-          Math.abs(x - MILESTONE_POS["baptist-17c"].x) < MIN_GAP
+          previous &&
+          !(tradition === "Roman Catholic" && entry.year < 1517) &&
+          previous.items.length < capacity &&
+          date < previous.x + MIN_GAP
         ) {
-          x = MILESTONE_POS["baptist-17c"].x + MIN_GAP;
+          previous.items.push(entry);
+          continue;
         }
-        lastX = x;
-        // Medieval Western authors precede the separate Catholic lane.
-        const western = tradition === "Roman Catholic" && entry.year < 1517;
-        laneNodes.push({ entry, x, y: western ? 148 + (x - 345) * 0.3 : y });
+        const start = tradition === "Baptist" ? 638 : 0;
+        const x = Math.max(date, start, previous ? previous.x + MIN_GAP : 0);
+        columns.push({ x: nearFork(x) ? fork + MIN_GAP : x, items: [entry] });
       }
-      // Keep within right edge of track while preserving minimum spacing
-      if (laneNodes.length > 0 && laneNodes[laneNodes.length - 1].x > MAX_X) {
-        laneNodes[laneNodes.length - 1].x = MAX_X;
-        for (let i = laneNodes.length - 2; i >= 0; i--) {
-          if (laneNodes[i + 1].x - laneNodes[i].x < MIN_GAP) {
-            laneNodes[i].x = laneNodes[i + 1].x - MIN_GAP;
-          }
-        }
+      let limit = tradition === "Early Church" ? 320 : MAX_X;
+      for (let i = columns.length - 1; i >= 0; i--) {
+        const x = Math.min(columns[i].x, limit);
+        columns[i].x = nearFork(x) ? fork - MIN_GAP : x;
+        limit = columns[i].x - MIN_GAP;
       }
-      result.push(...laneNodes);
+      for (const { x, items } of columns) {
+        items.forEach((entry, i) => {
+          const western = tradition === "Roman Catholic" && entry.year < 1517;
+          const center = western ? 148 + (x - 345) * 0.3 : y;
+          result.push({
+            entry,
+            x,
+            y: center + (i - (items.length - 1) / 2) * MIN_GAP,
+          });
+        });
+      }
     }
     return result;
   }, [entries]);

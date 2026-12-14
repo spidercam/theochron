@@ -27,7 +27,7 @@ export const doctrines = {
   },
   god: {
     title: "The Doctrine of God",
-    label: "Theology Proper",
+    label: "God",
     summary: "The nature and attributes of God and the mystery of the Trinity.",
     description:
       "How can we know God? Read how Christians describe the divine attributes and confess one God in three persons.",
@@ -47,6 +47,63 @@ export const doctrines = {
       "Image of God",
       "Providence",
     ],
+  },
+  man: {
+    title: "Man",
+    label: "Man",
+    summary: "Human nature, body and soul, and our calling before God.",
+    description:
+      "What does it mean to be human? Read how Christians describe the body, the soul, and the purpose of human life.",
+    topics: ["Body and soul", "Vocation"],
+  },
+  sin: {
+    title: "Sin",
+    label: "Sin",
+    summary: "The fall, the nature of sin, and its consequences.",
+    description:
+      "How did sin enter human life? Explore the fall and its effects on our actions and our relationship with God.",
+    topics: ["The fall", "Transgression"],
+  },
+  christ: {
+    title: "Christ",
+    label: "Christ",
+    summary:
+      "The incarnation, the two natures of Christ, and his work as Redeemer.",
+    description:
+      "How can Jesus Christ be both God and man? Read how Christians confess his incarnation and his work of redemption.",
+    topics: ["Incarnation", "Redemption"],
+  },
+  "holy-spirit": {
+    title: "The Holy Spirit",
+    label: "The Holy Spirit",
+    summary: "The person of the Spirit and his work in the life of faith.",
+    description:
+      "Who is the Holy Spirit? Compare accounts of his relation to the Father and the Son and his work in believers.",
+    topics: ["Person of the Spirit", "Work of the Spirit"],
+  },
+  church: {
+    title: "The Church",
+    label: "The Church",
+    summary: "The communion of believers and the headship of Christ.",
+    description:
+      "What makes the Church one? Consider how Christians describe its members, its reach, and its head.",
+    topics: ["Communion", "Headship"],
+  },
+  "last-things": {
+    title: "Last Things",
+    label: "Last Things",
+    summary: "The resurrection of the dead, final judgment, and eternal life.",
+    description:
+      "What hope lies beyond death? Explore Christian teaching on the resurrection of the body, judgment, and life everlasting.",
+    topics: ["Resurrection", "Judgment", "Eternal life"],
+  },
+  salvation: {
+    title: "Salvation",
+    label: "Salvation",
+    summary: "Repentance, grace, and the place of faith in salvation.",
+    description:
+      "How are sinners reconciled to God? Read how Christians have understood grace, repentance, and saving faith.",
+    topics: ["Grace", "Repentance", "Saving faith"],
   },
 } as const;
 export type Doctrine = keyof typeof doctrines;
@@ -183,6 +240,13 @@ const summa = {
   author: "Thomas Aquinas",
   tradition: "Roman Catholic",
 } as const;
+const cyril = {
+  year: 350,
+  approximate: true,
+  author: "Cyril of Jerusalem",
+  tradition: "Early Church",
+  title: "Catechetical Lectures",
+} as const;
 export const works = {
   incarnation: {
     year: 318,
@@ -237,6 +301,31 @@ export const works = {
     title: london.title + " · Of Creation",
     url: "https://www.the1689confession.com/1689/chapter-4",
   },
+  londonFall: {
+    ...london,
+    title: london.title + " · The Fall",
+    url: "https://www.the1689confession.com/1689/chapter-6",
+  },
+  londonChrist: {
+    ...london,
+    title: london.title + " · Christ the Mediator",
+    url: "https://www.the1689confession.com/1689/chapter-8",
+  },
+  londonFaith: {
+    ...london,
+    title: london.title + " · Saving Faith",
+    url: "https://www.the1689confession.com/1689/chapter-14",
+  },
+  londonChurch: {
+    ...london,
+    title: london.title + " · The Church",
+    url: "https://www.the1689confession.com/1689/chapter-26",
+  },
+  londonResurrection: {
+    ...london,
+    title: london.title + " · The Resurrection",
+    url: "https://www.the1689confession.com/1689/chapter-31",
+  },
   londonProvidence: {
     ...london,
     title: london.title + " · Of Divine Providence",
@@ -273,14 +362,29 @@ export const works = {
     approximate: true,
   },
   cyril: {
-    year: 350,
-    author: "Cyril of Jerusalem",
-    title: "Catechetical Lectures",
-    tradition: "Early Church",
+    ...cyril,
     url: "https://www.newadvent.org/fathers/310104.htm",
     context:
-      "Cyril asks those preparing for baptism to test even his own teaching against Scripture.",
-    approximate: true,
+      "Cyril gives an outline of Christian teaching to those preparing for baptism.",
+  },
+  repentance: {
+    ...cyril,
+    title: "Catechetical Lectures · On repentance",
+    url: "https://www.newadvent.org/fathers/310102.htm",
+  },
+  onChurch: {
+    ...cyril,
+    title: "Catechetical Lectures · On the resurrection and the Church",
+    url: "https://www.newadvent.org/fathers/310118.htm",
+  },
+  baltimore: {
+    year: 1885,
+    author: "Third Plenary Council of Baltimore",
+    title: "Baltimore Catechism No. 2",
+    tradition: "Roman Catholic",
+    url: "https://www.gutenberg.org/cache/epub/14552/pg14552-images.html",
+    context:
+      "The council commissioned this catechism for Catholic instruction in the United States. It was approved in 1885.",
   },
   festal: {
     year: 367,
@@ -432,6 +536,13 @@ function collection<D extends Doctrine>(doctrine: D) {
 const excerpt = collection("scripture");
 const god = collection("god");
 const creation = collection("creation");
+const man = collection("man");
+const sin = collection("sin");
+const christ = collection("christ");
+const spirit = collection("holy-spirit");
+const church = collection("church");
+const lastThings = collection("last-things");
+const salvation = collection("salvation");
 export const entries = [
   excerpt(
     "clement",
@@ -795,6 +906,264 @@ export const entries = [
     "Q. 127",
     "Providence",
     "Divine providence is the constant energy of the almighty power, wisdom, and goodness of God, by which he preserves the being and faculties of his creatures …",
+  ),
+  man(
+    "cyril",
+    "IV.18",
+    "Body and soul",
+    "… as man you are of a two-fold nature, consisting of soul and body …",
+  ),
+  man(
+    "large",
+    "II.19",
+    "Vocation",
+    "… it is our duty to love, praise, and thank Him for it without ceasing, and, in short, to serve Him with all these things …",
+  ),
+  man(
+    "westminster",
+    "4.2",
+    "Body and soul",
+    "After God had made all other creatures, he created man, male and female, with reasonable and immortal souls, endued with knowledge, righteousness, and true holiness, after his own image …",
+  ),
+  man(
+    "londonCreation",
+    "4.2",
+    "Vocation",
+    "… with reasonable and immortal souls, rendering them fit unto that life to God for which they were created …",
+  ),
+  man(
+    "catechism",
+    "Q. 115",
+    "Body and soul",
+    "The soul, a substance spiritual and immortal.",
+    "Philaret is answering the question “What is the breath of life?”",
+  ),
+  man(
+    "baltimore",
+    "Q. 3",
+    "Body and soul",
+    "Man is a creature composed of body and soul, and made to the image and likeness of God.",
+  ),
+  sin(
+    "repentance",
+    "II.1",
+    "Transgression",
+    "A fearful thing is sin, and the sorest disease of the soul is transgression …",
+  ),
+  sin(
+    "large",
+    "II.22",
+    "Transgression",
+    "For we sin daily with eyes, ears, hands, body and soul, money and possessions, and with everything we have …",
+  ),
+  sin(
+    "westminster",
+    "6.2",
+    "The fall",
+    "By this sin they fell from their original righteousness and communion with God, and so became dead in sin, and wholly defiled in all the parts and faculties of soul and body.",
+    "The previous paragraph describes Adam and Eve eating the forbidden fruit.",
+  ),
+  sin(
+    "londonFall",
+    "6.2",
+    "The fall",
+    "Our first parents, by this sin, fell from their original righteousness and communion with God, and we in them whereby death came upon all …",
+  ),
+  sin(
+    "catechism",
+    "Q. 167",
+    "Transgression",
+    "… the soul, when it dies by sin, loses spiritual light, joy, and happiness, but is not dissolved nor annihilated …",
+  ),
+  sin(
+    "baltimore",
+    "Q. 52",
+    "Transgression",
+    "Actual sin is any wilful thought, word, deed, or omission contrary to the law of God.",
+  ),
+  christ(
+    "cyril",
+    "IV.9",
+    "Incarnation",
+    "… this Only-begotten Son of God for our sins came down from heaven upon earth, and took upon Him this human nature of like passions with us …",
+  ),
+  christ(
+    "large",
+    "II.31",
+    "Redemption",
+    "… the little word Lord signifies simply as much as Redeemer, i.e., He who has brought us from Satan to God, from death to life, from sin to righteousness, and who preserves us in the same.",
+  ),
+  christ(
+    "westminster",
+    "8.2",
+    "Incarnation",
+    "So that two whole, perfect, and distinct natures, the Godhead and the manhood, were inseparably joined together in one person, without conversion, composition, or confusion.",
+  ),
+  christ(
+    "londonChrist",
+    "8.5",
+    "Redemption",
+    "The Lord Jesus, by His perfect obedience and sacrifice of Himself, which He through the eternal Spirit once offered up to God, has fully satisfied the justice of God, procured reconciliation …",
+  ),
+  christ(
+    "catechism",
+    "Q. 178",
+    "Incarnation",
+    "That the Son of God took to himself human flesh without sin, and was made man, without ceasing to be God.",
+  ),
+  christ(
+    "baltimore",
+    "Q. 65",
+    "Incarnation",
+    "In Jesus Christ there are two natures, the nature of God and the nature of man.",
+  ),
+  spirit(
+    "cyril",
+    "IV.16",
+    "Person of the Spirit",
+    "But learn thou that this Holy Spirit is One, indivisible, of manifold power; having many operations, yet not Himself divided …",
+  ),
+  spirit(
+    "large",
+    "II.59",
+    "Work of the Spirit",
+    "Behold, all this is to be the office and work of the Holy Ghost, that He begin and daily increase holiness upon earth by means of these two things, the Christian Church and the forgiveness of sin.",
+  ),
+  spirit(
+    "westminster",
+    "2.3",
+    "Person of the Spirit",
+    "… the Holy Ghost eternally proceeding from the Father and the Son.",
+  ),
+  spirit(
+    "londonFaith",
+    "14.1",
+    "Work of the Spirit",
+    "The grace of faith, whereby the elect are enabled to believe to the saving of their souls, is the work of the Spirit of Christ in their hearts, and is ordinarily wrought by the ministry of the Word …",
+  ),
+  spirit(
+    "catechism",
+    "Q. 240",
+    "Work of the Spirit",
+    "That he, together with God the Father and the Son, giveth life to all creatures, especially spiritual life to men.",
+    "Philaret explains why the Creed calls the Holy Spirit the Giver of life.",
+  ),
+  spirit(
+    "baltimore",
+    "Q. 96",
+    "Person of the Spirit",
+    "The Holy Ghost is equal to the Father and the Son, being the same Lord and God as They are.",
+  ),
+  church(
+    "onChurch",
+    "XVIII.23",
+    "Communion",
+    "It is called Catholic then because it extends over all the world, from one end of the earth to the other …",
+    "Cyril is explaining the word “Catholic” in the Creed.",
+  ),
+  church(
+    "large",
+    "II.47",
+    "Communion",
+    "The Creed denominates the holy Christian Church, communionem sanctorum, a communion of saints; for both expressions, taken together, are identical.",
+  ),
+  church(
+    "westminster",
+    "25.6",
+    "Headship",
+    "There is no other head of the church but the Lord Jesus Christ.",
+  ),
+  church(
+    "londonChurch",
+    "26.4",
+    "Headship",
+    "The Lord Jesus Christ is the Head of the church, in whom, by the appointment of the Father, all power for the calling, institution, order or government of the church, is invested in a supreme and sovereign manner …",
+  ),
+  church(
+    "catechism",
+    "Q. 252",
+    "Communion",
+    "The Church is a divinely instituted community of men, united by the orthodox faith, the law of God, the hierarchy, and the Sacraments.",
+  ),
+  church(
+    "baltimore",
+    "Q. 116",
+    "Headship",
+    "Jesus Christ is the invisible Head of the Church.",
+  ),
+  lastThings(
+    "cyril",
+    "IV.30",
+    "Judgment",
+    "Be tender, I beseech you, of this body, and understand that you will be raised from the dead, to be judged with this body.",
+  ),
+  lastThings(
+    "large",
+    "II.57",
+    "Eternal life",
+    "… we expect that our flesh will be destroyed and buried with all its uncleanness, and will come forth gloriously, and arise to entire and perfect holiness in a new eternal life.",
+  ),
+  lastThings(
+    "westminster",
+    "33.1",
+    "Judgment",
+    "God hath appointed a day, wherein he will judge the world, in righteousness, by Jesus Christ, to whom all power and judgment is given of the Father.",
+  ),
+  lastThings(
+    "londonResurrection",
+    "31.3",
+    "Resurrection",
+    "The bodies of the unjust shall, by the power of Christ, be raised to dishonour; the bodies of the just, by his Spirit, unto honour, and be made conformable to his own glorious body.",
+  ),
+  lastThings(
+    "catechism",
+    "Q. 366",
+    "Resurrection",
+    "An act of the almighty power of God, by which all bodies of dead men, being reunited to their souls, shall return to life, and shall thenceforth be spiritual and immortal.",
+    "Philaret defines the resurrection of the dead.",
+  ),
+  lastThings(
+    "baltimore",
+    "Q. 420",
+    "Eternal life",
+    "Heaven is the state of everlasting life in which we see God face to face, are made like unto Him in glory, and enjoy eternal happiness.",
+  ),
+  salvation(
+    "repentance",
+    "II.13",
+    "Repentance",
+    "You see that it is good to make confession. You see that there is salvation for them that repent.",
+  ),
+  salvation(
+    "large",
+    "II.27",
+    "Grace",
+    "I believe that Jesus Christ, true Son of God, has become my Lord. But what is it to become Lord? It is this, that He has redeemed me from sin, from the devil, from death, and all evil.",
+  ),
+  salvation(
+    "westminster",
+    "11.2",
+    "Saving faith",
+    "Faith, thus receiving and resting on Christ and his righteousness, is the alone instrument of justification …",
+  ),
+  salvation(
+    "londonFaith",
+    "14.2",
+    "Saving faith",
+    "… the principle acts of saving faith have immediate relation to Christ, accepting, receiving, and resting upon him alone for justification, sanctification, and eternal life, by virtue of the covenant of grace.",
+  ),
+  salvation(
+    "catechism",
+    "Q. 3",
+    "Saving faith",
+    "In the first place, a knowledge of the true God, and a right faith in him; in the second place, a life according to faith, and good works.",
+    "Philaret is asked what is necessary to please God and save one’s soul.",
+  ),
+  salvation(
+    "baltimore",
+    "Q. 111",
+    "Grace",
+    "Grace is necessary to salvation, because without grace we can do nothing to merit heaven.",
   ),
 ];
 export type Entry = (typeof entries)[number];

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-110 -88 220 176" fill="none" stroke="#a47a40" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <g id="rays" stroke="#b28c52" stroke-width="1.2">
+      <path d="M18-42l7-17M26-38l6-9M33-33l13-13M38-26l9-6M42-18l17-7"/>
+    </g>
+    <g id="vine" stroke-width="1.4">
+      <path d="M-16 77Q12 57 34 55T69 28M18 60Q21 44 34 40Q33 52 18 60ZM37 54Q39 37 54 32 51 47 37 54ZM54 46Q57 29 71 23 70 37 54 46ZM47 51Q64 43 78 47 65 59 47 51ZM29 56Q47 55 56 66 40 67 29 56ZM10 64Q25 61 36 75 20 74 10 64Z"/>
+    </g>
+  </defs>
+  <g transform="translate(0 -17)">
+    <use href="#rays"/><use href="#rays" transform="rotate(90)"/><use href="#rays" transform="rotate(180)"/><use href="#rays" transform="rotate(270)"/>
+    <path d="M0-55v-9M-55 0h-9M55 0h9" stroke-width="1.15"/>
+    <circle r="40"/><circle r="36" stroke-width="1"/>
+    <path d="M-10-49H10L6-40V-6H40L49-10V10L40 6H6V61L10 70H-10L-6 61V6H-40L-49 10V-10L-40-6H-6V-40Z" fill="#fffdf7" stroke-width="2"/>
+    <path d="M0-41V62M-42 0H42" stroke-width="1"/>
+    <path d="M0-9 9 0 0 9-9 0Z" fill="#a47a40"/>
+  </g>
+  <use href="#vine"/><use href="#vine" transform="scale(-1 1)"/>
+</svg>

@@ -38,6 +38,11 @@
     border-color 0.22s,
     background-color 0.22s;
 }
+@media (min-width: 761px) {
+  .volume:last-child:nth-child(3n + 1) {
+    grid-column: 2;
+  }
+}
 .volume::before {
   content: "";
   position: absolute;

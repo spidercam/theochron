@@ -1,22 +1,22 @@
 # Theochron
 
-A historical reader for systematic theology. The collections cover Scripture, the doctrine of God (theology proper), and God’s work of creation through English excerpts from theologians, confessions, and councils.
+A historical reader for systematic theology. The collections cover Scripture, God, Creation, Man, Sin, Christ, The Holy Spirit, The Church, Last Things, and Salvation through English excerpts from theologians, confessions, and councils.
 
 ## Local development
 
 Run `npm ci` and `npm run dev -- --host 127.0.0.1`. With that server running and Google Chrome installed, run `npm test` in another terminal for the Playwright smoke test. Set `APP_URL` if using a different port. Run `npm run build` for a type-checked static site in `dist/`.
 
-Preact and TypeScript run in the browser. Vite pre-renders the initial HTML at build time, inlines the stylesheet, and bundles the catalog, subsetted Latin fonts (Inter and Source Serif 4, SIL OFL 1.1), and interface. Saved quotations use browser local storage, and view/filter state syncs with URL query parameters for deep linking.
+Preact and TypeScript run in the browser. Vite pre-renders the initial HTML at build time, inlines the stylesheet, and bundles the catalog, subsetted Latin fonts (EB Garamond, Inter, and Source Serif 4, SIL OFL 1.1), and interface. Saved quotations use browser local storage, and view/filter state syncs with URL query parameters for deep linking.
 
 ## Editorial scope
 
-The [catalog](src/catalog.ts) groups excerpts by doctrine topic and tradition. Each work supplies an author or issuing body, a historical date, and a link to the text. Each excerpt supplies its section and one editorial topic. Work keys and section labels form stable bookmark IDs. The new collections prefix IDs with the doctrine key so the same passage can appear in different collections. Scripture retains its original IDs and default URL.
+The [catalog](src/catalog.ts) groups excerpts by doctrine topic and tradition. Each work supplies an author or issuing body, a historical date, and a link to the text. Each excerpt supplies its section and one editorial topic. Work keys and section labels form stable bookmark IDs. The new collections prefix IDs with the doctrine key so the same passage can appear in different collections. Scripture retains its original IDs and is available at `?doctrine=scripture`. The homepage lists all ten collections.
 
 Use `?doctrine=god` or `?doctrine=creation` to link to a collection. Changing collections retains search and category choices and clears the topic. The switcher counts reflect search and category filters across the library. Saved combines bookmarks across doctrines.
 
 Dates refer to the work, edition or public adoption, not the English translation. Calvin uses the 1559 edition, the Baptist confession uses its 1689 adoption, and Philaret uses the 1839 revision. Ellipses indicate cuts. The collection is selective and does not establish a consensus within any tradition.
 
-The topic outline draws on the systematic approach of Herman Bavinck and Wayne Grudem. It is an editorial synthesis. Future collections could cover humanity and sin, Christ, salvation, the church, and last things.
+The topic outline draws on the systematic approach of Herman Bavinck and Wayne Grudem. It is an editorial synthesis.
 
 The Early Church category groups shared historical sources separately from the five later traditions. Its excerpts link to English translations hosted by New Advent. Dates prefixed with “c.” are approximate. Select a quotation to see its context, including attribution and dating notes.
 

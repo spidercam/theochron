@@ -11,7 +11,7 @@ if (!rawHtml.includes("/@vite/client")) {
     /<h1>Systematic <em>Theology<\/em><\/h1>/,
     "SSG HTML should include the doctrine index",
   );
-  assert.equal(rawHtml.match(/class="volume"/g)?.length, 3);
+  assert.equal(rawHtml.match(/class="volume"/g)?.length, 10);
   assert.match(
     rawHtml,
     /<link\s+rel="preload"\s+as="font"/,
@@ -41,15 +41,26 @@ try {
   await p.goto(appUrl);
   const cards = p.locator(".volume");
   await cards.first().waitFor();
+  const additions = [
+    "Man",
+    "Sin",
+    "Christ",
+    "The Holy Spirit",
+    "The Church",
+    "Last Things",
+    "Salvation",
+  ];
   assert.deepEqual(await cards.locator("h2").allTextContents(), [
     "Scripture",
-    "Theology Proper",
+    "God",
     "Creation",
+    ...additions,
   ]);
   assert.deepEqual(await cards.locator(".volume-link").allTextContents(), [
     "24 quotations",
     "17 quotations",
     "17 quotations",
+    ...additions.map(() => "6 quotations"),
   ]);
   await p.evaluate(async () =>
     Promise.all([...document.images].map((img) => img.decode())),
@@ -64,13 +75,26 @@ try {
       "Index at " + width,
     );
   }
+  for (const name of additions) {
+    await cards
+      .filter({ has: p.getByRole("heading", { name, exact: true }) })
+      .click();
+    await p.getByRole("heading", { name, exact: true }).waitFor();
+    assert.equal(await p.locator("article").count(), 6);
+    assert.equal(await p.locator(".svg-node").count(), 6);
+    await p.getByRole("button", { name: "Compare", exact: true }).click();
+    assert.equal(await p.locator(".compare section:has(article)").count(), 6);
+    await p.getByRole("button", { name: "Sources", exact: true }).click();
+    assert.equal(await p.locator("a.source").count(), 6);
+    await p.locator(".brand").click();
+  }
   await p.getByRole("button", { name: "Next quotation" }).click();
   await p.locator("figcaption button").click();
   await p.locator(".detail").waitFor();
   assert.match(p.url(), /doctrine=god/);
   await p.keyboard.press("Escape");
   await p.locator(".brand").click();
-  await cards.last().click();
+  await cards.nth(2).click();
   assert.match(p.url(), /doctrine=creation/);
   await p.reload();
   await p.getByRole("heading", { name: "God’s Work of Creation" }).waitFor();
@@ -197,7 +221,23 @@ try {
   // Verify branching timeline, keyboard milestone tabs, Branches view, and modal navigation
   await p.setViewportSize({ width: 1350, height: 940 });
   await p.getByRole("button", { name: "Reset all" }).click();
-  assert.equal(await p.locator("article").count(), 58);
+  assert.equal(await p.locator("article").count(), 100);
+  assert.equal(await p.locator(".svg-node").count(), 100);
+  await p.locator(".branch-svg").scrollIntoViewIfNeeded();
+  const blocked = await p.locator(".svg-node").evaluateAll((nodes) =>
+    nodes
+      .filter((node) => {
+        const box = node.querySelector("circle").getBoundingClientRect();
+        return !node.contains(
+          document.elementFromPoint(
+            box.x + box.width / 2,
+            box.y + box.height / 2,
+          ),
+        );
+      })
+      .map((node) => node.getAttribute("aria-label")),
+  );
+  assert.deepEqual(blocked, [], "All quotation markers should be clickable");
   await p.goto(new URL("?doctrine=scripture", appUrl).href);
   assert.ok(await p.locator(".branch-svg").isVisible());
   assert.equal(await p.locator(".split-divider").count(), 3);
@@ -251,7 +291,7 @@ try {
     await click(".browse-doctrines");
     await p.locator(".doctrines button").filter({ hasText: name }).click();
   };
-  await chooseDoctrine("Theology Proper");
+  await chooseDoctrine("God");
   assert.match(p.url(), /doctrine=god/);
   assert.equal(await p.locator("h1").innerText(), "The Doctrine of God");
   assert.equal(await p.locator("article").count(), 17);
@@ -274,11 +314,11 @@ try {
   assert.deepEqual(await p.locator(".saved-doctrine").allTextContents(), [
     "Scripture",
     "Creation",
-    "Theology Proper",
+    "God",
   ]);
   // Global search also reaches unsaved entries from Saved.
   await p.keyboard.press("Control+k");
-  assert.equal(await p.locator(".search-results button").count(), 58);
+  assert.equal(await p.locator(".search-results button").count(), 100);
   await p.locator("input").fill("Aquinas");
   await p.keyboard.press("Enter");
   assert.match(p.url(), /scope=all/);
@@ -287,7 +327,7 @@ try {
   assert.equal(await p.locator("article").count(), 4);
   assert.deepEqual(
     new Set(await p.locator(".saved-doctrine").allTextContents()),
-    new Set(["Theology Proper", "Creation"]),
+    new Set(["God", "Creation"]),
   );
   await chooseDoctrine("Scripture");
   await p.keyboard.press("Control+k");
@@ -305,7 +345,7 @@ try {
   await p.keyboard.press("Escape");
   await p.locator(".library-dialog").waitFor({ state: "detached" });
   assert.equal(await p.locator("article").count(), 2);
-  await chooseDoctrine("Theology Proper");
+  await chooseDoctrine("God");
   assert.equal(await p.locator("article").count(), 2);
   await p.getByText("Sources", { exact: true }).first().click();
   assert.equal(await p.locator("a.source").count(), 2);
@@ -322,7 +362,7 @@ try {
   await click("nav button");
   for (const width of [1024, 768, 390, 320]) {
     await p.setViewportSize({ width, height: 850 });
-    for (const name of ["Theology Proper", "Creation"]) {
+    for (const name of ["God", "Creation", ...additions]) {
       await chooseDoctrine(name);
       assert.ok(
         await p.evaluate(

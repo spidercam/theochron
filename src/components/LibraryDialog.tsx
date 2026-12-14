@@ -7,6 +7,13 @@ import {
   BookOpen,
   Triangle,
   Globe,
+  Users,
+  Apple,
+  Cross,
+  Bird,
+  Church,
+  Sunrise,
+  HandHeart,
 } from "lucide-react";
 import {
   doctrines,
@@ -47,7 +54,18 @@ function LibraryDialog({
   );
 }
 
-const doctrineIcons = { scripture: BookOpen, god: Triangle, creation: Globe };
+const doctrineIcons = {
+  scripture: BookOpen,
+  god: Triangle,
+  creation: Globe,
+  man: Users,
+  sin: Apple,
+  christ: Cross,
+  "holy-spirit": Bird,
+  church: Church,
+  "last-things": Sunrise,
+  salvation: HandHeart,
+} satisfies Record<Doctrine, typeof Globe>;
 
 export function DoctrinePicker({
   current,
