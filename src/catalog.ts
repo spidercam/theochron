@@ -17,6 +17,104 @@ export const topics = [
 ] as const;
 export type Tradition = (typeof traditions)[number];
 export type Topic = (typeof topics)[number];
+
+export type TraditionMeta = {
+  span: string;
+  origin: string;
+  parent: Tradition | null;
+  splitYear?: number;
+};
+
+export const traditionMeta: Record<Tradition, TraditionMeta> = {
+  "Early Church": {
+    span: "c. 96–434",
+    origin: "Shared patristic root",
+    parent: null,
+  },
+  "Eastern Orthodox": {
+    span: "East · from 1054",
+    origin: "Eastern stream after the Great Schism",
+    parent: "Early Church",
+    splitYear: 1054,
+  },
+  "Roman Catholic": {
+    span: "West · from 1054",
+    origin: "Western stream after the Great Schism",
+    parent: "Early Church",
+    splitYear: 1054,
+  },
+  Lutheran: {
+    span: "Reformation · 1517",
+    origin: "Wittenberg Reformation",
+    parent: "Roman Catholic",
+    splitYear: 1517,
+  },
+  Reformed: {
+    span: "Reformation · 1519",
+    origin: "Swiss & British Reformation",
+    parent: "Roman Catholic",
+    splitYear: 1517,
+  },
+  Baptist: {
+    span: "Dissent · 17th c.",
+    origin: "English Puritan & Particular Baptist stream",
+    parent: "Reformed",
+    splitYear: 1644,
+  },
+};
+
+export type SplitMilestone = {
+  id: string;
+  year: number;
+  label: string;
+  title: string;
+  from: Tradition;
+  branches: readonly Tradition[];
+  summary: string;
+};
+
+export const splitMilestones: readonly SplitMilestone[] = [
+  {
+    id: "schism-1054",
+    year: 1054,
+    label: "1054",
+    title: "The Great Schism",
+    from: "Early Church",
+    branches: ["Eastern Orthodox", "Roman Catholic"],
+    summary:
+      "Formalized the long-developing division between the Greek East and Latin West. Both traditions read Scripture within the life and Holy Tradition of the Church, while diverging on ecclesiastical authority and doctrinal development.",
+  },
+  {
+    id: "reformation-1517",
+    year: 1517,
+    label: "1517",
+    title: "Protestant Reformation",
+    from: "Roman Catholic",
+    branches: ["Lutheran", "Reformed", "Roman Catholic"],
+    summary:
+      "Reformers broke with Rome over ecclesiastical authority and salvation, affirming Scripture alone (sola Scriptura) as the final norm for faith. Lutheran and Reformed confessions diverged from Roman Catholic teaching on Scripture, Tradition, and the magisterium.",
+  },
+  {
+    id: "baptist-17c",
+    year: 1677,
+    label: "17th c.",
+    title: "Particular Baptist Movement",
+    from: "Reformed",
+    branches: ["Baptist", "Reformed"],
+    summary:
+      "Emerging from English Puritan and Separatist congregations, Particular Baptists shared the Reformed doctrine of Scripture—adapting the 1646 Westminster Confession into the 1677/1689 Second London Confession—while diverging on church polity and believer’s baptism.",
+  },
+];
+
+export function traditionClass(name: Tradition) {
+  return name.toLowerCase().replaceAll(" ", "-");
+}
+
+export function sourceLink(entry: Entry) {
+  if (entry.tradition !== "Early Church") return entry.url;
+  const start = entry.quote.replace(/^… /, "").split(" ").slice(0, 7).join(" ");
+  return entry.url + "#:~:text=" + encodeURIComponent(start);
+}
 type Work = {
   year: number;
   approximate?: boolean;

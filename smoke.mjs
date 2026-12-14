@@ -64,6 +64,28 @@ try {
   await p.locator(".topic").filter({ hasText: "Authority" }).click();
   await p.locator("input").fill("Calvin");
   assert.equal(await p.locator("article").count(), 1);
+
+  // Verify new branching timeline, milestones, Branches view, and modal navigation
+  await p.setViewportSize({ width: 1350, height: 940 });
+  await p.getByRole("button", { name: "Reset all" }).click();
+  assert.ok(await p.locator(".branch-svg").isVisible());
+  assert.equal(await p.locator(".split-divider").count(), 3);
+  await p.getByRole("tab", { name: /Protestant Reformation/ }).click();
+  assert.match(
+    await p.locator(".branch-inspector").innerText(),
+    /sola Scriptura/i,
+  );
+  await p.getByRole("button", { name: "Branches" }).click();
+  assert.ok(await p.locator(".split-lanes").isVisible());
+  assert.equal(await p.locator(".branch-col").count(), 5);
+  await p.getByRole("button", { name: "Stream" }).click();
+  await p.locator(".svg-node").first().click();
+  assert.ok(await p.locator("dialog[open]").isVisible());
+  assert.equal(await p.locator(".modal-pos").innerText(), "1 / 22");
+  await p.keyboard.press("ArrowRight");
+  assert.equal(await p.locator(".modal-pos").innerText(), "2 / 22");
+  await p.keyboard.press("Escape");
+
   console.log("Smoke checks passed");
 } finally {
   await browser.close();
