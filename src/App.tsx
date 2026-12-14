@@ -20,6 +20,7 @@ import {
   Check,
   ArrowDownWideNarrow,
   ChevronDown,
+  ChevronUp,
   SlidersHorizontal,
   ListFilter,
   ArrowUpRight,
@@ -41,6 +42,7 @@ import {
   Circle,
   Infinity as InfinityIcon,
   Sparkles,
+  User,
   Users,
   Orbit,
   HandHeart,
@@ -71,6 +73,7 @@ import { BranchTimelineFeed } from "./components/BranchTimelineFeed";
 const tabNames = ["Timeline", "Compare", "Sources", "Saved"] as const;
 type Tab = (typeof tabNames)[number];
 type TimelineMode = "stream" | "branches";
+const SIDEBAR_LIMIT = 6;
 
 const traditionSet = new Set<string>(traditions);
 const topicIcons = {
@@ -124,6 +127,7 @@ type UrlState = {
   timelineMode: TimelineMode;
   active: readonly Tradition[];
   topic: Topic | undefined;
+  author: string | undefined;
   query: string;
   reverse: boolean;
   detail: Entry | undefined;
@@ -139,6 +143,7 @@ function readUrlState(): UrlState {
       timelineMode: "stream",
       active: traditions,
       topic: undefined,
+      author: undefined,
       query: "",
       reverse: false,
       detail: undefined,
@@ -183,6 +188,16 @@ function readUrlState(): UrlState {
     (allDoctrines || tab === "Saved" || topicDoctrine === doctrine)
       ? (rawTopic as Topic)
       : undefined;
+  const rawAuthor = params.get("author");
+  const author =
+    rawAuthor &&
+    entries.some(
+      (e) =>
+        e.author === rawAuthor &&
+        (allDoctrines || tab === "Saved" || e.doctrine === doctrine),
+    )
+      ? rawAuthor
+      : undefined;
   const query = params.get("q") ?? "";
   const reverse = params.get("sort") === "newest";
 
@@ -194,6 +209,7 @@ function readUrlState(): UrlState {
     "traditions",
     "scope",
     "topic",
+    "author",
     "q",
     "sort",
   ].some((key) => params.has(key));
@@ -205,6 +221,7 @@ function readUrlState(): UrlState {
     timelineMode,
     active,
     topic,
+    author,
     query,
     reverse,
     detail,
@@ -228,6 +245,7 @@ function buildUrlSearch(state: UrlState): string {
     );
   }
   if (state.topic) params.set("topic", state.topic);
+  if (state.author) params.set("author", state.author);
   const trimmed = state.query.trim();
   if (trimmed) params.set("q", trimmed);
   if (state.reverse) params.set("sort", "newest");
@@ -245,6 +263,9 @@ export function App() {
   const [timelineMode, setTimelineMode] = useState<TimelineMode>("stream");
   const [active, setActive] = useState<readonly Tradition[]>(traditions);
   const [topic, setTopic] = useState<Topic>();
+  const [author, setAuthor] = useState<string>();
+  const [showAllTopics, setShowAllTopics] = useState(false);
+  const [showAllAuthors, setShowAllAuthors] = useState(false);
   const [query, setQuery] = useState("");
   const [reverse, setReverse] = useState(false);
   const [filters, setFilters] = useState(false);
@@ -290,6 +311,9 @@ export function App() {
       setTimelineMode(next.timelineMode);
       setActive(next.active);
       setTopic(next.topic);
+      setAuthor(next.author);
+      setShowAllTopics(false);
+      setShowAllAuthors(false);
       setQuery(next.query);
       setReverse(next.reverse);
       setDetail(next.detail);
@@ -320,6 +344,7 @@ export function App() {
       timelineMode,
       active,
       topic,
+      author,
       query,
       reverse,
       detail,
@@ -352,6 +377,7 @@ export function App() {
     timelineMode,
     active,
     topic,
+    author,
     query,
     reverse,
     detail,
@@ -420,6 +446,7 @@ export function App() {
   function reset() {
     setActive(traditions);
     setTopic(undefined);
+    setAuthor(undefined);
     setQuery("");
   }
 
@@ -432,6 +459,8 @@ export function App() {
     setAllDoctrines(false);
     setDoctrine("scripture");
     setFilters(false);
+    setShowAllTopics(false);
+    setShowAllAuthors(false);
     window.scrollTo(0, 0);
   }
 
@@ -443,6 +472,8 @@ export function App() {
     if (tab === "Saved" || t === "Saved") {
       reset();
       setAllDoctrines(false);
+      setShowAllTopics(false);
+      setShowAllAuthors(false);
     }
     setTab(t);
     setFilters(false);
@@ -455,7 +486,10 @@ export function App() {
     setAllDoctrines(false);
     setDoctrine(key);
     setTopic(undefined);
+    setAuthor(undefined);
     setFilters(false);
+    setShowAllTopics(false);
+    setShowAllAuthors(false);
     if (tab === "Saved") setTab("Timeline");
   }
   const heading = home
@@ -514,6 +548,17 @@ export function App() {
           ),
         ]
       : current.topics;
+  const authors: readonly string[] = useMemo(() => {
+    const pool = allDoctrines
+      ? entries
+      : tab === "Saved"
+        ? entries.filter((e) => savedSet.has(e.id) || e.author === author)
+        : collection;
+    return [...new Set(pool.map((e) => e.author))].sort((a, b) =>
+      a.localeCompare(b),
+    );
+  }, [allDoctrines, tab, savedSet, author, collection]);
+
   const matches = useMemo(
     () => entries.filter((e) => matchesQuery(e, normalizedQuery)),
     [normalizedQuery],
@@ -536,28 +581,74 @@ export function App() {
   const results = useMemo(
     () =>
       selected
-        .filter((e) => !topic || e.topic === topic)
+        .filter(
+          (e) =>
+            (!topic || e.topic === topic) && (!author || e.author === author),
+        )
         .sort((a, b) => (a.year - b.year) * (reverse ? -1 : 1)),
-    [selected, topic, reverse],
+    [selected, topic, author, reverse],
   );
 
   const traditionCounts = useMemo(() => {
     const counts = new Map<Tradition, number>();
     for (const e of base) {
-      if (!topic || e.topic === topic) {
+      if ((!topic || e.topic === topic) && (!author || e.author === author)) {
         counts.set(e.tradition, (counts.get(e.tradition) ?? 0) + 1);
       }
     }
     return counts;
-  }, [base, topic]);
+  }, [base, topic, author]);
 
   const topicCounts = useMemo(() => {
     const counts = new Map<Topic, number>();
     for (const e of selected) {
-      counts.set(e.topic, (counts.get(e.topic) ?? 0) + 1);
+      if (!author || e.author === author) {
+        counts.set(e.topic, (counts.get(e.topic) ?? 0) + 1);
+      }
     }
     return counts;
-  }, [selected]);
+  }, [selected, author]);
+
+  const authorCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const e of selected) {
+      if (!topic || e.topic === topic) {
+        counts.set(e.author, (counts.get(e.author) ?? 0) + 1);
+      }
+    }
+    return counts;
+  }, [selected, topic]);
+
+  const allTopicsCount = useMemo(
+    () =>
+      author
+        ? selected.filter((e) => e.author === author).length
+        : selected.length,
+    [selected, author],
+  );
+  const allAuthorsCount = useMemo(
+    () =>
+      topic
+        ? selected.filter((e) => e.topic === topic).length
+        : selected.length,
+    [selected, topic],
+  );
+
+  const topicItems: readonly (Topic | undefined)[] = [undefined, ...topics];
+  const visibleTopics =
+    showAllTopics || topicItems.length <= SIDEBAR_LIMIT
+      ? topicItems
+      : topic && !topicItems.slice(0, SIDEBAR_LIMIT).includes(topic)
+        ? [...topicItems.slice(0, SIDEBAR_LIMIT), topic]
+        : topicItems.slice(0, SIDEBAR_LIMIT);
+
+  const authorItems: readonly (string | undefined)[] = [undefined, ...authors];
+  const visibleAuthors =
+    showAllAuthors || authorItems.length <= SIDEBAR_LIMIT
+      ? authorItems
+      : author && !authorItems.slice(0, SIDEBAR_LIMIT).includes(author)
+        ? [...authorItems.slice(0, SIDEBAR_LIMIT), author]
+        : authorItems.slice(0, SIDEBAR_LIMIT);
 
   const matchingIds = useMemo(
     () => new Set(results.map((e) => e.id)),
@@ -580,6 +671,7 @@ export function App() {
   const hasFilters =
     Boolean(normalizedQuery) ||
     Boolean(topic) ||
+    Boolean(author) ||
     active.length !== traditions.length;
 
   async function copyAllSaved() {
@@ -711,7 +803,8 @@ export function App() {
               aria-expanded={filters}
             >
               <SlidersHorizontal />
-              Filters {topic ? `· ${topic}` : ""} · {active.length}{" "}
+              Filters {topic ? `· ${topic}` : ""}
+              {author ? ` · ${author}` : ""} · {active.length}{" "}
               {active.length === 1 ? "category" : "categories"}
               <ChevronDown />
             </button>
@@ -764,11 +857,11 @@ export function App() {
               })}
               <hr />
               <div className="sidehead">Topics</div>
-              {[undefined, ...topics].map((t) => {
+              {visibleTopics.map((t) => {
                 const Icon = t ? topicIcons[t] : Layers;
                 const topicCount = t
                   ? (topicCounts.get(t) ?? 0)
-                  : selected.length;
+                  : allTopicsCount;
                 return (
                   <button
                     type="button"
@@ -778,11 +871,61 @@ export function App() {
                     onClick={() => setTopic(t)}
                   >
                     <Icon />
-                    {t || "All topics"}
+                    <span className="filter-label">{t || "All Topics"}</span>
                     <small>{topicCount}</small>
                   </button>
                 );
               })}
+              {topicItems.length > SIDEBAR_LIMIT && (
+                <button
+                  type="button"
+                  className="see-more"
+                  aria-expanded={showAllTopics}
+                  aria-label={
+                    showAllTopics ? "See less topics" : "See more topics"
+                  }
+                  onClick={() => setShowAllTopics((prev) => !prev)}
+                >
+                  {showAllTopics ? "See Less" : "See More"}
+                  {showAllTopics ? <ChevronUp /> : <ChevronDown />}
+                </button>
+              )}
+              <hr />
+              <div className="sidehead">Authors</div>
+              {visibleAuthors.map((a) => {
+                const Icon = a ? User : Users;
+                const authorCount = a
+                  ? (authorCounts.get(a) ?? 0)
+                  : allAuthorsCount;
+                return (
+                  <button
+                    type="button"
+                    className="author-filter"
+                    key={a ?? "all"}
+                    title={a || "All Authors"}
+                    aria-pressed={author === a}
+                    onClick={() => setAuthor(author === a ? undefined : a)}
+                  >
+                    <Icon />
+                    <span className="filter-label">{a || "All Authors"}</span>
+                    <small>{authorCount}</small>
+                  </button>
+                );
+              })}
+              {authorItems.length > SIDEBAR_LIMIT && (
+                <button
+                  type="button"
+                  className="see-more"
+                  aria-expanded={showAllAuthors}
+                  aria-label={
+                    showAllAuthors ? "See less authors" : "See more authors"
+                  }
+                  onClick={() => setShowAllAuthors((prev) => !prev)}
+                >
+                  {showAllAuthors ? "See Less" : "See More"}
+                  {showAllAuthors ? <ChevronUp /> : <ChevronDown />}
+                </button>
+              )}
             </aside>
             <section className="feed">
               <div className="toolbar">
@@ -862,6 +1005,16 @@ export function App() {
                       <X />
                     </button>
                   )}
+                  {author && (
+                    <button
+                      type="button"
+                      className="filter-chip"
+                      onClick={() => setAuthor(undefined)}
+                    >
+                      Author: {author}
+                      <X />
+                    </button>
+                  )}
                   {normalizedQuery && (
                     <button
                       type="button"
@@ -902,7 +1055,7 @@ export function App() {
                     aria-pressed={!topic}
                     onClick={() => setTopic(undefined)}
                   >
-                    All topics
+                    All Topics
                   </button>
                   {topics.map((t) => (
                     <button
@@ -928,7 +1081,7 @@ export function App() {
                   <p>
                     {tab === "Saved" && !saved.length
                       ? "Bookmark excerpts from the timeline to build a reading list."
-                      : "Try broadening your selected categories, topic, or search term."}
+                      : "Try broadening your selected categories, topic, author, or search term."}
                   </p>
                   {tab === "Saved" && !saved.length ? (
                     <button type="button" onClick={() => navigate("Timeline")}>
@@ -1073,8 +1226,11 @@ export function App() {
             setHome(false);
             setOverlay(undefined);
             setTopic(undefined);
+            setAuthor(undefined);
             setActive(traditions);
             setFilters(false);
+            setShowAllTopics(false);
+            setShowAllAuthors(false);
             setAllDoctrines(!entry);
             if (entry) setDoctrine(entry.doctrine);
             if (tab === "Saved" || entry) setTab("Timeline");

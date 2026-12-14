@@ -56,9 +56,21 @@ try {
     "Creation",
     ...additions,
   ]);
+  const doctrineCounts = {
+    Scripture: 26,
+    God: 26,
+    Creation: 25,
+    Man: 25,
+    Sin: 25,
+    Christ: 25,
+    "The Holy Spirit": 24,
+    "The Church": 24,
+    "Last Things": 24,
+    Salvation: 25,
+  };
   assert.deepEqual(
     await cards.locator(".volume-link").allTextContents(),
-    Array(10).fill("24 quotations"),
+    Object.values(doctrineCounts).map((n) => `${n} quotations`),
   );
   await p.evaluate(async () =>
     Promise.all([...document.images].map((img) => img.decode())),
@@ -78,8 +90,8 @@ try {
       .filter({ has: p.getByRole("heading", { name, exact: true }) })
       .click();
     await p.getByRole("heading", { name, exact: true }).waitFor();
-    assert.equal(await p.locator("article").count(), 24);
-    assert.equal(await p.locator(".svg-node").count(), 24);
+    assert.equal(await p.locator("article").count(), doctrineCounts[name]);
+    assert.equal(await p.locator(".svg-node").count(), doctrineCounts[name]);
     await p.getByRole("button", { name: "Compare", exact: true }).click();
     assert.equal(await p.locator(".compare section:has(article)").count(), 6);
     await p.getByRole("button", { name: "Sources", exact: true }).click();
@@ -186,7 +198,7 @@ try {
   await p.keyboard.press("Escape");
   await click("nav button");
   await early.click();
-  assert.equal(await p.locator("article").count(), 16);
+  assert.equal(await p.locator("article").count(), 18);
   await p.locator("select").selectOption("1");
   assert.equal(await p.locator(".date").first().innerText(), "1965");
   await p.getByText("Compare", { exact: true }).first().click();
@@ -194,7 +206,7 @@ try {
   await early.click();
   assert.equal(await p.locator(".compare section").count(), 6);
   await p.getByText("Sources", { exact: true }).first().click();
-  assert.equal(await p.locator("a.source").count(), 20);
+  assert.equal(await p.locator("a.source").count(), 21);
   await click("nav button");
   await p.locator("select").selectOption("0");
   for (const width of [1024, 920, 768, 669, 390, 320]) {
@@ -219,8 +231,8 @@ try {
   // Verify branching timeline, keyboard milestone tabs, Branches view, and modal navigation
   await p.setViewportSize({ width: 1350, height: 940 });
   await p.getByRole("button", { name: "Reset all" }).click();
-  assert.equal(await p.locator("article").count(), 240);
-  assert.equal(await p.locator(".svg-node").count(), 240);
+  assert.equal(await p.locator("article").count(), 249);
+  assert.equal(await p.locator(".svg-node").count(), 249);
   await p.locator(".branch-svg").scrollIntoViewIfNeeded();
   const blocked = await p.locator(".svg-node").evaluateAll((nodes) =>
     nodes
@@ -252,16 +264,64 @@ try {
   await p.getByRole("button", { name: "Stream" }).click();
   await p.locator(".svg-node").first().click();
   assert.ok(await p.locator("dialog[open]").isVisible());
-  assert.equal(await p.locator(".modal-pos").innerText(), "1 / 24");
+  assert.equal(await p.locator(".modal-pos").innerText(), "1 / 26");
   assert.match(p.url(), /[?&]quote=/);
   await p.keyboard.press("ArrowRight");
-  assert.equal(await p.locator(".modal-pos").innerText(), "2 / 24");
+  assert.equal(await p.locator(".modal-pos").innerText(), "2 / 26");
 
   // Browser Back navigates modal history cleanly
   await p.goBack();
-  assert.equal(await p.locator(".modal-pos").innerText(), "1 / 24");
+  assert.equal(await p.locator(".modal-pos").innerText(), "1 / 26");
   await p.goBack();
   assert.equal(await p.locator("dialog[open]").count(), 0);
+
+  // Verify Topics & Authors "See More" collapsing (> 6 items) and Author filtering
+  assert.equal(await p.locator(".topic").count(), 6);
+  const moreTopics = p.getByRole("button", { name: "See more topics" });
+  assert.equal(await moreTopics.innerText(), "See More");
+  await moreTopics.click();
+  assert.equal(await p.locator(".topic").count(), 8);
+  await p.getByRole("button", { name: "See less topics" }).click();
+  assert.equal(await p.locator(".topic").count(), 6);
+
+  assert.equal(await p.locator(".author-filter").count(), 6);
+  const moreAuthors = p.getByRole("button", { name: "See more authors" });
+  assert.equal(await moreAuthors.innerText(), "See More");
+  await moreAuthors.click();
+  assert.ok((await p.locator(".author-filter").count()) > 6);
+  await p
+    .locator(".author-filter")
+    .filter({ hasText: "Francis Turretin" })
+    .click();
+  assert.equal(await p.locator("article").count(), 2);
+  assert.match(p.url(), /author=Francis\+Turretin/);
+  assert.ok(
+    await p
+      .locator(".filter-chip")
+      .filter({ hasText: "Author: Francis Turretin" })
+      .isVisible(),
+  );
+  await p.getByRole("button", { name: "See less authors" }).click();
+  assert.ok(
+    await p
+      .locator(".author-filter")
+      .filter({ hasText: "Francis Turretin" })
+      .isVisible(),
+  );
+  await p
+    .locator(".filter-chip")
+    .filter({ hasText: "Author: Francis Turretin" })
+    .click();
+  assert.equal(await p.locator("article").count(), 26);
+
+  // Verify Thomas Boston, Louis Berkhof, and Francis Turretin entries via author deep link
+  for (const name of ["Thomas Boston", "Louis Berkhof", "Francis Turretin"]) {
+    const authorUrl = new URL(appUrl);
+    authorUrl.searchParams.set("scope", "all");
+    authorUrl.searchParams.set("author", name);
+    await p.goto(authorUrl.href);
+    assert.equal(await p.locator("article").count(), 3, name);
+  }
 
   // Deep link directly to filtered Compare view + open quote
   const deepUrl = new URL(appUrl);
@@ -292,21 +352,25 @@ try {
   await chooseDoctrine("God");
   assert.match(p.url(), /doctrine=god/);
   assert.equal(await p.locator("h1").innerText(), "The Doctrine of God");
-  assert.equal(await p.locator("article").count(), 24);
-  assert.equal(await p.locator(".svg-node").count(), 24);
+  assert.equal(await p.locator("article").count(), 26);
+  assert.equal(await p.locator(".svg-node").count(), 26);
+  assert.equal(
+    await p.getByRole("button", { name: "See more topics" }).count(),
+    0,
+  );
   await click(".save");
   await p.locator(".topic").filter({ hasText: "Trinity" }).click();
-  assert.equal(await p.locator("article").count(), 7);
+  assert.equal(await p.locator("article").count(), 8);
   await chooseDoctrine("Creation");
   assert.match(p.url(), /doctrine=creation/);
   assert.doesNotMatch(p.url(), /topic=/);
   await p.goBack();
-  assert.equal(await p.locator("article").count(), 7);
+  assert.equal(await p.locator("article").count(), 8);
   await p.goForward();
   await p.reload();
   await p.getByRole("heading", { name: "God’s Work of Creation" }).waitFor();
-  assert.equal(await p.locator("article").count(), 24);
-  assert.equal(await p.locator(".svg-node").count(), 24);
+  assert.equal(await p.locator("article").count(), 25);
+  assert.equal(await p.locator(".svg-node").count(), 25);
   await click(".save");
   await click(".saved");
   assert.deepEqual(await p.locator(".saved-doctrine").allTextContents(), [
@@ -316,7 +380,7 @@ try {
   ]);
   // Global search also reaches unsaved entries from Saved.
   await p.keyboard.press("Control+k");
-  assert.equal(await p.locator(".search-results button").count(), 240);
+  assert.equal(await p.locator(".search-results button").count(), 249);
   await p.locator("input").fill("Aquinas");
   await p.keyboard.press("Enter");
   assert.match(p.url(), /scope=all/);
@@ -365,7 +429,7 @@ try {
   assert.equal(await p.locator(".search-trigger span").innerText(), "Search");
   assert.equal(await p.locator(".clear-search").count(), 0);
   assert.doesNotMatch(p.url(), /[?&]q=/);
-  assert.equal(await p.locator("article").count(), 24);
+  assert.equal(await p.locator("article").count(), 26);
   await chooseDoctrine("Creation");
   await p.getByText("Compare", { exact: true }).first().click();
   assert.equal(await p.locator(".compare section").count(), 6);
@@ -373,7 +437,7 @@ try {
     .locator(".topic-strip button")
     .filter({ hasText: "Providence" })
     .click();
-  assert.equal(await p.locator("article").count(), 8);
+  assert.equal(await p.locator("article").count(), 9);
   await click("nav button");
   for (const width of [1024, 768, 390, 320]) {
     await p.setViewportSize({ width, height: 850 });

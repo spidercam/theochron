@@ -275,7 +275,7 @@ export const works = {
   },
   augsburg: {
     year: 1530,
-    author: "Lutheran princes and cities",
+    author: "Lutheran Princes",
     tradition: "Lutheran",
     title: "Augsburg Confession",
     url: "https://bookofconcord.org/augsburg-confession/of-god/",
@@ -719,63 +719,63 @@ export const works = {
   },
   augsburgSin: {
     year: 1530,
-    author: "Lutheran princes and cities",
+    author: "Lutheran Princes",
     tradition: "Lutheran",
     title: "Augsburg Confession · Of Original Sin",
     url: "https://bookofconcord.org/augsburg-confession/original-sin/",
   },
   augsburgSon: {
     year: 1530,
-    author: "Lutheran princes and cities",
+    author: "Lutheran Princes",
     tradition: "Lutheran",
     title: "Augsburg Confession · Of the Son of God",
     url: "https://bookofconcord.org/augsburg-confession/son-of-god/",
   },
   augsburgJust: {
     year: 1530,
-    author: "Lutheran princes and cities",
+    author: "Lutheran Princes",
     tradition: "Lutheran",
     title: "Augsburg Confession · Of Justification",
     url: "https://bookofconcord.org/augsburg-confession/of-justification/",
   },
   augsburgMin: {
     year: 1530,
-    author: "Lutheran princes and cities",
+    author: "Lutheran Princes",
     tradition: "Lutheran",
     title: "Augsburg Confession · Of the Ministry",
     url: "https://bookofconcord.org/augsburg-confession/of-the-ministry/",
   },
   augsburgChurch: {
     year: 1530,
-    author: "Lutheran princes and cities",
+    author: "Lutheran Princes",
     tradition: "Lutheran",
     title: "Augsburg Confession · Of the Church",
     url: "https://bookofconcord.org/augsburg-confession/of-the-church/",
   },
   augsburgRep: {
     year: 1530,
-    author: "Lutheran princes and cities",
+    author: "Lutheran Princes",
     tradition: "Lutheran",
     title: "Augsburg Confession · Of Repentance",
     url: "https://bookofconcord.org/augsburg-confession/of-repentance/",
   },
   augsburgJudg: {
     year: 1530,
-    author: "Lutheran princes and cities",
+    author: "Lutheran Princes",
     tradition: "Lutheran",
     title: "Augsburg Confession · Of Christ’s Return to Judgment",
     url: "https://bookofconcord.org/augsburg-confession/of-christs-return-to-judgment/",
   },
   augsburgFreeWill: {
     year: 1530,
-    author: "Lutheran princes and cities",
+    author: "Lutheran Princes",
     tradition: "Lutheran",
     title: "Augsburg Confession · Of Free Will",
     url: "https://bookofconcord.org/augsburg-confession/of-free-will/",
   },
   augsburgCause: {
     year: 1530,
-    author: "Lutheran princes and cities",
+    author: "Lutheran Princes",
     tradition: "Lutheran",
     title: "Augsburg Confession · Of the Cause of Sin",
     url: "https://bookofconcord.org/augsburg-confession/cause-of-sin/",
@@ -917,6 +917,45 @@ export const works = {
     tradition: "Reformed",
     title: "Westminster Shorter Catechism",
     url: "https://www.opc.org/sc.html",
+  },
+  turretin: {
+    year: 1679,
+    author: "Francis Turretin",
+    tradition: "Reformed",
+    title: "Institutes of Elenctic Theology",
+    url: "https://archive.org/details/institutes-of-elenctic-theology-francis-turretin",
+    context:
+      "Turretin’s three-volume Geneva lectures (1679–1685) became a standard textbook of Reformed scholastic theology across Europe and at Princeton.",
+  },
+  boston: {
+    year: 1720,
+    author: "Thomas Boston",
+    tradition: "Reformed",
+    title: "Human Nature in Its Fourfold State",
+    url: "https://archive.org/details/humannatureinits00bostiala",
+    context:
+      "First preached in the Scottish parishes of Simprin and Ettrick, Boston’s discourses trace human nature across innocence, sin, grace, and eternity.",
+  },
+  berkhofTrinity: {
+    year: 1938,
+    author: "Louis Berkhof",
+    tradition: "Reformed",
+    title: "Systematic Theology · The Holy Trinity",
+    url: "https://www.ccel.org/ccel/berkhof/systematictheology.iii.i.viii.html",
+  },
+  berkhofProvidence: {
+    year: 1938,
+    author: "Louis Berkhof",
+    tradition: "Reformed",
+    title: "Systematic Theology · Providence",
+    url: "https://www.ccel.org/ccel/berkhof/systematictheology.iii.ii.vi.html",
+  },
+  berkhofJustification: {
+    year: 1938,
+    author: "Louis Berkhof",
+    tradition: "Reformed",
+    title: "Systematic Theology · Justification",
+    url: "https://www.ccel.org/ccel/berkhof/systematictheology.vi.ix.html",
   },
   // Baptist additions
   londonFreeWill: {
@@ -1377,6 +1416,18 @@ export const entries = [
     "Tradition",
     "Sacred tradition and Sacred Scripture form one sacred deposit of the word of God, committed to the Church.",
   ),
+  excerpt(
+    "turretin",
+    "II.16.28",
+    "Sufficiency",
+    "The perfection of Scripture asserted by us does not exclude either the ecclesiastical ministry (established by God for the setting forth and application of the word) or the internal power of the Holy Spirit necessary for conversion. It only excludes the necessity of another rule for external direction added to the Scriptures to make them perfect. A rule is not therefore imperfect because it requires the hand of the architect for its application.",
+  ),
+  excerpt(
+    "turretin",
+    "II.17.13",
+    "Clarity",
+    "The ignorance and blindness of man are not to be compounded with the obscurity of the Scriptures. The former is often pressed upon the Scriptures, but it is not so, nor can the latter be legitimately inferred from the former no more than that the sun is obscure because it cannot be seen by a blind man.",
+  ),
   god(
     "cyril",
     "IV.4",
@@ -1531,6 +1582,18 @@ export const entries = [
     "Knowing God",
     "… the proper study of a Christian is the Godhead. The highest science, the loftiest speculation, the mightiest philosophy, which can ever engage the attention of a child of God, is the name, the nature, the person, the work, the doings, and the existence of the great God whom he calls his Father.",
   ),
+  god(
+    "turretin",
+    "III.7.3",
+    "Simplicity",
+    "The simplicity of God considered not morally, but physically, is his incommunicable attribute by which the divine nature is conceived by us not only as free from all composition and division, but also as incapable of composition and divisibility.",
+  ),
+  god(
+    "berkhofTrinity",
+    "Part I, Ch. VIII",
+    "Trinity",
+    "The whole undivided essence of God belongs equally to each of the three persons. This means that the divine essence is not divided among the three persons, but is wholly with all its perfection in each one of the persons, so that they have a numerical unity of essence.",
+  ),
   creation(
     "incarnation",
     "§3.1",
@@ -1679,6 +1742,12 @@ export const entries = [
     "Art. IV",
     "Providence",
     "God from eternity, decrees or permits all things that come to pass, and perpetually upholds, directs and governs all creatures and all events; yet so as not in any wise to be the author or approver of sin nor to destroy the free will and responsibility of intelligent creatures.",
+  ),
+  creation(
+    "berkhofProvidence",
+    "Part I, Ch. VI",
+    "Providence",
+    "Providence may be defined as that continued exercise of the divine energy whereby the Creator preserves all His creatures, is operative in all that comes to pass in the world, and directs all things to their appointed end.",
   ),
   man(
     "cyril",
@@ -1829,6 +1898,12 @@ export const entries = [
     "Vocation",
     "Man is God’s special creature. He is the only one “created in the image and likeness of God” (Gen 1.26). … He is made to breathe “the breath of life” (Gen 2.7), to know God, to have dominion over all that God has made.",
   ),
+  man(
+    "boston",
+    "State I · Man’s Original Righteousness",
+    "Vocation",
+    "The sum of what I have said, is, that the righteousness wherein man was created was the conformity of all the faculties and powers of his soul to the moral law. This is what we call original righteousness, which man was originally endued with.",
+  ),
   sin(
     "repentance",
     "II.1",
@@ -1975,6 +2050,12 @@ export const entries = [
     "The fall",
     "Man, tempted by the devil, let his trust in his Creator die in his heart and, abusing his freedom, disobeyed God's command. This is what man's first sin consisted of. All subsequent sin would be disobedience toward God and lack of trust in his goodness.",
   ),
+  sin(
+    "boston",
+    "State II, Head I",
+    "The fall",
+    "We have seen what man was, as God made him, a lovely and happy creature; let us view him now as he hath unmade himself; and we shall see him a sinful and miserable creature. This is the sad state we were brought into by the fall; a state as black and doleful, as the former was glorious, and this we commonly call the state of nature, or man’s natural state …",
+  ),
   christ(
     "cyril",
     "IV.9",
@@ -2118,6 +2199,12 @@ export const entries = [
     "§457",
     "Incarnation",
     'The Word became flesh for us in order to save us by reconciling us with God, who "loved us and sent his Son to be the expiation for our sins" …',
+  ),
+  christ(
+    "boston",
+    "State III, Head II",
+    "Redemption",
+    "Fix your thoughts upon him offered to thee in the gospel, as fully suited to thy case; having, by his obedience to the death, perfectly satisfied the justice of God, and brought in everlasting righteousness.",
   ),
   spirit(
     "cyril",
@@ -2704,6 +2791,12 @@ export const entries = [
     "§1996",
     "Grace",
     "Our justification comes from the grace of God. Grace is favor, the free and undeserved help that God gives us to respond to his call to become children of God, adoptive sons, partakers of the divine nature and of eternal life.",
+  ),
+  salvation(
+    "berkhofJustification",
+    "Part IV, Ch. IX",
+    "Grace",
+    "Justification is a judicial act of God, in which He declares, on the basis of the righteousness of Jesus Christ, that all the claims of the law are satisfied with respect to the sinner.",
   ),
 ];
 export type Entry = (typeof entries)[number];
