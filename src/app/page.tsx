@@ -3,7 +3,7 @@ import "../index.css";
 
 const title = "Theochron · Systematic Theology";
 const description =
-  "Explore ten areas of Christian doctrine through historical quotations from the early Church Fathers and five Christian traditions.";
+  "Explore twelve areas of Christian doctrine, compare traditions and trace their differences through historical quotations.";
 const url = "https://theochron.com/";
 export const metadata = {
   title,

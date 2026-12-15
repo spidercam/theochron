@@ -546,7 +546,7 @@ h2 {
 .sort svg.lucide:last-of-type {
   width: 15px;
 }
-select {
+.sort select {
   position: absolute;
   inset: 0;
   width: 100%;

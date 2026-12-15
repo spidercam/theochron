@@ -12,7 +12,7 @@ if (!development) {
     /<h1>Systematic <em>Theology<\/em><\/h1>/,
     "SSG HTML should include the doctrine index",
   );
-  assert.equal(rawHtml.match(/class="volume"/g)?.length, 10);
+  assert.equal(rawHtml.match(/class="volume"/g)?.length, 12);
   assert.match(
     rawHtml,
     /<link\s+rel="preload"[^>]*\sas="font"/,
@@ -59,7 +59,11 @@ try {
     "Scripture",
     "God",
     "Creation",
-    ...additions,
+    ...additions.map((name) =>
+      name === "Man" ? "Humanity" : name === "Last Things" ? "End Times" : name,
+    ),
+    "Ethics",
+    "Apologetics",
   ]);
   const doctrineCounts = {
     Scripture: 26,
@@ -73,10 +77,88 @@ try {
     "Last Things": 24,
     Salvation: 25,
   };
-  assert.deepEqual(
-    await cards.locator(".volume-link").allTextContents(),
-    Object.values(doctrineCounts).map((n) => `${n} quotations`),
+  assert.equal(await cards.locator(".volume-link span").count(), 24);
+  const find = p.getByRole("searchbox", { name: "Find a doctrine" });
+  await find.fill("paedobaptism");
+  assert.equal(await cards.count(), 1);
+  await cards.first().click();
+  await p.getByRole("link", { name: /Sacraments/ }).click();
+  assert.match(p.url(), /study=baptism$/);
+  const positions = p.locator(".position-toggle");
+  const checkSummaries = async () => {
+    const heights = await positions.evaluateAll((buttons) =>
+      buttons.map((b) => b.offsetHeight),
+    );
+    assert.equal(heights.length, 6);
+    assert.equal(new Set(heights).size, 1, p.url());
+  };
+  await checkSummaries();
+  assert.equal(
+    await positions.nth(3).locator(".stance").innerText(),
+    "Against",
   );
+  assert.equal(await positions.nth(1).locator(".stance").innerText(), "For");
+  assert.ok((await p.locator(".positions").boundingBox()).width > 800);
+  await positions.first().press("Enter");
+  assert.equal(await p.locator(".early-church .evidence:visible").count(), 2);
+  await positions.nth(3).click();
+  assert.match(
+    await p.locator(".baptist .evidence:visible").innerText(),
+    /1689/,
+  );
+  await positions.first().press("Space");
+  await p.locator(".mode-switch").getByText("Timeline").click();
+  await p.reload();
+  await p.locator(".events").waitFor();
+  const dates = await p.locator(".events time").allTextContents();
+  assert.deepEqual(dates, [
+    "c. 200",
+    "c. 253",
+    "1537",
+    "1646",
+    "1672",
+    "1689",
+    "1992",
+  ]);
+  await p.locator(".forks button").filter({ hasText: "Against ·" }).click();
+  assert.equal(await p.locator(".events li").count(), 2);
+  await p.getByText(/Show all branches/).click();
+  await p.locator(".branch-chart button").last().click();
+  assert.equal(await p.locator(".events li:focus time").innerText(), "1992");
+  await p.goBack();
+  await positions.first().waitFor();
+  await p.locator(".brand").click();
+  const paths = await cards.evaluateAll((els) => els.map((a) => a.href));
+  for (const [i, path] of paths.entries()) {
+    await p.setViewportSize({ width: i % 2 ? 320 : 390, height: 850 });
+    await p.locator(".volume").nth(i).click();
+    assert.equal(p.url(), path);
+    for (let j = 0; j < 2; j++) {
+      await p.locator(".study-list a").nth(j).click();
+      await positions.first().waitFor();
+      await checkSummaries();
+      for (const position of await positions.all()) await position.click();
+      await checkSummaries();
+      for (const card of await p.locator(".position").all())
+        assert.ok(await card.locator(".evidence a:visible").count());
+      assert.ok(
+        await p.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+        p.url(),
+      );
+      await p.locator(".mode-switch").getByText("Timeline").click();
+      assert.ok((await p.locator(".events li").count()) >= 6);
+      assert.ok(
+        await p.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+        p.url(),
+      );
+      await p.locator(".crumbs a").last().click();
+    }
+    await p.locator(".brand").click();
+  }
   await p.evaluate(async () =>
     Promise.all([...document.images].map((img) => img.decode())),
   );
@@ -91,9 +173,12 @@ try {
     );
   }
   for (const name of additions) {
+    const area =
+      name === "Man" ? "Humanity" : name === "Last Things" ? "End Times" : name;
     await cards
-      .filter({ has: p.getByRole("heading", { name, exact: true }) })
+      .filter({ has: p.getByRole("heading", { name: area, exact: true }) })
       .click();
+    await p.locator(".open-library").click();
     await p.getByRole("heading", { name, exact: true }).waitFor();
     assert.equal(await p.locator("article").count(), doctrineCounts[name]);
     assert.equal(await p.locator(".svg-node").count(), doctrineCounts[name]);
@@ -110,11 +195,14 @@ try {
   await p.keyboard.press("Escape");
   await p.locator(".brand").click();
   await cards.nth(2).click();
+  await p.locator(".open-library").click();
   assert.match(p.url(), /doctrine=creation/);
   await p.reload();
   await p.getByRole("heading", { name: "God’s Work of Creation" }).waitFor();
   await p.goBack();
+  await p.locator(".brand").click();
   await cards.first().click();
+  await p.locator(".open-library").click();
   assert.match(p.url(), /doctrine=scripture/);
   await p.waitForSelector("article");
   await p.evaluate(() => document.fonts.ready);
@@ -253,6 +341,15 @@ try {
       .map((node) => node.getAttribute("aria-label")),
   );
   assert.deepEqual(blocked, [], "All quotation markers should be clickable");
+  const chooser = p.getByLabel("Choose a doctrinal timeline");
+  assert.equal(await chooser.locator("optgroup option").count(), 24);
+  assert.equal(
+    await chooser.evaluate((el) => getComputedStyle(el).opacity),
+    "1",
+  );
+  await chooser.selectOption("filioque");
+  await p.locator(".branch-chart").waitFor();
+  assert.match(p.url(), /study=filioque\/history/);
   await p.goto(new URL("?doctrine=scripture", appUrl).href);
   assert.ok(await p.locator(".branch-svg").isVisible());
   assert.equal(await p.locator(".split-divider").count(), 3);

@@ -1,13 +1,8 @@
 import { useState } from "react";
-import { ArrowLeft, ArrowRight } from "lucide-react";
-import {
-  doctrines,
-  doctrineKeys,
-  entries,
-  displayYear,
-  type Doctrine,
-  type Entry,
-} from "../catalog";
+import { ArrowLeft, ArrowRight, Search, X } from "lucide-react";
+import { entries, displayYear, type Entry } from "../catalog";
+import { areas, fields, studies } from "../studies";
+import { Emblem, GuideLink, type Browse } from "./StudyGuide";
 
 const readings = [
   "clement",
@@ -52,12 +47,22 @@ function Reading({ onRead }: { onRead: (entry: Entry) => void }) {
 }
 
 export function DoctrineIndex({
-  onSelect,
+  go,
   onRead,
 }: {
-  onSelect: (key: Doctrine) => void;
+  go: Browse;
   onRead: (entry: Entry) => void;
 }) {
+  const [query, setQuery] = useState("");
+  const term = query.trim().toLowerCase();
+  const matches = areas.filter((area) =>
+    [
+      ...fields[area],
+      ...studies
+        .filter((s) => s.area === area)
+        .flatMap((s) => [s.title, s.group, s.claim]),
+    ].some((text) => text.toLowerCase().includes(term)),
+  );
   return (
     <main className="index wrap">
       <div className="frontispiece">
@@ -65,60 +70,54 @@ export function DoctrineIndex({
           Systematic <em>Theology</em>
         </h1>
         <p>
-          Trace Christian doctrine through two thousand years of writing by the
-          Church Fathers, reformers, and theologians.
+          Explore the questions that unite and divide Christian traditions
+          through two thousand years of writing.
         </p>
       </div>
+      <div className="index-tools">
+        <h2>
+          Doctrines <span aria-live="polite">{matches.length}</span>
+        </h2>
+        <label>
+          <Search />
+          <input
+            type="search"
+            aria-label="Find a doctrine"
+            placeholder="Find a doctrine…"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+        </label>
+      </div>
       <div className="volumes">
-        {doctrineKeys.map((key, i) => {
-          const count = entries.filter((e) => e.doctrine === key).length;
+        {matches.map((area) => {
+          const [label, discipline] = fields[area];
           return (
-            <a
-              key={key}
-              href={`?doctrine=${key}`}
-              className="volume"
-              onClick={(e) => {
-                if (
-                  e.metaKey ||
-                  e.ctrlKey ||
-                  e.shiftKey ||
-                  e.altKey ||
-                  e.button !== 0
-                )
-                  return;
-                e.preventDefault();
-                onSelect(key);
-              }}
-            >
+            <GuideLink key={area} go={go} path={area} className="volume">
               <span className="volume-number">
-                {String(i + 1).padStart(2, "0")}
+                {String(areas.indexOf(area) + 1).padStart(2, "0")}
               </span>
-              <img
-                alt=""
-                width="220"
-                height="176"
-                src={`/emblems/${key}.svg`}
-              />
-              <h2>{doctrines[key].label}</h2>
-              <p>{doctrines[key].summary}</p>
+              <Emblem area={area} />
+              <span className="field-name">{discipline}</span>
+              <h2>{label}</h2>
               <span className="volume-link">
-                {count} {count === 1 ? "quotation" : "quotations"}
-                <svg
-                  viewBox="0 0 36 14"
-                  width="36"
-                  height="14"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.3"
-                  aria-hidden="true"
-                >
-                  <path d="M0 7h34m-7-6 7 6-7 6" />
-                </svg>
+                {studies
+                  .filter((s) => s.area === area)
+                  .map((s) => (
+                    <span key={s.id}>{s.group.split(" (")[0]}</span>
+                  ))}
+                <ArrowRight />
               </span>
-            </a>
+            </GuideLink>
           );
         })}
       </div>
+      {!matches.length && (
+        <button className="open-library" onClick={() => setQuery("")}>
+          <X />
+          No matches · Clear search
+        </button>
+      )}
       <Reading onRead={onRead} />
     </main>
   );

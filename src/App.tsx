@@ -1,5 +1,7 @@
 "use client";
 
+import { getStudy, StudyGuide, GuideLink } from "./components/StudyGuide";
+import { studies, fields } from "./studies";
 import { DoctrineIndex } from "./components/DoctrineIndex";
 import {
   DoctrinePicker,
@@ -123,6 +125,7 @@ function isMacPlatform() {
 
 type UrlState = {
   home: boolean;
+  path: string;
   allDoctrines: boolean;
   doctrine: Doctrine;
   tab: Tab;
@@ -139,6 +142,7 @@ function readUrlState(): UrlState {
   if (typeof window === "undefined") {
     return {
       home: true,
+      path: "",
       allDoctrines: false,
       doctrine: "scripture",
       tab: "Timeline",
@@ -217,6 +221,7 @@ function readUrlState(): UrlState {
   ].some((key) => params.has(key));
   return {
     home,
+    path: home ? (params.get("study") ?? "") : "",
     allDoctrines,
     doctrine,
     tab,
@@ -232,7 +237,7 @@ function readUrlState(): UrlState {
 
 function buildUrlSearch(state: UrlState): string {
   const params = new URLSearchParams();
-  if (state.home) return "";
+  if (state.home) return state.path ? "?study=" + state.path : "";
   if (state.allDoctrines) params.set("scope", "all");
   if (!state.allDoctrines && state.tab !== "Saved")
     params.set("doctrine", state.doctrine);
@@ -257,6 +262,8 @@ function buildUrlSearch(state: UrlState): string {
 }
 
 export function App() {
+  const [path, setPath] = useState("");
+  const { area, study, timeline } = getStudy(path);
   const [home, setHome] = useState(true);
   const [doctrine, setDoctrine] = useState<Doctrine>("scripture");
   const current = doctrines[doctrine];
@@ -306,6 +313,7 @@ export function App() {
       setOverlay(undefined);
       const next = readUrlState();
       setHome(next.home);
+      setPath(next.path);
       setFilters(false);
       setAllDoctrines(next.allDoctrines);
       setDoctrine(next.doctrine);
@@ -321,7 +329,7 @@ export function App() {
       setDetail(next.detail);
       lastHistoryKey.current = buildUrlSearch(next);
       lastNavSignature.current = next.home
-        ? "home"
+        ? "home" + next.path
         : `${next.allDoctrines ? "all" : next.doctrine}|${next.tab}|${next.detail?.id ?? ""}`;
     };
 
@@ -340,6 +348,7 @@ export function App() {
     }
     const nextSearch = buildUrlSearch({
       home,
+      path,
       allDoctrines,
       doctrine,
       tab,
@@ -354,7 +363,7 @@ export function App() {
     if (nextSearch === lastHistoryKey.current) return;
 
     const navSignature = home
-      ? "home"
+      ? "home" + path
       : `${allDoctrines ? "all" : doctrine}|${tab}|${detail?.id ?? ""}`;
     const shouldPush = navSignature !== lastNavSignature.current;
     lastHistoryKey.current = nextSearch;
@@ -373,6 +382,7 @@ export function App() {
     }
   }, [
     home,
+    path,
     allDoctrines,
     doctrine,
     tab,
@@ -452,13 +462,19 @@ export function App() {
     setQuery("");
   }
 
-  function goHome() {
-    reset();
-    setTab("Timeline");
+  function browse(next: string) {
+    setPath(next);
     setHome(true);
+    setTab("Timeline");
+    setAllDoctrines(false);
+    reset();
     setReverse(false);
     setTimelineMode("stream");
-    setAllDoctrines(false);
+    if (next.split("/")[0] !== path.split("/")[0] || !home)
+      window.scrollTo(0, 0);
+  }
+  function goHome() {
+    browse("");
     setDoctrine("scripture");
     setFilters(false);
     setShowAllTopics(false);
@@ -467,9 +483,17 @@ export function App() {
   }
 
   function navigate(t: Tab) {
+    if (home && study && (t === "Timeline" || t === "Compare")) {
+      browse(study.id + (t === "Timeline" ? "/history" : ""));
+      window.scrollTo(0, 0);
+      return;
+    }
     if (home) {
       setHome(false);
-      setAllDoctrines(t !== "Saved");
+      const scope =
+        area && area !== "ethics" && area !== "apologetics" ? area : undefined;
+      setAllDoctrines(t !== "Saved" && !scope);
+      if (scope) setDoctrine(scope);
     }
     if (tab === "Saved" || t === "Saved") {
       reset();
@@ -495,7 +519,7 @@ export function App() {
     if (tab === "Saved") setTab("Timeline");
   }
   const heading = home
-    ? "Systematic Theology"
+    ? (study?.title ?? (area ? fields[area][0] : "Systematic Theology"))
     : tab === "Saved"
       ? "Saved quotations"
       : allDoctrines
@@ -693,7 +717,7 @@ export function App() {
           <nav aria-label="Primary views">
             <a
               href="./"
-              aria-current={home ? "page" : undefined}
+              aria-current={home && !study ? "page" : undefined}
               onClick={(e) => {
                 if (
                   e.metaKey ||
@@ -714,7 +738,15 @@ export function App() {
                 <button
                   type="button"
                   key={t}
-                  aria-current={!home && tab === t ? "page" : undefined}
+                  aria-current={
+                    (
+                      home
+                        ? study && (timeline ? "Timeline" : "Compare") === t
+                        : tab === t
+                    )
+                      ? "page"
+                      : undefined
+                  }
                   onClick={() => navigate(t)}
                 >
                   {t}
@@ -764,9 +796,17 @@ export function App() {
           </button>
         </div>
       </header>
-      {home ? (
+      {home && area ? (
+        <StudyGuide
+          area={area}
+          study={study}
+          timeline={timeline}
+          go={browse}
+          library={selectDoctrine}
+        />
+      ) : home ? (
         <DoctrineIndex
-          onSelect={selectDoctrine}
+          go={browse}
           onRead={(entry) => {
             selectDoctrine(entry.doctrine);
             setDetail(entry);
@@ -1043,16 +1083,56 @@ export function App() {
               )}
 
               {tab === "Timeline" && (!allDoctrines || matches.length > 0) && (
-                <TraditionTree
-                  key={allDoctrines ? "all" : doctrine}
-                  entries={allDoctrines ? matches : collection}
-                  matchingIds={matchingIds}
-                  activeTraditions={active}
-                  savedSet={savedSet}
-                  onToggleTradition={toggleTradition}
-                  onSelectEntry={setDetail}
-                  onJumpToEntry={jumpToEntry}
-                />
+                <>
+                  <div className="study-shortcuts">
+                    <GitBranch />
+                    Doctrinal timelines
+                    {allDoctrines ? (
+                      <select
+                        aria-label="Choose a doctrinal timeline"
+                        value=""
+                        onChange={(e) => browse(e.target.value + "/history")}
+                      >
+                        <option value="" disabled>
+                          Choose a question…
+                        </option>
+                        {Object.entries(fields).map(([key, [name]]) => (
+                          <optgroup key={key} label={name}>
+                            {studies
+                              .filter((s) => s.area === key)
+                              .map((s) => (
+                                <option key={s.id} value={s.id}>
+                                  {s.title}
+                                </option>
+                              ))}
+                          </optgroup>
+                        ))}
+                      </select>
+                    ) : (
+                      studies
+                        .filter((s) => s.area === doctrine)
+                        .map((s) => (
+                          <GuideLink
+                            key={s.id}
+                            go={browse}
+                            path={s.id + "/history"}
+                          >
+                            {s.title}
+                          </GuideLink>
+                        ))
+                    )}
+                  </div>
+                  <TraditionTree
+                    key={allDoctrines ? "all" : doctrine}
+                    entries={allDoctrines ? matches : collection}
+                    matchingIds={matchingIds}
+                    activeTraditions={active}
+                    savedSet={savedSet}
+                    onToggleTradition={toggleTradition}
+                    onSelectEntry={setDetail}
+                    onJumpToEntry={jumpToEntry}
+                  />
+                </>
               )}
 
               {tab === "Compare" && (
