@@ -1,0 +1,88 @@
+@import "./fonts.css";
+@import "./style.css";
+.top {
+  height: 85px;
+  color: var(--red);
+  flex-wrap: nowrap;
+  padding: 0;
+  font-size: clamp(12px, 3vw, 14px);
+}
+.support {
+  text-align: center;
+  width: min(640px, 90%);
+  margin: clamp(36px, 6vw, 80px) auto;
+}
+.support h1 {
+  color: var(--ink);
+}
+.support em {
+  color: var(--red);
+  font-weight: 400;
+}
+.support p {
+  font: 400 17px/1.65 var(--serif);
+}
+.support .intro {
+  font: 400 clamp(20px, 2vw, 24px)/1.35 var(--display);
+  text-wrap: balance;
+}
+.giving {
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+  margin: 32px 0 40px;
+  display: flex;
+}
+.giving .bmc-btn,
+.giving > a {
+  height: 52px;
+  padding: 0 20px;
+  border-radius: 10px;
+  justify-content: center;
+}
+.giving .bmc-btn {
+  gap: 0;
+  min-width: 184px;
+  font-size: 25px;
+}
+.giving .bmc-btn svg {
+  height: 28px !important;
+}
+.giving .bmc-btn-text {
+  width: auto;
+}
+.giving > a {
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  font-size: 15px;
+  font-weight: 600;
+}
+.giving .sponsor svg {
+  width: 19px;
+  height: 19px;
+}
+.giving .coffee {
+  color: #000;
+  background: #fd0;
+}
+.bmc-btn-container ~ .coffee {
+  display: none;
+}
+.support section {
+  text-align: left;
+  border-block: 3px double var(--rule);
+  padding: 28px 0;
+}
+.support h2 {
+  font: 500 34px/1.15 var(--display);
+}
+.support section p {
+  margin-top: 16px;
+}
+.support strong {
+  color: var(--red);
+}
+.support .thanks {
+  font: italic 21px/1.4 var(--display);
+  margin: 24px auto;
+}

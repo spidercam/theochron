@@ -12,6 +12,7 @@ export default defineConfig({
     },
   },
   build: {
+    rollupOptions: { input: ["index.html", "support.html"] },
     assetsInlineLimit: 0,
     target: "es2022",
   },

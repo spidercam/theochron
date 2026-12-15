@@ -1934,3 +1934,8 @@ html:has(.library-dialog[open]) {
     margin-left: auto;
   }
 }
+@media (max-width: 380px) {
+  nav {
+    font-size: 11px;
+  }
+}

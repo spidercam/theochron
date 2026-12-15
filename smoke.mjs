@@ -483,6 +483,36 @@ try {
     `Failed network requests: ${failedRequests}`,
   );
 
+  // Keep the donation link usable even when the third-party widget is blocked.
+  const support = await browser.newPage({
+    viewport: { width: 320, height: 740 },
+  });
+  await support.route("https://cdnjs.buymeacoffee.com/**", (route) =>
+    route.abort(),
+  );
+  await support.goto(appUrl);
+  await support.getByRole("link", { name: "Support", exact: true }).click();
+  assert.equal(new URL(support.url()).pathname, "/support.html");
+  const coffee = support.getByRole("link", { name: "Buy me a coffee" });
+  assert.equal(
+    await coffee.getAttribute("href"),
+    "https://buymeacoffee.com/spidercam",
+  );
+  assert.ok(await coffee.isVisible());
+  const sponsor = support.getByRole("link", { name: "Sponsor on GitHub" });
+  assert.ok(await sponsor.isVisible());
+  assert.equal(
+    await sponsor.getAttribute("href"),
+    "https://github.com/sponsors/spidercam",
+  );
+  assert.ok(
+    await support.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  );
+  await support.getByRole("link", { name: "Back to the library" }).click();
+  assert.equal(new URL(support.url()).pathname, "/");
+
   console.log("Smoke checks passed");
 } finally {
   await browser.close();

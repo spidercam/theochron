@@ -719,6 +719,7 @@ export function App() {
                 </button>
               );
             })}
+            <a href="/support.html">Support</a>
           </nav>
           <div className="search">
             <button
