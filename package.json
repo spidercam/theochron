@@ -3,9 +3,9 @@
   "version": "1.0.0",
   "description": "Theological Chronology",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc --noEmit && vite build && node scripts/prerender.mjs",
-    "preview": "vite preview",
+    "dev": "next dev -p 5173",
+    "build": "next build",
+    "preview": "serve dist -l tcp://127.0.0.1:5173 --no-clipboard",
     "test": "node smoke.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
@@ -24,14 +24,20 @@
   "homepage": "https://github.com/spidercam/theochron#readme",
   "dependencies": {
     "@fontsource-variable/eb-garamond": "^5.3.1",
+    "@ui-sdk/core": "^0.1.0-beta.25",
+    "@ui-sdk/react": "^0.1.0-beta.25",
     "lucide-react": "^1.91.0",
-    "preact": "^11.3.0"
+    "next": "^16.5.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
     "playwright": "^1.66.0",
-    "preact-render-to-string": "^6.8.4",
     "prettier": "^3.10.2",
-    "typescript": "^7.0.2",
-    "vite": "^8.4.2"
+    "serve": "^14.2.8",
+    "typescript": "^7.0.2"
   }
 }

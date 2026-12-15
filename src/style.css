@@ -5,8 +5,9 @@ body {
   margin: 0;
 }
 :root {
+  color-scheme: light;
   --paper: #f8f5ee;
-  --display: "EB Garamond", Georgia, serif;
+  --display: var(--garamond), Georgia, serif;
   --red: #832e24;
   --rule: #c9bda6;
   --surface: #fffdf8;
@@ -18,7 +19,7 @@ body {
   background: var(--paper);
   color: var(--ink);
   font:
-    14px "Inter Variable",
+    14px var(--inter),
     "Inter Fallback",
     sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -659,14 +660,14 @@ select {
 }
 .svg-era {
   font:
-    650 9.5px "Inter Variable",
+    650 9.5px var(--inter),
     sans-serif;
   letter-spacing: 1.4px;
   fill: var(--muted);
 }
 .svg-sublabel {
   font:
-    500 10.5px "Inter Variable",
+    500 10.5px var(--inter),
     sans-serif;
   fill: var(--muted);
 }
@@ -675,12 +676,12 @@ select {
 }
 .svg-lane-text {
   font:
-    600 10.5px "Inter Variable",
+    600 10.5px var(--inter),
     sans-serif;
 }
 .svg-lane-count {
   font:
-    600 10px "Inter Variable",
+    600 10px var(--inter),
     sans-serif;
 }
 .svg-milestone {
@@ -688,7 +689,7 @@ select {
 }
 .svg-milestone-tag {
   font:
-    620 10px "Inter Variable",
+    620 10px var(--inter),
     sans-serif;
 }
 .svg-node {
@@ -697,7 +698,7 @@ select {
 }
 .svg-tick {
   font:
-    500 10.5px "Inter Variable",
+    500 10.5px var(--inter),
     sans-serif;
   fill: var(--muted);
 }

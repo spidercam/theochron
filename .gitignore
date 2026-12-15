@@ -2,3 +2,7 @@ node_modules/
 dist/
 .ssr/
 .DS_Store
+
+.next/
+next-env.d.ts
+*.tsbuildinfo

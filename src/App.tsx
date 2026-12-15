@@ -1,3 +1,5 @@
+"use client";
+
 import { DoctrineIndex } from "./components/DoctrineIndex";
 import {
   DoctrinePicker,
@@ -719,7 +721,15 @@ export function App() {
                 </button>
               );
             })}
-            <a href="/support.html">Support</a>
+            <a
+              href={
+                process.env.NODE_ENV === "development"
+                  ? "/support"
+                  : "/support.html"
+              }
+            >
+              Support
+            </a>
           </nav>
           <div className="search">
             <button

@@ -1,3 +1,8 @@
 dist
 .ssr
 package-lock.json
+
+.next
+next-env.d.ts
+.agents
+skills-lock.json

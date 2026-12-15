@@ -5,7 +5,8 @@ const appUrl = process.env.APP_URL || "http://127.0.0.1:5173/";
 
 // Verify pre-rendered HTML when running against a production preview build
 const rawHtml = await fetch(appUrl).then((r) => r.text());
-if (!rawHtml.includes("/@vite/client")) {
+const development = rawHtml.includes("/_next/static/development/");
+if (!development) {
   assert.match(
     rawHtml,
     /<h1>Systematic <em>Theology<\/em><\/h1>/,
@@ -14,10 +15,14 @@ if (!rawHtml.includes("/@vite/client")) {
   assert.equal(rawHtml.match(/class="volume"/g)?.length, 10);
   assert.match(
     rawHtml,
-    /<link\s+rel="preload"\s+as="font"/,
+    /<link\s+rel="preload"[^>]*\sas="font"/,
     "SSG HTML should preload primary fonts",
   );
-  assert.match(rawHtml, /<style>/, "SSG HTML should inline critical CSS");
+  assert.match(
+    rawHtml,
+    /<style\b[^>]*>[^<]*--ui-background/,
+    "SSG HTML should inline critical CSS",
+  );
 }
 
 const browser = await chromium.launch({ channel: "chrome" });
@@ -492,7 +497,10 @@ try {
   );
   await support.goto(appUrl);
   await support.getByRole("link", { name: "Support", exact: true }).click();
-  assert.equal(new URL(support.url()).pathname, "/support.html");
+  assert.equal(
+    new URL(support.url()).pathname,
+    development ? "/support" : "/support.html",
+  );
   const coffee = support.getByRole("link", { name: "Buy me a coffee" });
   assert.equal(
     await coffee.getAttribute("href"),
