@@ -16,12 +16,16 @@ import {
 import { Badge } from "./Badge";
 
 const LANE_Y: Record<Tradition, number> = {
-  "Eastern Orthodox": 58,
-  "Roman Catholic": 112,
-  "Early Church": 148,
-  Lutheran: 166,
-  Reformed: 220,
-  Baptist: 274,
+  "Eastern Orthodox": 52,
+  "Roman Catholic": 104,
+  Lutheran: 156,
+  "Early Church": 208,
+  Anglican: 208,
+  Wesleyan: 260,
+  Pentecostal: 312,
+  Reformed: 364,
+  Anabaptist: 416,
+  Baptist: 468,
 };
 
 const COLORS: Record<Tradition, string> = {
@@ -29,7 +33,11 @@ const COLORS: Record<Tradition, string> = {
   "Eastern Orthodox": "#d3a023",
   "Roman Catholic": "#9065bd",
   Lutheran: "#df7528",
+  Anglican: "#2b8a9c",
+  Wesleyan: "#c44d34",
+  Pentecostal: "#b8528e",
   Reformed: "#379068",
+  Anabaptist: "#6c8733",
   Baptist: "#467dc6",
 };
 
@@ -37,23 +45,30 @@ const RIGHT_LANES: readonly Tradition[] = [
   "Eastern Orthodox",
   "Roman Catholic",
   "Lutheran",
+  "Anglican",
+  "Wesleyan",
+  "Pentecostal",
   "Reformed",
+  "Anabaptist",
   "Baptist",
 ];
 
 // Piecewise-linear monotonic year -> X mapping across patristic & modern eras
 const BREAKPOINTS: readonly [number, number][] = [
   [90, 44],
-  [200, 102],
-  [300, 154],
-  [440, 298],
-  [1054, 345],
-  [1517, 445],
-  [1537, 496],
-  [1600, 554],
-  [1700, 634],
-  [1850, 682],
-  [1970, 722],
+  [200, 96],
+  [300, 146],
+  [450, 274],
+  [530, 304],
+  [1054, 330],
+  [1517, 412],
+  [1550, 476],
+  [1644, 536],
+  [1700, 578],
+  [1784, 622],
+  [1860, 668],
+  [1906, 696],
+  [2000, 778],
 ];
 
 function yearToX(year: number): number {
@@ -76,19 +91,22 @@ type PlottedNode = {
 };
 
 const MILESTONE_POS: Record<string, { x: number; y: number }> = {
-  "schism-1054": { x: 345, y: 148 },
-  "reformation-1517": { x: 445, y: 178 },
-  "baptist-17c": { x: 610, y: 220 },
+  "schism-1054": { x: 330, y: 208 },
+  "reformation-1517": { x: 412, y: 208 },
+  "baptist-17c": { x: 536, y: 364 },
+  "wesleyan-18c": { x: 622, y: 208 },
+  "pentecostal-20c": { x: 696, y: 260 },
 };
 
 const AXIS_TICKS: readonly { label: string; x: number }[] = [
   { label: "c. 96", x: 48 },
-  { label: "434", x: 292 },
-  { label: "1054", x: 345 },
-  { label: "1517", x: 445 },
-  { label: "1646", x: 593 },
-  { label: "1839", x: 678 },
-  { label: "1965", x: 720 },
+  { label: "451", x: 274 },
+  { label: "1054", x: 330 },
+  { label: "1517", x: 412 },
+  { label: "1644", x: 536 },
+  { label: "1784", x: 622 },
+  { label: "1906", x: 696 },
+  { label: "1992", x: 774 },
 ];
 
 type Props = {
@@ -126,23 +144,38 @@ export function TraditionTree({
   const dense = entries.length > 60;
   const nodes = useMemo<PlottedNode[]>(() => {
     const MIN_GAP = dense ? 12 : 17;
-    const MAX_X = 730;
+    const MAX_X = 782;
     const byTradition = new Map<Tradition, Entry[]>();
     for (const entry of entries) {
       const list = byTradition.get(entry.tradition) ?? [];
       list.push(entry);
       byTradition.set(entry.tradition, list);
     }
+    const LANE_START: Partial<Record<Tradition, number>> = {
+      "Eastern Orthodox": 410,
+      Lutheran: 454,
+      Anglican: 454,
+      Reformed: 454,
+      Anabaptist: 468,
+      Baptist: dense ? 554 : 562,
+      Wesleyan: dense ? 640 : 648,
+      Pentecostal: dense ? 712 : 718,
+    };
+    const LANE_FORK: Partial<Record<Tradition, number>> = {
+      Reformed: MILESTONE_POS["baptist-17c"].x,
+      Anglican: MILESTONE_POS["wesleyan-18c"].x,
+      Wesleyan: MILESTONE_POS["pentecostal-20c"].x,
+    };
     const result: PlottedNode[] = [];
     for (const [tradition, list] of byTradition) {
       const sorted = [...list].sort((a, b) => a.year - b.year);
       const y = LANE_Y[tradition];
       // Stack nearby dates in busy lanes so quotations stay on their branch.
       const columns: { x: number; items: Entry[] }[] = [];
-      const capacity = dense ? 4 : sorted.length > 6 ? 3 : 1;
-      const fork = MILESTONE_POS["baptist-17c"].x;
+      const capacity = dense ? 3 : sorted.length > 6 ? 3 : 1;
+      const fork = LANE_FORK[tradition];
       const nearFork = (x: number) =>
-        tradition === "Reformed" && Math.abs(x - fork) < MIN_GAP;
+        fork !== undefined && Math.abs(x - fork) < MIN_GAP;
       for (const entry of sorted) {
         const previous = columns.at(-1);
         const date = yearToX(entry.year);
@@ -160,23 +193,30 @@ export function TraditionTree({
           continue;
         }
         const start =
-          tradition === "Baptist" ? (dense ? 622 : 638) : western ? 360 : 0;
+          tradition === "Roman Catholic"
+            ? western
+              ? 350
+              : 454
+            : (LANE_START[tradition] ?? 0);
         const x = Math.max(date, start, previous ? previous.x + MIN_GAP : 0);
-        columns.push({ x: nearFork(x) ? fork + MIN_GAP : x, items: [entry] });
+        columns.push({
+          x: nearFork(x) && fork !== undefined ? fork + MIN_GAP : x,
+          items: [entry],
+        });
       }
-      let limit = tradition === "Early Church" ? 320 : MAX_X;
+      let limit = tradition === "Early Church" ? 310 : MAX_X;
       for (let i = columns.length - 1; i >= 0; i--) {
         const western =
           tradition === "Roman Catholic" && columns[i].items[0].year < 1517;
-        const colLimit = western ? Math.min(limit, 430) : limit;
+        const colLimit = western ? Math.min(limit, 394) : limit;
         const x = Math.min(columns[i].x, colLimit);
-        columns[i].x = nearFork(x) ? fork - MIN_GAP : x;
+        columns[i].x = nearFork(x) && fork !== undefined ? fork - MIN_GAP : x;
         limit = columns[i].x - MIN_GAP;
       }
       for (const { x, items } of columns) {
         items.forEach((entry, i) => {
           const western = tradition === "Roman Catholic" && entry.year < 1517;
-          const center = western ? 148 + (x - 345) * 0.3 : y;
+          const center = western ? 208 : y;
           result.push({
             entry,
             x,
@@ -202,7 +242,11 @@ export function TraditionTree({
   const westActive =
     isActive("Roman Catholic") ||
     isActive("Lutheran") ||
+    isActive("Anglican") ||
+    isActive("Wesleyan") ||
+    isActive("Pentecostal") ||
     isActive("Reformed") ||
+    isActive("Anabaptist") ||
     isActive("Baptist");
   const earlyActive = isActive("Early Church");
 
@@ -240,51 +284,69 @@ export function TraditionTree({
           <div className="branch-scroll" ref={frameFirstSplit}>
             <svg
               className="branch-svg"
-              viewBox="0 0 860 318"
+              viewBox="0 0 920 512"
               role="group"
-              aria-label="Branching timeline showing the Early Church splitting at the 1054 Great Schism into Eastern Orthodox and Western Christianity, the 1517 Protestant Reformation branching Lutheran and Reformed from Roman Catholic, and the 17th-century Baptist movement branching from Reformed."
+              aria-label="Branching timeline showing the Early Church splitting at the 1054 Great Schism into Eastern Orthodox and Western Christianity, the 1517 Protestant Reformation branching Lutheran, Anglican, Reformed, and Anabaptist streams, 17th-century Baptist dissent, 18th-century Wesleyan Methodism, and 20th-century Pentecostalism."
             >
               {/* Subtle vertical era guide lines */}
               <g className="branch-guides" aria-hidden="true">
                 <line
-                  x1="345"
+                  x1="330"
                   y1="26"
-                  x2="345"
-                  y2="292"
+                  x2="330"
+                  y2="486"
                   stroke="var(--rule)"
                   strokeWidth="1"
                   strokeDasharray="3 4"
                 />
                 <line
-                  x1="445"
+                  x1="412"
                   y1="26"
-                  x2="445"
-                  y2="292"
+                  x2="412"
+                  y2="486"
                   stroke="var(--rule)"
                   strokeWidth="1"
                   strokeDasharray="3 4"
                 />
                 <line
-                  x1="610"
-                  y1="220"
-                  x2="610"
-                  y2="292"
+                  x1="536"
+                  y1="364"
+                  x2="536"
+                  y2="486"
+                  stroke="var(--rule)"
+                  strokeWidth="1"
+                  strokeDasharray="3 4"
+                />
+                <line
+                  x1="622"
+                  y1="208"
+                  x2="622"
+                  y2="280"
+                  stroke="var(--rule)"
+                  strokeWidth="1"
+                  strokeDasharray="3 4"
+                />
+                <line
+                  x1="696"
+                  y1="260"
+                  x2="696"
+                  y2="332"
                   stroke="var(--rule)"
                   strokeWidth="1"
                   strokeDasharray="3 4"
                 />
                 {/* Era band caption */}
-                <text x="172" y="18" textAnchor="middle" className="svg-era">
+                <text x="168" y="18" textAnchor="middle" className="svg-era">
                   SHARED PATRISTIC ERA
                 </text>
-                <text x="595" y="18" textAnchor="middle" className="svg-era">
+                <text x="612" y="18" textAnchor="middle" className="svg-era">
                   POST-REFORMATION &amp; MODERN STREAMS
                 </text>
               </g>
 
               {/* Early Church shared trunk */}
               <path
-                d="M 24 148 L 345 148"
+                d="M 24 208 L 330 208"
                 fill="none"
                 stroke={COLORS["Early Church"]}
                 strokeWidth="3.2"
@@ -294,7 +356,7 @@ export function TraditionTree({
 
               {/* 1054 -> Eastern Orthodox (curves up) */}
               <path
-                d="M 345 148 C 392 148, 392 58, 448 58 L 734 58"
+                d="M 330 208 C 370 208, 370 52, 412 52 L 786 52"
                 fill="none"
                 stroke={COLORS["Eastern Orthodox"]}
                 strokeWidth={
@@ -308,7 +370,7 @@ export function TraditionTree({
 
               {/* 1054 -> Western Church trunk to 1517 */}
               <path
-                d="M 345 148 L 445 178"
+                d="M 330 208 L 412 208"
                 fill="none"
                 stroke="#7d6e8f"
                 strokeWidth="3"
@@ -316,8 +378,8 @@ export function TraditionTree({
                 opacity={westActive ? 0.85 : 0.22}
               />
               <text
-                x="395"
-                y="191"
+                x="371"
+                y="226"
                 textAnchor="middle"
                 className="svg-sublabel"
                 opacity={westActive ? 0.85 : 0.35}
@@ -327,7 +389,7 @@ export function TraditionTree({
 
               {/* 1517 -> Roman Catholic */}
               <path
-                d="M 445 178 C 472 178, 474 112, 504 112 L 734 112"
+                d="M 412 208 C 434 208, 434 104, 456 104 L 786 104"
                 fill="none"
                 stroke={COLORS["Roman Catholic"]}
                 strokeWidth={
@@ -341,7 +403,7 @@ export function TraditionTree({
 
               {/* 1517 -> Lutheran */}
               <path
-                d="M 445 178 C 468 178, 472 166, 492 166 L 734 166"
+                d="M 412 208 C 434 208, 434 156, 456 156 L 786 156"
                 fill="none"
                 stroke={COLORS["Lutheran"]}
                 strokeWidth={
@@ -353,9 +415,51 @@ export function TraditionTree({
                 opacity={isActive("Lutheran") ? 0.92 : 0.2}
               />
 
+              {/* 1517/1534 -> Anglican */}
+              <path
+                d="M 412 208 L 786 208"
+                fill="none"
+                stroke={COLORS["Anglican"]}
+                strokeWidth={
+                  activeBranches.includes("Anglican") && !hoveredEntry
+                    ? 3.4
+                    : 2.6
+                }
+                strokeLinecap="round"
+                opacity={isActive("Anglican") ? 0.92 : 0.2}
+              />
+
+              {/* 18th c. Anglican -> Wesleyan */}
+              <path
+                d="M 622 208 C 636 208, 634 260, 650 260 L 786 260"
+                fill="none"
+                stroke={COLORS["Wesleyan"]}
+                strokeWidth={
+                  activeBranches.includes("Wesleyan") && !hoveredEntry
+                    ? 3.4
+                    : 2.6
+                }
+                strokeLinecap="round"
+                opacity={isActive("Wesleyan") ? 0.92 : 0.2}
+              />
+
+              {/* 20th c. Wesleyan -> Pentecostal */}
+              <path
+                d="M 696 260 C 708 260, 706 312, 720 312 L 786 312"
+                fill="none"
+                stroke={COLORS["Pentecostal"]}
+                strokeWidth={
+                  activeBranches.includes("Pentecostal") && !hoveredEntry
+                    ? 3.4
+                    : 2.6
+                }
+                strokeLinecap="round"
+                opacity={isActive("Pentecostal") ? 0.92 : 0.2}
+              />
+
               {/* 1517 -> Reformed */}
               <path
-                d="M 445 178 C 472 178, 474 220, 504 220 L 734 220"
+                d="M 412 208 C 434 208, 434 364, 456 364 L 786 364"
                 fill="none"
                 stroke={COLORS["Reformed"]}
                 strokeWidth={
@@ -367,9 +471,23 @@ export function TraditionTree({
                 opacity={isActive("Reformed") ? 0.92 : 0.2}
               />
 
+              {/* 1525/1527 Reformed -> Anabaptist */}
+              <path
+                d="M 444 364 C 458 364, 456 416, 472 416 L 786 416"
+                fill="none"
+                stroke={COLORS["Anabaptist"]}
+                strokeWidth={
+                  activeBranches.includes("Anabaptist") && !hoveredEntry
+                    ? 3.4
+                    : 2.6
+                }
+                strokeLinecap="round"
+                opacity={isActive("Anabaptist") ? 0.92 : 0.2}
+              />
+
               {/* 17th c. Reformed -> Baptist */}
               <path
-                d="M 610 220 C 626 220, 622 274, 638 274 L 734 274"
+                d="M 536 364 C 550 364, 548 468, 564 468 L 786 468"
                 fill="none"
                 stroke={COLORS["Baptist"]}
                 strokeWidth={
@@ -397,7 +515,7 @@ export function TraditionTree({
               >
                 <rect
                   x="24"
-                  y="108"
+                  y="162"
                   width="126"
                   height="24"
                   rx="12"
@@ -407,14 +525,14 @@ export function TraditionTree({
                 />
                 <circle
                   cx="37"
-                  cy="120"
+                  cy="174"
                   r="4"
                   fill={COLORS["Early Church"]}
                   opacity={earlyActive ? 1 : 0.4}
                 />
                 <text
                   x="47"
-                  y="124"
+                  y="178"
                   className="svg-lane-text"
                   fill={earlyActive ? "#823343" : "#777a74"}
                 >
@@ -443,9 +561,9 @@ export function TraditionTree({
                     }}
                   >
                     <rect
-                      x="742"
+                      x="794"
                       y={y - 12}
-                      width="114"
+                      width="120"
                       height="24"
                       rx="6"
                       fill={on ? "#fffefa" : "#f4f3ee"}
@@ -453,14 +571,14 @@ export function TraditionTree({
                       strokeWidth={on ? 1.15 : 1}
                     />
                     <circle
-                      cx="753"
+                      cx="805"
                       cy={y}
                       r="3.8"
                       fill={COLORS[t]}
                       opacity={on ? 1 : 0.35}
                     />
                     <text
-                      x="762"
+                      x="814"
                       y={y + 4}
                       className="svg-lane-text"
                       fill={on ? "#242a28" : "#80847d"}
@@ -472,7 +590,7 @@ export function TraditionTree({
                           : t}
                     </text>
                     <text
-                      x="848"
+                      x="906"
                       y={y + 4}
                       textAnchor="end"
                       className="svg-lane-count"
@@ -489,6 +607,8 @@ export function TraditionTree({
                 const pos = MILESTONE_POS[m.id];
                 const isSelected =
                   selectedMilestone?.id === m.id && !hoveredEntry;
+                const topTag =
+                  m.id === "schism-1054" || m.id === "reformation-1517";
                 return (
                   <g
                     key={m.id}
@@ -513,10 +633,10 @@ export function TraditionTree({
                     }}
                   >
                     {/* Top callout badge for major splits */}
-                    {m.id !== "baptist-17c" && (
+                    {topTag && (
                       <g>
                         <rect
-                          x={m.id === "schism-1054" ? pos.x - 45 : pos.x - 49}
+                          x={m.id === "schism-1054" ? pos.x - 45 : pos.x - 42}
                           y="26"
                           width={m.id === "schism-1054" ? 90 : 108}
                           height="20"
@@ -526,7 +646,7 @@ export function TraditionTree({
                           strokeWidth="1"
                         />
                         <text
-                          x={m.id === "schism-1054" ? pos.x : pos.x + 5}
+                          x={m.id === "schism-1054" ? pos.x : pos.x + 12}
                           y="39.5"
                           textAnchor="middle"
                           className="svg-milestone-tag"
@@ -544,7 +664,7 @@ export function TraditionTree({
                       stroke={isSelected ? "var(--red)" : "#6b5a42"}
                       strokeWidth="2"
                     />
-                    {m.id === "baptist-17c" && (
+                    {!topTag && (
                       <text
                         x={pos.x - 4}
                         y={pos.y + 22}
@@ -553,7 +673,7 @@ export function TraditionTree({
                         fill={isSelected ? "var(--red)" : "#6c675b"}
                         fontWeight={isSelected ? 650 : 500}
                       >
-                        17th c.
+                        {m.label}
                       </text>
                     )}
                   </g>
@@ -661,9 +781,9 @@ export function TraditionTree({
               <g className="branch-axis" aria-hidden="true">
                 <line
                   x1="24"
-                  y1="296"
-                  x2="734"
-                  y2="296"
+                  y1="490"
+                  x2="786"
+                  y2="490"
                   stroke="#e3e0d6"
                   strokeWidth="1"
                 />
@@ -671,7 +791,7 @@ export function TraditionTree({
                   <text
                     key={tick.label}
                     x={tick.x}
-                    y="311"
+                    y="505"
                     textAnchor="middle"
                     className="svg-tick"
                   >

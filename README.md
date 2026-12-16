@@ -4,13 +4,13 @@ A historical reader for systematic theology. The collections cover Scripture, Go
 
 ## Local development
 
-Run `npm ci` and `npm run dev -- --hostname 127.0.0.1`. With that server running and Google Chrome installed, run `npm test` in another terminal for the Playwright smoke test. Set `APP_URL` if using a different port. Run `npm run build` for a type-checked static site in `dist/`.
+Run `npm ci`, then start the server at `http://127.0.0.1:5173` with `mise run dev` or `npm run dev -- --hostname 127.0.0.1`. With that server running and Google Chrome installed, run `npm test` in another terminal for the Playwright smoke test. Set `APP_URL` if using a different port. Run `npm run build` for a type-checked static site in `dist/`.
 
 React 19 and TypeScript power the interface. Next.js pre-renders the initial HTML at build time, inlines the stylesheet, and bundles the catalog, subsetted Latin fonts (EB Garamond, Inter, and Source Serif 4, SIL OFL 1.1), and interface. Saved quotations use browser local storage, and view/filter state syncs with URL query parameters for deep linking.
 
 ## Editorial scope
 
-The [catalog](src/catalog.ts) groups excerpts by doctrine topic and tradition. Each work supplies an author or issuing body, a historical date, and a link to the text. Each excerpt supplies its section and one editorial topic. Work keys and section labels form stable bookmark IDs. The new collections prefix IDs with the doctrine key so the same passage can appear in different collections. Scripture retains its original IDs and is available at `?doctrine=scripture`. The homepage organizes twelve areas into twenty-four [studies](src/studies.ts), including Ethics and Apologetics. Each study states a claim and compares the selected witnesses. “None” marks insufficient evidence in the quoted passage. “Neutral” marks a qualified or mixed account. The timeline can separate opposing individual witnesses within one tradition. Dates mark sources rather than the origin of a belief.
+The [catalog](src/catalog.ts) groups excerpts by doctrine topic and tradition across ten historical streams: Early Church, Lutheran, Reformed, Anglican, Anabaptist, Baptist, Wesleyan, Pentecostal, Roman Catholic, and Eastern Orthodox. Each work supplies an author or issuing body, a historical date, and a link to the text. Each excerpt supplies its section and one editorial topic. Work keys and section labels form stable bookmark IDs. The new collections prefix IDs with the doctrine key so the same passage can appear in different collections. Scripture retains its original IDs and is available at `?doctrine=scripture`. The homepage organizes thirteen areas into fifty-seven [studies](src/studies.ts), including Angelology, Ethics, and Apologetics. Each study states a claim and compares the selected witnesses. “None” marks insufficient evidence in the quoted passage. “Neutral” marks a qualified or mixed account. The timeline can separate opposing individual witnesses within one tradition. Dates mark sources rather than the origin of a belief.
 
 Use `?study=church` for a subject, `?study=baptism` for a comparison, or `?study=baptism/history` for the timeline. Studies reference stable catalog IDs and supplementary sources. The original ten collections remain available for full-text search and bookmarks.
 
@@ -20,7 +20,7 @@ Dates refer to the work, edition or public adoption, not the English translation
 
 The topic outline draws on the systematic approach of Herman Bavinck and Wayne Grudem. It is an editorial synthesis.
 
-The Early Church category groups shared historical sources separately from the five later traditions. Its excerpts link to English translations hosted by New Advent. Dates prefixed with “c.” are approximate. Select a quotation to see its context, including attribution and dating notes.
+The Early Church category groups shared historical sources separately from the nine later traditions. Its excerpts link to public-domain English translations (primarily New Advent and CCEL). Dates prefixed with “c.” are approximate. Select a quotation to see its context, including attribution and dating notes.
 
 ## Assets
 

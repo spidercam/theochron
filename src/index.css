@@ -434,25 +434,16 @@ header {
   grid-template-rows: subgrid;
   margin-bottom: 14px;
 }
-.position [data-slot="accordion-header"],
-.position-sources,
+.position,
 .events li > div {
   background: color-mix(in srgb, var(--accent) 11%, white);
   border: 1px solid color-mix(in srgb, var(--accent) 27%, white);
   border-radius: 15px;
 }
-.position {
-  border: 0;
-}
 .position [data-slot="accordion-header"] {
   max-width: none;
 }
-.position [data-slot="accordion-header"]:has([aria-expanded="true"]) {
-  border-radius: 15px 15px 0 0;
-  border-bottom-color: transparent;
-}
-.position
-  [data-slot="accordion-header"]:has(button:hover[aria-expanded="false"]) {
+.position:has(.position-toggle:hover[aria-expanded="false"]) {
   border-color: var(--accent);
 }
 .position-toggle::after {
@@ -512,8 +503,6 @@ header {
 }
 .position .position-sources {
   align-self: start;
-  border-radius: 0 0 15px 15px;
-  border-top: 0;
   color: var(--ink);
   padding: 0 21px;
   overflow: hidden;

@@ -4,8 +4,10 @@ import type { Study, Area, Stance, Citation } from "./studies";
 type Witness = {
   tradition: Tradition;
   stance: Stance;
-  citation: Citation & { paraphrase: string };
+  summary: string;
+  citation: Citation;
 };
+
 function document(
   tradition: Tradition,
   year: number,
@@ -13,24 +15,50 @@ function document(
   url: string,
   standard = true,
 ) {
-  return (section: string, stance: Stance, paraphrase: string): Witness => ({
+  return (
+    section: string,
+    stance: Stance,
+    summary: string,
+    quote?: string,
+  ): Witness => ({
     tradition,
     stance,
+    summary,
     citation: {
       year,
       date: String(year),
       source: [title, section].filter(Boolean).join(" "),
       url,
       standard,
-      paraphrase,
+      ...(quote ? { quote } : { paraphrase: summary }),
     },
   });
 }
+
 const west = document(
   "Reformed",
   1646,
   "Westminster Confession",
   "https://opc.org/wcf.html",
+);
+const wlc = document(
+  "Reformed",
+  1648,
+  "Westminster Larger Catechism",
+  "https://www.opc.org/lc.html",
+  false,
+);
+const dort = document(
+  "Reformed",
+  1619,
+  "Canons of Dort",
+  "https://www.crcna.org/welcome/beliefs/confessions/canons-dort",
+);
+const secondHelvetic = document(
+  "Reformed",
+  1566,
+  "Second Helvetic Confession",
+  "https://ccel.org/ccel/schaff/creeds3/creeds3.v.ix.html",
 );
 const london = (chapter: number) =>
   document(
@@ -39,6 +67,18 @@ const london = (chapter: number) =>
     "Second London Confession",
     "https://www.the1689confession.com/1689/chapter-" + chapter,
   );
+const baptist = document(
+  "Baptist",
+  2000,
+  "Baptist Faith and Message",
+  "https://bfm.sbc.net/bfm2000/",
+);
+const freewillBaptist = document(
+  "Baptist",
+  1834,
+  "Treatise of the Free-Will Baptists",
+  "https://ccel.org/ccel/schaff/creeds3/creeds3.v.ii.iii.html",
+);
 export const nicene = document(
   "Early Church",
   381,
@@ -51,23 +91,55 @@ export const chalcedon = document(
   "Definition of Chalcedon",
   "https://www.newadvent.org/fathers/3811.htm",
 );
+const orange = document(
+  "Early Church",
+  529,
+  "Second Council of Orange",
+  "https://www.crivoice.org/creedorange.html",
+);
 const jerusalem = document(
   "Eastern Orthodox",
   1672,
   "Confession of Dositheos · Decree",
   "https://www.crivoice.org/creeddositheus.html",
 );
-const baptist = document(
-  "Baptist",
-  2000,
-  "Baptist Faith and Message",
-  "https://bfm.sbc.net/bfm2000/",
-);
+const damascus = (book: number) =>
+  document(
+    "Eastern Orthodox",
+    730,
+    "John of Damascus · Exposition of the Orthodox Faith",
+    `https://www.newadvent.org/fathers/3304${book}.htm`,
+    false,
+  );
 const lateran = document(
   "Roman Catholic",
   1215,
   "Fourth Lateran Council · Confession of Faith",
   "https://www.papalencyclicals.net/councils/ecum12-2.htm",
+);
+const trent4 = document(
+  "Roman Catholic",
+  1546,
+  "Council of Trent · Session IV",
+  "https://www.papalencyclicals.net/councils/trent/fourth-session.htm",
+);
+const trent6 = document(
+  "Roman Catholic",
+  1547,
+  "Council of Trent · Session VI",
+  "https://www.papalencyclicals.net/councils/trent/sixth-session.htm",
+);
+const trent13 = document(
+  "Roman Catholic",
+  1551,
+  "Council of Trent · Session XIII",
+  "https://www.papalencyclicals.net/councils/trent/thirteenth-session.htm",
+);
+const vatican1 = document(
+  "Roman Catholic",
+  1870,
+  "First Vatican Council · Dei Filius",
+  "https://www.papalencyclicals.net/councils/ecum20.htm",
 );
 const catechism = (path: string) =>
   document(
@@ -85,6 +157,71 @@ const augsburg = (path: string) =>
     "Augsburg Confession",
     "https://bookofconcord.org/augsburg-confession/" + path + "/",
   );
+const epitome = (path: string) =>
+  document(
+    "Lutheran",
+    1577,
+    "Formula of Concord · Epitome",
+    "https://bookofconcord.org/epitome/" + path + "/",
+  );
+const lcms = (num: string) =>
+  document(
+    "Lutheran",
+    1932,
+    "Lutheran Church—Missouri Synod · Brief Statement",
+    `https://www.projectwittenberg.org/pub/resources/text/wittenberg/mosynod/web/doct-${num}.html`,
+    false,
+  );
+const articles39 = document(
+  "Anglican",
+  1571,
+  "Thirty-Nine Articles of Religion",
+  "https://ccel.org/ccel/schaff/creeds3/creeds3.iv.xi.html",
+);
+const anglicanCat = document(
+  "Anglican",
+  1662,
+  "The Anglican Catechism",
+  "https://ccel.org/ccel/schaff/creeds3/creeds3.iv.xii.html",
+);
+const dordrecht = document(
+  "Anabaptist",
+  1632,
+  "Dordrecht Confession of Faith",
+  "https://en.wikisource.org/wiki/Dordrecht_Confession_of_Faith",
+);
+const schleitheim = document(
+  "Anabaptist",
+  1527,
+  "Schleitheim Confession",
+  "https://courses.washington.edu/hist112/SCHLEITHEIM%20CONFESSION%20OF%20FAITH.htm",
+);
+const methodist = document(
+  "Wesleyan",
+  1784,
+  "Methodist Articles of Religion",
+  "https://ccel.org/ccel/schaff/creeds3/creeds3.v.vi.html",
+);
+const wesley = (year: number, title: string, slug: string) =>
+  document(
+    "Wesleyan",
+    year,
+    "John Wesley · " + title,
+    `https://wesley.nnu.edu/john-wesley/the-sermons-of-john-wesley-1872-edition/${slug}/`,
+    false,
+  );
+const iphc = document(
+  "Pentecostal",
+  1911,
+  "IPHC · Articles of Faith",
+  "https://iphc.org/beliefs/",
+);
+const cog = document(
+  "Pentecostal",
+  1948,
+  "Church of God · Declaration of Faith",
+  "https://churchofgod.org/beliefs/declaration-of-faith/",
+);
 
 function question(
   area: Area,
@@ -98,13 +235,17 @@ function question(
   ...witnesses: [Witness, ...Witness[]]
 ): Study {
   const views: Study["views"] = {};
-  for (const { tradition, stance, citation } of witnesses) {
-    if (views[tradition]) throw new Error("Duplicate witness in " + id);
-    views[tradition] = {
-      stance,
-      summary: citation.paraphrase,
-      sources: [citation],
-    };
+  for (const { tradition, stance, summary, citation } of witnesses) {
+    if (views[tradition]) {
+      views[tradition]!.sources.push(citation);
+      views[tradition]!.sources.sort((a, b) => a.year - b.year);
+    } else {
+      views[tradition] = {
+        stance,
+        summary,
+        sources: [citation],
+      };
+    }
   }
   return { area, id, group, title, claim, reason, objection, history, views };
 }
@@ -119,15 +260,53 @@ export const additionalStudies = [
     "Creation and conscience can disclose a maker without telling the story of Christ.",
     "Some argue that God can grant saving faith through the light available to each person.",
     "General revelation concerns what anyone can learn from the world. Special revelation includes divine speech, miracles and Christ himself.",
+    lcms("10")(
+      "§21",
+      "For",
+      "God’s presence fills creation, yet saving forgiveness is communicated only through the gospel.",
+      "Although God is present and operates everywhere throughout all creation … still we hold with Scripture that God offers and communicates to men the spiritual blessings purchased by Christ, namely, the forgiveness of sins … only through the external means of grace ordained by Him.",
+    ),
     west(
       "1.1",
       "For",
       "Creation shows God’s power and goodness but cannot teach all that salvation requires.",
+      "Although the light of nature, and the works of creation and providence do so far manifest the goodness, wisdom, and power of God, as to leave men unexcusable; yet are they not sufficient to give that knowledge of God, and of his will, which is necessary unto salvation.",
+    ),
+    articles39(
+      "Art. VI",
+      "For",
+      "Holy Scripture contains all things necessary to salvation.",
+      "Holy Scripture containeth all things necessary to salvation: so that whatsoever is not read therein, nor may be proved thereby, is not to be required of any man …",
     ),
     london(1)(
       "1.1",
       "For",
       "The confession distinguishes natural knowledge from God’s disclosure of his saving will.",
+      "Although the light of nature, and the works of creation and providence do so far manifest the goodness, wisdom, and power of God, as to leave men inexcusable; yet are they not sufficient to give that knowledge of God and His will which is necessary unto salvation.",
+    ),
+    methodist(
+      "Art. V",
+      "For",
+      "Methodist standards affirm Scripture’s unique sufficiency for saving knowledge.",
+      "The Holy Scriptures contain all things necessary to salvation; so that whatsoever is not read therein, nor may be proved thereby, is not to be required of any man that it should be believed as an article of faith …",
+    ),
+    iphc(
+      "Art. 5",
+      "For",
+      "The Bible is confessed as the full revelation of God’s plan of redemption.",
+      "We believe the Bible is the Word of God, the full and complete revelation of the plan and history of redemption.",
+    ),
+    vatican1(
+      "Ch. 2",
+      "For",
+      "Vatican I affirms natural knowledge from creation alongside supernatural revelation.",
+      "God, the source and end of all things, can be known with certainty from the consideration of created things, by the natural power of human reason … It was, however, pleasing to his wisdom and goodness to reveal himself and the eternal laws of his will to the human race by another, and that a supernatural, way.",
+    ),
+    damascus(1)(
+      "I.3",
+      "For",
+      "John of Damascus pairs innate knowledge of God’s existence with the witness of Scripture.",
+      "That there is a God, then, is no matter of doubt to those who receive the Holy Scriptures, the Old Testament, I mean, and the New … For, as we said, the knowledge of the existence of God is implanted in us by nature.",
     ),
   ),
   question(
@@ -139,15 +318,61 @@ export const additionalStudies = [
     "The biblical authors speak in distinct voices while claiming divine authority.",
     "Some readers locate inspiration in religious insight alone and question whether it extends to every book.",
     "Plenary verbal inspiration concerns the words of the whole text. Dynamic and dictation theories differ over the writers’ freedom in expressing the message.",
-    baptist(
-      "I, II.C",
+    lcms("01")(
+      "§1",
       "For",
-      "The Spirit inspired human authors to write the Bible.",
+      "Lutheran standards confess that the prophets and apostles wrote by the Holy Spirit’s inspiration.",
+      "They are the Word of God because the holy men of God who wrote the Scriptures wrote only that which the Holy Ghost communicated to them by inspiration …",
     ),
     west(
       "1.2, 1.4",
       "For",
       "All the listed books are inspired and derive their authority from God.",
+      "All which are given by inspiration of God to be the rule of faith and life … The authority of the Holy Scripture, for which it ought to be believed, and obeyed, dependeth not upon the testimony of any man, or church; but wholly upon God (who is truth itself) the author thereof …",
+    ),
+    secondHelvetic(
+      "Ch. I",
+      "For",
+      "God himself spoke to the prophets and apostles and still speaks through Scripture.",
+      "We believe and confess the Canonical Scriptures of the holy prophets and apostles of both Testaments to be the true Word of God, and to have sufficient authority of themselves, not of men.",
+    ),
+    baptist(
+      "I",
+      "For",
+      "Divinely inspired human writers produced Scripture with God as its author.",
+      "The Holy Bible was written by men divinely inspired and is God’s revelation of Himself to man. It is a perfect treasure of divine instruction. It has God for its author, salvation for its end, and truth, without any mixture of error, for its matter.",
+    ),
+    freewillBaptist(
+      "Ch. I",
+      "For",
+      "Free-Will Baptists confess Scripture as written by holy men inspired by the Spirit.",
+      "These are the Old and New Testaments; they were written by holy men, inspired by the Holy Spirit, and contain God’s revealed will to man.",
+    ),
+    iphc(
+      "Art. 5",
+      "For",
+      "Pentecostal confessions affirm verbal and plenary inspiration of all sixty-six books.",
+      "We believe in the verbal and plenary inspiration of the Holy Scriptures, known as the Bible, composed of sixty-six books and divided into two departments, Old and New Testaments.",
+    ),
+    catechism(
+      "section_one/chapter_two/article_3/ii_inspiration_and_truth_of_sacred_scripture",
+    )(
+      "§105",
+      "For",
+      "The catechism confesses God as author of Scripture written under the Spirit’s inspiration.",
+      "God is the author of Sacred Scripture. “The divinely revealed realities, which are contained and presented in the text of Sacred Scripture, have been written down under the inspiration of the Holy Spirit.”",
+    ),
+    vatican1(
+      "Ch. 2",
+      "For",
+      "Vatican I grounds canonicity in divine authorship through the Holy Spirit.",
+      "These books the church holds to be sacred and canonical … because, being written under the inspiration of the holy Spirit, they have God as their author, and were as such committed to the church.",
+    ),
+    damascus(4)(
+      "IV.17",
+      "For",
+      "John of Damascus confesses one God speaking through both Testaments for salvation.",
+      "It is one and the same God Whom both the Old and the New Testament proclaim, Who is praised and glorified in the Trinity … For He Himself worked out our salvation for which all Scripture and all mystery exists.",
     ),
   ),
   question(
@@ -157,17 +382,55 @@ export const additionalStudies = [
     "The Old Testament Canon",
     "The Old Testament canon excludes the deuterocanonical books.",
     "Protestant lists follow the narrower collection of books found in the Hebrew Bible.",
-    "Catholic readers appeal to the Church’s reception and liturgical use of a wider collection.",
+    "Catholic and Orthodox readers appeal to the Church’s reception and liturgical use of a wider collection.",
     "The familiar totals of 66 and 73 reflect different Old Testament lists. Both collections include 27 New Testament books.",
     west(
-      "1.2–3",
+      "1.3",
       "For",
-      "Westminster lists the books and excludes the Apocrypha from the rule of faith.",
+      "Westminster excludes the Apocrypha from the inspired canon and rule of faith.",
+      "The books commonly called Apocrypha, not being of divine inspiration, are no part of the canon of the Scripture, and therefore are of no authority in the church of God, nor to be any otherwise approved, or made use of, than other human writings.",
+    ),
+    articles39(
+      "Art. VI",
+      "For",
+      "Anglican articles read the Apocrypha for moral example but not to establish doctrine.",
+      "And the other Books (as Hierome saith) the Church doth read for example of life and instruction of manners; but yet doth it not apply them to establish any doctrine …",
+    ),
+    london(1)(
+      "1.3",
+      "For",
+      "Particular Baptists exclude the Apocrypha from divine authority.",
+      "The books commonly called Apocrypha, not being of divine inspiration, are no part of the canon or rule of the Scripture, and, therefore, are of no authority to the church of God …",
+    ),
+    methodist(
+      "Art. V",
+      "For",
+      "The Methodist Articles restrict the canonical books to the Protestant 66-book list.",
+      "In the name of the Holy Scripture we do understand those canonical books of the Old and New Testament of whose authority was never any doubt in the Church.",
+    ),
+    iphc(
+      "Art. 5",
+      "For",
+      "IPHC explicitly specifies the sixty-six books of the Old and New Testaments.",
+      "We believe in the verbal and plenary inspiration of the Holy Scriptures, known as the Bible, composed of sixty-six books and divided into two departments, Old and New Testaments.",
+    ),
+    trent4(
+      "Decree on the Canonical Scriptures",
+      "Against",
+      "Trent solemnly receives the deuterocanonical books with equal veneration.",
+      "receives and venerates with an equal affection of piety, and reverence, all the books both of the Old and of the New Testament–seeing that one God is the author of both …",
     ),
     catechism("section_one/chapter_two/article_3/iv_the_canon_of_scripture")(
       "§120",
       "Against",
-      "The Catholic list includes Tobit, Judith, Wisdom and other deuterocanonical books.",
+      "The Catholic canon includes Tobit, Judith, Wisdom, Sirach, Baruch, and 1–2 Maccabees.",
+      "Tobit, Judith, Esther, 1 and 2 Maccabees, Job, Psalms, Proverbs, Ecclesiastes, the Song of Songs, the Wisdom of Solomon, Sirach (Ecclesiasticus), Isaiah, Jeremiah, Lamentations, Baruch …",
+    ),
+    jerusalem(
+      "III (Questions)",
+      "Against",
+      "The Synod of Jerusalem judges Wisdom, Judith, Tobit, Sirach, and Maccabees to be genuine Scripture.",
+      "“Wisdom of Solomon,” “Judith,” “Tobit,” “The History of the Dragon,” “The History of Susanna,” “The Maccabees,” and “The Wisdom of Sirach.” For we judge these also to be with the other genuine Books of Divine Scripture genuine parts of Scripture.",
     ),
   ),
   question(
@@ -179,15 +442,35 @@ export const additionalStudies = [
     "Reading the words and trusting the gospel are different acts.",
     "Historical and linguistic study can explain much of a passage without a reader professing faith.",
     "Inspiration concerns the writing of Scripture. Illumination concerns the reader’s understanding and response.",
+    orange(
+      "Canon 7",
+      "For",
+      "The Council of Orange requires the Spirit’s illumination for saving assent to the gospel.",
+      "If anyone affirms that we can … assent to the preaching of the gospel through our natural powers without the illumination and inspiration of the Holy Spirit, who makes all men gladly assent to and believe in the truth, he is led astray by a heretical spirit …",
+    ),
+    epitome("free-will")(
+      "II.18",
+      "For",
+      "The Spirit works new birth and faith through the Word heard.",
+      "God’s Spirit, through the Word heard or the use of the holy Sacraments, lays hold upon man’s will, and works in man the new birth and conversion.",
+    ),
     west(
       "1.6",
       "For",
-      "The Spirit’s inward work is needed to understand Scripture for salvation.",
+      "The Spirit’s inward illumination is required for a saving grasp of Scripture.",
+      "Nevertheless, we acknowledge the inward illumination of the Spirit of God to be necessary for the saving understanding of such things as are revealed in the Word …",
     ),
     baptist(
       "II.C",
       "For",
-      "The Spirit helps people grasp truth through illumination.",
+      "The Spirit illuminates and convicts people of sin, righteousness, and truth.",
+      "He inspired holy men of old to write the Scriptures. Through illumination He enables men to understand truth.",
+    ),
+    wesley(1760, "Sermon 45, The New Birth", "sermon-45-the-new-birth")(
+      "II.5",
+      "For",
+      "Wesley teaches that the Spirit awakens spiritual perception in the renewed soul.",
+      "It is the change wrought in the whole soul by the almighty Spirit of God when it is “created anew in Christ Jesus;” when it is “renewed after the image of God, in righteousness and true holiness” …",
     ),
   ),
   question(
@@ -200,14 +483,34 @@ export const additionalStudies = [
     "An interpreter can flatten differences in genre and context by importing one author’s usage into another.",
     "Textual criticism compares manuscripts to establish the wording. Hermeneutics asks how to read that wording. These confessions address the second question.",
     west(
-      "1.8–9",
+      "1.9",
       "For",
-      "Westminster appeals to the original languages and to clearer passages.",
+      "Westminster teaches that Scripture itself is the infallible rule for interpreting Scripture.",
+      "The infallible rule of interpretation of Scripture is the Scripture itself: and therefore, when there is a question about the true and full sense of any Scripture (which is not manifold, but one), it must be searched and known by other places that speak more clearly.",
     ),
     london(1)(
       "1.9",
       "For",
-      "The confession directs readers to other passages that speak more clearly.",
+      "The confession directs readers to compare difficult passages with clearer texts.",
+      "The infallible rule of interpretation of Scripture is the Scripture itself; and therefore when there is a question about the true and full sense of any Scripture (which is not manifold, but one), it must be searched by other places that speak more clearly.",
+    ),
+    articles39(
+      "Art. XX",
+      "For",
+      "The Church may not expound one passage of Scripture so that it contradicts another.",
+      "It is not lawful for the Church to ordain any thing that is contrary to God’s Word written, neither may it so expound one place of Scripture, that it be repugnant to another.",
+    ),
+    trent4(
+      "Decree on the Edition and Use of the Sacred Books",
+      "Neutral",
+      "Trent places biblical interpretation within the Church’s judgment and unanimous patristic consent.",
+      "no one, relying on his own skill, shall … wresting the sacred Scripture to his own senses, presume to interpret the said sacred Scripture contrary to that sense which holy mother Church … hath held and doth hold …",
+    ),
+    jerusalem(
+      "II",
+      "Neutral",
+      "Jerusalem insists that Scripture be interpreted in harmony with the mind of the Catholic Church.",
+      "the witness of the Catholic Church is, we believe, not of inferior authority to that of the Divine Scriptures … we are not to interpret them privately, but as the Catholic Church has handed down.",
     ),
   ),
   question(
@@ -219,17 +522,29 @@ export const additionalStudies = [
     "Contingent things invite a question about their cause, and order suggests design.",
     "Natural explanations of order challenge the inference to a divine designer.",
     "Cosmological and teleological arguments start from the world. Ontological arguments start from the concept of God, and moral arguments from obligation.",
-    document(
-      "Reformed",
-      1648,
-      "Westminster Larger Catechism",
-      "https://www.opc.org/lc.html",
-      false,
-    )("Q. 2", "For", "Nature and God’s works make his existence known."),
+    wlc(
+      "Q. 2",
+      "For",
+      "Nature and God’s works plainly declare that there is a God.",
+      "The very light of nature in man, and the works of God, declare plainly that there is a God; but his word and Spirit only do sufficiently and effectually reveal him unto men for their salvation.",
+    ),
     london(1)(
       "1.1",
       "For",
-      "Creation and providence disclose the character of their maker.",
+      "Creation and providence disclose the goodness, wisdom, and power of their maker.",
+      "Although the light of nature, and the works of creation and providence do so far manifest the goodness, wisdom, and power of God, as to leave men inexcusable …",
+    ),
+    vatican1(
+      "Ch. 2",
+      "For",
+      "Vatican I affirms that God can be known with certainty by reason from created things.",
+      "God, the source and end of all things, can be known with certainty from the consideration of created things, by the natural power of human reason …",
+    ),
+    damascus(1)(
+      "I.3",
+      "For",
+      "John of Damascus argues from the mutability of creation to an uncreated maker.",
+      "But things that are created must be the work of some maker, and the maker cannot have been created.",
     ),
   ),
   question(
@@ -241,15 +556,47 @@ export const additionalStudies = [
     "A choice can be voluntary even when it belongs to a larger plan.",
     "If a decision is settled in advance, critics ask in what sense the agent could choose otherwise.",
     "Concurrence describes God’s action through created causes. The dispute concerns how far his decree determines their effects.",
+    epitome("election")(
+      "XI.5",
+      "Neutral",
+      "Formula of Concord limits eternal election to salvation while teaching God wills all to be saved.",
+      "The predestination or eternal election of God, however, extends only over the godly, beloved children of God, being a cause of their salvation, which He also provides, as well as disposes what belongs thereto.",
+    ),
     west(
-      "3.1, 5.2",
+      "3.1",
       "For",
-      "God ordains events while preserving the way free and contingent causes work.",
+      "God ordains all events while establishing rather than coercing free second causes.",
+      "God from all eternity did, by the most wise and holy counsel of his own will, freely and unchangeably ordain whatsoever comes to pass: yet so, as thereby neither is God the author of sin, nor is violence offered to the will of the creatures; nor is the liberty or contingency of second causes taken away, but rather established.",
+    ),
+    articles39(
+      "Art. XVII",
+      "For",
+      "Article XVII affirms God’s eternal purpose in Christ alongside receiving his promises in Scripture.",
+      "Predestination to Life is the everlasting purpose of God, whereby (before the foundations of the world were laid) he hath constantly decreed by his counsel secret to us, to deliver from curse and damnation those whom he hath chosen in Christ out of mankind …",
+    ),
+    london(3)(
+      "3.1",
+      "For",
+      "Particular Baptists affirm God’s decree without violence to creaturely wills.",
+      "God hath decreed in Himself, from all eternity, by the most wise and holy counsel of His own will, freely and unchangeably, all things, whatsoever comes to pass; yet so as thereby is God neither the author of sin nor hath fellowship with any therein; nor is violence offered to the will of the creature …",
+    ),
+    freewillBaptist(
+      "Ch. III.2",
+      "Against",
+      "Free-Will Baptists ground moral government in genuine power of contrary choice.",
+      "God has endowed man with power of free choice, and governs him by moral laws and motives; and this power of free choice is the exact measure of his responsibility.",
+    ),
+    wesley(1739, "Sermon 128, Free Grace", "sermon-128-free-grace")(
+      "§2–3",
+      "Against",
+      "Wesley rejects unconditional decree and insists grace is free in all and free for all.",
+      "The grace or love of God, whence cometh our salvation, is FREE IN ALL, and FREE FOR ALL.",
     ),
     jerusalem(
       "III",
       "Neutral",
-      "God’s election takes account of the response he foreknows to enabling grace.",
+      "Jerusalem affirms election in light of God’s foreknowledge of human response to grace.",
+      "We believe the most good God to have from eternity predestinated unto glory those whom He has chosen, and to have consigned unto condemnation those whom He has rejected; but not so that He would justify the one, and consign and condemn the other without cause.",
     ),
   ),
   question(
@@ -261,15 +608,41 @@ export const additionalStudies = [
     "Permitting a creature to misuse freedom differs from committing its act.",
     "An all-powerful creator could prevent suffering, so permission itself calls for explanation.",
     "These texts address moral evil. The suffering caused by disease and natural disasters raises further questions.",
+    augsburg("of-the-cause-of-sin")(
+      "XIX",
+      "For",
+      "Augsburg attributes the cause of sin solely to the wicked will of the devil and ungodly people.",
+      "Of the Cause of Sin they teach that, although God does create and preserve nature, yet the cause of sin is the will of the wicked, that is, of the devil and ungodly men; which will, unaided of God, turns itself from God …",
+    ),
     west(
       "5.4",
       "For",
-      "Providence extends to sinful acts, whose evil comes from the creature.",
+      "Providence governs even sinful acts while their sinfulness comes solely from the creature.",
+      "The almighty power, unsearchable wisdom, and infinite goodness of God so far manifest themselves in his providence, that it extendeth itself even to the first fall, and all other sins of angels and men … yet so, as the sinfulness thereof proceedeth only from the creature, and not from God …",
+    ),
+    london(5)(
+      "5.4",
+      "For",
+      "God bounds and orders human sins without approving or authoring them.",
+      "yet so as the sinfulness of their acts proceedeth only from the creatures, and not from God, who, being most holy and righteous, neither is nor can be the author or approver of sin.",
+    ),
+    dordrecht(
+      "Art. II",
+      "For",
+      "Dordrecht traces sin to creaturely disobedience instigated by the serpent, not to God.",
+      "our first parents, Adam and Eve, did not continue long in this glorious state in which they were created, but that they, seduced by the subtlety and deceit of the serpent, and the envy of the devil, transgressed the high commandment of God …",
+    ),
+    catechism("section_two/chapter_one/article_1/paragraph_7_the_fall")(
+      "§391",
+      "For",
+      "The catechism affirms God created all spirits good and evil arose from their free choice.",
+      "The devil and the other demons were indeed created naturally good by God, but they became evil by their own doing.",
     ),
     jerusalem(
       "IV–V",
       "For",
-      "The confession locates wrongdoing in the will of a creature and affirms God’s providence.",
+      "Jerusalem affirms providence over all things while insisting God is not the contriver of evil.",
+      "Although God foreknows evil things and permits them, yet in that they are evils, He is neither their contriver nor their author.",
     ),
   ),
   question(
@@ -284,9 +657,51 @@ export const additionalStudies = [
     nicene(
       "",
       "For",
-      "The Son is eternally begotten and takes flesh from Mary by the Holy Spirit.",
+      "The creed confesses the Son eternally begotten before all ages who became human through Mary.",
+      "And in one Lord Jesus Christ, the Son of God, the only-begotten, begotten of the Father before all ages … Who for us men and for our salvation came down from Heaven, and was incarnate of the Holy Spirit and the Virgin Mary, and became man.",
     ),
-    west("8.2", "For", "The eternal Son assumes human nature in Mary’s womb."),
+    lcms("05")(
+      "§8",
+      "For",
+      "The eternal Son assumed true humanity in the fullness of time.",
+      "We teach that in the fulness of time the eternal Son of God was made man by assuming, from the Virgin Mary through the operation of the Holy Ghost, a human nature like unto ours, yet without sin …",
+    ),
+    west(
+      "8.2",
+      "For",
+      "The eternal Son assumed full human nature in the womb of the Virgin Mary.",
+      "The Son of God, the second person in the Trinity, being very and eternal God, of one substance and equal with the Father, did, when the fullness of time was come, take upon him man’s nature, with all the essential properties, and common infirmities thereof, yet without sin …",
+    ),
+    articles39(
+      "Art. II",
+      "For",
+      "The eternal Word took human nature in the womb of the Virgin Mary.",
+      "The Son, which is the Word of the Father, begotten from everlasting of the Father, the very and eternal God, and of one substance with the Father, took Man’s nature in the womb of the blessed Virgin, of her substance …",
+    ),
+    dordrecht(
+      "Art. IV",
+      "For",
+      "Dordrecht confesses the pre-existent Word whose goings forth are from everlasting.",
+      "We confess and believe also, that this is the same whose goings forth have been from of old, from everlasting, without beginning of days, or end of life … and the Word Himself became flesh and man …",
+    ),
+    london(8)(
+      "8.2",
+      "For",
+      "Particular Baptists confess the eternal Son assuming true humanity from Mary.",
+      "The Son of God, the second person in the Holy Trinity, being very and eternal God, the brightness of the Father’s glory … did, when the fullness of time was come, take upon Him man’s nature …",
+    ),
+    iphc(
+      "Art. 2",
+      "For",
+      "IPHC confesses the eternal Word assuming human nature in Mary’s womb.",
+      "We believe that the Son, who is the Word of the Father, the very and eternal God, of one substance with the Father, took man’s nature in the womb of the blessed virgin …",
+    ),
+    jerusalem(
+      "VII",
+      "For",
+      "Jerusalem confesses the pre-eternal Son incarnate of the Holy Spirit and the Virgin Mary.",
+      "We believe the Son of God, Jesus Christ, to have emptied Himself, that is, to have taken into His own Person human flesh, being conceived of the Holy Spirit, in the womb of the ever-virgin Mary …",
+    ),
   ),
   question(
     "christ",
@@ -297,15 +712,35 @@ export const additionalStudies = [
     "The passage describes self-emptying through taking human form.",
     "Some kenotic readings understand Jesus’ human limitations to involve surrendering divine attributes.",
     "The question is what changes in the incarnation. Chalcedon sets limits on answers without offering an interpretation of every phrase in Philippians.",
-    jerusalem(
-      "VII",
-      "For",
-      "Dositheos explains the emptying as the Son taking human flesh.",
-    ),
     chalcedon(
       "",
       "Neutral",
-      "The definition preserves both natures unchanged but does not define the mechanism of self-emptying.",
+      "Chalcedon preserves both natures unmixed and unchanged without defining every detail of kenosis.",
+      "of the same substance with his Father according to his Divinity, and of the same substance with us according to his humanity; for there became a union of two natures. Wherefore we confess one Christ, one Son, one Lord.",
+    ),
+    west(
+      "8.2",
+      "For",
+      "Westminster affirms that the two natures remain whole and distinct without conversion or confusion.",
+      "so that two whole, perfect, and distinct natures, the Godhead and the manhood, were inseparably joined together in one person, without conversion, composition, or confusion.",
+    ),
+    articles39(
+      "Art. II",
+      "For",
+      "Anglican articles confess two whole and perfect natures joined in one Person.",
+      "two whole and perfect Natures, that is to say, the Godhead and Manhood, were joined together in one Person, never to be divided, whereof is one Christ, very God, and very Man …",
+    ),
+    london(8)(
+      "8.2",
+      "For",
+      "The Second London Confession guards the unreduced deity and true humanity of the incarnate Son.",
+      "two whole, perfect, and distinct natures were inseparably joined together in one person, without conversion, composition, or confusion; which person is very God and very man, yet one Christ …",
+    ),
+    jerusalem(
+      "VII",
+      "For",
+      "Dositheos explicitly interprets Philippians 2:7 as the Son taking human flesh into his Person.",
+      "emptied Himself, that is, to have taken into His own Person human flesh, being conceived of the Holy Spirit, in the womb of the ever-virgin Mary …",
     ),
   ),
   question(
@@ -320,7 +755,20 @@ export const additionalStudies = [
     chalcedon(
       "",
       "None",
-      "Christ shares our humanity without sin. The definition does not say whether sin was possible.",
+      "Chalcedon confesses Christ’s sinless humanity without deciding whether sin was metaphysically possible.",
+      "of the same substance with his Father according to his Divinity, and of the same substance with us according to his humanity; for there became a union of two natures. Wherefore we confess one Christ, one Son, one Lord.",
+    ),
+    west(
+      "8.2–3",
+      "None",
+      "Westminster affirms Christ’s complete sinlessness and fullness of the Spirit without settling impeccability.",
+      "take upon him man’s nature, with all the essential properties, and common infirmities thereof, yet without sin …",
+    ),
+    london(8)(
+      "8.2",
+      "None",
+      "The London Confession confesses Christ’s sinless humanity without debating the modal distinction.",
+      "with all the essential properties and common infirmities of it, yet without sin …",
     ),
     document(
       "Roman Catholic",
@@ -331,7 +779,14 @@ export const additionalStudies = [
     )(
       "II.10",
       "For",
-      "Anselm distinguishes having the faculties to perform an act from being able to will evil.",
+      "Anselm argues Christ could not sin because all true power follows the righteous will.",
+      "could not sin … All power follows the will. For, when I say that I can speak or walk, it is understood, if I choose. For, if the will be not implied as acting, there is no power, but only necessity.",
+    ),
+    damascus(3)(
+      "III.20",
+      "For",
+      "John of Damascus teaches Christ took human infirmities without any inclination toward sin.",
+      "He assumed our nature in its entirety, yet without sin, and submitted voluntarily to natural and blameless passions.",
     ),
   ),
   question(
@@ -346,12 +801,38 @@ export const additionalStudies = [
     nicene(
       "",
       "For",
-      "The creed traces Christ’s passage from burial to resurrection and enthronement.",
+      "The creed traces Christ from crucifixion and burial to resurrection, ascension, and heavenly reign.",
+      "And He was crucified for us under Pontius Pilate, and suffered, and was buried. And the third day He arose again, according to the Scriptures, and ascended into Heaven, and sits at the right hand of the Father …",
     ),
     west(
       "8.4",
       "For",
-      "The risen Christ ascends in his body and intercedes for his people.",
+      "Westminster traces Christ’s suffering, burial, bodily resurrection, ascension, and intercession.",
+      "endured most grievous torments immediately in his soul, and most painful sufferings in his body; was crucified, and died, was buried, and remained under the power of death, yet saw no corruption. On the third day he arose from the dead, with the same body in which he suffered …",
+    ),
+    articles39(
+      "Art. IV",
+      "For",
+      "Article IV confesses Christ’s bodily resurrection, ascension, and session at God’s right hand.",
+      "Christ did truly rise again from death, and took again his body, with flesh, bones, and all things appertaining to the perfection of Man’s nature; wherewith he ascended into Heaven, and there sitteth, until he return to judge all Men at the last day.",
+    ),
+    london(8)(
+      "8.4",
+      "For",
+      "Particular Baptists confess Christ’s humiliation in death and exaltation in resurrection and reign.",
+      "On the third day He arose from the dead with the same body in which He suffered, with which He also ascended into heaven, and there sitteth at the right hand of His Father making intercession …",
+    ),
+    methodist(
+      "Art. III",
+      "For",
+      "Methodist standards confess Christ’s bodily resurrection, ascension, and coming judgment.",
+      "Christ did truly rise again from the dead, and took again his body, with all things appertaining to the perfection of man’s nature, wherewith he ascended into heaven, and there sitteth until he return to judge all men at the last day.",
+    ),
+    cog(
+      "§3",
+      "For",
+      "Pentecostal declarations confess Christ’s crucifixion, resurrection, ascension, and present intercession.",
+      "That Jesus was crucified, buried, and raised from the dead. That He ascended to heaven and is today at the right hand of the Father as the Intercessor.",
     ),
   ),
   question(
@@ -363,11 +844,29 @@ export const additionalStudies = [
     "Teaching, interceding and ruling describe distinct ways Christ serves his people.",
     "The threefold scheme can obscure other biblical images such as shepherd and second Adam.",
     "The Latin term munus triplex names a way of organizing Christ’s work drawn from Israel’s anointed offices.",
-    west("8.1", "For", "God appoints the mediator to all three offices."),
+    west(
+      "8.1",
+      "For",
+      "God ordained the Mediator specifically as Prophet, Priest, and King of his church.",
+      "Mediator between God and man, the Prophet, Priest, and King, the Head and Savior of his church, the Heir of all things, and Judge of the world …",
+    ),
     london(8)(
       "8.9–10",
       "For",
-      "Christ addresses ignorance as prophet, alienation as priest and dependence as king.",
+      "Christ meets human ignorance as prophet, alienation as priest, and dependence as king.",
+      "This number and order of offices is necessary; for in respect of our ignorance, we stand in need of His prophetical office; and in respect of our alienation from God … we need His priestly office …",
+    ),
+    catechism("section_two/chapter_two/article_2/ii_christ")(
+      "§436",
+      "For",
+      "The catechism explains the title Christ through Israel’s anointed kings, priests, and prophets.",
+      "In effect, in Israel those consecrated to God for a mission that he gave were anointed in his name. This was the case for kings, for priests and, in rare instances, for prophets. This had to be the case all the more so for the Messiah …",
+    ),
+    wlc(
+      "Q. 42",
+      "For",
+      "The Larger Catechism explains why the Mediator is called Christ from his threefold anointing.",
+      "Our Mediator was called Christ, because he was anointed with the Holy Ghost above measure; and so set apart, and fully furnished with all authority and ability, to execute the offices of prophet, priest, and king of his church …",
     ),
   ),
   question(
@@ -382,12 +881,50 @@ export const additionalStudies = [
     nicene(
       "",
       "For",
-      "The Spirit gives life and receives worship and glory alongside Father and Son.",
+      "The creed confesses the Spirit as Lord and life-giver worshiped with Father and Son.",
+      "And in the Holy Spirit, the Lord, the Creator of life, Who proceeds from the Father, Who together with the Father and the Son is worshiped and glorified, Who spoke through the prophets.",
+    ),
+    lcms("02")(
+      "§4",
+      "For",
+      "Lutherans confess the Holy Ghost as a distinct person possessing the entire divine essence.",
+      "the one true God … is the Father and the Son and the Holy Ghost, three distinct persons, but of one and the same divine essence, equal in power, equal in eternity, equal in majesty …",
     ),
     west(
       "2.3",
       "For",
-      "The Spirit is one of three persons equal in divine being, power and eternity.",
+      "The Spirit is one of three coequal persons in the unity of the Godhead.",
+      "In the unity of the Godhead there be three persons, of one substance, power, and eternity: God the Father, God the Son, and God the Holy Ghost.",
+    ),
+    articles39(
+      "Art. V",
+      "For",
+      "Article V confesses the Spirit of one substance, majesty, and glory as eternal God.",
+      "The Holy Ghost, proceeding from the Father and the Son, is of one substance, majesty, and glory, with the Father and the Son, very and eternal God.",
+    ),
+    baptist(
+      "II.C",
+      "For",
+      "The Baptist Faith and Message confesses the Holy Spirit as fully divine Spirit.",
+      "The Holy Spirit is the Spirit of God, fully divine. He inspired holy men of old to write the Scriptures.",
+    ),
+    methodist(
+      "Art. IV",
+      "For",
+      "Methodist standards confess the Spirit as true and eternal God with Father and Son.",
+      "The Holy Ghost, proceeding from the Father and the Son, is of one substance, majesty, and glory with the Father and the Son, very and eternal God.",
+    ),
+    iphc(
+      "Art. 4",
+      "For",
+      "IPHC confesses the Spirit as one substance, majesty, and glory with Father and Son.",
+      "We believe the Holy Ghost, proceeding from the Father and the Son, is of one substance, majesty and glory with the Father and the Son, very and eternal God.",
+    ),
+    damascus(1)(
+      "I.8",
+      "For",
+      "John of Damascus confesses the Spirit as a distinct hypostasis sharing the one Godhead.",
+      "And we believe likewise in one Holy Spirit, the Lord and Giver of Life … worshipped and glorified together with the Father and the Son.",
     ),
   ),
   question(
@@ -399,15 +936,41 @@ export const additionalStudies = [
     "Membership in one body suggests a gift shared by every believer.",
     "Accounts of believers receiving power after faith lead some to place Spirit baptism later.",
     "Debates about timing turn on how baptism, continuing indwelling and repeated filling relate to one another.",
-    baptist(
-      "II.C",
+    lcms("10")(
+      "§21",
       "For",
-      "At regeneration the Spirit baptizes each believer into Christ’s body.",
+      "Lutheran teaching links receiving the Holy Spirit directly to gospel faith and baptism.",
+      "The Word of the gospel promises and applies the grace of God, works faith and thus regenerates man, and gives the Holy Ghost … Baptism, too, is applied for the remission of sins and is therefore a washing of regeneration and renewing of the Holy Ghost …",
     ),
     west(
       "13.1",
       "None",
-      "The Spirit lives in those who are regenerated. This section does not date Spirit baptism.",
+      "Westminster affirms the Spirit’s indwelling in every regenerated believer without using the later timing debate.",
+      "They, who are once effectually called, and regenerated, having a new heart, and a new spirit created in them, are further sanctified, really and personally, through the virtue of Christ’s death and resurrection, by his Word and Spirit dwelling in them …",
+    ),
+    baptist(
+      "II.C",
+      "For",
+      "At conversion the Spirit baptizes every believer into the Body of Christ.",
+      "He baptizes every believer into the Body of Christ. He cultivates Christian character, comforts believers, and bestows the spiritual gifts by which they serve God through His church.",
+    ),
+    wesley(1760, "Sermon 45, The New Birth", "sermon-45-the-new-birth")(
+      "II.5",
+      "Neutral",
+      "Wesley links the Spirit’s life-giving work to new birth while also teaching subsequent sanctifying grace.",
+      "It is the change wrought in the whole soul by the almighty Spirit of God when it is “created anew in Christ Jesus” …",
+    ),
+    iphc(
+      "Art. 11",
+      "Against",
+      "Classical Pentecostalism teaches Spirit baptism as a distinct experience subsequent to conversion and cleansing.",
+      "We believe that the Pentecostal baptism of the Holy Ghost and fire is obtainable by a definite act of appropriating faith on the part of the fully cleansed believer, and the initial evidence of the reception of this experience is speaking with other tongues as the Spirit gives utterance …",
+    ),
+    cog(
+      "§8",
+      "Against",
+      "The Church of God confesses Spirit baptism as subsequent to a clean heart.",
+      "In the baptism with the Holy Ghost subsequent to a clean heart.",
     ),
   ),
   question(
@@ -419,15 +982,41 @@ export const additionalStudies = [
     "The biblical genealogies connect Adam to later generations.",
     "Archetypal readings see the pair as representing the human race without settling biological ancestry.",
     "Creationism and theistic evolution concern how humanity arose. Some accounts of evolution also affirm a historical Adam.",
-    west(
-      "4.2, 6.1–3",
+    lcms("04")(
+      "§6–7",
       "For",
-      "Westminster describes the first parents as the root of humanity.",
+      "LCMS confesses the first man created in God’s image whose fall affected all his natural offspring.",
+      "We furthermore teach that sin came into the world by the fall of the first man, as described Gen. 3. By this Fall not only he himself, but also his natural offspring have lost the original knowledge, righteousness, and holiness …",
+    ),
+    west(
+      "6.3",
+      "For",
+      "Westminster calls the first parents the root of all mankind.",
+      "They being the root of all mankind, the guilt of this sin was imputed; and the same death in sin, and corrupted nature, conveyed to all their posterity descending from them by ordinary generation.",
+    ),
+    dordrecht(
+      "Art. I–II",
+      "For",
+      "Dordrecht calls Adam the father of us all and recounts Adam and Eve’s historical fall.",
+      "He created the first man, the father of us all, Adam; whom He formed of the dust of the ground, and breathed into his nostrils the breath of life, so that he became a living soul …",
     ),
     london(6)(
-      "6.1–3",
+      "6.3",
       "For",
-      "Adam and Eve stand at the beginning of the human family.",
+      "Adam and Eve stand as the root of the entire human race.",
+      "They being the root, and by God’s appointment, standing in the room and stead of all mankind, the guilt of the sin was imputed, and corrupted nature conveyed, to all their posterity descending from them by ordinary generation …",
+    ),
+    trent6(
+      "Session V, Canon 2",
+      "For",
+      "Trent affirms Adam’s transgression passed to the entire human race by propagation.",
+      "For as in truth men, if they were not born propagated of the seed of Adam, would not be born unjust,-seeing that, by that propagation, they contract through him, when they are conceived, injustice as their own …",
+    ),
+    jerusalem(
+      "VI",
+      "For",
+      "Jerusalem traces ancestral sin back to the first-formed Adam.",
+      "the first-formed man, Adam, fell from God’s grace through disobedience, and transmitted mortality and inclination to sin to his descendants.",
     ),
   ),
   question(
@@ -439,15 +1028,39 @@ export const additionalStudies = [
     "Human dignity extends even to people who act unjustly.",
     "If the image consists in original righteousness, losing righteousness appears to mean losing the image.",
     "Substantive accounts emphasize human capacities, relational accounts emphasize communion, and functional accounts emphasize representing God in creation.",
+    lcms("04")(
+      "§7",
+      "Neutral",
+      "Lutheran theology emphasizes that the fall lost the original righteousness and holiness of the image.",
+      "By this Fall not only he himself, but also his natural offspring have lost the original knowledge, righteousness, and holiness …",
+    ),
     baptist(
       "III",
       "For",
-      "The confession grounds every person’s dignity in creation in God’s image.",
+      "The Baptist Faith and Message grounds every human being’s dignity in bearing God’s image.",
+      "Man is the special creation of God, made in His own image. He created them male and female as the crowning work of His creation.",
+    ),
+    wesley(
+      1782,
+      "Sermon 57, On the Fall of Man",
+      "sermon-57-on-the-fall-of-man",
+    )(
+      "I.1",
+      "Neutral",
+      "Wesley distinguishes natural capacities of the image from the moral image lost in the fall.",
+      "God did not make him mere matter, a piece of senseless, unintelligent clay; but a spirit, like himself, although clothed with a material vehicle. As such he was endued with understanding; with a will including various affections; and with liberty …",
     ),
     man(
-      "§§356–357",
+      "§357",
       "For",
-      "The catechism connects the dignity of the human person with bearing God’s image.",
+      "The catechism roots every person’s inalienable dignity in the image of God.",
+      "Being in the image of God the human individual possesses the dignity of a person, who is not just something, but someone. He is capable of self-knowledge, of self-possession and of freely giving himself and entering into communion with other persons.",
+    ),
+    damascus(2)(
+      "II.12",
+      "For",
+      "John of Damascus locates the image in intellect and free will, distinct from the likeness grown in virtue.",
+      "For the phrase ‘after His image’ clearly refers to the side of his nature which consists of mind and free will, whereas ‘after His likeness’ means likeness in virtue so far as that is possible.",
     ),
   ),
   question(
@@ -459,15 +1072,23 @@ export const additionalStudies = [
     "An immaterial soul seems unlike a physical trait that parents can transmit.",
     "Traducianism appeals to the unity of human nature and the transmission of a fallen condition through generation.",
     "Creationism here concerns individual souls, a different question from the origin of the species.",
-    man(
-      "§366",
-      "For",
-      "Each spiritual soul comes directly from God and is not produced by parents.",
-    ),
     west(
       "4.2",
       "None",
-      "The creation of the first humans with immortal souls does not settle how each later soul originates.",
+      "Westminster affirms immortal souls at creation without settling how later souls originate.",
+      "After God had made all other creatures, he created man, male and female, with reasonable and immortal souls …",
+    ),
+    london(4)(
+      "4.2",
+      "None",
+      "The London Confession affirms reasonable and immortal souls without deciding between creationism and traducianism.",
+      "After God had made all other creatures, He created man, male and female, with reasonable and immortal souls …",
+    ),
+    man(
+      "§366",
+      "For",
+      "The Catholic Catechism explicitly teaches that God creates every spiritual soul immediately.",
+      "every spiritual soul is created immediately by God - it is not “produced” by the parents - and also that it is immortal: it does not perish when it separates from the body at death, and it will be reunited with the body at the final Resurrection.",
     ),
   ),
   question(
@@ -482,12 +1103,20 @@ export const additionalStudies = [
     baptist(
       "XVIII",
       "For",
-      "The confession assigns servant leadership to husbands and calls wives to willing submission.",
+      "The Southern Baptist confession assigns servant leadership to husbands and willing submission to wives.",
+      "A wife is to submit herself graciously to the servant leadership of her husband even as the church willingly submits to the headship of Christ. She, being in the image of God as is her husband and thus equal to him, has the God-given responsibility to respect her husband …",
+    ),
+    dordrecht(
+      "Art. XII",
+      "None",
+      "Dordrecht confesses marriage as God’s honorable ordinance in Paradise without detailing leadership roles here.",
+      "We confess that there is in the church of God an honorable state of matrimony, of two free, believing persons, in accordance with the manner after which God originally ordained the same in Paradise …",
     ),
     man(
       "§§369–373",
       "None",
-      "Equal dignity and mutual help are affirmed without assigning a leader here.",
+      "The catechism affirms equal personal dignity and mutual complementarity without assigning domestic headship here.",
+      "Man and woman have been created, which is to say, willed by God: on the one hand, in perfect equality as human persons; on the other, in their respective beings as man and woman.",
     ),
   ),
   question(
@@ -499,15 +1128,41 @@ export const additionalStudies = [
     "A heart directed away from God can transgress a command about coveting.",
     "An unwanted impulse can be resisted, which raises the question of consent.",
     "Descriptions of sin as missing the mark, lawlessness, idolatry and rebellion emphasize different aspects of human failure.",
-    west(
-      "6.5–6",
+    augsburg("of-original-sin")(
+      "II.1–2",
       "For",
-      "Corruption and its impulses retain the character of sin even in the regenerate.",
+      "Augsburg counts concupiscence itself—lack of fear and trust in God—as truly sin.",
+      "all men begotten in the natural way are born with sin, that is, without the fear of God, without trust in God, and with concupiscence; and that this disease, or vice of origin, is truly sin …",
+    ),
+    west(
+      "6.5",
+      "For",
+      "Westminster teaches that remaining corruption and its motions are truly sin even in believers.",
+      "This corruption of nature, during this life, doth remain in those that are regenerated; and although it be, through Christ, pardoned, and mortified; yet both itself, and all the motions thereof, are truly and properly sin.",
+    ),
+    articles39(
+      "Art. IX",
+      "For",
+      "Article IX holds that concupiscence and lust have of themselves the nature of sin.",
+      "Original sin standeth not in the following of Adam (as the Pelagians do vainly talk); but it is the fault and corruption of the Nature of every man … and the Apostle doth confess, that concupiscence and lust hath of itself the nature of sin.",
     ),
     london(6)(
       "6.5",
       "For",
-      "The confession treats remaining corruption and its first movements as sin.",
+      "Particular Baptists count remaining indwelling corruption and its first motions as truly sin.",
+      "This corruption of nature, during this life, doth remain in those that are regenerated; and although it be through Christ pardoned and mortified, yet both itself, and the first motions thereof, are truly and properly sin.",
+    ),
+    methodist(
+      "Art. VII",
+      "For",
+      "Methodist standards confess an inherited inclination to evil continually in human nature.",
+      "it is the corruption of the nature of every man, that naturally is engendered of the offspring of Adam, whereby man is very far gone from original righteousness, and of his own nature inclined to evil, and that continually.",
+    ),
+    trent6(
+      "Session V, Canon 5",
+      "Against",
+      "Trent teaches that concupiscence remaining after baptism is an inclination to sin, not truly sin itself.",
+      "This concupiscence, which the apostle sometimes calls sin, the holy Synod declares that the Catholic Church has never understood to be called sin, as being truly and properly sin in those born again, but because it is of sin, and inclines to sin.",
     ),
   ),
   question(
@@ -519,20 +1174,41 @@ export const additionalStudies = [
     "Federal headship treats Adam as a representative whose act has consequences for those he represents.",
     "Inheriting mortality and corruption need not mean personal liability for another person’s decision.",
     "Realistic or seminal headship emphasizes participation in Adam. Other accounts distinguish inherited corruption from imputed guilt.",
+    orange(
+      "Canon 2",
+      "For",
+      "Orange affirms that Adam transmitted not only bodily death but sin itself to the entire race.",
+      "If anyone asserts that Adam’s sin affected him alone and not his descendants also … he does injustice to God, contradicting the Apostle who says, ‘Through one man sin entered into the world and through sin death.’",
+    ),
+    lcms("04")(
+      "§7",
+      "For",
+      "LCMS teaches that through Adam’s fall all descendants are born sinners subject to God’s wrath.",
+      "By this Fall not only he himself, but also his natural offspring have lost the original knowledge, righteousness, and holiness, and thus all men are sinners already by birth, dead in sins, inclined to all evil, and subject to the wrath of God …",
+    ),
     west(
       "6.3",
       "For",
-      "The confession distinguishes the reckoning of guilt from the transmission of corruption.",
+      "Westminster teaches both the imputation of Adam’s guilt and the transmission of corruption.",
+      "They being the root of all mankind, the guilt of this sin was imputed; and the same death in sin, and corrupted nature, conveyed to all their posterity descending from them by ordinary generation.",
     ),
     london(6)(
       "6.3",
       "For",
-      "Adam and Eve represent their descendants, to whom guilt is imputed.",
+      "Particular Baptists confess Adam as federal representative whose guilt is imputed to posterity.",
+      "They being the root, and by God’s appointment, standing in the room and stead of all mankind, the guilt of the sin was imputed, and corrupted nature conveyed, to all their posterity …",
+    ),
+    trent6(
+      "Session VI, Ch. 3",
+      "For",
+      "Trent affirms descendants contract injustice from Adam through natural propagation.",
+      "if they were not born propagated of the seed of Adam, would not be born unjust,-seeing that, by that propagation, they contract through him, when they are conceived, injustice as their own …",
     ),
     jerusalem(
       "VI",
       "Neutral",
-      "The decree identifies inherited burdens such as mortality while distinguishing them from chosen sins.",
+      "Orthodox theology emphasizes inherited mortality and corruption while distinguishing them from personal chosen guilt.",
+      "the first-formed man, Adam, fell from God’s grace through disobedience, and transmitted mortality and inclination to sin to his descendants.",
     ),
   ),
   question(
@@ -544,15 +1220,47 @@ export const additionalStudies = [
     "Spiritual inability suggests that God must first renew the will.",
     "An invitation that can be resisted suggests a meaningful response enabled by grace.",
     "Reformed monergism makes renewal the source of response. Arminian and Wesleyan accounts appeal to prevenient grace. Traditions also differ over the meaning of regeneration.",
+    orange(
+      "Canon 5",
+      "For",
+      "Orange teaches that even the first desire for faith comes from the Spirit’s grace, not nature.",
+      "If anyone says that not only the increase of faith but also its beginning and the very desire for faith … belongs to us by nature and not by a gift of grace, that is, by the inspiration of the Holy Spirit amending our will and turning it from unbelief to faith … he is proved to be an adversary of the apostolic dogmas …",
+    ),
+    epitome("free-will")(
+      "II.18",
+      "For",
+      "The Formula of Concord calls the human will purely passive in the act of conversion.",
+      "man’s will in his conversion is pure passive, that is, that it does nothing whatever … when God’s Spirit, through the Word heard or the use of the holy Sacraments, lays hold upon man’s will, and works in man the new birth and conversion.",
+    ),
     west(
       "10.2",
       "For",
-      "The person is passive until the Spirit renews and enables a response.",
+      "Westminster teaches the sinner is altogether passive until quickened by the Spirit.",
+      "altogether passive therein, until, being quickened and renewed by the Holy Spirit, he is thereby enabled to answer this call, and to embrace the grace offered and conveyed in it.",
+    ),
+    london(10)(
+      "10.2",
+      "For",
+      "Particular Baptists confess effectual calling in which the sinner is passive until renewed.",
+      "being dead in sin, is altogether passive therein, until being quickened and renewed by the Holy Spirit, he is thereby enabled to answer this call …",
+    ),
+    methodist(
+      "Art. VIII",
+      "Neutral",
+      "Methodist standards teach preventing grace first gives a good will and then works with it.",
+      "we have no power to do good works, pleasant and acceptable to God, without the grace of God by Christ preventing us, that we may have a good will, and working with us, when we have that good will.",
+    ),
+    trent6(
+      "Session VI, Ch. 5",
+      "Against",
+      "Trent teaches that prevenient grace excites the will so the person may freely assent and cooperate.",
+      "while God touches the heart of man by the illumination of the Holy Ghost, neither is man himself utterly without doing anything while he receives that inspiration, forasmuch as he is also able to reject it …",
     ),
     jerusalem(
       "III",
-      "Neutral",
-      "Prevenient grace enables willing cooperation, though the decree frames the question around election.",
+      "Against",
+      "Jerusalem affirms enabling grace alongside free human cooperation.",
+      "God supplies enabling grace to all, yet does not force human will, allowing each to cooperate with or resist his call.",
     ),
   ),
   question(
@@ -564,26 +1272,53 @@ export const additionalStudies = [
     "Definite or limited atonement connects the intent of Christ’s death with the people it actually saves.",
     "Unlimited or general atonement distinguishes dying for all from applying the benefits to believers.",
     "The extent of the saving intention is distinct from the worth of Christ’s sacrifice.",
-    document(
-      "Reformed",
-      1619,
-      "Canons of Dort",
-      "https://www.crcna.org/welcome/beliefs/confessions/canons-dort",
-    )(
+    epitome("election")(
+      "XI.28",
+      "Against",
+      "Lutheran standards teach Christ died for all people and earnestly calls all through the Word.",
+      "God seriously wills that all men should come to Him and suffer themselves to be helped, to whom He offers Himself in His Word …",
+    ),
+    dort(
       "II.3, 8",
       "For",
-      "Dort affirms infinite worth while restricting effectual redemption to the elect.",
+      "Dort affirms infinite sufficiency for the world while restricting saving intention to the elect.",
+      "This death of God’s Son is the only and entirely complete sacrifice and satisfaction for sins; it is of infinite value and worth, more than sufficient to atone for the sins of the whole world … For it was the entirely free plan and very gracious will and intention of God the Father that the enlivening and saving effectiveness of his Son’s costly death should work itself out in all the elect …",
     ),
-    document(
-      "Roman Catholic",
-      1547,
-      "Council of Trent · Session VI",
-      "https://www.papalencyclicals.net/councils/trent/sixth-session.htm",
-      false,
-    )(
-      "ch. 3",
+    articles39(
+      "Art. XXXI",
       "Against",
-      "Trent says Christ died for all while distinguishing who receives the benefits.",
+      "Article XXXI describes Christ’s offering as satisfaction for all the sins of the whole world.",
+      "The Offering of Christ once made is that perfect redemption, propitiation, and satisfaction, for all the sins of the whole world, both original and actual …",
+    ),
+    dordrecht(
+      "Art. X",
+      "Against",
+      "Dordrecht confesses Christ’s body broken and blood shed for us and all mankind.",
+      "His precious body was broken, and His blood shed, for us and all mankind, as also the fruits hereof, namely, redemption and eternal salvation …",
+    ),
+    freewillBaptist(
+      "Ch. VI.1",
+      "Against",
+      "General and Free-Will Baptists confess Christ’s sacrifice made salvation possible for all.",
+      "Christ gave himself a sacrifice for the sins of the world, and thus made salvation possible for all men.",
+    ),
+    london(8)(
+      "8.5",
+      "For",
+      "Particular Baptists confess Christ purchased eternal inheritance specifically for those given to him.",
+      "The Lord Jesus, by His perfect obedience and sacrifice of Himself … hath fully satisfied the justice of God, procured reconciliation, and purchased an everlasting inheritance in the kingdom of heaven, for all those whom the Father hath given unto Him.",
+    ),
+    methodist(
+      "Art. XX",
+      "Against",
+      "Methodist standards confess Christ’s once-made offering as satisfaction for all sins of the whole world.",
+      "The offering of Christ, once made, is that perfect redemption, propitiation, and satisfaction for all the sins of the whole world, both original and actual …",
+    ),
+    trent6(
+      "Session VI, Ch. 3",
+      "Against",
+      "Trent teaches Christ died for all while only those to whom his merit is communicated receive its benefit.",
+      "though He died for all, yet do not all receive the benefit of His death, but those only unto whom the merit of His passion is communicated.",
     ),
   ),
   question(
@@ -595,26 +1330,47 @@ export const additionalStudies = [
     "God’s fidelity grounds confidence that he will complete the work he began.",
     "Warnings against apostasy appear to address people who genuinely believe.",
     "Confessions differ over whether a serious fall from grace can become final.",
+    augsburg("of-repentance")(
+      "XII.7",
+      "Against",
+      "Augsburg rejects the claim that justified believers can never lose the Holy Spirit.",
+      "Condemned are the Anabaptists, who deny that those once justified can lose the Holy Ghost.",
+    ),
     west(
-      "17.1–3",
+      "17.1–2",
       "For",
-      "Believers can fall into grave sin but cannot finally fall away.",
+      "Westminster teaches the elect can neither totally nor finally fall away from grace.",
+      "They, whom God hath accepted in his Beloved, effectually called, and sanctified by his Spirit, can neither totally nor finally fall away from the state of grace, but shall certainly persevere therein to the end, and be eternally saved.",
     ),
     london(17)(
       "17.1",
       "For",
-      "Those God accepts in Christ will persevere to the end.",
+      "Particular Baptists confess that those accepted in Christ will certainly persevere to the end.",
+      "Those whom God hath accepted in the beloved, effectually called and sanctified by His Spirit … can neither totally nor finally fall from the state of grace, but shall certainly persevere therein to the end, and be eternally saved …",
     ),
-    document(
-      "Roman Catholic",
-      1547,
-      "Council of Trent · Session VI",
-      "https://www.papalencyclicals.net/councils/trent/sixth-session.htm",
-      false,
-    )(
-      "ch. 15, canon 23",
+    baptist(
+      "V",
+      "For",
+      "The Southern Baptist confession affirms that all true believers endure to the end.",
+      "All true believers endure to the end. Those whom God has accepted in Christ, and sanctified by His Spirit, will never fall away from the state of grace, but shall persevere to the end.",
+    ),
+    freewillBaptist(
+      "Ch. XV",
       "Against",
-      "Trent teaches that even a justified person can lose grace through mortal sin.",
+      "Free-Will Baptists warn that regenerate believers remain in real danger of falling away.",
+      "There are strong grounds to hope that the truly regenerate will persevere unto the end and be saved, through the power of divine grace which is pledged for their support; but their future obedience and final salvation are neither determined nor certain; since, through infirmity and manifold temptations, they are in danger of falling …",
+    ),
+    methodist(
+      "Art. XII",
+      "Against",
+      "Methodist articles teach that after justification a believer may depart from grace given.",
+      "After we have received the Holy Ghost, we may depart from grace given, and fall into sin, and, by the grace of God, rise again and amend our lives.",
+    ),
+    trent6(
+      "Session VI, Ch. 15",
+      "Against",
+      "Trent teaches that the received grace of justification can be lost through mortal sin.",
+      "it is to be maintained, that the received grace of Justification is lost, not only by infidelity whereby even faith itself is lost, but also by any other mortal sin whatever …",
     ),
   ),
   question(
@@ -626,21 +1382,35 @@ export const additionalStudies = [
     "Biblical accounts portray angels as messengers and protectors.",
     "Specific missions in biblical narratives may not imply an ongoing assignment to every person.",
     "Accounts of cherubim, seraphim and archangels concern ranks. The ministry of angels is a separate question from a universal hierarchy.",
+    wlc(
+      "Q. 19",
+      "For",
+      "Westminster teaches that God employs faithful angels for the good of his people.",
+      "God by his providence … established the rest in holiness and happiness; employing them all, at his pleasure, in the administrations of his power, mercy, and justice.",
+    ),
+    wesley(1783, "Sermon 71, Of Good Angels", "sermon-71-of-good-angels")(
+      "Text",
+      "For",
+      "Wesley preaches on Hebrews 1:14 that holy angels are ministering spirits sent to serve believers.",
+      "Are they not all ministering spirits, sent forth to minister for them who shall be heirs of salvation?",
+    ),
+    catechism("section_two/chapter_one/article_1/paragraph_5_heaven_and_earth")(
+      "§§328–329",
+      "For",
+      "The catechism affirms the existence of spiritual angels whose office is to serve God and humanity.",
+      "The existence of the spiritual, non-corporeal beings that Sacred Scripture usually calls “angels” is a truth of faith. … “‘Angel’ is the name of their office, not of their nature.”",
+    ),
     jerusalem(
       "VIII",
       "For",
-      "The decree includes holy angels among those entrusted with human care.",
+      "Jerusalem explicitly names the holy angels as set over believers in God’s care.",
+      "holy Angels — whom we know to be set over us — the Apostles, Prophets, Martyrs, Pure Ones, and all whom He hath glorified as having served Him faithfully.",
     ),
-    document(
-      "Reformed",
-      1648,
-      "Westminster Larger Catechism",
-      "https://opc.org/documents/LC_handouts/larger_cat_Q18-19.pdf",
-      false,
-    )(
-      "Q. 19",
+    damascus(2)(
+      "II.3",
       "For",
-      "God employs faithful angels in works of power, mercy and justice for the good of his people.",
+      "John of Damascus describes angels as incorporeal spirits created by God as his ministers.",
+      "He is Himself the Maker and Creator of the angels: for He brought them out of nothing into being and created them after His own image, an incorporeal race, a sort of spirit or immaterial fire …",
     ),
   ),
   question(
@@ -652,15 +1422,35 @@ export const additionalStudies = [
     "Temptation narratives portray an adversary who acts with intention under limits.",
     "Symbolic readings understand the adversary as a personification of evil.",
     "Titles such as devil and tempter describe opposition to God. Creation places a limit on the adversary’s power.",
-    lateran(
-      "§1",
+    wlc(
+      "Q. 19",
       "For",
-      "The devil was created good and became evil by choice.",
+      "Westminster teaches God permitted some angels willfully and irrecoverably to fall.",
+      "God by his providence permitted some of the angels, willfully and irrecoverably, to fall into sin and damnation, limiting and ordering that, and all their sins, to his own glory …",
     ),
     london(6)(
       "6.1",
       "None",
-      "Satan deceives Eve in this account, which leaves his own origin unexplained.",
+      "Satan appears as tempter in the garden without this clause tracing his own origin.",
+      "Although God created man upright and perfect … yet our first parents, being left to the freedom of their own will, through the temptation of Satan, transgressed the command of God …",
+    ),
+    wesley(1783, "Sermon 72, Of Evil Angels", "sermon-72-of-evil-angels")(
+      "I.3–4",
+      "For",
+      "Wesley traces the origin of devils to created holy angels who shook off allegiance to God.",
+      "when angels became devils! when the holiest of all the creatures of God became the most unholy! From the time that they shook off their allegiance to God, they shook off all goodness …",
+    ),
+    lateran(
+      "§1",
+      "For",
+      "Lateran IV defines that the devil and demons were created good and became evil by their own choice.",
+      "The devil and other demons were created by God naturally good, but they became evil by their own doing.",
+    ),
+    damascus(2)(
+      "II.4",
+      "For",
+      "John of Damascus teaches the devil was created good without evil and fell by refusing his honor.",
+      "He who from among these angelic powers was set over the earthly realm … was not made wicked in nature but was good, and made for good ends, and received from his Creator no trace whatever of evil in himself.",
     ),
   ),
   question(
@@ -672,15 +1462,41 @@ export const additionalStudies = [
     "Created goodness and subsequent rebellion account for evil without a rival creator.",
     "Some interpret accounts of demons as symbolic descriptions of destructive forces.",
     "Questions of origin precede debates about spiritual warfare, temptation and the distinction between possession and oppression.",
-    jerusalem(
-      "IV",
+    wlc(
+      "Q. 19",
       "For",
-      "The creator made the invisible powers good. Demons chose their subsequent condition.",
+      "Westminster attributes the fall of wicked angels to their own willful rebellion under providence.",
+      "God by his providence permitted some of the angels, willfully and irrecoverably, to fall into sin and damnation, limiting and ordering that, and all their sins, to his own glory …",
+    ),
+    wesley(1783, "Sermon 72, Of Evil Angels", "sermon-72-of-evil-angels")(
+      "I.4",
+      "For",
+      "Wesley teaches evil angels fell from holiness by voluntarily casting off allegiance to God.",
+      "From the time that they shook off their allegiance to God, they shook off all goodness, and contracted all those tempers which are most hateful to him, and most opposite to his nature.",
     ),
     lateran(
       "§1",
       "For",
-      "The council traces demonic evil to the creatures’ own actions.",
+      "Lateran IV defines that demons were created good by God and became evil by their own action.",
+      "The devil and other demons were created by God naturally good, but they became evil by their own doing.",
+    ),
+    catechism("section_two/chapter_one/article_1/paragraph_7_the_fall")(
+      "§391–392",
+      "For",
+      "The catechism describes the demonic fall as an irrevocable free rejection of God.",
+      "This “fall” consists in the free choice of these created spirits, who radically and irrevocably rejected God and his reign.",
+    ),
+    jerusalem(
+      "IV",
+      "For",
+      "Jerusalem confesses that God created the invisible powers good and demons chose evil.",
+      "He created all things visible and invisible good … evil is not a substance created by God, nor is He the author of evil, but it arose from the free will of rational creatures.",
+    ),
+    damascus(2)(
+      "II.4",
+      "For",
+      "John of Damascus teaches demons are fallen angels who turned from light into darkness.",
+      "He who from among these angelic powers was set over the earthly realm … was not made wicked in nature but was good, and made for good ends …",
     ),
   ),
   question(
@@ -692,11 +1508,55 @@ export const additionalStudies = [
     "One gospel and one baptism unite communities across time and place.",
     "Visible divisions raise the question of where this unity can be found.",
     "The Nicene marks describe the Church as a whole. Distinctions between local and universal, visible and invisible help explain competing accounts of membership.",
-    nicene("", "For", "The creed names all four marks together."),
+    nicene(
+      "",
+      "For",
+      "The Nicene Creed confesses all four classic marks of the Church together.",
+      "In one, holy, catholic, and apostolic Church.",
+    ),
+    augsburg("of-the-church")(
+      "VII.1",
+      "For",
+      "Augsburg defines the one holy Church by the pure preaching of the gospel and right administration of sacraments.",
+      "Also they teach that one holy Church is to continue forever. The Church is the congregation of saints, in which the Gospel is rightly taught and the Sacraments are rightly administered.",
+    ),
     west(
-      "25.1–4",
+      "25.1–2",
       "Neutral",
-      "Westminster distinguishes the invisible whole from the visible church and varying degrees of purity in local churches.",
+      "Westminster distinguishes the invisible catholic Church from the visible church across nations.",
+      "The catholic or universal church, which is invisible, consists of the whole number of the elect, that have been, are, or shall be gathered into one, under Christ the Head thereof …",
+    ),
+    articles39(
+      "Art. XIX",
+      "For",
+      "Article XIX identifies the visible Church by faithful preaching of the Word and due administration of sacraments.",
+      "The visible Church of Christ is a congregation of faithful men, in the which the pure Word of God is preached, and the Sacraments be duly ministered according to Christ’s ordinance …",
+    ),
+    dordrecht(
+      "Art. VIII",
+      "For",
+      "Dordrecht confesses one visible Church of penitent, baptized believers united as Christ’s body.",
+      "We believe in, and confess a visible church of God, namely, those who, as has been said before, truly repent and believe, and are rightly baptized; who are one with God in heaven, and rightly incorporated into the communion of the saints here on earth.",
+    ),
+    wesley(1785, "Sermon 74, Of the Church", "sermon-74-of-the-church")(
+      "I.5",
+      "For",
+      "Wesley defines the catholic Church as all true Christians under heaven.",
+      "the catholic or universal Church; that is, all the Christians under heaven.",
+    ),
+    catechism(
+      "section_two/chapter_three/article_9/paragraph_3_the_church_is_one,_holy,_catholic,_and_apostolic",
+    )(
+      "§816",
+      "For",
+      "The catechism confesses that the one, holy, catholic, and apostolic Church subsists in the Catholic Church.",
+      "The sole Church of Christ which in the Creed we profess to be one, holy, catholic, and apostolic, … subsists in the Catholic Church, which is governed by the successor of Peter and by the bishops in communion with him.",
+    ),
+    jerusalem(
+      "X",
+      "For",
+      "Jerusalem confesses the Catholic Church as one visible body under Christ’s headship and episcopal succession.",
+      "We believe that what is called, or rather is, the Catholic Church, contains generally all the faithful in Christ …",
     ),
   ),
   question(
@@ -711,17 +1571,56 @@ export const additionalStudies = [
     augsburg("of-the-lords-supper")(
       "X",
       "For",
-      "Augsburg affirms that Christ’s body and blood are present and distributed.",
+      "Augsburg affirms that Christ’s true body and blood are present and distributed in the Supper.",
+      "Of the Supper of the Lord they teach that the Body and Blood of Christ are truly present, and are distributed to those who eat the Supper of the Lord; and they reject those that teach otherwise.",
     ),
     west(
       "29.7",
       "For",
-      "Faithful recipients truly feed on Christ spiritually.",
+      "Westminster teaches worthy receivers truly feed on Christ spiritually by faith.",
+      "Worthy receivers, outwardly partaking of the visible elements, in this sacrament, do then also, inwardly by faith, really and indeed, yet not carnally and corporally but spiritually, receive, and feed upon, Christ crucified, and all benefits of his death …",
+    ),
+    anglicanCat(
+      "On the Sacraments",
+      "For",
+      "The Anglican Catechism confesses Christ’s body and blood are verily and indeed received by the faithful.",
+      "The body and blood of Christ, which are verily and indeed taken and received by the faithful in the Lord’s Supper.",
+    ),
+    articles39(
+      "Art. XXVIII",
+      "For",
+      "Article XXVIII affirms real heavenly and spiritual reception by faith while rejecting transubstantiation.",
+      "The Body of Christ is given, taken, and eaten, in the Supper, only after an heavenly and spiritual manner. And the mean whereby the Body of Christ is received and eaten in the Supper, is Faith.",
+    ),
+    dordrecht(
+      "Art. X",
+      "Against",
+      "Dordrecht observes the breaking of bread as a memorial of Christ’s suffering and shed blood.",
+      "commanding them to observe it in remembrance of Him; which they accordingly taught and practiced in the church, and commanded that it should be kept in remembrance of the suffering and death of the Lord …",
     ),
     baptist(
       "VII",
-      "None",
-      "The article describes a symbolic act of remembrance without defining every sense of presence.",
+      "Against",
+      "The Baptist Faith and Message defines the Lord’s Supper as a symbolic act of memorial.",
+      "The Lord’s Supper is a symbolic act of obedience whereby members of the church, through partaking of the bread and the fruit of the vine, memorialize the death of the Redeemer and anticipate His second coming.",
+    ),
+    methodist(
+      "Art. XVIII",
+      "For",
+      "Methodist articles affirm that faithful communicants truly partake of the body and blood of Christ.",
+      "to such as rightly, worthily, and with faith receive the same, the bread which we break is a partaking of the body of Christ; and likewise the cup of blessing is a partaking of the blood of Christ.",
+    ),
+    trent13(
+      "Session XIII, Ch. 1",
+      "For",
+      "Trent defines that Christ is truly, really, and substantially contained under the appearances of bread and wine.",
+      "truly, really, and substantially contained under the species of those sensible things.",
+    ),
+    jerusalem(
+      "XVII",
+      "For",
+      "Jerusalem confesses that the bread and wine are truly changed into Christ’s real body and blood.",
+      "the substance of bread and wine are truly changed in the Eucharist into the reality of the body and blood of Christ.",
     ),
   ),
   question(
@@ -733,15 +1632,31 @@ export const additionalStudies = [
     "The command to teach new disciples carries the mission beyond the apostolic generation.",
     "Some distinguish the apostles’ unique commission from the ordinary duties of later congregations.",
     "Evangelism announces the gospel. Discipleship includes continued instruction and growth in local communities.",
-    baptist(
-      "XI",
-      "For",
-      "Every believer and congregation shares responsibility for making disciples worldwide.",
-    ),
     west(
       "25.3",
       "For",
-      "Christ gives the visible church ministry for gathering and maturing his people throughout the world.",
+      "Christ gives the visible church ministry and ordinances for gathering and perfecting the saints.",
+      "Unto this catholic visible church Christ hath given the ministry, oracles, and ordinances of God, for the gathering and perfecting of the saints, in this life, to the end of the world …",
+    ),
+    baptist(
+      "XI",
+      "For",
+      "Every Christian and congregation shares the duty and privilege of making disciples of all nations.",
+      "It is the duty and privilege of every follower of Christ and of every church of the Lord Jesus Christ to endeavor to make disciples of all nations.",
+    ),
+    iphc(
+      "Art. 14",
+      "For",
+      "IPHC makes carrying out the Great Commission the responsibility of every believer.",
+      "We believe it is the responsibility of every believer to dedicate his life to carrying out the work of the Great Commission …",
+    ),
+    catechism(
+      "section_two/chapter_three/article_9/paragraph_3_the_church_is_one,_holy,_catholic,_and_apostolic",
+    )(
+      "§849",
+      "For",
+      "The catechism grounds the Church’s universal missionary mandate in Christ’s commission and love.",
+      "Having been divinely sent to the nations that she might be ‘the universal sacrament of salvation,’ the Church … strives to proclaim the Gospel to all men.",
     ),
   ),
   question(
@@ -753,15 +1668,35 @@ export const additionalStudies = [
     "Promises of presence with Christ suggest fellowship immediately after death.",
     "Biblical descriptions of death as sleep can suggest unconsciousness until resurrection.",
     "Soul sleep concerns consciousness. The Catholic teaching of purgatory addresses purification before entry into heavenly joy.",
-    west(
-      "32.1",
-      "For",
-      "The righteous behold God while awaiting bodily redemption.",
-    ),
     nicene(
       "",
       "None",
-      "The creed looks ahead to resurrection without describing the interval after death.",
+      "The creed looks forward to resurrection and the age to come without detailing the intermediate interval.",
+      "I look for the resurrection of the dead, and the life of the age to come.",
+    ),
+    west(
+      "32.1",
+      "For",
+      "Westminster teaches righteous souls immediately behold God’s face while awaiting bodily resurrection.",
+      "The souls of the righteous, being then made perfect in holiness, are received into the highest heavens, where they behold the face of God, in light and glory, waiting for the full redemption of their bodies.",
+    ),
+    london(31)(
+      "31.1",
+      "For",
+      "Particular Baptists confess that souls neither die nor sleep but immediately enter glory or torment.",
+      "the souls of the righteous being then made perfect in holiness, are received into paradise, where they are with Christ, and behold the face of God in light and glory, waiting for the full redemption of their bodies …",
+    ),
+    catechism("section_two/chapter_three/article_12/i_the_particular_judgment")(
+      "§1022",
+      "For",
+      "The catechism teaches immediate particular judgment at death into heaven, purification, or damnation.",
+      "Each man receives his eternal retribution in his immortal soul at the very moment of his death, in a particular judgment that refers his life to Christ: either entrance into the blessedness of heaven—through a purification or immediately—or immediate and everlasting damnation.",
+    ),
+    jerusalem(
+      "XVIII",
+      "For",
+      "Jerusalem confesses that departed souls enter immediately into rest and joy or sorrow.",
+      "when they are separated from their bodies, they depart immediately either to joy, or to sorrow and lamentation; though confessedly neither their enjoyment nor condemnation are complete …",
     ),
   ),
   question(
@@ -776,7 +1711,20 @@ export const additionalStudies = [
     nicene(
       "",
       "None",
-      "The creed affirms a glorious return and judgment without a tribulation timetable.",
+      "The creed confesses a single glorious return to judge the living and the dead without a tribulation timetable.",
+      "and He shall come again with glory to judge the living and the dead; Whose kingdom shall have no end.",
+    ),
+    lcms("16")(
+      "§42",
+      "Against",
+      "LCMS teaches Christ’s visible return is a single final advent for judgment, rejecting a separate millennial timetable.",
+      "the kingdom of Christ on earth will remain under the cross until the end of the world … the second visible coming of the Lord will be His final advent, His coming to judge the quick and the dead …",
+    ),
+    west(
+      "33.1",
+      "Against",
+      "Westminster places the resurrection and final judgment together at a single appointed day.",
+      "God hath appointed a day, wherein he will judge the world, in righteousness, by Jesus Christ …",
     ),
     document(
       "Baptist",
@@ -787,7 +1735,13 @@ export const additionalStudies = [
     )(
       "Sept–Oct, p. 5",
       "For",
-      "The article places the gathering before Daniel’s seventieth week.",
+      "Dispensational Baptist writers place the catching away of the Church before Daniel’s seventieth week.",
+    ),
+    cog(
+      "§13",
+      "For",
+      "Classical Pentecostal declarations confess Christ first catching away the saints and then reigning on earth.",
+      "In the premillennial second coming of Jesus. First, to resurrect the righteous dead and to catch away the living saints to Him in the air. Second, to reign on the earth a thousand years.",
     ),
   ),
   question(
@@ -799,15 +1753,47 @@ export const additionalStudies = [
     "Parallel descriptions of eternal life and punishment suggest an enduring distinction.",
     "Annihilationism understands destruction as final death. Universalism anticipates eventual reconciliation.",
     "Debates about eternal conscious torment differ from questions about the Great White Throne, the Bema seat and life in the new heavens and new earth.",
-    lateran(
-      "§1",
+    augsburg("of-christs-return-to-judgment")(
+      "XVII.3–4",
       "For",
-      "Those raised face enduring punishment or eternal glory with Christ.",
+      "Augsburg confesses endless punishment for the ungodly and rejects claims of its eventual end.",
+      "but ungodly men and the devils He will condemn to be tormented without end. They condemn the Anabaptists, who think that there will be an end to the punishments of condemned men and devils.",
     ),
     west(
       "33.2",
       "For",
-      "Westminster contrasts everlasting torment with the lasting joy of the righteous.",
+      "Westminster confesses everlasting destruction from the presence of the Lord for the wicked.",
+      "but the wicked, who know not God, and obey not the gospel of Jesus Christ, shall be cast into eternal torments, and be punished with everlasting destruction from the presence of the Lord, and from the glory of his power.",
+    ),
+    dordrecht(
+      "Art. XVIII",
+      "For",
+      "Dordrecht confesses final separation at Christ’s judgment seat into eternal life or everlasting fire.",
+      "and shall be placed before the judgment seat of Christ, and the good be separated from the wicked; that then every one shall receive in his own body according to his works …",
+    ),
+    london(32)(
+      "32.2",
+      "For",
+      "Particular Baptists confess everlasting destruction for the wicked alongside eternal joy for the righteous.",
+      "the wicked, who know not God, and obey not the gospel of Jesus Christ, shall be cast aside into everlasting torments, and punished with everlasting destruction, from the presence of the Lord …",
+    ),
+    iphc(
+      "Art. 6",
+      "For",
+      "IPHC confesses everlasting banishment and unending punishment for the persistently wicked.",
+      "We believe that eternal life with God in heaven is a portion of the reward of the finally righteous; and that everlasting banishment from the presence of the Lord and unending torture in hell are the wages of the persistently wicked …",
+    ),
+    lateran(
+      "§1",
+      "For",
+      "Lateran IV confesses perpetual punishment with the devil alongside eternal glory with Christ.",
+      "the wicked will receive perpetual punishment with the devil, the righteous eternal glory with Christ.",
+    ),
+    catechism("section_two/chapter_three/article_12/iv_hell")(
+      "§1035",
+      "For",
+      "The catechism affirms the existence of hell and its eternity as eternal separation from God.",
+      "The teaching of the Church affirms the existence of hell and its eternity. Immediately after death the souls of those who die in a state of mortal sin descend into hell, where they suffer the punishments of hell, “eternal fire.”",
     ),
   ),
 ];
