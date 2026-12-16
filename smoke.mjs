@@ -683,6 +683,91 @@ try {
   await support.getByRole("link", { name: "Back to the library" }).click();
   assert.equal(new URL(support.url()).pathname, "/");
 
+  // Dark mode toggle, persistence, keyboard activation, system preference, and /support sync.
+  const themePage = await browser.newPage({
+    viewport: { width: 1350, height: 940 },
+    colorScheme: "light",
+  });
+  await themePage.goto(appUrl);
+  const toggle = themePage.getByRole("button", { name: "Dark mode" });
+  await toggle.waitFor();
+  assert.equal(await toggle.getAttribute("aria-pressed"), "false");
+  const lightBg = await themePage.evaluate(
+    () => getComputedStyle(document.documentElement).backgroundColor,
+  );
+  await toggle.click();
+  assert.equal(await toggle.getAttribute("aria-pressed"), "true");
+  assert.equal(
+    await themePage.evaluate(() =>
+      document.documentElement.getAttribute("data-color-scheme"),
+    ),
+    "dark",
+  );
+  const darkBg = await themePage.evaluate(
+    () => getComputedStyle(document.documentElement).backgroundColor,
+  );
+  assert.notEqual(darkBg, lightBg, "Dark mode should change page background");
+  assert.equal(darkBg, "rgb(30, 27, 24)");
+
+  // Persists across reload and across /support
+  await themePage.reload();
+  assert.equal(await toggle.getAttribute("aria-pressed"), "true");
+  assert.equal(
+    await themePage.evaluate(
+      () => getComputedStyle(document.documentElement).backgroundColor,
+    ),
+    "rgb(30, 27, 24)",
+  );
+  await themePage.setViewportSize({ width: 320, height: 740 });
+  assert.ok(
+    await themePage.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+    "No horizontal overflow at 320px with theme toggle",
+  );
+  await themePage.getByRole("link", { name: "Support", exact: true }).click();
+  assert.equal(
+    await themePage.evaluate(() =>
+      document.documentElement.getAttribute("data-color-scheme"),
+    ),
+    "dark",
+  );
+  await themePage
+    .locator('button[aria-label="Dark mode"][aria-pressed="true"]')
+    .waitFor();
+  assert.ok(
+    await themePage.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+    "No horizontal overflow at 320px on /support",
+  );
+
+  // Keyboard toggle returns to system/light
+  await themePage.getByRole("button", { name: "Dark mode" }).focus();
+  await themePage.keyboard.press("Space");
+  assert.equal(
+    await themePage
+      .getByRole("button", { name: "Dark mode" })
+      .getAttribute("aria-pressed"),
+    "false",
+  );
+
+  // Follows system dark preference when unset
+  const systemDark = await browser.newPage({
+    viewport: { width: 1350, height: 940 },
+    colorScheme: "dark",
+  });
+  await systemDark.goto(appUrl);
+  await systemDark
+    .locator('button[aria-label="Dark mode"][aria-pressed="true"]')
+    .waitFor();
+  assert.equal(
+    await systemDark.evaluate(
+      () => getComputedStyle(document.documentElement).backgroundColor,
+    ),
+    "rgb(30, 27, 24)",
+  );
+
   console.log("Smoke checks passed");
 } finally {
   await browser.close();

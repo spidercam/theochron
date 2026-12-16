@@ -1,4 +1,5 @@
 import "../../support.css";
+import { ThemeToggle } from "../../components/ThemeToggle";
 export const metadata = {
   title: "Support Theochron",
   description:
@@ -14,7 +15,10 @@ export default function Support() {
             <img src="/mark.svg" alt="" width="39" height="39" />
             Theochron
           </a>
-          <a href="/">← Back to the library</a>
+          <div className="support-nav">
+            <a href="/">← Back to the library</a>
+            <ThemeToggle />
+          </div>
         </div>
       </header>
       <main className="support">

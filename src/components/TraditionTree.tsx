@@ -519,8 +519,8 @@ export function TraditionTree({
                   width="126"
                   height="24"
                   rx="12"
-                  fill={earlyActive ? "#f8ecee" : "#f2f1eb"}
-                  stroke={earlyActive ? COLORS["Early Church"] : "#d6d4ca"}
+                  fill={earlyActive ? "var(--red-soft)" : "var(--subtle)"}
+                  stroke={earlyActive ? COLORS["Early Church"] : "var(--line)"}
                   strokeWidth="1"
                 />
                 <circle
@@ -534,7 +534,7 @@ export function TraditionTree({
                   x="47"
                   y="178"
                   className="svg-lane-text"
-                  fill={earlyActive ? "#823343" : "#777a74"}
+                  fill={earlyActive ? "var(--red)" : "var(--muted)"}
                 >
                   Early Church ({countsByTradition.get("Early Church") ?? 0})
                 </text>
@@ -566,8 +566,8 @@ export function TraditionTree({
                       width="120"
                       height="24"
                       rx="6"
-                      fill={on ? "#fffefa" : "#f4f3ee"}
-                      stroke={on ? COLORS[t] : "#dddad0"}
+                      fill={on ? "var(--surface)" : "var(--subtle)"}
+                      stroke={on ? COLORS[t] : "var(--line)"}
                       strokeWidth={on ? 1.15 : 1}
                     />
                     <circle
@@ -581,7 +581,7 @@ export function TraditionTree({
                       x="814"
                       y={y + 4}
                       className="svg-lane-text"
-                      fill={on ? "#242a28" : "#80847d"}
+                      fill={on ? "var(--ink)" : "var(--muted)"}
                     >
                       {t === "Eastern Orthodox"
                         ? "E. Orthodox"
@@ -594,7 +594,7 @@ export function TraditionTree({
                       y={y + 4}
                       textAnchor="end"
                       className="svg-lane-count"
-                      fill={on ? "#5c605a" : "#9c9f98"}
+                      fill={on ? "var(--ink-2)" : "var(--muted)"}
                     >
                       {count}
                     </text>
@@ -641,8 +641,10 @@ export function TraditionTree({
                           width={m.id === "schism-1054" ? 90 : 108}
                           height="20"
                           rx="10"
-                          fill={isSelected ? "var(--red)" : "#f2efe5"}
-                          stroke={isSelected ? "var(--red)" : "#cfc9b8"}
+                          fill={isSelected ? "var(--red)" : "var(--fork-bg)"}
+                          stroke={
+                            isSelected ? "var(--red)" : "var(--fork-border)"
+                          }
                           strokeWidth="1"
                         />
                         <text
@@ -650,7 +652,7 @@ export function TraditionTree({
                           y="39.5"
                           textAnchor="middle"
                           className="svg-milestone-tag"
-                          fill={isSelected ? "#ffffff" : "#514a3b"}
+                          fill={isSelected ? "var(--on-red)" : "var(--ink-2)"}
                         >
                           {m.label} ·{" "}
                           {m.id === "schism-1054" ? "Schism" : "Reformation"}
@@ -660,8 +662,8 @@ export function TraditionTree({
                     {/* Diamond split junction marker */}
                     <polygon
                       points={`${pos.x},${pos.y - 7.5} ${pos.x + 7.5},${pos.y} ${pos.x},${pos.y + 7.5} ${pos.x - 7.5},${pos.y}`}
-                      fill={isSelected ? "var(--red)" : "#fffefa"}
-                      stroke={isSelected ? "var(--red)" : "#6b5a42"}
+                      fill={isSelected ? "var(--red)" : "var(--surface)"}
+                      stroke={isSelected ? "var(--red)" : "var(--rule)"}
                       strokeWidth="2"
                     />
                     {!topTag && (
@@ -670,7 +672,7 @@ export function TraditionTree({
                         y={pos.y + 22}
                         textAnchor="end"
                         className="svg-sublabel"
-                        fill={isSelected ? "var(--red)" : "#6c675b"}
+                        fill={isSelected ? "var(--red)" : "var(--muted)"}
                         fontWeight={isSelected ? 650 : 500}
                       >
                         {m.label}
@@ -766,8 +768,8 @@ export function TraditionTree({
                               ? 5.6
                               : 4
                       }
-                      fill={matched ? fill : "#faf9f5"}
-                      stroke={matched ? "#fffefa" : fill}
+                      fill={matched ? fill : "var(--paper)"}
+                      stroke={matched ? "var(--surface)" : fill}
                       strokeWidth={
                         dense ? (matched ? 1.5 : 1.1) : matched ? 2 : 1.4
                       }
@@ -784,7 +786,7 @@ export function TraditionTree({
                   y1="490"
                   x2="786"
                   y2="490"
-                  stroke="#e3e0d6"
+                  stroke="var(--line)"
                   strokeWidth="1"
                 />
                 {AXIS_TICKS.map((tick) => (

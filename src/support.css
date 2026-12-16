@@ -5,6 +5,11 @@
   padding: 0;
   font-size: clamp(12px, 3vw, 14px);
 }
+.support-nav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
 .support {
   text-align: center;
   width: min(640px, 90%);
