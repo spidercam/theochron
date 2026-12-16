@@ -36,6 +36,7 @@ import {
   type Area,
   type Citation,
   type Study,
+  witnesses,
   type Stance,
 } from "../studies";
 
@@ -77,10 +78,14 @@ export function Emblem({ area }: { area: Area }) {
     <img width="110" height="88" alt="" src={"/emblems/" + area + ".svg"} />
   );
 }
-function Evidence({ source }: { source: Citation }) {
+function Evidence({ source, summary }: { source: Citation; summary?: string }) {
   return (
     <div className="evidence">
-      <blockquote>“{source.quote}”</blockquote>
+      {source.quote ? (
+        <blockquote>“{source.quote}”</blockquote>
+      ) : (
+        source.paraphrase !== summary && <p>{source.paraphrase}</p>
+      )}
       <a href={source.url} target="_blank" rel="noreferrer">
         {source.date} · {source.source} <ArrowUpRight aria-hidden="true" />
       </a>
@@ -101,7 +106,9 @@ function Views({ study }: { study: Study }) {
   return (
     <Accordion multiple aria-label="Tradition summaries" className="positions">
       {traditions.map((name) => {
-        const { stance, summary, sources } = study.views[name];
+        const view = study.views[name];
+        if (!view) return null;
+        const { stance, summary, sources } = view;
         return (
           <AccordionItem
             className={"position " + traditionClass(name)}
@@ -117,14 +124,24 @@ function Views({ study }: { study: Study }) {
                 <span className="position-text">{summary}</span>
                 <span className="expand-label">
                   {sources.length} {stance === "None" ? "contextual " : ""}
-                  {sources.length === 1 ? "quotation" : "quotations"}
+                  {sources.some((s) => s.paraphrase)
+                    ? sources.length === 1
+                      ? "source"
+                      : "sources"
+                    : sources.length === 1
+                      ? "quotation"
+                      : "quotations"}
                   <ChevronDown aria-hidden="true" />
                 </span>
               </AccordionTrigger>
             </AccordionHeader>
             <AccordionPanel className="position-sources">
               {sources.map((source) => (
-                <Evidence key={source.source} source={source} />
+                <Evidence
+                  key={source.source}
+                  source={source}
+                  summary={summary}
+                />
               ))}
             </AccordionPanel>
           </AccordionItem>
@@ -136,15 +153,7 @@ function Views({ study }: { study: Study }) {
 
 function History({ study }: { study: Study }) {
   const [filter, setFilter] = useState<Stance>();
-  const events = traditions
-    .flatMap((name) =>
-      study.views[name].sources.map((source) => ({
-        name,
-        source,
-        stance: source.stance ?? study.views[name].stance,
-      })),
-    )
-    .sort((a, b) => a.source.year - b.source.year);
+  const events = witnesses(study);
   const branches = stances.filter((stance) =>
     events.some((e) => e.stance === stance),
   );
@@ -270,9 +279,14 @@ export function StudyGuide({
   library: (key: Doctrine) => void;
 }) {
   const [label, discipline] = fields[area];
+  const standards = study
+    ? witnesses(study).filter((e) => e.source.standard)
+    : [];
   const related = studies.filter((s) => s.area === area && s !== study);
   const collection =
-    area === "ethics" || area === "apologetics" ? undefined : area;
+    area === "angels" || area === "ethics" || area === "apologetics"
+      ? undefined
+      : area;
   return (
     <main className="guide wrap">
       <div className="crumbs">
@@ -314,6 +328,7 @@ export function StudyGuide({
               <p>{study.objection}</p>
             </div>
           </div>
+          {!timeline && <p className="study-context">{study.history}</p>}
           <div className="study-tools">
             <SegmentedControl
               className="mode-switch"
@@ -337,8 +352,28 @@ export function StudyGuide({
             For means the source supports the claim above. Against means it
             rejects the claim. Neutral means a mixed or qualified reading. None
             means the cited text leaves the question open. Labels describe the
-            selected witnesses, not every member of a tradition.
+            selected witnesses, not every member of a tradition. Unquoted
+            descriptions summarize the linked texts.
           </p>
+          {standards.length > 0 && (
+            <section className="standards" aria-label="Creeds and confessions">
+              <h2>Creeds &amp; confessions</h2>
+              {standards.map(({ source, stance, name }) => (
+                <a
+                  key={name + source.source}
+                  href={source.url}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <span className="stance">{stance}</span>
+                  <span>
+                    {source.date} · {source.source}
+                  </span>
+                  <ArrowUpRight aria-hidden="true" />
+                </a>
+              ))}
+            </section>
+          )}
           {timeline ? (
             <History key={study.id} study={study} />
           ) : (
@@ -354,9 +389,11 @@ export function StudyGuide({
             <p>
               {collection
                 ? doctrines[collection].summary
-                : area === "ethics"
-                  ? "How should Christians judge human actions in public and private life?"
-                  : "What can reason and the natural world tell us about God?"}
+                : area === "angels"
+                  ? "The ministry of holy angels, the fall of Satan and the origin of demons."
+                  : area === "ethics"
+                    ? "How should Christians judge human actions in public and private life?"
+                    : "What can reason and the natural world tell us about God?"}
             </p>
           </div>
         </div>

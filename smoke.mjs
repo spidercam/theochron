@@ -12,7 +12,7 @@ if (!development) {
     /<h1>Systematic <em>Theology<\/em><\/h1>/,
     "SSG HTML should include the doctrine index",
   );
-  assert.equal(rawHtml.match(/class="volume"/g)?.length, 12);
+  assert.equal(rawHtml.match(/class="volume"/g)?.length, 13);
   assert.match(
     rawHtml,
     /<link\s+rel="preload"[^>]*\sas="font"/,
@@ -58,10 +58,15 @@ try {
   assert.deepEqual(await cards.locator("h2").allTextContents(), [
     "Scripture",
     "God",
+    "Christ",
+    "The Holy Spirit",
+    "Humanity",
+    "Sin",
+    "Salvation",
+    "Angels, Satan & Demons",
+    "The Church",
+    "End Times",
     "Creation",
-    ...additions.map((name) =>
-      name === "Man" ? "Humanity" : name === "Last Things" ? "End Times" : name,
-    ),
     "Ethics",
     "Apologetics",
   ]);
@@ -77,22 +82,51 @@ try {
     "Last Things": 24,
     Salvation: 25,
   };
-  assert.equal(await cards.locator(".volume-link span").count(), 24);
+  assert.equal(await cards.locator(".volume-link span").count(), 55);
   const find = p.getByRole("searchbox", { name: "Find a doctrine" });
+  await find.fill("Chalcedon");
+  assert.equal(await cards.count(), 1);
+  await cards.first().click();
+  await p.getByRole("link", { name: /Could Christ Have Sinned/ }).click();
+  await p.locator(".standards").waitFor();
+  assert.equal(await p.locator(".standards .stance").innerText(), "None");
+  assert.equal(await p.locator(".position-toggle").count(), 2);
+  await p.locator(".brand").click();
+  await find.fill("Angelology");
+  assert.equal(await cards.count(), 1);
+  await cards.first().click();
+  await p.getByRole("link", { name: /Demonology/ }).click();
+  await p.locator(".standards").waitFor();
+  assert.deepEqual(await p.locator(".standards .stance").allTextContents(), [
+    "For",
+    "For",
+  ]);
+  await p.locator(".brand").click();
   await find.fill("paedobaptism");
   assert.equal(await cards.count(), 1);
   await cards.first().click();
-  await p.getByRole("link", { name: /Sacraments/ }).click();
+  await p.getByRole("link", { name: /Paedobaptism/ }).click();
   assert.match(p.url(), /study=baptism$/);
   const positions = p.locator(".position-toggle");
   const checkSummaries = async () => {
+    assert.ok(
+      await p
+        .locator(".position > h3")
+        .evaluateAll((headers) =>
+          headers.every(
+            (header) => header.offsetWidth === header.parentElement.clientWidth,
+          ),
+        ),
+      p.url(),
+    );
     const heights = await positions.evaluateAll((buttons) =>
       buttons.map((b) => b.offsetHeight),
     );
-    assert.equal(heights.length, 6);
+    assert.ok(heights.length >= 2 && heights.length <= 6);
     assert.equal(new Set(heights).size, 1, p.url());
   };
   await checkSummaries();
+  assert.equal(await positions.count(), 6);
   assert.equal(
     await positions.nth(3).locator(".stance").innerText(),
     "Against",
@@ -133,9 +167,12 @@ try {
     await p.setViewportSize({ width: i % 2 ? 320 : 390, height: 850 });
     await p.locator(".volume").nth(i).click();
     assert.equal(p.url(), path);
-    for (let j = 0; j < 2; j++) {
+    const count = await p.locator(".study-list a").count();
+    for (let j = 0; j < count; j++) {
       await p.locator(".study-list a").nth(j).click();
       await positions.first().waitFor();
+      const traditionCount = await positions.count();
+      assert.ok(await p.locator(".standards a").count(), p.url());
       await checkSummaries();
       for (const position of await positions.all()) await position.click();
       await checkSummaries();
@@ -148,7 +185,7 @@ try {
         p.url(),
       );
       await p.locator(".mode-switch").getByText("Timeline").click();
-      assert.ok((await p.locator(".events li").count()) >= 6);
+      assert.ok((await p.locator(".events li").count()) >= traditionCount);
       assert.ok(
         await p.evaluate(
           () => document.documentElement.scrollWidth <= innerWidth,
@@ -163,8 +200,15 @@ try {
     Promise.all([...document.images].map((img) => img.decode())),
   );
   await p.evaluate(() => document.fonts.ready);
-  for (const width of [320, 390, 768, 1024, 1350]) {
+  for (const width of [320, 390, 616, 768, 994, 1024, 1350]) {
     await p.setViewportSize({ width, height: 940 });
+    assert.equal(
+      await cards.evaluateAll(
+        (els) => new Set(els.map((el) => el.offsetHeight)).size,
+      ),
+      1,
+      "Equal doctrine card heights at " + width,
+    );
     assert.ok(
       await p.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
@@ -194,7 +238,9 @@ try {
   assert.match(p.url(), /doctrine=god/);
   await p.keyboard.press("Escape");
   await p.locator(".brand").click();
-  await cards.nth(2).click();
+  await cards
+    .filter({ has: p.getByRole("heading", { name: "Creation", exact: true }) })
+    .click();
   await p.locator(".open-library").click();
   assert.match(p.url(), /doctrine=creation/);
   await p.reload();
@@ -342,7 +388,7 @@ try {
   );
   assert.deepEqual(blocked, [], "All quotation markers should be clickable");
   const chooser = p.getByLabel("Choose a doctrinal timeline");
-  assert.equal(await chooser.locator("optgroup option").count(), 24);
+  assert.equal(await chooser.locator("optgroup option").count(), 57);
   assert.equal(
     await chooser.evaluate((el) => getComputedStyle(el).opacity),
     "1",

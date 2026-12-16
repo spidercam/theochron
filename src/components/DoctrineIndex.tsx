@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ArrowLeft, ArrowRight, Search, X } from "lucide-react";
 import { entries, displayYear, type Entry } from "../catalog";
-import { areas, fields, studies } from "../studies";
+import { areas, fields, studies, witnesses } from "../studies";
 import { Emblem, GuideLink, type Browse } from "./StudyGuide";
 
 const readings = [
@@ -60,7 +60,15 @@ export function DoctrineIndex({
       ...fields[area],
       ...studies
         .filter((s) => s.area === area)
-        .flatMap((s) => [s.title, s.group, s.claim]),
+        .flatMap((s) => [
+          s.title,
+          s.group,
+          s.claim,
+          s.history,
+          ...witnesses(s)
+            .filter((e) => e.source.standard)
+            .map((e) => e.source.source),
+        ]),
     ].some((text) => text.toLowerCase().includes(term)),
   );
   return (
@@ -101,11 +109,13 @@ export function DoctrineIndex({
               <span className="field-name">{discipline}</span>
               <h2>{label}</h2>
               <span className="volume-link">
-                {studies
-                  .filter((s) => s.area === area)
-                  .map((s) => (
-                    <span key={s.id}>{s.group.split(" (")[0]}</span>
-                  ))}
+                {[
+                  ...new Set(
+                    studies.filter((s) => s.area === area).map((s) => s.group),
+                  ),
+                ].map((group) => (
+                  <span key={group}>{group}</span>
+                ))}
                 <ArrowRight />
               </span>
             </GuideLink>

@@ -491,7 +491,9 @@ export function App() {
     if (home) {
       setHome(false);
       const scope =
-        area && area !== "ethics" && area !== "apologetics" ? area : undefined;
+        area && area !== "angels" && area !== "ethics" && area !== "apologetics"
+          ? area
+          : undefined;
       setAllDoctrines(t !== "Saved" && !scope);
       if (scope) setDoctrine(scope);
     }

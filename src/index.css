@@ -198,6 +198,7 @@ header {
 }
 .volumes {
   display: grid;
+  grid-auto-rows: 1fr;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 18px;
 }
@@ -258,7 +259,7 @@ header {
 .volume-link {
   border-top: var(--edge);
   padding-top: 15px;
-  margin-top: auto;
+  flex: 1;
   width: 100%;
   color: #5e564c;
   font-size: 13px;
@@ -442,6 +443,9 @@ header {
 }
 .position {
   border: 0;
+}
+.position [data-slot="accordion-header"] {
+  max-width: none;
 }
 .position [data-slot="accordion-header"]:has([aria-expanded="true"]) {
   border-radius: 15px 15px 0 0;
@@ -816,4 +820,41 @@ header {
   html {
     scroll-padding-top: 84px;
   }
+}
+
+.study-context {
+  max-width: 80ch;
+  margin: 20px auto 0;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.standards {
+  margin: 0 auto 24px;
+  max-width: 840px;
+}
+.standards h2 {
+  font-size: 26px;
+  margin-bottom: 10px;
+}
+.standards a {
+  display: grid;
+  grid-template-columns: 68px minmax(0, 1fr) 16px;
+  gap: 10px;
+  align-items: center;
+  border-top: var(--edge);
+  padding: 10px 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.standards a:hover span:nth-child(2) {
+  text-decoration: underline;
+}
+.standards svg.lucide {
+  width: 16px;
+  height: 16px;
+  color: var(--red);
+}
+.evidence p {
+  line-height: 1.5;
+  margin-bottom: 8px;
 }

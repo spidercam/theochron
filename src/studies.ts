@@ -1,4 +1,6 @@
+import { additionalStudies, chalcedon, nicene } from "./topics";
 import {
+  traditions,
   entriesById,
   displayYear,
   sourceLink,
@@ -6,18 +8,19 @@ import {
   type Tradition,
 } from "./catalog";
 
-export type Area = Doctrine | "ethics" | "apologetics";
+export type Area = Doctrine | "angels" | "ethics" | "apologetics";
 export const fields: Record<Area, [string, string]> = {
   scripture: ["Scripture", "Bibliology"],
   god: ["God", "Theology Proper"],
-  creation: ["Creation", "Doctrine of Creation"],
-  man: ["Humanity", "Anthropology"],
-  sin: ["Sin", "Hamartiology"],
   christ: ["Christ", "Christology"],
   "holy-spirit": ["The Holy Spirit", "Pneumatology"],
+  man: ["Humanity", "Anthropology"],
+  sin: ["Sin", "Hamartiology"],
+  salvation: ["Salvation", "Soteriology"],
+  angels: ["Angels, Satan & Demons", "Angelology"],
   church: ["The Church", "Ecclesiology"],
   "last-things": ["End Times", "Eschatology"],
-  salvation: ["Salvation", "Soteriology"],
+  creation: ["Creation", "Doctrine of Creation"],
   ethics: ["Ethics", "Moral Theology"],
   apologetics: ["Apologetics", "Defense of the Faith"],
 };
@@ -28,7 +31,9 @@ export type Citation = {
   year: number;
   date: string;
   source: string;
-  quote: string;
+  quote?: string;
+  paraphrase?: string;
+  standard?: boolean;
   url: string;
 };
 function cite(
@@ -37,9 +42,11 @@ function cite(
   quote: string,
   url: string,
   stance?: Stance,
+  standard = false,
 ): Citation {
   return {
     stance,
+    standard,
     date,
     year: parseInt(date.replace("c. ", "")),
     source,
@@ -63,6 +70,10 @@ function position(
         e.author + " · " + e.title + ", " + e.section,
         e.quote,
         sourceLink(e),
+        undefined,
+        /^(augsburg|london|smalcald|concord|westminster|jerusalem|dositheus|belgic|dort|nhbc|abstract|apologyChurch)/.test(
+          e.work,
+        ),
       );
     })
     .sort((a, b) => a.year - b.year);
@@ -72,7 +83,7 @@ const pro = position.bind(null, "For"),
   con = position.bind(null, "Against"),
   mixed = position.bind(null, "Neutral"),
   none = position.bind(null, "None");
-type Views = Record<Tradition, View>;
+type Views = Partial<Record<Tradition, View>>;
 function views(
   early: View,
   lutheran: View,
@@ -146,7 +157,7 @@ export const studies: Study[] = [
   study(
     "scripture",
     "inerrancy",
-    "Doctrine of Scripture",
+    "Inerrancy & Infallibility",
     "Biblical Inerrancy",
     "Everything Scripture affirms is true, including its historical claims.",
     "If God speaks truthfully through human authors, their intended assertions deserve trust. Genre helps distinguish an assertion from an image or parable.",
@@ -179,6 +190,8 @@ export const studies: Study[] = [
           "Westminster Confession 1.4–5",
           "our full persuasion and assurance of the infallible truth and divine authority thereof",
           west,
+          undefined,
+          true,
         ),
       ),
       pro(
@@ -188,6 +201,8 @@ export const studies: Study[] = [
           "Baptist Faith and Message I",
           "truth, without any mixture of error, for its matter",
           sbc,
+          undefined,
+          true,
         ),
       ),
       mixed(
@@ -256,7 +271,7 @@ export const studies: Study[] = [
     "God knows every truth, including what free creatures will choose.",
     "Knowing an act and causing it are distinct. On a timeless account, God sees the choice without forcing the chooser.",
     "If tomorrow’s choice is already infallibly known, in what sense could the person choose otherwise?",
-    "Classical accounts agree on God’s knowledge. The dispute concerns how certainty relates to freedom, not a formal church division.",
+    "Omniscience, aseity, immutability and omnipresence are commonly called incommunicable attributes. Love, holiness, justice and mercy are described as communicable. The dispute concerns how certainty relates to freedom, not a formal church division.",
     views(
       pro(
         "Augustine includes human choices within divine foreknowledge.",
@@ -274,6 +289,8 @@ export const studies: Study[] = [
           "Formula of Concord · Epitome XI",
           "the foreknowledge of God is nothing else than that God knows all things before they happen",
           concord + "epitome/",
+          undefined,
+          true,
         ),
       ),
       pro(
@@ -287,6 +304,8 @@ export const studies: Study[] = [
           "Second London Confession 2.2",
           "His knowledge is infinite, infallible, and independent upon the creature",
           "https://www.the1689confession.com/1689/chapter-2",
+          undefined,
+          true,
         ),
       ),
       pro(
@@ -307,15 +326,20 @@ export const studies: Study[] = [
   study(
     "god",
     "trinity",
-    "The Trinity",
+    "Trinitarianism",
     "One God in Three Persons",
     "Father, Son and Holy Spirit are distinct persons sharing one undivided divine being.",
     "The formula preserves worship of the Son and Spirit alongside biblical monotheism.",
     "Personal distinction is difficult to explain without suggesting three beings or reducing the persons to roles.",
-    "Early arguments about the divinity of the Spirit lead into broad agreement here. The Spirit’s procession remains a separate dispute.",
+    "Early arguments about the divinity of the Spirit lead into broad agreement here. Eternal generation describes the Son’s relation to the Father. The Spirit’s procession remains a separate dispute.",
     views(
       pro(
         "Tertullian distinguishes the three while guarding divine unity.",
+        nicene(
+          "",
+          "For",
+          "The Son shares the Father’s being and the Spirit is worshipped with both.",
+        ).citation,
         "god-tertullianPrax-Ch. 2",
         "god-cyril-IV.16",
       ),
@@ -469,12 +493,12 @@ export const studies: Study[] = [
   study(
     "man",
     "body",
-    "Human Nature",
+    "Constitutional Nature",
     "Body and Soul",
     "Embodied life is part of what makes a human being complete.",
     "Bodily resurrection makes sense if the body belongs to personal identity rather than merely housing it.",
     "Accounts of a soul surviving death must explain how personal identity persists apart from the body.",
-    "Early debates about the goodness of flesh echo in later distinctions between the soul’s survival and bodily resurrection.",
+    "Dichotomy distinguishes body and soul or spirit. Trichotomy distinguishes body, soul and spirit. Both can affirm bodily resurrection.",
     views(
       pro(
         "Irenaeus insists that the whole person includes flesh.",
@@ -512,7 +536,7 @@ export const studies: Study[] = [
   study(
     "sin",
     "depravity",
-    "Original Sin",
+    "Total Depravity",
     "Total Depravity",
     "The fall affects every human faculty and leaves us unable to turn to God without grace.",
     "Even desires and judgment can be disordered. On this reading grace must reach the will itself.",
@@ -560,7 +584,7 @@ export const studies: Study[] = [
   study(
     "sin",
     "fall",
-    "Origins of Sin",
+    "Origin of Sin",
     "The Fall of Humanity",
     "Human sin began in a turning away from God that affected later generations.",
     "A common fall explains the shared experience of disorder alongside the goodness of creation.",
@@ -601,7 +625,7 @@ export const studies: Study[] = [
   study(
     "christ",
     "union",
-    "The Two Natures",
+    "Hypostatic Union",
     "Hypostatic Union",
     "Jesus Christ is one person in two complete natures, divine and human.",
     "One personal subject can truly suffer as a human and still act with divine authority. Both natures matter for redemption.",
@@ -612,6 +636,11 @@ export const studies: Study[] = [
         "Ignatius and Leo ascribe human and divine acts to the same Christ.",
         "christ-ignatiusEph-Ch. 7",
         "christ-leoTome-Ch. 4",
+        chalcedon(
+          "",
+          "For",
+          "The council confesses one Christ in two natures without confusion or division.",
+        ).citation,
       ),
       pro(
         "Two inseparably joined natures belong to one Christ.",
@@ -642,12 +671,12 @@ export const studies: Study[] = [
   study(
     "christ",
     "redemption",
-    "The Atonement",
+    "Atonement Theories",
     "Christ the Mediator",
     "Christ’s work reconciles humanity to God.",
     "A mediator sharing divine and human life can heal the rupture between them.",
     "Accounts of mediation must explain why forgiveness involves suffering and how one can act on behalf of others.",
-    "The witnesses stress different images of salvation, including participation in divine life, satisfaction and deliverance.",
+    "Satisfaction and penal substitution address what is owed for sin. Ransom and Christus Victor emphasize liberation and victory. Moral influence emphasizes the response to Christ’s love.",
     views(
       pro(
         "Athanasius speaks of sharing in divine life through the incarnation.",
@@ -683,7 +712,7 @@ export const studies: Study[] = [
   study(
     "holy-spirit",
     "gifts",
-    "Spiritual Gifts",
+    "Charismata (Spiritual Gifts)",
     "Cessationism vs. Continuationism",
     "Prophetic gifts may continue in the Church after the apostolic age.",
     "Reports of prophecy after the apostles suggest that gifts can serve later communities under discernment.",
@@ -723,6 +752,8 @@ export const studies: Study[] = [
           "Westminster Confession 1.1",
           "those former ways of God’s revealing his will unto his people being now ceased",
           west,
+          "Neutral",
+          true,
         ),
       ),
       pro(
@@ -752,7 +783,7 @@ export const studies: Study[] = [
   study(
     "holy-spirit",
     "filioque",
-    "Procession of the Spirit",
+    "Filioque Clause",
     "The Filioque",
     "The Spirit proceeds eternally from the Father and the Son.",
     "Western accounts distinguish Son and Spirit by their eternal relations and emphasize the unity of Father and Son.",
@@ -762,6 +793,11 @@ export const studies: Study[] = [
       none(
         "Gregory’s defense of the Spirit’s divinity does not decide the later wording.",
         "holy-spirit-nazianzus31-§10",
+        nicene(
+          "",
+          "None",
+          "The Greek text names the Father as the source of procession without the later Western addition.",
+        ).citation,
       ),
       pro(
         "The Lutheran confessions retain the Western form of the Nicene Creed.",
@@ -770,6 +806,8 @@ export const studies: Study[] = [
           "Book of Concord · Nicene Creed",
           "who proceedeth from the Father and the Son",
           concord + "ecumenical-creeds/nicene-creed/",
+          undefined,
+          true,
         ),
       ),
       pro(
@@ -783,6 +821,8 @@ export const studies: Study[] = [
           "Second London Confession 2.3",
           "the Holy Spirit proceeding from the Father and the Son",
           "https://www.the1689confession.com/1689/chapter-2",
+          undefined,
+          true,
         ),
       ),
       pro(
@@ -799,12 +839,12 @@ export const studies: Study[] = [
   study(
     "church",
     "episcopal",
-    "Church Governance",
+    "Church Polity (Governance)",
     "Episcopal Polity",
     "Oversight by bishops above local presbyters is essential to church order.",
     "A visible office of oversight can preserve continuity of teaching and communion across congregations.",
     "Shared authority among elders can protect local accountability. Critics dispute whether the earliest offices were distinct in this way.",
-    "Ignatius emphasizes the bishop. Reformation debates distinguish a useful historical office from a divinely required order.",
+    "Ignatius emphasizes the bishop. Presbyterian polity places authority in assemblies of elders. Congregational polity emphasizes local autonomy.",
     views(
       pro(
         "Ignatius treats the bishop as central to local unity.",
@@ -822,6 +862,8 @@ export const studies: Study[] = [
           "Apology of the Augsburg Confession XIV",
           "it is our greatest wish to maintain church-polity and the grades in the Church",
           concord + "defense/of-ecclesiastical-order/",
+          undefined,
+          true,
         ),
       ),
       con(
@@ -831,6 +873,8 @@ export const studies: Study[] = [
           "Belgic Confession 31",
           "they all have the same power and authority",
           "https://www.crcna.org/sites/default/files/BelgicConfession.pdf#page=33",
+          undefined,
+          true,
         ),
       ),
       con(
@@ -841,6 +885,8 @@ export const studies: Study[] = [
           "Baptist Faith and Message VI",
           "an autonomous local congregation of baptized believers",
           sbc,
+          undefined,
+          true,
         ),
       ),
       pro(
@@ -859,6 +905,8 @@ export const studies: Study[] = [
           "Confession of Dositheos X",
           "this great mystery and dignity of the Episcopate has come down to us by a continued succession",
           dos,
+          undefined,
+          true,
         ),
       ),
     ),
@@ -866,12 +914,12 @@ export const studies: Study[] = [
   study(
     "church",
     "baptism",
-    "Sacraments",
+    "Ordinances / Sacraments",
     "Infant Baptism (Paedobaptism)",
     "The Church should baptize the infant children of believers.",
     "Infants can receive gifts before they can describe them. Covenant and sacramental accounts both make room for the faith of the community.",
     "New Testament baptism often follows repentance and profession of faith. Critics reserve the sign for those able to make that response.",
-    "Early writers disagree over delay. The sharpest divide here appears between Reformed and Particular Baptist confessions that otherwise share much language.",
+    "Credobaptism reserves baptism for those who profess faith. Debates about immersion, pouring and sprinkling concern mode. The sharpest divide here appears between Reformed and Particular Baptist confessions that otherwise share much language.",
     views(
       mixed(
         "Tertullian recommends delay. Cyprian argues that even newborns should receive grace.",
@@ -897,6 +945,8 @@ export const studies: Study[] = [
           "Smalcald Articles III.V",
           "Of the baptism of children we hold that children ought to be baptized.",
           concord + "smalcald-articles/iii/of-baptism/",
+          undefined,
+          true,
         ),
       ),
       pro(
@@ -906,6 +956,8 @@ export const studies: Study[] = [
           "Westminster Confession 28.4",
           "the infants of one, or both, believing parents, are to be baptized",
           west,
+          undefined,
+          true,
         ),
       ),
       con(
@@ -915,6 +967,8 @@ export const studies: Study[] = [
           "Second London Confession 29.2",
           "Those who do actually profess repentance towards God, faith in, and obedience to, our Lord Jesus Christ, are the only proper subjects of this ordinance.",
           "https://www.the1689confession.com/chapter-29",
+          undefined,
+          true,
         ),
       ),
       pro(
@@ -934,6 +988,8 @@ export const studies: Study[] = [
           "Confession of Dositheos XVI",
           "baptism is necessary even for infants",
           dos,
+          undefined,
+          true,
         ),
       ),
     ),
@@ -946,7 +1002,7 @@ export const studies: Study[] = [
     "Christ will return before a future earthly millennium.",
     "A sequential reading of Revelation 19–20 places the return before the thousand years and distinguishes two resurrections.",
     "Revelation often returns to the same events through different visions. The millennium may picture Christ’s present reign.",
-    "Justin and Augustine offer contrasting readings well before the Reformation. Later confessions do not all specify a sequence.",
+    "Justin and Augustine offer contrasting readings well before the Reformation. Historic and dispensational premillennialism place the return first. Amillennialism reads the millennium as a present reign, while postmillennialism expects Christ after an era of gospel flourishing.",
     views(
       mixed(
         "Justin expects an earthly reign but acknowledges dissent. Augustine identifies the Church with the present kingdom.",
@@ -1006,17 +1062,22 @@ export const studies: Study[] = [
   study(
     "last-things",
     "resurrection",
-    "Resurrection",
+    "Second Coming & Resurrection",
     "Resurrection of the Body",
     "The final hope of believers includes a bodily resurrection.",
     "The resurrection of Jesus and the goodness of creation suggest a future for the whole person.",
     "Continuity through decay is hard to explain. In what sense is a transformed body the same body?",
-    "Despite differences over the timing of the end, these sources converge on embodied life.",
+    "The return of Christ and the bodily resurrection of the righteous and the wicked frame the question of embodied life.",
     views(
       pro(
         "Cyril connects bodily resurrection to accountability.",
         "last-things-tertullianRes-Ch. 8",
         "last-things-cyril-IV.30",
+        nicene(
+          "",
+          "For",
+          "The creed looks forward to the resurrection of the dead and life in the age to come.",
+        ).citation,
       ),
       pro(
         "Luther expects the raising of the body on the last day.",
@@ -1051,7 +1112,7 @@ export const studies: Study[] = [
     "Faith alone is the instrument by which a sinner is justified.",
     "If acceptance rests on Christ’s righteousness, faith receives a gift. Good works follow as fruit and cannot earn it.",
     "James describes a faith without works as dead. Critics question whether faith can be isolated from love in justification itself.",
-    "Augsburg and Trent give different accounts of justification in the sixteenth century. Jerusalem later emphasizes faith working through love.",
+    "One Reformed ordering runs from election and calling through regeneration, conversion (faith and repentance), justification, adoption, sanctification, perseverance and glorification. Augsburg and Trent differ over justification. Jerusalem later emphasizes faith working through love.",
     views(
       mixed(
         "Augustine links trust in the God who justifies with faith active in love.",
@@ -1152,6 +1213,8 @@ export const studies: Study[] = [
           "Augsburg Confession XVI",
           "to engage in just wars, to serve as soldiers",
           concord + "augsburg-confession/of-civil-affairs/",
+          undefined,
+          true,
         ),
       ),
       pro(
@@ -1307,6 +1370,8 @@ export const studies: Study[] = [
           "Second London Confession 1.1",
           "the light of nature, and the works of creation and providence",
           "https://www.the1689confession.com/1689/chapter-1",
+          undefined,
+          true,
         ),
       ),
       pro(
@@ -1316,4 +1381,20 @@ export const studies: Study[] = [
       pro("John reasons from change to the maker of created things.", damascus),
     ),
   ),
+  ...additionalStudies,
 ];
+
+export function witnesses(study: Study) {
+  return traditions
+    .flatMap((name) => {
+      const view = study.views[name];
+      return view
+        ? view.sources.map((source) => ({
+            name,
+            source,
+            stance: source.stance ?? view.stance,
+          }))
+        : [];
+    })
+    .sort((a, b) => a.source.year - b.source.year);
+}
