@@ -4,7 +4,7 @@ A historical reader for systematic theology. The collections cover Scripture, Go
 
 ## Local development
 
-Run `npm ci` and `npm run dev -- --hostname 127.0.0.1`. With that server running and Google Chrome installed, run `npm test` in another terminal for the Playwright smoke test. Set `APP_URL` if using a different port. Run `npm run build` for a type-checked static site in `dist/`.
+With [mise](https://mise.jdx.dev/) installed, run `mise run dev` (or `npm ci` and `npm run dev -- --hostname 127.0.0.1`). With that server running and Google Chrome installed, run `mise run test` (or `npm test`) in another terminal for the Playwright smoke test. Set `APP_URL` if using a different port. Run `mise run build` (or `npm run build`) for a type-checked static site in `dist/`.
 
 React 19 and TypeScript power the interface. Next.js pre-renders the initial HTML at build time, inlines the stylesheet, and bundles the catalog, subsetted Latin fonts (EB Garamond, Inter, and Source Serif 4, SIL OFL 1.1), and interface. Saved quotations use browser local storage, and view/filter state syncs with URL query parameters for deep linking.
 

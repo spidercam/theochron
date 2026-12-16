@@ -1,0 +1,43 @@
+[tools]
+node = "24"
+
+[env]
+_.path = ["node_modules/.bin"]
+
+[tasks.install]
+description = "Install npm dependencies"
+run = "npm ci"
+sources = ["package.json", "package-lock.json"]
+outputs = ["node_modules/.package-lock.json"]
+
+[tasks.dev]
+description = "Start the Next.js development server"
+depends = ["install"]
+run = "npm run dev --"
+raw = true
+
+[tasks.build]
+description = "Type-check and build the static site into dist/"
+depends = ["install"]
+run = "npm run build"
+
+[tasks.preview]
+description = "Serve the production build from dist/"
+depends = ["install"]
+run = "npm run preview"
+raw = true
+
+[tasks.test]
+description = "Run the Playwright smoke tests against a running server"
+depends = ["install"]
+run = "npm test"
+
+[tasks.format]
+description = "Format project files with Prettier"
+depends = ["install"]
+run = "npm run format"
+
+[tasks."format:check"]
+description = "Check formatting with Prettier"
+depends = ["install"]
+run = "npm run format:check"
