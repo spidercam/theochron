@@ -1,3 +1,4 @@
+import { Coffee } from "lucide-react";
 import "../../support.css";
 import { ThemeToggle } from "../../components/ThemeToggle";
 export const metadata = {
@@ -31,29 +32,28 @@ export default function Support() {
           your studies, I’d be grateful for your support.
         </p>
         <div className="giving">
-          <script
-            src="https://cdnjs.buymeacoffee.com/1.0.0/button.prod.min.js"
-            data-name="bmc-button"
-            data-slug="spidercam"
-            data-color="#FFDD00"
-            data-emoji=""
-            data-font="Cookie"
-            data-text="Buy me a coffee"
-            data-outline-color="#000000"
-            data-font-color="#000000"
-            data-coffee-color="#ffffff"
-          ></script>
-          <a className="coffee" href="https://buymeacoffee.com/spidercam">
+          <a
+            className="coffee"
+            href="https://buymeacoffee.com/spidercam"
+            target="_blank"
+            rel="noreferrer"
+          >
+            <Coffee aria-hidden="true" />
             Buy me a coffee
           </a>
-          <a className="sponsor" href="https://github.com/sponsors/spidercam">
+          <a
+            className="sponsor"
+            href="https://github.com/sponsors/spidercam"
+            target="_blank"
+            rel="noreferrer"
+          >
             <svg
               width="21"
               height="21"
               viewBox="0 0 24 24"
               fill="none"
               stroke="#bf3989"
-              stroke-width="2"
+              strokeWidth={2}
               aria-hidden="true"
             >
               <path d="M12 21 3.5 12.5a5.7 5.7 0 0 1 8.5-7.6 5.7 5.7 0 0 1 8.5 7.6Z" />
@@ -62,20 +62,11 @@ export default function Support() {
           </a>
         </div>
         <section>
-          <h2>What your gift supports</h2>
+          <h2>Keeping the site online</h2>
           <p>
-            <strong>The collection.</strong> I find passages in books,
-            confessions, and council documents, check each quotation against its
-            source, and organize the excerpts by doctrine.
-          </p>
-          <p>
-            <strong>Site maintenance.</strong> Your support gives me time to
-            correct errors, replace broken links, and improve how you search and
-            compare passages.
-          </p>
-          <p>
-            <strong>Running costs.</strong> Gifts also help cover the domain and
-            any server costs as the collection grows.
+            Theochron has no ads, subscriptions, or paywalls. Contributions go
+            toward domain and hosting expenses as well as the ongoing
+            maintenance needed to keep the site running smoothly.
           </p>
         </section>
         <p className="thanks">

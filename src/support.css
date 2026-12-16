@@ -36,54 +36,40 @@
   margin: 32px 0 40px;
   display: flex;
 }
-.giving .bmc-btn,
 .giving > a {
   height: 52px;
   padding: 0 20px;
   border-radius: 10px;
   justify-content: center;
-}
-.giving .bmc-btn {
-  gap: 0;
-  min-width: 184px;
-  font-size: 25px;
-}
-.giving .bmc-btn svg {
-  height: 28px !important;
-}
-.giving .bmc-btn-text {
-  width: auto;
-}
-.giving > a {
   border: 1px solid var(--rule);
   background: var(--surface);
   font-size: 15px;
   font-weight: 600;
 }
-.giving .sponsor svg {
+.giving svg {
   width: 19px;
   height: 19px;
 }
 .giving .coffee {
   color: #000;
   background: #fd0;
+  border-color: #d9bd00;
 }
-.bmc-btn-container ~ .coffee {
-  display: none;
+.giving .coffee:hover {
+  color: #000;
+  background: #f2d200;
 }
 .support section {
   text-align: left;
-  border-block: 3px double var(--rule);
+  border-block: 1px solid var(--line);
   padding: 28px 0;
 }
 .support h2 {
-  font: 500 34px/1.15 var(--display);
+  font: 500 26px/1.2 var(--display);
 }
 .support section p {
-  margin-top: 16px;
-}
-.support strong {
-  color: var(--red);
+  margin-top: 12px;
+  color: var(--muted);
 }
 .support .thanks {
   font: italic 21px/1.4 var(--display);
