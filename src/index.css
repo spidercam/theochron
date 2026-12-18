@@ -72,14 +72,6 @@
     gap: 10px;
   }
 }
-:root {
-  --paper: #faf9f6;
-  --surface: #fffefa;
-  --line: #e5e1d9;
-  --rule: #d6cfc2;
-  --edge: 1px solid var(--line);
-  --soft-shadow: 0 1px 2px #34180208, 0 3px 10px #34180203;
-}
 header {
   background: color-mix(in srgb, var(--paper) 92%, transparent);
   backdrop-filter: blur(16px);
@@ -88,16 +80,19 @@ header {
 .top {
   border: 0;
 }
-@media (min-width: 961px) {
+@media (min-width: 901px) {
   .top {
     height: 74px;
   }
   .search-trigger {
     padding: 8px 11px;
     border: var(--edge);
-    background: white;
+    background: var(--surface);
     border-radius: 9px;
     box-shadow: var(--soft-shadow);
+  }
+  html {
+    scroll-padding-top: 84px;
   }
 }
 .sort,
@@ -410,9 +405,10 @@ header {
   display: flex;
   align-items: center;
 }
-.mode-switch [aria-checked="true"] {
+.mode-switch [aria-checked="true"],
+.mode-switch [data-checked] {
   color: var(--ink);
-  background: white;
+  background: var(--surface);
   box-shadow: 0 1px 4px #0001;
 }
 .method {
@@ -437,8 +433,8 @@ header {
 .position [data-slot="accordion-header"],
 .position-sources,
 .events li > div {
-  background: color-mix(in srgb, var(--accent) 11%, white);
-  border: 1px solid color-mix(in srgb, var(--accent) 27%, white);
+  background: color-mix(in srgb, var(--accent) 11%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--accent) 27%, var(--surface));
   border-radius: 15px;
 }
 .position {
@@ -446,8 +442,10 @@ header {
 }
 .position [data-slot="accordion-header"] {
   max-width: none;
+  margin: 0;
 }
-.position [data-slot="accordion-header"]:has([aria-expanded="true"]) {
+.position [data-slot="accordion-header"]:has([aria-expanded="true"]),
+.position [data-slot="accordion-header"]:has([data-open]) {
   border-radius: 15px 15px 0 0;
   border-bottom-color: transparent;
 }
@@ -507,7 +505,8 @@ header {
   font-weight: 600;
   margin-top: auto;
 }
-.position-toggle[aria-expanded="true"] svg {
+.position-toggle[aria-expanded="true"] svg,
+.position-toggle[data-open] svg {
   transform: rotate(180deg);
 }
 .position .position-sources {
@@ -728,7 +727,7 @@ header {
     gap: 5px;
   }
   .index-tools input {
-    font-size: 13px;
+    font-size: 16px;
   }
   .volume-number {
     margin-bottom: 24px;
@@ -797,11 +796,9 @@ header {
 .events li {
   scroll-margin-top: 100px;
 }
-.events li:focus {
-  outline: none;
-}
-.events li:focus > div {
-  box-shadow: 0 0 0 2px var(--dark);
+.events li:focus-visible > div {
+  outline: 2px solid var(--dark);
+  outline-offset: 2px;
 }
 .study-shortcuts select {
   font-size: 13px;

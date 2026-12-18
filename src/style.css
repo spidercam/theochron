@@ -6,16 +6,19 @@ body {
 }
 :root {
   color-scheme: light;
-  --paper: #f8f5ee;
+  --paper: #faf9f6;
   --display: var(--garamond), Georgia, serif;
   --red: #832e24;
-  --rule: #c9bda6;
-  --surface: #fffdf8;
+  --rule: #d6cfc2;
+  --surface: #fffefa;
   --ink: #28231e;
   --red-soft: #f3e8dd;
-  --line: #dbd3c4;
-  --muted: #686158;
-  --serif: "Source Serif 4 Variable", "Source Serif 4 Fallback", Georgia, serif;
+  --line: #e5e1d9;
+  --muted: #5d564e;
+  --serif: var(--source-serif), "Source Serif 4 Fallback", Georgia, serif;
+  --edge: 1px solid var(--line);
+  --soft-shadow: 0 1px 2px #34180208, 0 3px 10px #34180203;
+  --reader-scale: 1;
   background: var(--paper);
   color: var(--ink);
   font:
@@ -23,6 +26,50 @@ body {
     "Inter Fallback",
     sans-serif;
   -webkit-font-smoothing: antialiased;
+}
+:root[data-theme="sepia"] {
+  color-scheme: light;
+  --paper: #f4ecdc;
+  --surface: #fbf6ea;
+  --line: #dfd3bc;
+  --rule: #cbbba0;
+  --ink: #2a2118;
+  --muted: #5b4d3e;
+  --red: #7d291e;
+  --red-soft: #eadbc6;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #171513;
+  --surface: #211e1b;
+  --line: #322d27;
+  --rule: #443d34;
+  --ink: #ece6dc;
+  --muted: #b0a699;
+  --red: #e07a6c;
+  --red-soft: #36221e;
+  --soft-shadow: 0 1px 2px #00000033, 0 3px 10px #00000022;
+}
+:root[data-scale="sm"] {
+  --reader-scale: 0.92;
+}
+:root[data-scale="lg"] {
+  --reader-scale: 1.12;
+}
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 16px;
+  z-index: 200;
+  background: var(--red);
+  color: #fff;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-weight: 600;
+}
+.skip-link:focus {
+  top: 12px;
+  color: #fff;
 }
 .early-church {
   --accent: #a24a59;
@@ -126,13 +173,13 @@ header {
   gap: 7px;
   color: var(--ink);
 }
-nav {
+header nav {
   height: 100%;
-  gap: clamp(20px, 3vw, 40px);
+  gap: clamp(16px, 2.5vw, 32px);
   margin: auto;
 }
-nav button,
-nav a,
+header nav button,
+header nav a,
 .saved,
 .search-trigger {
   height: 100%;
@@ -1098,13 +1145,13 @@ h3 {
   position: relative;
   z-index: 1;
   margin-left: auto;
-  color: #797c76;
+  color: var(--muted);
   padding: 5px;
   border-radius: 3px;
 }
 .save:hover,
 .close:hover {
-  background: #ede7db;
+  background: var(--red-soft);
 }
 .save[aria-pressed="true"] {
   color: var(--red);
@@ -1152,9 +1199,15 @@ footer em,
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 11.5px;
-  color: #7b7769;
+  font-size: 12px;
+  color: var(--muted);
   white-space: nowrap;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+.context-hint:hover {
+  background: var(--red-soft);
+  color: var(--red);
 }
 .context-hint svg.lucide {
   width: 13px;
@@ -1450,10 +1503,10 @@ dialog::backdrop {
 }
 @media (max-width: 1050px) {
   .top,
-  nav {
-    gap: 18px;
+  header nav {
+    gap: 14px;
   }
-  nav {
+  header nav {
     margin: auto;
   }
   .layout {
@@ -1485,11 +1538,13 @@ dialog::backdrop {
     padding-top: 14px;
     row-gap: 6px;
   }
-  nav {
+  header nav {
     order: 4;
     width: 100%;
-    height: 48px;
-    gap: 28px;
+    min-height: 44px;
+    height: auto;
+    padding: 6px 0;
+    gap: 14px;
     justify-content: center;
   }
   .search {
@@ -1499,9 +1554,10 @@ dialog::backdrop {
   .saved {
     height: 38px;
   }
-  nav button,
-  nav a {
+  header nav button,
+  header nav a {
     font-size: inherit;
+    height: auto;
   }
   .layout {
     display: block;
@@ -1560,11 +1616,11 @@ dialog::backdrop {
   input {
     min-width: 0;
     width: 100%;
-    font-size: 12px;
+    font-size: 16px;
   }
-  nav {
-    justify-content: space-between;
-    gap: 5px;
+  header nav {
+    justify-content: center;
+    gap: 6px 12px;
     font-size: 13px;
   }
   .eyebrow {
@@ -1936,7 +1992,7 @@ html:has(.library-dialog[open]) {
   }
 }
 @media (max-width: 380px) {
-  nav {
-    font-size: 11px;
+  header nav {
+    font-size: 12px;
   }
 }

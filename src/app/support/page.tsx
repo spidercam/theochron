@@ -1,10 +1,15 @@
 import "../../support.css";
-export const metadata = {
-  title: "Support Theochron",
-  description:
-    "Help me expand Theochron’s collection of historical theology, maintain the site, and cover server costs.",
-  alternates: { canonical: "https://theochron.com/support.html" },
-};
+import { pageMetadata } from "../../lib/seo";
+
+const title = "Support Theochron";
+const description =
+  "Help expand Theochron’s collection of historical theology, maintain the site, and cover hosting costs.";
+
+export const metadata = pageMetadata({
+  title,
+  description,
+  path: "/support/",
+});
 export default function Support() {
   return (
     <>

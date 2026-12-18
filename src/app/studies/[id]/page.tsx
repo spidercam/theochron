@@ -1,0 +1,102 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { fields, studies } from "../../../studies";
+import { SiteHeader } from "../../../components/SiteHeader";
+import { StudyGuide } from "../../../components/StudyGuide";
+import {
+  JsonLd,
+  OG_IMAGE,
+  pageMetadata,
+  SITE_NAME,
+  SITE_URL,
+} from "../../../lib/seo";
+
+export function generateStaticParams() {
+  return studies.map((s) => ({ id: s.id }));
+}
+
+export async function generateMetadata(props: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const { id } = await props.params;
+  const study = studies.find((s) => s.id === id);
+  if (!study) return {};
+  const [areaLabel, discipline] = fields[study.area];
+  const title = `${study.title} · ${areaLabel} · Theochron`;
+  const description = `${study.claim} Compare Early Church, Lutheran, Reformed, Baptist, Roman Catholic, and Eastern Orthodox witnesses.`;
+  return pageMetadata({
+    title,
+    description,
+    path: `/studies/${study.id}/`,
+    type: "article",
+    keywords: [
+      study.title,
+      study.group,
+      areaLabel,
+      discipline,
+      "systematic theology",
+      "Christian doctrine",
+    ],
+  });
+}
+
+export default async function StudyPage(props: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await props.params;
+  const study = studies.find((s) => s.id === id);
+  if (!study) notFound();
+  const [areaLabel, discipline] = fields[study.area];
+  const url = `${SITE_URL}/studies/${study.id}/`;
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        headline: study.title,
+        description: study.claim,
+        url,
+        mainEntityOfPage: url,
+        image: OG_IMAGE.url,
+        inLanguage: "en",
+        articleSection: `${areaLabel} (${discipline})`,
+        about: [
+          { "@type": "Thing", name: study.title },
+          { "@type": "Thing", name: areaLabel },
+        ],
+        publisher: {
+          "@type": "Organization",
+          name: SITE_NAME,
+          url: `${SITE_URL}/`,
+        },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: "Home",
+            item: `${SITE_URL}/`,
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: areaLabel,
+            item: `${SITE_URL}/doctrines/${study.area}/`,
+          },
+          { "@type": "ListItem", position: 3, name: study.title, item: url },
+        ],
+      },
+    ],
+  };
+
+  return (
+    <>
+      <JsonLd data={jsonLd} />
+      <SiteHeader active="doctrines" />
+      <StudyGuide area={study.area} study={study} timeline={false} />
+    </>
+  );
+}

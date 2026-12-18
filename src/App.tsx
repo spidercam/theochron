@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { getStudy, StudyGuide, GuideLink } from "./components/StudyGuide";
 import { studies, fields } from "./studies";
 import { DoctrineIndex } from "./components/DoctrineIndex";
@@ -9,6 +10,8 @@ import {
   matchesQuery,
 } from "./components/LibraryDialog";
 import { Tracery } from "./components/Tracery";
+import { ReaderPrefs } from "./components/ReaderPrefs";
+import { useNotebook } from "./lib/notebook";
 import {
   useState,
   useEffect,
@@ -55,6 +58,7 @@ import {
   entries,
   entriesById,
   works,
+  canonicalWorkTitle,
   displayYear,
   domId,
   traditions,
@@ -67,7 +71,7 @@ import {
   type Tradition,
   type Topic,
 } from "./catalog";
-import { copyText, formatCitation } from "./utils";
+import { copyText, formatCitation, slugify } from "./utils";
 import { Badge } from "./components/Badge";
 import { TraditionTree } from "./components/TraditionTree";
 import { QuoteCard } from "./components/QuoteCard";
@@ -114,6 +118,12 @@ const topicIcons = {
   Grace: HandHeart,
   Repentance: Eye,
   "Saving faith": BookMarked,
+  "Holy angels": Sparkles,
+  "Fallen angels": GitBranch,
+  Conscience: Scale,
+  "Just war": Scale,
+  "Natural knowledge": Globe,
+  "Theistic arguments": Eye,
 } satisfies Record<Topic, typeof Layers>;
 
 function isMacPlatform() {
@@ -171,9 +181,11 @@ function readUrlState(): UrlState {
     if (raw === "none") {
       active = [];
     } else if (raw) {
-      const parsed = raw
-        .split(",")
-        .filter((t): t is Tradition => traditionSet.has(t));
+      const parsed = Array.from(
+        new Set(
+          raw.split(",").filter((t): t is Tradition => traditionSet.has(t)),
+        ),
+      );
       if (parsed.length) active = parsed;
     }
   }
@@ -282,32 +294,18 @@ export function App() {
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
   const [copiedAll, setCopiedAll] = useState(false);
   const [mac, setMac] = useState(true);
-  const [saved, setSaved] = useState<string[]>([]);
+  const { data: notebook, toggleQuote } = useNotebook();
+  const saved = notebook.savedQuotes;
 
   const [overlay, setOverlay] = useState<"search" | "doctrines">();
   const highlightTimer = useRef<number | undefined>(undefined);
   const hydrated = useRef(false);
-  const savedRef = useRef<string[]>([]);
   const lastHistoryKey = useRef("");
-  const lastNavSignature = useRef("scripture|Timeline|");
-  const storageWarned = useRef(false);
+  const lastNavSignature = useRef("home");
 
-  // Hydrate client-only state (platform, localStorage bookmarks, URL params) synchronously on mount
+  // Hydrate client-only state (platform, URL params) synchronously on mount
   useLayoutEffect(() => {
     setMac(isMacPlatform());
-
-    try {
-      const parsed = JSON.parse(
-        localStorage.getItem("theochron.saved") || "[]",
-      );
-      if (Array.isArray(parsed)) {
-        const clean = parsed.filter((x): x is string => typeof x === "string");
-        savedRef.current = clean;
-        setSaved(clean);
-      }
-    } catch {
-      // Ignore storage access errors in private browsing
-    }
 
     const applyUrl = () => {
       setOverlay(undefined);
@@ -330,7 +328,7 @@ export function App() {
       lastHistoryKey.current = buildUrlSearch(next);
       lastNavSignature.current = next.home
         ? "home" + next.path
-        : `${next.allDoctrines ? "all" : next.doctrine}|${next.tab}|${next.detail?.id ?? ""}`;
+        : `${next.allDoctrines ? "all" : next.doctrine}|${next.tab}`;
     };
 
     applyUrl();
@@ -364,7 +362,7 @@ export function App() {
 
     const navSignature = home
       ? "home" + path
-      : `${allDoctrines ? "all" : doctrine}|${tab}|${detail?.id ?? ""}`;
+      : `${allDoctrines ? "all" : doctrine}|${tab}`;
     const shouldPush = navSignature !== lastNavSignature.current;
     lastHistoryKey.current = nextSearch;
     lastNavSignature.current = navSignature;
@@ -433,24 +431,12 @@ export function App() {
     };
   }, []);
 
-  const save = useCallback((id: string) => {
-    const prev = savedRef.current;
-    const next = prev.includes(id)
-      ? prev.filter((x) => x !== id)
-      : [...prev, id];
-    savedRef.current = next;
-    setSaved(next);
-    try {
-      localStorage.setItem("theochron.saved", JSON.stringify(next));
-    } catch {
-      if (!storageWarned.current) {
-        storageWarned.current = true;
-        console.warn(
-          "Bookmarks are available only until you reload this page.",
-        );
-      }
-    }
-  }, []);
+  const save = useCallback(
+    (id: string) => {
+      toggleQuote(id);
+    },
+    [toggleQuote],
+  );
 
   const savedSet = useMemo(() => new Set(saved), [saved]);
   const activeSet = useMemo(() => new Set(active), [active]);
@@ -490,16 +476,17 @@ export function App() {
     }
     if (home) {
       setHome(false);
-      const scope =
-        area && area !== "angels" && area !== "ethics" && area !== "apologetics"
-          ? area
-          : undefined;
+      const scope = area;
       setAllDoctrines(t !== "Saved" && !scope);
       if (scope) setDoctrine(scope);
     }
-    if (tab === "Saved" || t === "Saved") {
+    if (t === "Saved") {
       reset();
       setAllDoctrines(false);
+      setShowAllTopics(false);
+      setShowAllAuthors(false);
+    } else if (tab === "Saved") {
+      reset();
       setShowAllTopics(false);
       setShowAllAuthors(false);
     }
@@ -703,13 +690,16 @@ export function App() {
     active.length !== traditions.length;
 
   async function copyAllSaved() {
-    const text = results.map(formatCitation).join("\n\n");
-    await copyText(text);
-    setCopiedAll(true);
+    const text = results.map((e) => formatCitation(e)).join("\n\n");
+    const ok = await copyText(text);
+    if (ok) setCopiedAll(true);
   }
 
   return (
     <>
+      <a className="skip-link" href="#main-content">
+        Skip to main content
+      </a>
       <header>
         <div className="wrap top">
           <button type="button" className="brand" onClick={goHome}>
@@ -755,47 +745,49 @@ export function App() {
                 </button>
               );
             })}
-            <a
-              href={
-                process.env.NODE_ENV === "development"
-                  ? "/support"
-                  : "/support.html"
-              }
-            >
-              Support
-            </a>
+            <Link href="/scripture/">Scripture</Link>
+            <Link href="/glossary/">Glossary</Link>
+            <Link href="/support/">Support</Link>
           </nav>
-          <div className="search">
-            <button
-              className="search-trigger"
-              aria-label="Search quotations"
-              aria-haspopup="dialog"
-              onClick={() => setOverlay("search")}
-            >
-              <Search />
-              <span>{query || "Search"}</span>
-              {!query && <kbd>{mac ? "⌘ K" : "Ctrl K"}</kbd>}
-            </button>
-            {query && (
+          <div className="header-utils">
+            <div className="search">
               <button
-                className="clear-search"
-                aria-label="Clear search"
-                onClick={() => setQuery("")}
+                type="button"
+                className="search-trigger"
+                aria-label="Search quotations"
+                aria-haspopup="dialog"
+                onClick={() => setOverlay("search")}
               >
-                <X />
+                <Search aria-hidden="true" />
+                <span>{query || "Search"}</span>
+                {!query && <kbd>{mac ? "⌘ K" : "Ctrl K"}</kbd>}
               </button>
-            )}
+              {query && (
+                <button
+                  type="button"
+                  className="clear-search"
+                  aria-label="Clear search"
+                  onClick={() => setQuery("")}
+                >
+                  <X aria-hidden="true" />
+                </button>
+              )}
+            </div>
+            <ReaderPrefs />
+            <button
+              type="button"
+              className="saved"
+              aria-label="Saved quotations"
+              aria-current={tab === "Saved" ? "page" : undefined}
+              onClick={() => navigate("Saved")}
+            >
+              <Bookmark
+                aria-hidden="true"
+                fill={tab === "Saved" ? "currentColor" : "none"}
+              />
+              <span>Saved{saved.length ? " (" + saved.length + ")" : ""}</span>
+            </button>
           </div>
-          <button
-            type="button"
-            className="saved"
-            aria-label="Saved quotations"
-            aria-current={tab === "Saved" ? "page" : undefined}
-            onClick={() => navigate("Saved")}
-          >
-            <Bookmark fill={tab === "Saved" ? "currentColor" : "none"} />
-            <span>Saved{saved.length ? " (" + saved.length + ")" : ""}</span>
-          </button>
         </div>
       </header>
       {home && area ? (
@@ -805,17 +797,19 @@ export function App() {
           timeline={timeline}
           go={browse}
           library={selectDoctrine}
+          onInspectEntry={setDetail}
         />
       ) : home ? (
         <DoctrineIndex
           go={browse}
           onRead={(entry) => {
+            reset();
             selectDoctrine(entry.doctrine);
             setDetail(entry);
           }}
         />
       ) : (
-        <main>
+        <main id="main-content">
           <section className="hero">
             <div className="wrap">
               <Tracery />
@@ -840,11 +834,13 @@ export function App() {
                     : current.description}
               </p>
               <button
+                type="button"
                 className="browse-doctrines"
                 aria-haspopup="dialog"
                 onClick={() => setOverlay("doctrines")}
               >
-                <Library /> Browse doctrines <ChevronDown />
+                <Library aria-hidden="true" /> Browse doctrines{" "}
+                <ChevronDown aria-hidden="true" />
               </button>
             </div>
           </section>
@@ -1231,13 +1227,14 @@ export function App() {
                     const workTopics = [
                       ...new Set(workEntries.map((e) => e.topic)),
                     ];
+                    const workSlug = slugify(
+                      `${canonicalWorkTitle(w.title)}-${w.tradition}`,
+                    );
                     return (
-                      <a
+                      <Link
                         key={key}
                         className={"source " + traditionClass(w.tradition)}
-                        href={w.url}
-                        target="_blank"
-                        rel="noreferrer"
+                        href={`/sources/${workSlug}/`}
                       >
                         <div className="source-top">
                           <Badge name={w.tradition} />
@@ -1247,7 +1244,7 @@ export function App() {
                           </span>
                         </div>
                         <h3>
-                          {w.title} <ArrowUpRight />
+                          {w.title} <ArrowUpRight aria-hidden="true" />
                         </h3>
                         <div className="source-byline">
                           {w.author} · {displayYear(w)}
@@ -1262,7 +1259,7 @@ export function App() {
                             </span>
                           ))}
                         </div>
-                      </a>
+                      </Link>
                     );
                   })}
                 </div>
@@ -1306,6 +1303,15 @@ export function App() {
             setOverlay(undefined);
             selectDoctrine(key);
           }}
+          onSelectAll={() => {
+            setOverlay(undefined);
+            setHome(false);
+            setAllDoctrines(true);
+            setTopic(undefined);
+            setAuthor(undefined);
+            if (tab === "Saved") setTab("Timeline");
+            window.scrollTo(0, 0);
+          }}
           onDismiss={() => setOverlay(undefined)}
         />
       )}
@@ -1315,6 +1321,10 @@ export function App() {
           entries={[...entries].sort(
             (a, b) => (a.year - b.year) * (reverse ? -1 : 1),
           )}
+          onSelectStudy={(s) => {
+            setOverlay(undefined);
+            browse(s.id);
+          }}
           onApply={(value, entry) => {
             setHome(false);
             setOverlay(undefined);

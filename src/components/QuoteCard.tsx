@@ -9,7 +9,9 @@ import {
   type Topic,
 } from "../catalog";
 import { portraits } from "../portraits";
+import { formatCitation } from "../utils";
 import { Badge } from "./Badge";
+import { CiteMenu } from "./CiteMenu";
 
 type Props = {
   entry: Entry;
@@ -84,7 +86,10 @@ export function QuoteCard({
             aria-pressed={saved}
             onClick={() => onToggleSave(entry.id)}
           >
-            <Bookmark fill={saved ? "currentColor" : "none"} />
+            <Bookmark
+              aria-hidden="true"
+              fill={saved ? "currentColor" : "none"}
+            />
           </button>
         </div>
         {showDoctrine && (
@@ -94,20 +99,28 @@ export function QuoteCard({
         )}
         <blockquote>“{entry.quote}”</blockquote>
         <footer>
-          <BookOpen />
+          <BookOpen aria-hidden="true" />
           <span className="source-ref">
             <a href={sourceLink(entry)} target="_blank" rel="noreferrer">
-              <em>{entry.title}</em>, {entry.section} <ExternalLink />
+              <em>{entry.title}</em>, {entry.section}{" "}
+              <ExternalLink aria-hidden="true" />
             </a>
           </span>
           {entry.context && (
-            <span
+            <button
+              type="button"
               className="context-hint"
-              title="Includes historical context note"
+              title="Read historical context note"
+              onClick={() => onOpen(entry)}
             >
-              <Info /> Note
-            </span>
+              <Info aria-hidden="true" /> Note
+            </button>
           )}
+          <CiteMenu
+            compact
+            getCitation={(fmt) => formatCitation(entry, fmt)}
+            permalink={`https://theochron.com/?doctrine=${entry.doctrine}&quote=${encodeURIComponent(entry.id)}`}
+          />
           {onSelectTopic ? (
             <button
               type="button"

@@ -1,45 +1,50 @@
+"use client";
+
 import { useState } from "react";
-import { ArrowLeft, ArrowRight, Search, X } from "lucide-react";
+import Link from "next/link";
+import { ArrowLeft, ArrowRight, Check, Search, X } from "lucide-react";
 import { entries, displayYear, type Entry } from "../catalog";
 import { areas, fields, studies, witnesses } from "../studies";
+import { readingPaths } from "../paths";
+import { useNotebook } from "../lib/notebook";
+import { matchesTokens, tokenizeQuery } from "../utils";
 import { Emblem, GuideLink, type Browse } from "./StudyGuide";
 
-const readings = [
-  "clement",
-  "simplicity",
-  "creating",
-  "smalcald",
-  "institutes",
-].map((work) => entries.find((entry) => entry.work === work)!);
+const readings = ["clement", "simplicity", "creating", "smalcald", "institutes"]
+  .map((work) => entries.find((entry) => entry.work === work))
+  .filter((e): e is Entry => Boolean(e));
 
 function Reading({ onRead }: { onRead: (entry: Entry) => void }) {
   const [index, setIndex] = useState(0);
   const entry = readings[index];
+  if (!entry) return null;
   return (
     <section className="reading" aria-label="From the collection">
       <div className="reading-heading">From the collection</div>
       <div className="reading-body">
         <button
+          type="button"
           aria-label="Previous quotation"
           onClick={() =>
             setIndex((index + readings.length - 1) % readings.length)
           }
         >
-          <ArrowLeft />
+          <ArrowLeft aria-hidden="true" />
         </button>
         <figure aria-live="polite">
           <blockquote>“{entry.quote}”</blockquote>
           <figcaption>
-            <button onClick={() => onRead(entry)}>
+            <button type="button" onClick={() => onRead(entry)}>
               {entry.author}, <cite>{entry.title}</cite> · {displayYear(entry)}
             </button>
           </figcaption>
         </figure>
         <button
+          type="button"
           aria-label="Next quotation"
           onClick={() => setIndex((index + 1) % readings.length)}
         >
-          <ArrowRight />
+          <ArrowRight aria-hidden="true" />
         </button>
       </div>
     </section>
@@ -54,25 +59,50 @@ export function DoctrineIndex({
   onRead: (entry: Entry) => void;
 }) {
   const [query, setQuery] = useState("");
-  const term = query.trim().toLowerCase();
+  const { data } = useNotebook();
+  const completedSet = new Set(data.completedStudies);
+  const tokens = tokenizeQuery(query);
+
+  const matchingStudies = tokens.length
+    ? studies.filter((s) =>
+        matchesTokens(
+          [
+            ...fields[s.area],
+            s.title,
+            s.group,
+            s.claim,
+            s.history,
+            ...witnesses(s)
+              .filter((e) => e.source.standard)
+              .map((e) => e.source.source),
+          ].join(" "),
+          tokens,
+        ),
+      )
+    : [];
+
   const matches = areas.filter((area) =>
-    [
-      ...fields[area],
-      ...studies
-        .filter((s) => s.area === area)
-        .flatMap((s) => [
-          s.title,
-          s.group,
-          s.claim,
-          s.history,
-          ...witnesses(s)
-            .filter((e) => e.source.standard)
-            .map((e) => e.source.source),
-        ]),
-    ].some((text) => text.toLowerCase().includes(term)),
+    matchesTokens(
+      [
+        ...fields[area],
+        ...studies
+          .filter((s) => s.area === area)
+          .flatMap((s) => [
+            s.title,
+            s.group,
+            s.claim,
+            s.history,
+            ...witnesses(s)
+              .filter((e) => e.source.standard)
+              .map((e) => e.source.source),
+          ]),
+      ].join(" "),
+      tokens,
+    ),
   );
+
   return (
-    <main className="index wrap">
+    <main className="index wrap" id="main-content">
       <div className="frontispiece">
         <h1>
           Systematic <em>Theology</em>
@@ -87,16 +117,30 @@ export function DoctrineIndex({
           Doctrines <span aria-live="polite">{matches.length}</span>
         </h2>
         <label>
-          <Search />
+          <Search aria-hidden="true" />
           <input
             type="search"
             aria-label="Find a doctrine"
-            placeholder="Find a doctrine…"
+            placeholder="Find a doctrine or topic…"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
         </label>
       </div>
+      {tokens.length > 0 && matchingStudies.length > 0 && (
+        <div
+          className="glossary-strip"
+          aria-label="Matching doctrinal studies"
+          style={{ maxWidth: "none", marginBottom: 18 }}
+        >
+          <span className="glossary-strip-label">Matching studies</span>
+          {matchingStudies.slice(0, 8).map((s) => (
+            <GuideLink key={s.id} path={s.id} go={go} className="glossary-chip">
+              {s.title}
+            </GuideLink>
+          ))}
+        </div>
+      )}
       <div className="volumes">
         {matches.map((area) => {
           const [label, discipline] = fields[area];
@@ -116,19 +160,114 @@ export function DoctrineIndex({
                 ].map((group) => (
                   <span key={group}>{group}</span>
                 ))}
-                <ArrowRight />
+                <ArrowRight aria-hidden="true" />
               </span>
             </GuideLink>
           );
         })}
       </div>
       {!matches.length && (
-        <button className="open-library" onClick={() => setQuery("")}>
-          <X />
+        <button
+          type="button"
+          className="open-library"
+          onClick={() => setQuery("")}
+        >
+          <X aria-hidden="true" />
           No matches · Clear search
         </button>
       )}
+      {!tokens.length && (
+        <section className="paths-section" aria-label="Guided reading paths">
+          <div className="paths-head">
+            <h2>Guided reading paths</h2>
+            <p>
+              Curated sequences through the 57 doctrinal studies ·{" "}
+              <Link href="/sources/" style={{ color: "var(--red)" }}>
+                Primary Sources
+              </Link>{" "}
+              ·{" "}
+              <Link href="/scripture/" style={{ color: "var(--red)" }}>
+                Scripture Index
+              </Link>{" "}
+              ·{" "}
+              <Link href="/glossary/" style={{ color: "var(--red)" }}>
+                Glossary
+              </Link>
+            </p>
+          </div>
+          <div className="paths-grid">
+            {readingPaths.map((p) => {
+              const done = p.studies.filter((id) =>
+                completedSet.has(id),
+              ).length;
+              return (
+                <article className="path-card" key={p.id}>
+                  <div className="path-meta">
+                    <span>{p.subtitle}</span>
+                    <span>
+                      {done > 0
+                        ? `${done}/${p.studies.length} studied`
+                        : p.duration}
+                    </span>
+                  </div>
+                  <h3>{p.title}</h3>
+                  <p>{p.description}</p>
+                  <div className="path-steps">
+                    {p.studies.map((id) => {
+                      const s = studies.find((item) => item.id === id);
+                      if (!s) return null;
+                      const isDone = completedSet.has(id);
+                      return (
+                        <GuideLink
+                          key={id}
+                          path={id}
+                          go={go}
+                          className={"path-step-link" + (isDone ? " done" : "")}
+                        >
+                          {isDone && <Check aria-hidden="true" />}
+                          {s.title}
+                        </GuideLink>
+                      );
+                    })}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      )}
       <Reading onRead={onRead} />
+      <footer className="site-directory">
+        <nav aria-label="Doctrine and reference directory">
+          <div className="site-directory-group">
+            <h2>Doctrines</h2>
+            <ul>
+              {areas.map((area) => (
+                <li key={area}>
+                  <Link href={`/doctrines/${area}/`}>{fields[area][0]}</Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="site-directory-group">
+            <h2>Reference</h2>
+            <ul>
+              <li>
+                <Link href="/sources/">Primary Sources</Link>
+              </li>
+              <li>
+                <Link href="/scripture/">Scripture Index</Link>
+              </li>
+              <li>
+                <Link href="/glossary/">Theological Glossary</Link>
+              </li>
+              <li>
+                <Link href="/support/">Support Theochron</Link>
+              </li>
+            </ul>
+          </div>
+        </nav>
+      </footer>
     </main>
   );
 }

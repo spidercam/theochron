@@ -1,9 +1,15 @@
+"use client";
+
 import { useState, type ReactNode } from "react";
+import Link from "next/link";
 import {
   ArrowRight,
   ArrowUpRight,
+  Bookmark,
+  CheckCircle2,
   ChevronDown,
   ChevronRight,
+  Columns2,
   GitFork,
   BookOpen,
   Plus,
@@ -18,14 +24,22 @@ import {
   AccordionTrigger,
 } from "@ui-sdk/react/accordion";
 import {
+  Popover,
+  PopoverContent,
+  PopoverTitle,
+  PopoverTrigger,
+} from "@ui-sdk/react/popover";
+import {
   SegmentedControl,
   SegmentedControlItem,
 } from "@ui-sdk/react/segmented-control";
 import {
   doctrines,
   entries,
+  entriesById,
   traditionClass,
   traditions,
+  type Entry,
   type Tradition,
   type Doctrine,
 } from "../catalog";
@@ -39,6 +53,13 @@ import {
   witnesses,
   type Stance,
 } from "../studies";
+import { glossaryForStudy } from "../glossary";
+import { studyScriptures } from "../scriptures";
+import { studyTaxonomies } from "../positions";
+import { useNotebook } from "../lib/notebook";
+import { formatStudyCitation } from "../utils";
+import { CiteMenu } from "./CiteMenu";
+import { PrintButton } from "./ReaderPrefs";
 
 export type Browse = (path: string) => void;
 export function getStudy(path: string) {
@@ -47,6 +68,7 @@ export function getStudy(path: string) {
   const area = study?.area ?? areas.find((a) => a === id);
   return { area, study, timeline: mode === "history" };
 }
+
 export function GuideLink({
   path,
   go,
@@ -54,10 +76,25 @@ export function GuideLink({
   children,
 }: {
   path: string;
-  go: Browse;
+  go?: Browse;
   className?: string;
   children: ReactNode;
 }) {
+  const href = !path
+    ? "/"
+    : go
+      ? "?study=" + path
+      : areas.includes(path as Area)
+        ? `/doctrines/${path}/`
+        : `/studies/${path.split("/")[0]}/${path.endsWith("/history") ? "#timeline" : ""}`;
+
+  if (!go) {
+    return (
+      <Link href={href} className={className}>
+        {children}
+      </Link>
+    );
+  }
   return (
     <a
       href={path ? "?study=" + path : "./"}
@@ -73,42 +110,104 @@ export function GuideLink({
     </a>
   );
 }
+
 export function Emblem({ area }: { area: Area }) {
   return (
     <img width="110" height="88" alt="" src={"/emblems/" + area + ".svg"} />
   );
 }
-function Evidence({ source, summary }: { source: Citation; summary?: string }) {
+
+function Evidence({
+  source,
+  saved,
+  onToggleSave,
+  onInspect,
+}: {
+  source: Citation;
+  saved: boolean;
+  onToggleSave?: (id: string) => void;
+  onInspect?: (entry: Entry) => void;
+}) {
+  const catalogEntry = source.entryId
+    ? entriesById.get(source.entryId)
+    : undefined;
   return (
     <div className="evidence">
       {source.quote ? (
         <blockquote>“{source.quote}”</blockquote>
       ) : (
-        source.paraphrase !== summary && <p>{source.paraphrase}</p>
+        source.paraphrase && <p>{source.paraphrase}</p>
       )}
-      <a href={source.url} target="_blank" rel="noreferrer">
-        {source.date} · {source.source} <ArrowUpRight aria-hidden="true" />
-      </a>
+      <div className="evidence-foot">
+        <a href={source.url} target="_blank" rel="noreferrer">
+          {source.date} · {source.source} <ArrowUpRight aria-hidden="true" />
+        </a>
+        <div className="evidence-actions">
+          {catalogEntry && onToggleSave && (
+            <button
+              type="button"
+              className="mini-action"
+              aria-pressed={saved}
+              aria-label={saved ? "Remove bookmark" : "Save quotation"}
+              onClick={() => onToggleSave(catalogEntry.id)}
+            >
+              <Bookmark
+                aria-hidden="true"
+                fill={saved ? "currentColor" : "none"}
+              />
+              {saved ? "Saved" : "Save"}
+            </button>
+          )}
+          {catalogEntry && onInspect && (
+            <button
+              type="button"
+              className="mini-action"
+              onClick={() => onInspect(catalogEntry)}
+            >
+              Context
+            </button>
+          )}
+          <CiteMenu
+            compact
+            getCitation={(fmt) => formatStudyCitation(source, fmt)}
+          />
+        </div>
+      </div>
     </div>
   );
 }
 
 const stances: Stance[] = ["For", "Against", "Neutral", "None"];
+
 function TraditionName({ name, stance }: { name: Tradition; stance: Stance }) {
   return (
     <span className="tradition-line">
-      <span className="tradition-dot" />
+      <span className="tradition-dot" aria-hidden="true" />
       {name} <span className="stance">{stance}</span>
     </span>
   );
 }
-function Views({ study }: { study: Study }) {
+
+function Views({
+  study,
+  savedSet,
+  onToggleSave,
+  onInspect,
+}: {
+  study: Study;
+  savedSet: ReadonlySet<string>;
+  onToggleSave: (id: string) => void;
+  onInspect?: (entry: Entry) => void;
+}) {
+  const taxonomy = studyTaxonomies[study.id];
   return (
     <Accordion multiple aria-label="Tradition summaries" className="positions">
       {traditions.map((name) => {
         const view = study.views[name];
         if (!view) return null;
         const { stance, summary, sources } = view;
+        const posId = taxonomy?.mapping[name];
+        const posLabel = taxonomy?.positions.find((p) => p.id === posId)?.label;
         return (
           <AccordionItem
             className={"position " + traditionClass(name)}
@@ -116,11 +215,11 @@ function Views({ study }: { study: Study }) {
             key={name}
           >
             <AccordionHeader>
-              <AccordionTrigger
-                className="position-toggle"
-                aria-label={name + " · " + stance + " · " + summary}
-              >
+              <AccordionTrigger className="position-toggle">
                 <TraditionName name={name} stance={stance} />
+                {posLabel && (
+                  <span className="diff-position-tag">{posLabel}</span>
+                )}
                 <span className="position-text">{summary}</span>
                 <span className="expand-label">
                   {sources.length} {stance === "None" ? "contextual " : ""}
@@ -140,7 +239,11 @@ function Views({ study }: { study: Study }) {
                 <Evidence
                   key={source.source}
                   source={source}
-                  summary={summary}
+                  saved={Boolean(
+                    source.entryId && savedSet.has(source.entryId),
+                  )}
+                  onToggleSave={onToggleSave}
+                  onInspect={onInspect}
                 />
               ))}
             </AccordionPanel>
@@ -151,14 +254,122 @@ function Views({ study }: { study: Study }) {
   );
 }
 
-function History({ study }: { study: Study }) {
+function SideBySideCompare({
+  study,
+  savedSet,
+  onToggleSave,
+  onInspect,
+}: {
+  study: Study;
+  savedSet: ReadonlySet<string>;
+  onToggleSave: (id: string) => void;
+  onInspect?: (entry: Entry) => void;
+}) {
+  const available = traditions.filter((t) => Boolean(study.views[t]));
+  const [left, setLeft] = useState<Tradition>(
+    available.includes("Reformed") ? "Reformed" : (available[0] ?? "Reformed"),
+  );
+  const [right, setRight] = useState<Tradition>(
+    available.includes("Roman Catholic")
+      ? "Roman Catholic"
+      : (available[1] ?? available[0] ?? "Roman Catholic"),
+  );
+  const taxonomy = studyTaxonomies[study.id];
+  const pair: [Tradition, Tradition] = [left, right];
+
+  return (
+    <section
+      className="diff-shell"
+      aria-label="Side-by-side tradition comparison"
+    >
+      <div className="diff-controls">
+        <label>
+          First tradition
+          <select
+            aria-label="First tradition"
+            value={left}
+            onChange={(e) => setLeft(e.currentTarget.value as Tradition)}
+          >
+            {available.map((t) => (
+              <option key={t} value={t}>
+                {t}
+              </option>
+            ))}
+          </select>
+        </label>
+        <span className="diff-vs">vs.</span>
+        <label>
+          Second tradition
+          <select
+            aria-label="Second tradition"
+            value={right}
+            onChange={(e) => setRight(e.currentTarget.value as Tradition)}
+          >
+            {available.map((t) => (
+              <option key={t} value={t}>
+                {t}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+      <div className="diff-grid">
+        {pair.map((name, idx) => {
+          const view = study.views[name];
+          if (!view) return null;
+          const posId = taxonomy?.mapping[name];
+          const posLabel = taxonomy?.positions.find(
+            (p) => p.id === posId,
+          )?.label;
+          return (
+            <div
+              key={`${name}-${idx}`}
+              className={"diff-col " + traditionClass(name)}
+            >
+              <div className="diff-col-head">
+                <TraditionName name={name} stance={view.stance} />
+              </div>
+              {posLabel && (
+                <span className="diff-position-tag">{posLabel}</span>
+              )}
+              <p className="diff-summary">{view.summary}</p>
+              {view.sources.map((source) => (
+                <Evidence
+                  key={source.source}
+                  source={source}
+                  saved={Boolean(
+                    source.entryId && savedSet.has(source.entryId),
+                  )}
+                  onToggleSave={onToggleSave}
+                  onInspect={onInspect}
+                />
+              ))}
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+function History({
+  study,
+  savedSet,
+  onToggleSave,
+  onInspect,
+}: {
+  study: Study;
+  savedSet: ReadonlySet<string>;
+  onToggleSave: (id: string) => void;
+  onInspect?: (entry: Entry) => void;
+}) {
   const [filter, setFilter] = useState<Stance>();
   const events = witnesses(study);
   const branches = stances.filter((stance) =>
     events.some((e) => e.stance === stance),
   );
   return (
-    <section className="history">
+    <section className="history" id="timeline">
       <h2>Doctrinal timeline</h2>
       <p>{study.history}</p>
       <div className="forks">
@@ -168,6 +379,7 @@ function History({ study }: { study: Study }) {
           );
           return (
             <button
+              type="button"
               key={stance}
               aria-pressed={filter === stance}
               onClick={() => setFilter(filter === stance ? undefined : stance)}
@@ -177,7 +389,7 @@ function History({ study }: { study: Study }) {
               </strong>
               {names.map((t) => (
                 <span className={traditionClass(t)} key={t}>
-                  <span className="tradition-dot" />
+                  <span className="tradition-dot" aria-hidden="true" />
                   {t}
                 </span>
               ))}
@@ -187,7 +399,7 @@ function History({ study }: { study: Study }) {
       </div>
       <div className="history-caption" aria-live="polite">
         {filter ? (
-          <button onClick={() => setFilter(undefined)}>
+          <button type="button" onClick={() => setFilter(undefined)}>
             Showing {filter} · Show all branches
           </button>
         ) : branches.length === 1 ? (
@@ -219,6 +431,7 @@ function History({ study }: { study: Study }) {
             ))}
             {events.map(({ source, name, stance }, i) => (
               <button
+                type="button"
                 key={name + source.source}
                 className={traditionClass(name)}
                 style={{
@@ -236,7 +449,7 @@ function History({ study }: { study: Study }) {
                 }
                 onClick={() => document.getElementById("witness-" + i)?.focus()}
               >
-                <span className="tradition-dot" />
+                <span className="tradition-dot" aria-hidden="true" />
                 {source.date}
               </button>
             ))}
@@ -256,7 +469,14 @@ function History({ study }: { study: Study }) {
               <time>{source.date}</time>
               <div>
                 <TraditionName name={name} stance={stance} />
-                <Evidence source={source} />
+                <Evidence
+                  source={source}
+                  saved={Boolean(
+                    source.entryId && savedSet.has(source.entryId),
+                  )}
+                  onToggleSave={onToggleSave}
+                  onInspect={onInspect}
+                />
               </div>
             </li>
           ))}
@@ -271,79 +491,169 @@ export function StudyGuide({
   timeline,
   go,
   library,
+  onInspectEntry,
 }: {
   area: Area;
   study?: Study;
   timeline: boolean;
-  go: Browse;
-  library: (key: Doctrine) => void;
+  go?: Browse;
+  library?: (key: Doctrine) => void;
+  onInspectEntry?: (entry: Entry) => void;
 }) {
   const [label, discipline] = fields[area];
+  const [mode, setMode] = useState<"views" | "diff" | "history">(
+    timeline ? "history" : "views",
+  );
+  const effectiveMode =
+    go && timeline
+      ? "history"
+      : mode === "history" && go && !timeline
+        ? "views"
+        : mode;
+  const { data, toggleQuote, toggleStudy, toggleCompleted } = useNotebook();
+  const savedSet = new Set(data.savedQuotes);
+  const studySaved = Boolean(study && data.savedStudies.includes(study.id));
+  const studyDone = Boolean(study && data.completedStudies.includes(study.id));
+
   const standards = study
     ? witnesses(study).filter((e) => e.source.standard)
     : [];
   const related = studies.filter((s) => s.area === area && s !== study);
-  const collection =
-    area === "angels" || area === "ethics" || area === "apologetics"
-      ? undefined
-      : area;
+  const scriptures = study ? (studyScriptures[study.id] ?? []) : [];
+  const terms = study ? glossaryForStudy(study.id) : [];
+  const taxonomy = study ? studyTaxonomies[study.id] : undefined;
+  const collectionCount = entries.filter((e) => e.doctrine === area).length;
+
   return (
-    <main className="guide wrap">
-      <div className="crumbs">
+    <main className="guide wrap" id="main-content">
+      <nav className="crumbs" aria-label="Breadcrumb">
         <GuideLink path="" go={go}>
           Doctrines
         </GuideLink>
-        <ChevronRight />
+        <ChevronRight aria-hidden="true" />
         {study ? (
           <>
             <GuideLink path={area} go={go}>
               {label}
             </GuideLink>
-            <ChevronRight />
+            <ChevronRight aria-hidden="true" />
             <span>{study.group}</span>
           </>
         ) : (
-          label
+          <span>{label}</span>
         )}
-      </div>
+      </nav>
       {study ? (
         <>
           <div className="study-title">
             <h1>{study.title}</h1>
             <p>{study.claim}</p>
+            <div className="study-actions-bar">
+              <button
+                type="button"
+                className="pill-btn"
+                aria-pressed={studySaved}
+                onClick={() => toggleStudy(study.id)}
+              >
+                <Bookmark
+                  aria-hidden="true"
+                  fill={studySaved ? "currentColor" : "none"}
+                />
+                {studySaved ? "Saved to notebook" : "Save study"}
+              </button>
+              <button
+                type="button"
+                className="pill-btn"
+                aria-pressed={studyDone}
+                onClick={() => toggleCompleted(study.id)}
+              >
+                <CheckCircle2 aria-hidden="true" />
+                {studyDone ? "Studied" : "Mark studied"}
+              </button>
+              <CiteMenu
+                permalink={`https://theochron.com/studies/${study.id}/`}
+                getCitation={(fmt) =>
+                  formatStudyCitation(
+                    {
+                      source: `Theochron · ${study.title}`,
+                      date: "2026",
+                      url: `https://theochron.com/studies/${study.id}/`,
+                      paraphrase: study.claim,
+                    },
+                    fmt,
+                  )
+                }
+              />
+              <PrintButton />
+            </div>
           </div>
           <div className="arguments">
             <div>
               <strong>
-                <Plus />
+                <Plus aria-hidden="true" />
                 Case for
               </strong>
               <p>{study.reason}</p>
             </div>
             <div>
               <strong>
-                <Minus />
+                <Minus aria-hidden="true" />
                 Case against
               </strong>
               <p>{study.objection}</p>
             </div>
           </div>
-          {!timeline && <p className="study-context">{study.history}</p>}
+          {effectiveMode !== "history" && (
+            <p className="study-context">{study.history}</p>
+          )}
+          {terms.length > 0 && (
+            <div className="glossary-strip" aria-label="Key theological terms">
+              <span className="glossary-strip-label">Key terms</span>
+              {terms.map((t) => (
+                <Popover key={t.id}>
+                  <PopoverTrigger className="glossary-chip">
+                    {t.term}
+                  </PopoverTrigger>
+                  <PopoverContent sideOffset={6}>
+                    <PopoverTitle>{t.term}</PopoverTitle>
+                    {t.original && (
+                      <p className="glossary-origin">
+                        {t.language ? `${t.language}: ` : ""}
+                        {t.original}
+                      </p>
+                    )}
+                    <p className="glossary-def">{t.definition}</p>
+                    <Link className="glossary-more" href={`/glossary/#${t.id}`}>
+                      Open in Glossary →
+                    </Link>
+                  </PopoverContent>
+                </Popover>
+              ))}
+            </div>
+          )}
           <div className="study-tools">
             <SegmentedControl
               className="mode-switch"
               aria-label="Study view"
-              value={timeline ? "history" : "views"}
-              onValueChange={(value) =>
-                go(study.id + (value === "history" ? "/history" : ""))
-              }
+              value={effectiveMode}
+              onValueChange={(value) => {
+                const next = value as "views" | "diff" | "history";
+                setMode(next);
+                if (go && (next === "history" || next === "views")) {
+                  go(study.id + (next === "history" ? "/history" : ""));
+                }
+              }}
             >
               <SegmentedControlItem value="views">
-                <Layers />
+                <Layers aria-hidden="true" />
                 Traditions
               </SegmentedControlItem>
+              <SegmentedControlItem value="diff">
+                <Columns2 aria-hidden="true" />
+                Side-by-Side
+              </SegmentedControlItem>
               <SegmentedControlItem value="history">
-                <GitFork />
+                <GitFork aria-hidden="true" />
                 Timeline
               </SegmentedControlItem>
             </SegmentedControl>
@@ -352,9 +662,45 @@ export function StudyGuide({
             For means the source supports the claim above. Against means it
             rejects the claim. Neutral means a mixed or qualified reading. None
             means the cited text leaves the question open. Labels describe the
-            selected witnesses, not every member of a tradition. Unquoted
-            descriptions summarize the linked texts.
+            selected witnesses, not every member of a tradition.
           </p>
+          {taxonomy && effectiveMode === "views" && (
+            <section
+              className="taxonomy-panel"
+              aria-label="Theological positions map"
+            >
+              <h2>Spectrum of positions</h2>
+              <div className="taxonomy-grid">
+                {taxonomy.positions.map((pos) => {
+                  const mapped = traditions.filter(
+                    (t) => taxonomy.mapping[t] === pos.id,
+                  );
+                  return (
+                    <div className="taxonomy-card" key={pos.id}>
+                      <strong>{pos.label}</strong>
+                      <p>{pos.summary}</p>
+                      {mapped.length > 0 && (
+                        <div className="taxonomy-trads">
+                          {mapped.map((t) => (
+                            <span
+                              key={t}
+                              className={"trad-mini " + traditionClass(t)}
+                            >
+                              <span
+                                className="tradition-dot"
+                                aria-hidden="true"
+                              />
+                              {t}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          )}
           {standards.length > 0 && (
             <section className="standards" aria-label="Creeds and confessions">
               <h2>Creeds &amp; confessions</h2>
@@ -374,10 +720,52 @@ export function StudyGuide({
               ))}
             </section>
           )}
-          {timeline ? (
-            <History key={study.id} study={study} />
+          {effectiveMode === "history" ? (
+            <History
+              key={study.id}
+              study={study}
+              savedSet={savedSet}
+              onToggleSave={toggleQuote}
+              onInspect={onInspectEntry}
+            />
+          ) : effectiveMode === "diff" ? (
+            <SideBySideCompare
+              key={study.id}
+              study={study}
+              savedSet={savedSet}
+              onToggleSave={toggleQuote}
+              onInspect={onInspectEntry}
+            />
           ) : (
-            <Views key={study.id} study={study} />
+            <Views
+              key={study.id}
+              study={study}
+              savedSet={savedSet}
+              onToggleSave={toggleQuote}
+              onInspect={onInspectEntry}
+            />
+          )}
+          {scriptures.length > 0 && (
+            <section
+              className="scriptures-panel"
+              aria-label="Key Scripture passages"
+            >
+              <div className="scriptures-head">
+                <h2>Key Scripture passages</h2>
+                <Link href="/scripture/">Full Scripture Index →</Link>
+              </div>
+              <ul className="scripture-list">
+                {scriptures.map((sc) => (
+                  <li key={sc.ref}>
+                    <span className="scripture-ref">{sc.ref}</span>
+                    <span>
+                      <span className={`role-pill ${sc.role}`}>{sc.role}</span>
+                      {sc.note}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
           )}
         </>
       ) : (
@@ -386,15 +774,7 @@ export function StudyGuide({
           <div>
             <span className="field-name">{discipline}</span>
             <h1>{label}</h1>
-            <p>
-              {collection
-                ? doctrines[collection].summary
-                : area === "angels"
-                  ? "The ministry of holy angels, the fall of Satan and the origin of demons."
-                  : area === "ethics"
-                    ? "How should Christians judge human actions in public and private life?"
-                    : "What can reason and the natural world tell us about God?"}
-            </p>
+            <p>{doctrines[area].summary}</p>
           </div>
         </div>
       )}
@@ -407,19 +787,26 @@ export function StudyGuide({
               <strong>{s.title}</strong>
               <span>{s.claim}</span>
             </span>
-            <ArrowRight />
+            <ArrowRight aria-hidden="true" />
           </GuideLink>
         ))}
       </section>
-      {collection && (
-        <button className="open-library" onClick={() => library(collection)}>
-          <BookOpen />
-          Browse all {
-            entries.filter((e) => e.doctrine === collection).length
-          }{" "}
-          quotations on {label}
-          <ArrowRight />
+      {library ? (
+        <button
+          type="button"
+          className="open-library"
+          onClick={() => library(area)}
+        >
+          <BookOpen aria-hidden="true" />
+          Browse all {collectionCount} quotations on {label}
+          <ArrowRight aria-hidden="true" />
         </button>
+      ) : (
+        <Link className="open-library" href={`/?doctrine=${area}&tab=Timeline`}>
+          <BookOpen aria-hidden="true" />
+          Browse all {collectionCount} quotations on {label}
+          <ArrowRight aria-hidden="true" />
+        </Link>
       )}
     </main>
   );

@@ -1,4 +1,7 @@
+"use client";
+
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import Link from "next/link";
 import {
   Bookmark,
   Check,
@@ -9,10 +12,18 @@ import {
   Landmark,
   X,
 } from "lucide-react";
-import { displayYear, sourceLink, traditionMeta, type Entry } from "../catalog";
+import {
+  canonicalWorkTitle,
+  displayYear,
+  sourceLink,
+  traditionMeta,
+  type Entry,
+} from "../catalog";
 import { portraits } from "../portraits";
-import { copyText, formatCitation } from "../utils";
+import { copyText, formatCitation, slugify } from "../utils";
+import { useNotebook } from "../lib/notebook";
 import { Badge } from "./Badge";
+import { CiteMenu } from "./CiteMenu";
 
 type Props = {
   entry: Entry | undefined;
@@ -33,6 +44,7 @@ export function QuoteModal({
 }: Props) {
   const modal = useRef<HTMLDialogElement>(null);
   const [copied, setCopied] = useState(false);
+  const { data, setNote } = useNotebook();
 
   const index = entry ? list.findIndex((item) => item.id === entry.id) : -1;
   const prev = index > 0 ? list[index - 1] : undefined;
@@ -59,6 +71,13 @@ export function QuoteModal({
   useLayoutEffect(() => {
     if (!entry) return;
     function onKey(e: KeyboardEvent) {
+      const target = e.target;
+      if (
+        target instanceof HTMLTextAreaElement ||
+        target instanceof HTMLInputElement
+      ) {
+        return;
+      }
       if (e.key === "ArrowLeft" && prev) {
         e.preventDefault();
         onSelect(prev);
@@ -72,9 +91,13 @@ export function QuoteModal({
   }, [entry, prev, next, onSelect]);
 
   async function copyCitation(target: Entry) {
-    await copyText(formatCitation(target));
-    setCopied(true);
+    const ok = await copyText(formatCitation(target));
+    if (ok) setCopied(true);
   }
+
+  const workSlug = entry
+    ? slugify(`${canonicalWorkTitle(entry.title)}-${entry.tradition}`)
+    : "";
 
   return (
     <dialog
@@ -100,7 +123,7 @@ export function QuoteModal({
               aria-label="Close"
               onClick={() => modal.current?.close()}
             >
-              <X />
+              <X aria-hidden="true" />
             </button>
           </div>
           <div className="detail-author">
@@ -132,14 +155,38 @@ export function QuoteModal({
             <em>{entry.title}</em>, {entry.section}
           </div>
           {entry.context && <p className="context">{entry.context}</p>}
+          <div className="note-box">
+            <label htmlFor={`note-${entry.id}`}>Personal study note</label>
+            <textarea
+              id={`note-${entry.id}`}
+              placeholder="Write a margin note (saved in this browser)…"
+              value={data.notes[entry.id] ?? ""}
+              onChange={(e) => setNote(entry.id, e.currentTarget.value)}
+            />
+          </div>
           <div className="actions">
             <a href={sourceLink(entry)} target="_blank" rel="noreferrer">
-              Read source <ExternalLink />
+              Read source <ExternalLink aria-hidden="true" />
             </a>
+            <Link
+              href={`/sources/${workSlug}/`}
+              onClick={onClose}
+              className="mini-action"
+            >
+              All excerpts
+            </Link>
             <button type="button" onClick={() => copyCitation(entry)}>
-              {copied ? <Check /> : <Copy />}
+              {copied ? (
+                <Check aria-hidden="true" />
+              ) : (
+                <Copy aria-hidden="true" />
+              )}
               {copied ? "Copied" : "Copy quote"}
             </button>
+            <CiteMenu
+              getCitation={(fmt) => formatCitation(entry, fmt)}
+              permalink={`https://theochron.com/?doctrine=${entry.doctrine}&quote=${encodeURIComponent(entry.id)}`}
+            />
             <button
               type="button"
               className="save"
@@ -147,7 +194,10 @@ export function QuoteModal({
               aria-pressed={saved}
               onClick={() => onToggleSave(entry.id)}
             >
-              <Bookmark fill={saved ? "currentColor" : "none"} />
+              <Bookmark
+                aria-hidden="true"
+                fill={saved ? "currentColor" : "none"}
+              />
             </button>
           </div>
           {list.length > 1 && index >= 0 && (
@@ -157,7 +207,7 @@ export function QuoteModal({
                 disabled={!prev}
                 onClick={() => prev && onSelect(prev)}
               >
-                <ChevronLeft />
+                <ChevronLeft aria-hidden="true" />
                 {prev ? prev.author : "Start"}
               </button>
               <span className="modal-pos">
@@ -169,7 +219,7 @@ export function QuoteModal({
                 onClick={() => next && onSelect(next)}
               >
                 {next ? next.author : "End"}
-                <ChevronRight />
+                <ChevronRight aria-hidden="true" />
               </button>
             </div>
           )}

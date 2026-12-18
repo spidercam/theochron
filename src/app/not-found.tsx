@@ -1,0 +1,30 @@
+import Link from "next/link";
+import { SiteHeader } from "../components/SiteHeader";
+
+export default function NotFound() {
+  return (
+    <>
+      <SiteHeader />
+      <main className="wrap ref-page" id="main-content">
+        <div className="ref-header">
+          <h1>Page not found</h1>
+          <p>
+            The doctrine, study, or source you requested could not be found in
+            this collection.
+          </p>
+          <div className="study-actions-bar">
+            <Link className="pill-btn" href="/">
+              Return to Doctrines
+            </Link>
+            <Link className="pill-btn" href="/scripture/">
+              Browse Scripture Index
+            </Link>
+            <Link className="pill-btn" href="/glossary/">
+              Browse Glossary
+            </Link>
+          </div>
+        </div>
+      </main>
+    </>
+  );
+}

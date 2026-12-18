@@ -6,6 +6,7 @@ import {
   ArrowDownRight,
   BookOpen,
 } from "lucide-react";
+import { Tabs, TabsList, TabsPanel, TabsTab } from "@ui-sdk/react/tabs";
 import {
   displayYear,
   splitMilestones,
@@ -119,9 +120,13 @@ export function TraditionTree({
 }: Props) {
   const [open, setOpen] = useState(true);
   const [hoveredEntry, setHoveredEntry] = useState<Entry | null>(null);
+  const [pinnedEntry, setPinnedEntry] = useState<Entry | null>(null);
+  const [focusedNodeIdx, setFocusedNodeIdx] = useState(0);
   const [selectedMilestone, setSelectedMilestone] =
     useState<SplitMilestone | null>(splitMilestones[0]);
   const lastPointerType = useRef<string>("mouse");
+  const nodeRefs = useRef<Array<SVGGElement | null>>([]);
+  const activeEntry = pinnedEntry ?? hoveredEntry;
 
   const dense = entries.length > 60;
   const nodes = useMemo<PlottedNode[]>(() => {
@@ -386,6 +391,7 @@ export function TraditionTree({
                 className="svg-lane-btn"
                 role="button"
                 tabIndex={0}
+                aria-pressed={earlyActive}
                 aria-label={`Toggle Early Church (${countsByTradition.get("Early Church") ?? 0} matching quotes)`}
                 onClick={() => onToggleTradition("Early Church")}
                 onKeyDown={(e) => {
@@ -433,6 +439,7 @@ export function TraditionTree({
                     className="svg-lane-btn"
                     role="button"
                     tabIndex={0}
+                    aria-pressed={on}
                     aria-label={`Toggle ${t} (${count} matching quotes)`}
                     onClick={() => onToggleTradition(t)}
                     onKeyDown={(e) => {
@@ -488,25 +495,30 @@ export function TraditionTree({
               {splitMilestones.map((m) => {
                 const pos = MILESTONE_POS[m.id];
                 const isSelected =
-                  selectedMilestone?.id === m.id && !hoveredEntry;
+                  selectedMilestone?.id === m.id && !activeEntry;
                 return (
                   <g
                     key={m.id}
                     className="svg-milestone"
                     role="button"
                     tabIndex={0}
+                    aria-pressed={isSelected}
                     aria-label={`${m.label} ${m.title}`}
                     onClick={() => {
+                      setPinnedEntry(null);
                       setHoveredEntry(null);
                       setSelectedMilestone(m);
                     }}
                     onMouseEnter={() => {
-                      setHoveredEntry(null);
-                      setSelectedMilestone(m);
+                      if (!pinnedEntry) {
+                        setHoveredEntry(null);
+                        setSelectedMilestone(m);
+                      }
                     }}
                     onKeyDown={(e) => {
                       if (e.key === "Enter" || e.key === " ") {
                         e.preventDefault();
+                        setPinnedEntry(null);
                         setHoveredEntry(null);
                         setSelectedMilestone(m);
                       }
@@ -561,43 +573,63 @@ export function TraditionTree({
               })}
 
               {/* Quotation Nodes */}
-              {nodes.map(({ entry, x, y }) => {
+              {nodes.map(({ entry, x, y }, nodeIdx) => {
                 const matched = matchingIds.has(entry.id);
                 const isSaved = savedSet.has(entry.id);
-                const isHovered = hoveredEntry?.id === entry.id;
+                const isHovered = activeEntry?.id === entry.id;
                 const fill = COLORS[entry.tradition];
+                const clampedFocusIdx = Math.min(
+                  focusedNodeIdx,
+                  Math.max(0, nodes.length - 1),
+                );
                 return (
                   <g
                     key={entry.id}
+                    ref={(el) => {
+                      nodeRefs.current[nodeIdx] = el;
+                    }}
                     className={
                       "svg-node" +
                       (matched ? " matched" : " dimmed") +
                       (isHovered ? " hovered" : "")
                     }
                     role="button"
-                    tabIndex={0}
+                    tabIndex={nodeIdx === clampedFocusIdx ? 0 : -1}
+                    aria-pressed={pinnedEntry?.id === entry.id}
                     aria-label={`${entry.author}, ${displayYear(entry)} — ${entry.title}, ${entry.section} (${entry.topic})`}
                     onPointerDown={(e) => {
                       lastPointerType.current = e.pointerType;
                     }}
                     onMouseEnter={() => {
-                      if (lastPointerType.current !== "touch") {
+                      if (lastPointerType.current !== "touch" && !pinnedEntry) {
                         setHoveredEntry(entry);
                       }
                     }}
-                    onFocus={() => setHoveredEntry(entry)}
+                    onFocus={() => {
+                      setFocusedNodeIdx(nodeIdx);
+                      if (!pinnedEntry) setHoveredEntry(entry);
+                    }}
                     onClick={() => {
-                      if (
-                        lastPointerType.current === "touch" &&
-                        hoveredEntry?.id !== entry.id
-                      ) {
-                        setHoveredEntry(entry);
+                      if (pinnedEntry?.id === entry.id) {
+                        onSelectEntry(entry);
                         return;
                       }
-                      onSelectEntry(entry);
+                      setPinnedEntry(entry);
+                      setHoveredEntry(entry);
                     }}
                     onKeyDown={(e) => {
-                      if (e.key === "Enter" || e.key === " ") {
+                      if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+                        e.preventDefault();
+                        const next = (nodeIdx + 1) % nodes.length;
+                        setFocusedNodeIdx(next);
+                        nodeRefs.current[next]?.focus();
+                      } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+                        e.preventDefault();
+                        const prev =
+                          (nodeIdx - 1 + nodes.length) % nodes.length;
+                        setFocusedNodeIdx(prev);
+                        nodeRefs.current[prev]?.focus();
+                      } else if (e.key === "Enter" || e.key === " ") {
                         e.preventDefault();
                         onSelectEntry(entry);
                       }
@@ -682,114 +714,87 @@ export function TraditionTree({
             </svg>
           </div>
 
-          {/* Interactive Inspector Bar below SVG */}
-          <div className="branch-inspector" aria-live="polite">
-            {hoveredEntry ? (
+          <div className="branch-inspector">
+            {activeEntry ? (
               <div className="inspector-quote">
                 <div className="inspector-meta">
-                  <Badge name={hoveredEntry.tradition} />
+                  <Badge name={activeEntry.tradition} />
                   <strong>
-                    {hoveredEntry.author} · {displayYear(hoveredEntry)}
+                    {activeEntry.author} · {displayYear(activeEntry)}
                   </strong>
-                  <span className="tag">{hoveredEntry.topic}</span>
+                  <span className="tag">{activeEntry.topic}</span>
                 </div>
-                <p className="inspector-excerpt">“{hoveredEntry.quote}”</p>
+                <p className="inspector-excerpt">“{activeEntry.quote}”</p>
                 <div className="inspector-actions">
                   <button
                     type="button"
-                    onClick={() => onSelectEntry(hoveredEntry)}
+                    onClick={() => onSelectEntry(activeEntry)}
                   >
-                    <BookOpen /> Read full note
+                    <BookOpen aria-hidden="true" /> Read full note
                   </button>
-                  {matchingIds.has(hoveredEntry.id) && (
+                  {matchingIds.has(activeEntry.id) && (
                     <button
                       type="button"
-                      onClick={() => onJumpToEntry(hoveredEntry.id)}
+                      onClick={() => onJumpToEntry(activeEntry.id)}
                     >
-                      <ArrowDownRight /> Scroll to timeline
+                      <ArrowDownRight aria-hidden="true" /> Scroll to timeline
                     </button>
                   )}
                   <button
                     type="button"
                     className="inspector-dismiss"
-                    onClick={() => setHoveredEntry(null)}
+                    onClick={() => {
+                      setPinnedEntry(null);
+                      setHoveredEntry(null);
+                    }}
                   >
                     View splits
                   </button>
                 </div>
               </div>
             ) : (
-              <div className="inspector-milestone">
-                <div
+              <Tabs
+                className="inspector-milestone"
+                value={selectedMilestone?.id ?? splitMilestones[0].id}
+                onValueChange={(nextId) => {
+                  const found = splitMilestones.find((m) => m.id === nextId);
+                  if (found) setSelectedMilestone(found);
+                }}
+              >
+                <TabsList
                   className="milestone-pills"
-                  role="tablist"
                   aria-label="Historical splits"
                 >
-                  {splitMilestones.map((m, idx) => {
+                  {splitMilestones.map((m) => {
                     const isSelected = selectedMilestone?.id === m.id;
                     return (
-                      <button
+                      <TabsTab
                         key={m.id}
-                        id={`milestone-tab-${m.id}`}
-                        type="button"
-                        role="tab"
-                        aria-selected={isSelected}
-                        aria-controls="milestone-panel"
-                        tabIndex={isSelected ? 0 : -1}
+                        value={m.id}
                         className={
                           "milestone-pill" + (isSelected ? " active" : "")
                         }
-                        onClick={() => setSelectedMilestone(m)}
-                        onKeyDown={(e) => {
-                          let nextIdx = -1;
-                          if (e.key === "ArrowRight") {
-                            nextIdx = (idx + 1) % splitMilestones.length;
-                          } else if (e.key === "ArrowLeft") {
-                            nextIdx =
-                              (idx - 1 + splitMilestones.length) %
-                              splitMilestones.length;
-                          } else if (e.key === "Home") {
-                            nextIdx = 0;
-                          } else if (e.key === "End") {
-                            nextIdx = splitMilestones.length - 1;
-                          }
-                          if (nextIdx >= 0) {
-                            e.preventDefault();
-                            const nextMilestone = splitMilestones[nextIdx];
-                            setSelectedMilestone(nextMilestone);
-                            document
-                              .getElementById(
-                                `milestone-tab-${nextMilestone.id}`,
-                              )
-                              ?.focus();
-                          }
-                        }}
                       >
                         {m.label} · {m.title}
-                      </button>
+                      </TabsTab>
                     );
                   })}
-                </div>
-                {selectedMilestone && (
-                  <div
-                    id="milestone-panel"
-                    role="tabpanel"
-                    aria-labelledby={`milestone-tab-${selectedMilestone.id}`}
-                    className="milestone-body"
-                  >
+                </TabsList>
+                {splitMilestones.map((m) => (
+                  <TabsPanel key={m.id} value={m.id} className="milestone-body">
                     <div className="milestone-branches">
-                      <Badge name={selectedMilestone.from} subtle />
+                      <Badge name={m.from} subtle />
                       <span className="split-arrow" aria-hidden="true">
                         →
                       </span>
-                      {selectedMilestone.branches.map((b) => (
+                      {m.branches.map((b) => (
                         <Badge key={b} name={b} />
                       ))}
                     </div>
-                    <p>{selectedMilestone.summary}</p>
-                  </div>
-                )}
-              </div>
+                    <p>{m.summary}</p>
+                  </TabsPanel>
+                ))}
+              </Tabs>
             )}
           </div>
         </>

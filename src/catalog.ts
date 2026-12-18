@@ -14,7 +14,7 @@ export const doctrines = {
     label: "Scripture",
     summary: "The inspiration, authority, and interpretation of the Bible.",
     description:
-      "Explore how five Christian traditions understand Scripture through the words of the Church Fathers, reformers, and confessions.",
+      "Explore how Christian traditions understand Scripture through the words of the Church Fathers, reformers, and confessions.",
     topics: [
       "Authority",
       "Inspiration",
@@ -105,6 +105,33 @@ export const doctrines = {
       "How are sinners reconciled to God? Read how Christians have understood grace, repentance, and saving faith.",
     topics: ["Grace", "Repentance", "Saving faith"],
   },
+  angels: {
+    title: "Angels, Satan & Demons",
+    label: "Angels",
+    summary:
+      "The ministry of holy angels, the fall of Satan, and the origin of demons.",
+    description:
+      "Read how Christian creeds and theologians describe created spirits, angelic ministry, and the origin and limits of fallen angels.",
+    topics: ["Holy angels", "Fallen angels"],
+  },
+  ethics: {
+    title: "Ethics",
+    label: "Ethics",
+    summary:
+      "How Christians judge human actions, conscience, and justice in public and private life.",
+    description:
+      "Examine classical Christian teaching on conscience, voluntary moral responsibility, civil authority, and restraint in war.",
+    topics: ["Conscience", "Just war"],
+  },
+  apologetics: {
+    title: "Apologetics",
+    label: "Apologetics",
+    summary:
+      "What reason and the created order disclose about God, and the relation of faith and reason.",
+    description:
+      "Trace classical arguments from creation and causality alongside confessional accounts of natural knowledge of God.",
+    topics: ["Natural knowledge", "Theistic arguments"],
+  },
 } as const;
 export type Doctrine = keyof typeof doctrines;
 export const doctrineKeys = Object.keys(doctrines) as Doctrine[];
@@ -120,7 +147,7 @@ export type TraditionMeta = {
 
 export const traditionMeta: Record<Tradition, TraditionMeta> = {
   "Early Church": {
-    span: "c. 96–449",
+    span: "c. 96–451",
     origin: "Shared patristic root",
     parent: null,
   },
@@ -143,7 +170,7 @@ export const traditionMeta: Record<Tradition, TraditionMeta> = {
     splitYear: 1517,
   },
   Reformed: {
-    span: "Reformation · 1519",
+    span: "Reformation · 1517",
     origin: "Swiss & British Reformation",
     parent: "Roman Catholic",
     splitYear: 1517,
@@ -451,7 +478,7 @@ export const works = {
     author: "Westminster Assembly",
     tradition: "Reformed",
     title: "Westminster Confession of Faith",
-    url: "https://www.opc.org/WCF-WIP.html",
+    url: "https://opc.org/wcf.html",
   },
   jerusalem: {
     year: 1672,
@@ -459,7 +486,7 @@ export const works = {
     portrait: "dositheus",
     tradition: "Eastern Orthodox",
     title: "Confession of Dositheos",
-    url: "https://omologitis.org/wp-content/uploads/2011/08/Dositheos.pdf",
+    url: "https://www.crivoice.org/creeddositheus.html",
   },
   catechism: {
     year: 1839,
@@ -1097,13 +1124,23 @@ export const works = {
     url: "https://www.newadvent.org/summa/4048.htm",
   },
   summaResurrection: {
-    ...summa,
+    year: 1255,
+    approximate: true,
+    author: "Thomas Aquinas (Supplementum)",
+    tradition: "Roman Catholic",
     title: "Summa Theologiae · The resurrection",
+    context:
+      "Compiled posthumously by Reginald of Piperno from Aquinas’s earlier Commentary on the Sentences (c. 1254–1256).",
     url: "https://www.newadvent.org/summa/5075.htm",
   },
   summaVision: {
-    ...summa,
+    year: 1255,
+    approximate: true,
+    author: "Thomas Aquinas (Supplementum)",
+    tradition: "Roman Catholic",
     title: "Summa Theologiae · The vision of the Divine essence",
+    context:
+      "Compiled posthumously by Reginald of Piperno from Aquinas’s earlier Commentary on the Sentences (c. 1254–1256).",
     url: "https://www.newadvent.org/summa/5092.htm",
   },
   trentSin: {
@@ -1235,6 +1272,69 @@ export const works = {
     title: "The Orthodox Faith · Faith",
     url: "https://www.oca.org/orthodoxy/the-orthodox-faith/doctrine-scripture/the-symbol-of-faith/faith",
   },
+  damascusFaith: {
+    year: 730,
+    approximate: true,
+    author: "John of Damascus",
+    tradition: "Eastern Orthodox",
+    title: "An Exact Exposition of the Orthodox Faith",
+    context:
+      "Writing in the eighth century before the 1054 Schism, John of Damascus synthesized Greek patristic theology and is revered in both Eastern Orthodoxy and the Latin West.",
+    url: "https://www.newadvent.org/fathers/33041.htm",
+  },
+  damascusAngels: {
+    year: 730,
+    approximate: true,
+    author: "John of Damascus",
+    tradition: "Eastern Orthodox",
+    title: "An Exact Exposition of the Orthodox Faith · Book II",
+    url: "https://www.newadvent.org/fathers/33042.htm",
+  },
+  lateranIV: {
+    year: 1215,
+    author: "Fourth Lateran Council",
+    tradition: "Roman Catholic",
+    title: "Confession of Faith (Canon 1)",
+    context:
+      "Defined against Cathar dualism, affirming that God created both spiritual and corporeal creatures good, and that demons became evil by their own free choice.",
+    url: "https://www.papalencyclicals.net/councils/ecum12-2.htm",
+  },
+  augsburgCivil: {
+    year: 1530,
+    author: "Philip Melanchthon (Augsburg Confession)",
+    tradition: "Lutheran",
+    title: "Augsburg Confession · Civil Affairs",
+    url: "https://bookofconcord.org/augsburg-confession/civil-affairs/",
+  },
+  cccMoral: {
+    year: 1992,
+    author: "Catholic Church",
+    tradition: "Roman Catholic",
+    title: "Catechism of the Catholic Church",
+    url: "https://www.vatican.va/content/catechism/en/part_three/section_one/chapter_one/article_3/i_freedom_and_responsibility.html",
+  },
+  cccPeace: {
+    year: 1992,
+    author: "Catholic Church",
+    tradition: "Roman Catholic",
+    title: "Catechism of the Catholic Church · Safeguarding Peace",
+    url: "https://www.vatican.va/content/catechism/en/part_three/section_two/chapter_two/article_5/iii_safeguarding_peace.html",
+  },
+  wlcGod: {
+    year: 1648,
+    author: "Westminster Assembly",
+    tradition: "Reformed",
+    title: "Westminster Larger Catechism",
+    url: "https://www.opc.org/lc.html",
+  },
+  calvinAngels: {
+    year: 1559,
+    author: "John Calvin",
+    portrait: "calvin",
+    tradition: "Reformed",
+    title: "Institutes of the Christian Religion · Book I",
+    url: "https://ccel.org/ccel/calvin/institutes/institutes.iii.xv.html",
+  },
 } satisfies Record<string, Work>;
 export function displayYear(work: Work) {
   return work.approximate ? `c. ${work.year}` : String(work.year);
@@ -1270,6 +1370,9 @@ const spirit = collection("holy-spirit");
 const church = collection("church");
 const lastThings = collection("last-things");
 const salvation = collection("salvation");
+const angels = collection("angels");
+const ethics = collection("ethics");
+const apologetics = collection("apologetics");
 export const entries = [
   excerpt(
     "clement",
@@ -2798,8 +2901,281 @@ export const entries = [
     "Grace",
     "Justification is a judicial act of God, in which He declares, on the basis of the righteousness of Jesus Christ, that all the claims of the law are satisfied with respect to the sinner.",
   ),
+  // Angels, Satan & Demons
+  angels(
+    "damascusAngels",
+    "II.3",
+    "Holy angels",
+    "An angel, then, is an intelligent essence, in perpetual motion, with free-will, incorporeal, ministering to God, having obtained by grace an immortal nature.",
+  ),
+  angels(
+    "lateranIV",
+    "Canon 1",
+    "Fallen angels",
+    "The devil and other demons were created by God naturally good, but they became evil by their own doing.",
+  ),
+  angels(
+    "calvinAngels",
+    "I.14.9",
+    "Holy angels",
+    "Angels are the dispensers and administrators of the Divine beneficence toward us; they regard our safety, undertake our defense, direct our ways, and exercise a constant solicitude that no evil befall us.",
+  ),
+  angels(
+    "catechism",
+    "Q. 122",
+    "Fallen angels",
+    "Evil spirits are fallen angels, who did not keep their first estate, but voluntarily departed from obedience to God, and fell into malice and darkness.",
+  ),
+  angels(
+    "westminster",
+    "3.3",
+    "Holy angels",
+    "By the decree of God, for the manifestation of his glory, some men and angels are predestinated unto everlasting life; and others foreordained to everlasting death.",
+  ),
+  angels(
+    "london",
+    "3.3",
+    "Holy angels",
+    "By the decree of God, for the manifestation of his glory, some men and angels are predestinated, or foreordained to eternal life through Jesus Christ, to the praise of his glorious grace.",
+  ),
+  // Ethics
+  ethics(
+    "augsburgCivil",
+    "Art. XVI",
+    "Just war",
+    "Lawful civil ordinances are good works of God, and it is right for Christians to bear civil office, to sit as judges, to judge matters by the Imperial and other existing laws, to award just punishments, and to engage in just wars.",
+  ),
+  ethics(
+    "cccMoral",
+    "§1734",
+    "Conscience",
+    "Freedom makes man responsible for his acts to the extent that they are voluntary.",
+  ),
+  ethics(
+    "cccPeace",
+    "§2313",
+    "Just war",
+    "Non-combatants, wounded soldiers, and prisoners must be respected and treated humanely.",
+  ),
+  ethics(
+    "westminster",
+    "9.1",
+    "Conscience",
+    "God hath endued the will of man with that natural liberty, that it is neither forced, nor, by any absolute necessity of nature, determined to good, or evil.",
+  ),
+  ethics(
+    "londonFreeWill",
+    "9.1",
+    "Conscience",
+    "God hath endued the will of man with that natural liberty and power of acting upon choice, that it is neither forced, nor by any necessity of nature determined to do good or evil.",
+  ),
+  ethics(
+    "dositheus",
+    "Decree XIV",
+    "Conscience",
+    "We believe man in falling by the transgression became comparable and like unto the beasts, that is, he was utterly undone, and fell from his perfection and impassibility, yet did not lose the nature and power which he had received from the supremely good God.",
+  ),
+  // Apologetics
+  apologetics(
+    "damascusFaith",
+    "I.3",
+    "Theistic arguments",
+    "But things that are created must be the work of some maker, and the maker cannot have been created.",
+  ),
+  apologetics(
+    "summaExistence",
+    "I, q. 2, a. 3",
+    "Theistic arguments",
+    "It is certain, and evident to our senses, that in the world some things are in motion. … Therefore it is necessary to arrive at a first mover, put in motion by no other; and this everyone understands to be God.",
+  ),
+  apologetics(
+    "wlcGod",
+    "Q. 2",
+    "Natural knowledge",
+    "The very light of nature in man, and the works of God, declare plainly that there is a God; but his Word and Spirit only do sufficiently and effectually reveal him unto men for their salvation.",
+  ),
+  apologetics(
+    "london",
+    "1.1",
+    "Natural knowledge",
+    "Although the light of nature, and the works of creation and providence do so far manifest the goodness, wisdom, and power of God, as to leave men inexcusable; yet are they not sufficient to give that knowledge of God and his will which is necessary unto salvation.",
+  ),
+  apologetics(
+    "institutesGod",
+    "I.3.1",
+    "Natural knowledge",
+    "That there exists in the human mind, and indeed by natural instinct, some sense of Deity, we hold to be beyond dispute, since God himself, to prevent any man from pretending ignorance, has endued all men with some idea of his Godhead.",
+  ),
+  apologetics(
+    "catechism",
+    "Q. 47",
+    "Natural knowledge",
+    "The contemplation of the visible world leads us to acknowledge the invisible Creator, though full saving knowledge is given by Divine Revelation.",
+  ),
 ];
 export type Entry = (typeof entries)[number];
 export const entriesById: ReadonlyMap<string, Entry> = new Map(
   entries.map((entry) => [entry.id, entry]),
 );
+
+export type AuthorityTier =
+  | "ecumenical-creed"
+  | "council"
+  | "confession"
+  | "catechism"
+  | "patristic"
+  | "theologian";
+
+export function getAuthorityTier(
+  workKey: string,
+  title: string,
+): AuthorityTier {
+  const lower = `${workKey} ${title}`.toLowerCase();
+  if (/nicene|chalcedon|creed/.test(lower) && !/dositheos/.test(lower)) {
+    return "ecumenical-creed";
+  }
+  if (/trent|vatican|lateran|council/.test(lower)) {
+    return "council";
+  }
+  if (
+    /^(augsburg|london|smalcald|concord|westminster|jerusalem|dositheus|belgic|dort|nhbc|abstract|apology)/.test(
+      workKey,
+    ) ||
+    /confession|articles|canons of dort|formula of concord|apology of the augsburg/.test(
+      lower,
+    )
+  ) {
+    return "confession";
+  }
+  if (/catechism|^ccc|^wlc|^wsc|heidelberg|smallcreed|largecat/.test(lower)) {
+    return "catechism";
+  }
+  const w = works[workKey as keyof typeof works];
+  if (w && w.tradition === "Early Church") return "patristic";
+  return "theologian";
+}
+
+export function isStandardWork(workKey: string, title: string): boolean {
+  const tier = getAuthorityTier(workKey, title);
+  return (
+    tier === "ecumenical-creed" ||
+    tier === "council" ||
+    tier === "confession" ||
+    tier === "catechism"
+  );
+}
+
+export function canonicalWorkTitle(title: string): string {
+  return title.split(" · ")[0].trim();
+}
+
+function makeSlug(text: string): string {
+  return text
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+export type CanonicalWork = {
+  slug: string;
+  title: string;
+  author: string;
+  authorSlug: string;
+  tradition: Tradition;
+  tier: AuthorityTier;
+  year: number;
+  approximate?: boolean;
+  url: string;
+  context?: string;
+  entries: Entry[];
+};
+
+export type AuthorDossier = {
+  slug: string;
+  name: string;
+  tradition: Tradition;
+  portrait?: PortraitKey;
+  yearRange: string;
+  entries: Entry[];
+  works: string[];
+};
+
+export function getCanonicalWorks(): CanonicalWork[] {
+  const byKey = new Map<string, CanonicalWork>();
+  for (const e of entries) {
+    const title = canonicalWorkTitle(e.title);
+    const slug = makeSlug(`${title}-${e.tradition}`);
+    const existing = byKey.get(slug);
+    if (existing) {
+      existing.entries.push(e);
+      if (e.year < existing.year) existing.year = e.year;
+      if (!existing.context && e.context) existing.context = e.context;
+    } else {
+      byKey.set(slug, {
+        slug,
+        title,
+        author: e.author,
+        authorSlug: makeSlug(e.author),
+        tradition: e.tradition,
+        tier: getAuthorityTier(e.work, e.title),
+        year: e.year,
+        approximate: e.approximate,
+        url: e.url,
+        context: e.context,
+        entries: [e],
+      });
+    }
+  }
+  return [...byKey.values()].sort((a, b) => a.year - b.year);
+}
+
+export function getAuthorDossiers(): AuthorDossier[] {
+  const bySlug = new Map<
+    string,
+    {
+      name: string;
+      tradition: Tradition;
+      portrait?: PortraitKey;
+      years: number[];
+      entries: Entry[];
+      works: Set<string>;
+    }
+  >();
+  for (const e of entries) {
+    const slug = makeSlug(e.author);
+    const existing = bySlug.get(slug);
+    const cTitle = canonicalWorkTitle(e.title);
+    if (existing) {
+      existing.entries.push(e);
+      existing.years.push(e.year);
+      existing.works.add(cTitle);
+      if (!existing.portrait && e.portrait) existing.portrait = e.portrait;
+    } else {
+      bySlug.set(slug, {
+        name: e.author,
+        tradition: e.tradition,
+        portrait: e.portrait,
+        years: [e.year],
+        entries: [e],
+        works: new Set([cTitle]),
+      });
+    }
+  }
+  return [...bySlug.entries()]
+    .map(([slug, v]) => {
+      const min = Math.min(...v.years);
+      const max = Math.max(...v.years);
+      return {
+        slug,
+        name: v.name,
+        tradition: v.tradition,
+        portrait: v.portrait,
+        yearRange: min === max ? String(min) : `${min}–${max}`,
+        entries: v.entries.sort((a, b) => a.year - b.year),
+        works: [...v.works],
+      };
+    })
+    .sort((a, b) => a.name.localeCompare(b.name));
+}

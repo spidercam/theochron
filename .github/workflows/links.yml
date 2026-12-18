@@ -1,0 +1,22 @@
+name: Check External Source Links
+
+on:
+  schedule:
+    - cron: "0 16 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  link-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: lycheeverse/lychee-action@v2
+        with:
+          args: --no-progress --accept 200,204,403,429 --timeout 20 --max-retries 2 src/catalog.ts src/studies.ts src/topics.ts
+          fail: false

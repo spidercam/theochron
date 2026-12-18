@@ -1,7 +1,10 @@
+import type { Metadata } from "next";
 import localFont from "next/font/local";
-import "@ui-sdk/core/web.css";
+import { OG_IMAGE, SITE_NAME, SITE_URL } from "../lib/seo";
 import "../fonts.css";
 import "../style.css";
+import "../index.css";
+import "../features.css";
 
 const inter = localFont({
   src: "../assets/fonts/inter-latin.woff2",
@@ -9,6 +12,7 @@ const inter = localFont({
   variable: "--inter",
   adjustFontFallback: false,
 });
+
 const garamond = localFont({
   src: [
     {
@@ -24,8 +28,43 @@ const garamond = localFont({
   variable: "--garamond",
   adjustFontFallback: false,
 });
-export const viewport = { themeColor: "#f8f5ee" };
-export const metadata = { icons: { icon: "/mark.svg" } };
+
+const sourceSerif = localFont({
+  src: [
+    {
+      path: "../assets/fonts/source-serif-4-latin.woff2",
+      weight: "400 700",
+      style: "normal",
+    },
+    {
+      path: "../assets/fonts/source-serif-4-latin-italic.woff2",
+      weight: "400",
+      style: "italic",
+    },
+  ],
+  variable: "--source-serif",
+  adjustFontFallback: false,
+});
+
+export const viewport = { themeColor: "#faf9f6" };
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  applicationName: SITE_NAME,
+  authors: [{ name: "Cam Morgan" }],
+  creator: "Cam Morgan",
+  publisher: SITE_NAME,
+  icons: { icon: "/mark.svg" },
+  openGraph: {
+    siteName: SITE_NAME,
+    locale: "en_US",
+    type: "website",
+    images: [OG_IMAGE],
+  },
+  twitter: {
+    card: "summary_large_image",
+    images: [OG_IMAGE.url],
+  },
+};
 
 export default function RootLayout({
   children,
@@ -33,7 +72,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${inter.variable} ${garamond.variable}`}>
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${inter.variable} ${garamond.variable} ${sourceSerif.variable}`}
+    >
       <body>{children}</body>
     </html>
   );

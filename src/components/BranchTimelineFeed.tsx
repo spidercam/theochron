@@ -218,7 +218,12 @@ export function BranchTimelineFeed({
         return (
           <Fragment key={entry.id}>
             {splits.map((m) => (
-              <div key={m.id} className="split-divider" role="separator">
+              <div
+                key={m.id}
+                className="split-divider"
+                role="note"
+                aria-label={`${m.label} ${m.title}`}
+              >
                 <div className="split-divider-year">
                   <span>{m.label}</span>
                   <span className="split-diamond" aria-hidden="true" />

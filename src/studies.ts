@@ -4,11 +4,12 @@ import {
   entriesById,
   displayYear,
   sourceLink,
+  isStandardWork,
   type Doctrine,
   type Tradition,
 } from "./catalog";
 
-export type Area = Doctrine | "angels" | "ethics" | "apologetics";
+export type Area = Doctrine;
 export const fields: Record<Area, [string, string]> = {
   scripture: ["Scripture", "Bibliology"],
   god: ["God", "Theology Proper"],
@@ -27,6 +28,7 @@ export const fields: Record<Area, [string, string]> = {
 export const areas = Object.keys(fields) as Area[];
 export type Stance = "For" | "Against" | "Neutral" | "None";
 export type Citation = {
+  entryId?: string;
   stance?: Stance;
   year: number;
   date: string;
@@ -43,8 +45,10 @@ function cite(
   url: string,
   stance?: Stance,
   standard = false,
+  entryId?: string,
 ): Citation {
   return {
+    entryId,
     stance,
     standard,
     date,
@@ -71,9 +75,8 @@ function position(
         e.quote,
         sourceLink(e),
         undefined,
-        /^(augsburg|london|smalcald|concord|westminster|jerusalem|dositheus|belgic|dort|nhbc|abstract|apologyChurch)/.test(
-          e.work,
-        ),
+        isStandardWork(e.work, e.title),
+        e.id,
       );
     })
     .sort((a, b) => a.year - b.year);
@@ -130,7 +133,7 @@ const concord = "https://bookofconcord.org/";
 const vatican = "https://www.vatican.va/content/catechism/en/";
 const lumen =
   "https://www.vatican.va/archive/hist_councils/ii_vatican_council/documents/vat-ii_const_19641121_lumen-gentium_en.html";
-const west = "https://opc.org/WCF-WIP.html";
+const west = "https://opc.org/wcf.html";
 const dos = "https://www.crivoice.org/creeddositheus.html";
 const sbc = "https://bfm.sbc.net/bfm2000/";
 const peace = cite(
@@ -139,6 +142,9 @@ const peace = cite(
   "Non-combatants, wounded soldiers, and prisoners must be respected and treated humanely.",
   vatican +
     "part_three/section_two/chapter_two/article_5/iii_safeguarding_peace.html",
+  undefined,
+  true,
+  "ethics-cccPeace-§2313",
 );
 const freedom = cite(
   "1992",
@@ -146,12 +152,18 @@ const freedom = cite(
   "Freedom makes man responsible for his acts to the extent that they are voluntary.",
   vatican +
     "part_three/section_one/chapter_one/article_3/i_freedom_and_responsibility.html",
+  undefined,
+  true,
+  "ethics-cccMoral-§1734",
 );
 const damascus = cite(
   "c. 730",
   "John of Damascus · Exposition of the Orthodox Faith I.3",
   "But things that are created must be the work of some maker, and the maker cannot have been created.",
   fathers + "33041.htm",
+  undefined,
+  false,
+  "apologetics-damascusFaith-I.3",
 );
 export const studies: Study[] = [
   study(
@@ -733,6 +745,7 @@ export const studies: Study[] = [
           "John Chrysostom · Homily 29 on 1 Corinthians",
           "their cessation, being such as then used to occur but now no longer take place",
           fathers + "220129.htm",
+          "Against",
         ),
       ),
       none(
@@ -966,7 +979,7 @@ export const studies: Study[] = [
           "1689",
           "Second London Confession 29.2",
           "Those who do actually profess repentance towards God, faith in, and obedience to, our Lord Jesus Christ, are the only proper subjects of this ordinance.",
-          "https://www.the1689confession.com/chapter-29",
+          "https://www.the1689confession.com/1689/chapter-29",
           undefined,
           true,
         ),

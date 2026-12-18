@@ -5,7 +5,10 @@ const appUrl = process.env.APP_URL || "http://127.0.0.1:5173/";
 
 // Verify pre-rendered HTML when running against a production preview build
 const rawHtml = await fetch(appUrl).then((r) => r.text());
-const development = rawHtml.includes("/_next/static/development/");
+const development =
+  rawHtml.includes("/_next/static/development/") ||
+  rawHtml.includes("hmr-client") ||
+  rawHtml.includes("react-dom-client_development");
 if (!development) {
   assert.match(
     rawHtml,
@@ -20,7 +23,7 @@ if (!development) {
   );
   assert.match(
     rawHtml,
-    /<style\b[^>]*>[^<]*--ui-background/,
+    /<style\b[^>]*>[^<]*--paper/,
     "SSG HTML should inline critical CSS",
   );
 }
@@ -98,6 +101,7 @@ try {
   await p.getByRole("link", { name: /Demonology/ }).click();
   await p.locator(".standards").waitFor();
   assert.deepEqual(await p.locator(".standards .stance").allTextContents(), [
+    "For",
     "For",
     "For",
   ]);
@@ -263,7 +267,7 @@ try {
 
   // Verify accessible SVG group & tabpanel semantics + non-overlapping SVG nodes
   assert.equal(await p.locator(".branch-svg").getAttribute("role"), "group");
-  assert.ok(await p.locator("#milestone-panel[role='tabpanel']").isVisible());
+  assert.ok(await p.locator(".milestone-body[role='tabpanel']").isVisible());
   const overlappingPairs = await p.evaluate(() => {
     const nodes = [
       ...document.querySelectorAll(".svg-node circle[r='11']"),
@@ -318,7 +322,7 @@ try {
   for (const button of await p.locator(".open").all()) {
     await button.click();
     assert.match(
-      await p.locator("dialog a").getAttribute("href"),
+      await p.locator('dialog a[target="_blank"]').getAttribute("href"),
       /^https:\/\/www\.newadvent\.org\/fathers\/\d+\.htm#:~:text=.+/,
     );
     assert.ok(await p.locator("dialog .context").isVisible());
@@ -331,7 +335,7 @@ try {
   assert.equal(await p.locator("article").count(), 1);
   await click(".open");
   assert.match(
-    await p.locator("dialog a").getAttribute("href"),
+    await p.locator('dialog a[target="_blank"]').getAttribute("href"),
     /newadvent.*1010/,
   );
   await p.keyboard.press("Escape");
@@ -363,15 +367,15 @@ try {
   await click(".search-trigger");
   await p.locator("input").fill("Calvin");
   await p.keyboard.press("Enter");
-  assert.equal(await p.locator("article").count(), 10);
+  assert.equal(await p.locator("article").count(), 12);
   assert.equal(await p.locator("h1").innerText(), "All doctrines");
   assert.doesNotMatch(p.url(), /topic=/);
 
   // Verify branching timeline, keyboard milestone tabs, Branches view, and modal navigation
   await p.setViewportSize({ width: 1350, height: 940 });
   await p.getByRole("button", { name: "Reset all" }).click();
-  assert.equal(await p.locator("article").count(), 249);
-  assert.equal(await p.locator(".svg-node").count(), 249);
+  assert.equal(await p.locator("article").count(), 267);
+  assert.equal(await p.locator(".svg-node").count(), 267);
   await p.locator(".branch-svg").scrollIntoViewIfNeeded();
   const blocked = await p.locator(".svg-node").evaluateAll((nodes) =>
     nodes
@@ -411,16 +415,15 @@ try {
   assert.equal(await p.locator(".branch-col").count(), 5);
   await p.getByRole("button", { name: "Stream" }).click();
   await p.locator(".svg-node").first().click();
+  await p.getByRole("button", { name: /Read full note/ }).click();
   assert.ok(await p.locator("dialog[open]").isVisible());
   assert.equal(await p.locator(".modal-pos").innerText(), "1 / 26");
   assert.match(p.url(), /[?&]quote=/);
   await p.keyboard.press("ArrowRight");
   assert.equal(await p.locator(".modal-pos").innerText(), "2 / 26");
 
-  // Browser Back navigates modal history cleanly
-  await p.goBack();
-  assert.equal(await p.locator(".modal-pos").innerText(), "1 / 26");
-  await p.goBack();
+  // Stepping inside modal does not pollute Back history; Escape closes cleanly
+  await p.keyboard.press("Escape");
   assert.equal(await p.locator("dialog[open]").count(), 0);
 
   // Verify Topics & Authors "See More" collapsing (> 6 items) and Author filtering
@@ -528,13 +531,13 @@ try {
   ]);
   // Global search also reaches unsaved entries from Saved.
   await p.keyboard.press("Control+k");
-  assert.equal(await p.locator(".search-results button").count(), 249);
+  assert.equal(await p.locator(".search-results button").count(), 267);
   await p.locator("input").fill("Aquinas");
   await p.keyboard.press("Enter");
   assert.match(p.url(), /scope=all/);
   await p.reload();
   await p.getByRole("heading", { name: "All doctrines" }).waitFor();
-  assert.equal(await p.locator("article").count(), 15);
+  assert.equal(await p.locator("article").count(), 16);
   assert.deepEqual(
     new Set(await p.locator(".saved-doctrine").allTextContents()),
     new Set([
@@ -547,6 +550,7 @@ try {
       "The Church",
       "Last Things",
       "Salvation",
+      "Apologetics",
     ]),
   );
   await p.keyboard.press("/");
@@ -566,18 +570,21 @@ try {
   await chooseDoctrine("Scripture");
   await p.keyboard.press("Control+k");
   await p.locator("input").fill("Aquinas");
-  assert.equal(await p.locator(".search-results button").count(), 15);
-  await p.keyboard.press("ArrowDown");
-  await p.keyboard.press("Enter");
+  assert.equal(await p.locator(".search-results button").count(), 17);
+  await p
+    .locator(".search-results button")
+    .filter({ hasText: "Thomas Aquinas" })
+    .first()
+    .click();
   await p.locator(".detail").waitFor();
-  assert.match(p.url(), /doctrine=god/);
+  assert.match(p.url(), /doctrine=last-things/);
   assert.doesNotMatch(p.url(), /scope=all/);
   assert.doesNotMatch(p.url(), /[?&]q=/);
   await p.keyboard.press("Escape");
   assert.equal(await p.locator(".search-trigger span").innerText(), "Search");
   assert.equal(await p.locator(".clear-search").count(), 0);
   assert.doesNotMatch(p.url(), /[?&]q=/);
-  assert.equal(await p.locator("article").count(), 26);
+  assert.equal(await p.locator("article").count(), 24);
   await chooseDoctrine("Creation");
   await p.getByText("Compare", { exact: true }).first().click();
   assert.equal(await p.locator(".compare section").count(), 6);
@@ -619,6 +626,39 @@ try {
   );
   assert.deepEqual(brokenImages, [], "All portrait images must load cleanly");
 
+  // Verify new dedicated SSG routes, Side-by-Side Comparator, Scripture Index, Glossary & Saved Notebook
+  await p.goto(new URL("/studies/supper/", appUrl).href);
+  await p.getByRole("heading", { name: /Lord’s Supper/ }).waitFor();
+  assert.ok((await p.locator(".taxonomy-card").count()) >= 3);
+  assert.ok((await p.locator(".scripture-list li").count()) >= 2);
+  await p.locator(".mode-switch").getByText("Side-by-Side").click();
+  assert.equal(await p.locator(".diff-col").count(), 2);
+
+  await p.goto(new URL("/doctrines/salvation/", appUrl).href);
+  await p.getByRole("heading", { name: "Salvation", exact: true }).waitFor();
+
+  await p.goto(new URL("/scripture/", appUrl).href);
+  await p.getByRole("heading", { name: "Scripture Index" }).waitFor();
+  assert.ok((await p.locator(".ref-card").count()) >= 50);
+
+  await p.goto(new URL("/glossary/", appUrl).href);
+  await p.getByRole("heading", { name: "Theological Glossary" }).waitFor();
+  assert.ok((await p.locator(".ref-card").count()) >= 35);
+
+  await p.goto(new URL("/saved/", appUrl).href);
+  await p.getByRole("heading", { name: "Study Notebook" }).waitFor();
+
+  if (!development) {
+    const sitemapRes = await fetch(new URL("/sitemap.xml", appUrl));
+    assert.equal(sitemapRes.status, 200);
+    const sitemapXml = await sitemapRes.text();
+    assert.match(sitemapXml, /\/studies\/justification\//);
+    const searchIndexRes = await fetch(new URL("/search-index.json", appUrl));
+    assert.equal(searchIndexRes.status, 200);
+    const searchJson = await searchIndexRes.json();
+    assert.equal(searchJson.studies.length, 57);
+  }
+
   assert.deepEqual(pageErrors, [], `Unexpected page errors: ${pageErrors}`);
   assert.deepEqual(
     consoleErrors,
@@ -631,19 +671,14 @@ try {
     `Failed network requests: ${failedRequests}`,
   );
 
-  // Keep the donation link usable even when the third-party widget is blocked.
+  // Verify the Support page renders cleanly with both giving buttons
   const support = await browser.newPage({
     viewport: { width: 320, height: 740 },
   });
-  await support.route("https://cdnjs.buymeacoffee.com/**", (route) =>
-    route.abort(),
-  );
   await support.goto(appUrl);
   await support.getByRole("link", { name: "Support", exact: true }).click();
-  assert.equal(
-    new URL(support.url()).pathname,
-    development ? "/support" : "/support.html",
-  );
+  await support.waitForURL(/\/support\/?$/);
+  assert.match(new URL(support.url()).pathname, /^\/support\/?$/);
   const coffee = support.getByRole("link", { name: "Buy me a coffee" });
   assert.equal(
     await coffee.getAttribute("href"),

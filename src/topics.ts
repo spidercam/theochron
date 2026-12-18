@@ -75,7 +75,7 @@ const catechism = (path: string) =>
     1992,
     "Catechism of the Catholic Church",
     "https://www.vatican.va/content/catechism/en/part_one/" + path + ".html",
-    false,
+    true,
   );
 const man = catechism("section_two/chapter_one/article_1/paragraph_6_man");
 const augsburg = (path: string) =>
@@ -85,6 +85,19 @@ const augsburg = (path: string) =>
     "Augsburg Confession",
     "https://bookofconcord.org/augsburg-confession/" + path + "/",
   );
+const concord = (path: string) =>
+  document(
+    "Lutheran",
+    1577,
+    "Formula of Concord · Epitome",
+    "https://bookofconcord.org/epitome/" + path + "/",
+  );
+const philaret = document(
+  "Eastern Orthodox",
+  1839,
+  "Philaret of Moscow · Longer Catechism",
+  "https://www.pravoslavieto.com/docs/eng/Orthodox_Catechism_of_Philaret.htm",
+);
 
 function question(
   area: Area,
@@ -128,6 +141,21 @@ export const additionalStudies = [
       "1.1",
       "For",
       "The confession distinguishes natural knowledge from God’s disclosure of his saving will.",
+    ),
+    concord("rule-and-norm")(
+      "Summary 1",
+      "For",
+      "Lutheran confessional theology distinguishes law known by nature from the gospel revealed solely in prophetic and apostolic Scripture.",
+    ),
+    catechism("section_one/chapter_one/article_1")(
+      "§§36–38",
+      "For",
+      "Human reason can know God’s existence with certainty from creation, yet divine revelation is necessary for saving truths beyond reason.",
+    ),
+    philaret(
+      "Q. 15–16",
+      "For",
+      "Natural contemplation reveals the Creator, while divine revelation discloses the mystery of redemption.",
     ),
   ),
   question(
@@ -549,6 +577,26 @@ export const additionalStudies = [
       "For",
       "The person is passive until the Spirit renews and enables a response.",
     ),
+    concord("free-will")(
+      "II.3–4",
+      "For",
+      "Before conversion the human will is dead toward spiritual good; the Holy Spirit alone works conversion through Word and Sacrament.",
+    ),
+    london(10)(
+      "10.2",
+      "For",
+      "Effectual calling is wholly of God’s free and special grace, not from anything foreseen in humanity.",
+    ),
+    document(
+      "Roman Catholic",
+      1547,
+      "Council of Trent · Session VI",
+      "https://www.papalencyclicals.net/councils/trent/sixth-session.htm",
+    )(
+      "ch. 5",
+      "Against",
+      "God’s prevenient grace awakens and assists the will, which freely assents and cooperates rather than remaining purely passive.",
+    ),
     jerusalem(
       "III",
       "Neutral",
@@ -563,7 +611,7 @@ export const additionalStudies = [
     "Christ died to redeem the elect alone.",
     "Definite or limited atonement connects the intent of Christ’s death with the people it actually saves.",
     "Unlimited or general atonement distinguishes dying for all from applying the benefits to believers.",
-    "The extent of the saving intention is distinct from the worth of Christ’s sacrifice.",
+    "The extent of the saving intention is distinct from the worth of Christ’s sacrifice. Lutheran, Catholic, Orthodox, Anglican, and Wesleyan traditions affirm universal atonement, whereas classic Reformed and Particular Baptist confessions teach definite redemption.",
     document(
       "Reformed",
       1619,
@@ -574,16 +622,30 @@ export const additionalStudies = [
       "For",
       "Dort affirms infinite worth while restricting effectual redemption to the elect.",
     ),
+    london(8)(
+      "8.5, 8",
+      "For",
+      "Christ purchased reconciliation and eternal inheritance for all those whom the Father has given him.",
+    ),
+    concord("election")(
+      "XI.8",
+      "Against",
+      "The Formula of Concord insists that Christ’s merit and the gospel promise are universal and seriously offered to all people.",
+    ),
     document(
       "Roman Catholic",
       1547,
       "Council of Trent · Session VI",
       "https://www.papalencyclicals.net/councils/trent/sixth-session.htm",
-      false,
     )(
       "ch. 3",
       "Against",
       "Trent says Christ died for all while distinguishing who receives the benefits.",
+    ),
+    jerusalem(
+      "III",
+      "Against",
+      "God sincerely wills the salvation of all humanity through Christ’s universal sacrifice.",
     ),
   ),
   question(
@@ -605,16 +667,25 @@ export const additionalStudies = [
       "For",
       "Those God accepts in Christ will persevere to the end.",
     ),
+    augsburg("of-repentance")(
+      "XII",
+      "Against",
+      "Augsburg rejects the claim that once justified a believer can never lose the Holy Spirit, while assuring penitent sinners of forgiveness.",
+    ),
     document(
       "Roman Catholic",
       1547,
       "Council of Trent · Session VI",
       "https://www.papalencyclicals.net/councils/trent/sixth-session.htm",
-      false,
     )(
       "ch. 15, canon 23",
       "Against",
       "Trent teaches that even a justified person can lose grace through mortal sin.",
+    ),
+    jerusalem(
+      "XIII",
+      "Against",
+      "The faithful must persevere in faith working through love and may fall away if they abandon grace.",
     ),
   ),
   question(
@@ -635,12 +706,26 @@ export const additionalStudies = [
       "Reformed",
       1648,
       "Westminster Larger Catechism",
-      "https://opc.org/documents/LC_handouts/larger_cat_Q18-19.pdf",
-      false,
+      "https://www.opc.org/lc.html",
     )(
       "Q. 19",
       "For",
       "God employs faithful angels in works of power, mercy and justice for the good of his people.",
+    ),
+    catechism("section_two/chapter_one/article_1/paragraph_5_heaven_and_earth")(
+      "§§334–336",
+      "For",
+      "The whole life of the Church benefits from the mysterious and powerful help of angels.",
+    ),
+    document(
+      "Lutheran",
+      1529,
+      "Martin Luther · Small Catechism",
+      "https://bookofconcord.org/small-catechism/daily-prayers/",
+    )(
+      "Morning & Evening Prayers",
+      "For",
+      "Luther’s daily prayers ask God to let his holy angel be with the believer so that the wicked foe may have no power.",
     ),
   ),
   question(
@@ -656,6 +741,16 @@ export const additionalStudies = [
       "§1",
       "For",
       "The devil was created good and became evil by choice.",
+    ),
+    philaret(
+      "Q. 122",
+      "For",
+      "Evil spirits are fallen angels who voluntarily departed from obedience to God into malice and darkness.",
+    ),
+    augsburg("of-the-cause-of-sin")(
+      "XIX",
+      "For",
+      "Augsburg traces the cause of sin to the perverse will of the devil and of the ungodly, not to God.",
     ),
     london(6)(
       "6.1",
@@ -682,6 +777,11 @@ export const additionalStudies = [
       "For",
       "The council traces demonic evil to the creatures’ own actions.",
     ),
+    augsburg("of-the-cause-of-sin")(
+      "XIX",
+      "For",
+      "Evil spirits act from their own turned will rather than any evil created by God.",
+    ),
   ),
   question(
     "church",
@@ -693,10 +793,27 @@ export const additionalStudies = [
     "Visible divisions raise the question of where this unity can be found.",
     "The Nicene marks describe the Church as a whole. Distinctions between local and universal, visible and invisible help explain competing accounts of membership.",
     nicene("", "For", "The creed names all four marks together."),
+    augsburg("of-the-church")(
+      "VII",
+      "For",
+      "The one holy Church is the congregation of saints in which the gospel is purely taught and the sacraments rightly administered.",
+    ),
     west(
       "25.1–4",
       "Neutral",
       "Westminster distinguishes the invisible whole from the visible church and varying degrees of purity in local churches.",
+    ),
+    catechism(
+      "section_two/chapter_three/article_9/paragraph_3_the_church_is_one_holy_catholic_and_apostolic",
+    )(
+      "§811",
+      "For",
+      "The four Nicene marks are inseparable features of the Church established by Christ.",
+    ),
+    philaret(
+      "Q. 253",
+      "For",
+      "The Church is one, holy, catholic, and apostolic, united under one Head, Jesus Christ.",
     ),
   ),
   question(
@@ -711,17 +828,32 @@ export const additionalStudies = [
     augsburg("of-the-lords-supper")(
       "X",
       "For",
-      "Augsburg affirms that Christ’s body and blood are present and distributed.",
+      "Augsburg affirms that Christ’s true body and blood are present and distributed in, with, and under the bread and wine.",
     ),
     west(
       "29.7",
       "For",
-      "Faithful recipients truly feed on Christ spiritually.",
+      "Faithful recipients truly and really, yet spiritually by faith, receive and feed upon Christ crucified.",
+    ),
+    document(
+      "Roman Catholic",
+      1551,
+      "Council of Trent · Session XIII",
+      "https://www.papalencyclicals.net/councils/trent/thirteenth-session.htm",
+    )(
+      "ch. 4",
+      "For",
+      "Trent defines transubstantiation: the whole substance of bread and wine is converted into the body and blood of Christ.",
+    ),
+    jerusalem(
+      "XVII",
+      "For",
+      "The bread and wine are truly and really changed into the very body and blood of Christ after consecration.",
     ),
     baptist(
       "VII",
-      "None",
-      "The article describes a symbolic act of remembrance without defining every sense of presence.",
+      "Against",
+      "The article describes a symbolic act of obedience and remembrance of Christ’s death rather than bodily presence in the elements.",
     ),
   ),
   question(
@@ -743,6 +875,13 @@ export const additionalStudies = [
       "For",
       "Christ gives the visible church ministry for gathering and maturing his people throughout the world.",
     ),
+    catechism(
+      "section_two/chapter_three/article_9/paragraph_3_the_church_is_one_holy_catholic_and_apostolic",
+    )(
+      "§849",
+      "For",
+      "The Church is missionary by her very nature, sent by Christ to proclaim the gospel to all nations.",
+    ),
   ),
   question(
     "last-things",
@@ -752,11 +891,26 @@ export const additionalStudies = [
     "The faithful are conscious with Christ between death and resurrection.",
     "Promises of presence with Christ suggest fellowship immediately after death.",
     "Biblical descriptions of death as sleep can suggest unconsciousness until resurrection.",
-    "Soul sleep concerns consciousness. The Catholic teaching of purgatory addresses purification before entry into heavenly joy.",
+    "Soul sleep concerns consciousness. Catholic teaching on purgatory and Orthodox prayers for the departed address purification before final glory.",
     west(
       "32.1",
       "For",
-      "The righteous behold God while awaiting bodily redemption.",
+      "The righteous behold God in conscious fellowship while awaiting bodily redemption.",
+    ),
+    london(31)(
+      "31.1",
+      "For",
+      "The souls of the righteous are received into paradise where they behold the face of God while waiting for the resurrection.",
+    ),
+    catechism("section_two/chapter_three/article_12/i_the_particular_judgment")(
+      "§§1022–1030",
+      "For",
+      "Each soul receives immediate retribution at death—entering heaven directly or after final purification in purgatory.",
+    ),
+    jerusalem(
+      "XVIII",
+      "For",
+      "The souls of the departed are conscious in either rest or affliction prior to the final judgment, aided by the Church’s prayers.",
     ),
     nicene(
       "",
@@ -776,7 +930,17 @@ export const additionalStudies = [
     nicene(
       "",
       "None",
-      "The creed affirms a glorious return and judgment without a tribulation timetable.",
+      "The creed affirms a single glorious return and judgment without a separate pre-tribulation rapture.",
+    ),
+    augsburg("of-christs-return-to-judgment")(
+      "XVII",
+      "Against",
+      "Augsburg confesses a single visible return of Christ at the consummation of the world to raise all the dead and judge the nations.",
+    ),
+    west(
+      "33.1–3",
+      "Against",
+      "Westminster teaches one public Day of Judgment at Christ’s return rather than a staged secret rapture before tribulation.",
     ),
     document(
       "Baptist",
@@ -787,7 +951,7 @@ export const additionalStudies = [
     )(
       "Sept–Oct, p. 5",
       "For",
-      "The article places the gathering before Daniel’s seventieth week.",
+      "Dispensational Baptist readers place the gathering of the Church before Daniel’s seventieth week, though historic Baptists vary widely.",
     ),
   ),
   question(
@@ -804,10 +968,20 @@ export const additionalStudies = [
       "For",
       "Those raised face enduring punishment or eternal glory with Christ.",
     ),
+    augsburg("of-christs-return-to-judgment")(
+      "XVII",
+      "For",
+      "Augsburg confesses that Christ will condemn ungodly men and devils to endless punishment and rejects universalist restoration.",
+    ),
     west(
       "33.2",
       "For",
       "Westminster contrasts everlasting torment with the lasting joy of the righteous.",
+    ),
+    philaret(
+      "Q. 377",
+      "For",
+      "The final judgment separates the righteous into eternal life and the impenitent into unending condemnation.",
     ),
   ),
 ];

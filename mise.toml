@@ -27,6 +27,16 @@ depends = ["install"]
 run = "npm run preview"
 raw = true
 
+[tasks.typecheck]
+description = "Run TypeScript type checking"
+depends = ["install"]
+run = "npm run typecheck"
+
+[tasks."test:unit"]
+description = "Run data integrity and utility unit tests"
+depends = ["install"]
+run = "npm run test:unit"
+
 [tasks.test]
 description = "Run the Playwright smoke tests against a running server"
 depends = ["install"]
