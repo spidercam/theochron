@@ -73,6 +73,10 @@ export const metadata: Metadata = {
   },
 };
 
+const CF_BEACON = JSON.stringify({
+  token: "712e873bcff84d50b6d1c47eb89d5d6e", // gitleaks:allow
+});
+
 export default function RootLayout({
   children,
 }: {
@@ -86,6 +90,11 @@ export default function RootLayout({
     >
       <body>
         <AppPreferences>{children}</AppPreferences>
+        <script
+          type="module"
+          src="https://static.cloudflareinsights.com/beacon.min.js"
+          data-cf-beacon={CF_BEACON}
+        />
       </body>
     </html>
   );
