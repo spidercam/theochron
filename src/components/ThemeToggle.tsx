@@ -1,13 +1,15 @@
 "use client";
 
+import { useRef } from "react";
 import { Moon, Sun } from "lucide-react";
 import { usePreference } from "@ui-sdk/react/preferences";
 import { Toggle, ToggleIcon } from "@ui-sdk/react/toggle";
 import { colorScheme } from "../theme";
 
 export function ThemeToggle() {
-  const { resolved, system } = usePreference(colorScheme);
+  const { resolved } = usePreference(colorScheme);
   const dark = resolved === "dark";
+  const lastToggle = useRef(0);
 
   return (
     <Toggle
@@ -16,7 +18,12 @@ export function ThemeToggle() {
       title={dark ? "Switch to light mode" : "Switch to dark mode"}
       pressed={dark}
       onPressedChange={(pressed, details) => {
+        const now = performance.now();
+        // Space and Enter emit a key event and a click. Handle one of them.
+        if (now - lastToggle.current < 100) return;
+        lastToggle.current = now;
         const next = pressed ? "dark" : "light";
+        const { system } = colorScheme.get();
         colorScheme.set(next === system ? "system" : next, {
           reason: "toggle-press",
           event: details.event,

@@ -784,12 +784,9 @@ try {
   // Keyboard toggle returns to system/light
   await themePage.getByRole("button", { name: "Dark mode" }).focus();
   await themePage.keyboard.press("Space");
-  assert.equal(
-    await themePage
-      .getByRole("button", { name: "Dark mode" })
-      .getAttribute("aria-pressed"),
-    "false",
-  );
+  await themePage
+    .locator('button[aria-label="Dark mode"][aria-pressed="false"]')
+    .waitFor();
 
   // Follows system dark preference when unset
   const systemDark = await browser.newPage({
