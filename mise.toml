@@ -13,7 +13,7 @@ outputs = ["node_modules/.package-lock.json"]
 [tasks.dev]
 description = "Start the Next.js development server"
 depends = ["install"]
-run = "npm run dev --"
+run = "npm run dev -- --hostname 127.0.0.1"
 raw = true
 
 [tasks.build]

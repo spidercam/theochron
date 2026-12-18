@@ -5,6 +5,7 @@ import "../fonts.css";
 import "../style.css";
 import "../index.css";
 import "../features.css";
+import { AppPreferences } from "../components/AppPreferences";
 
 const inter = localFont({
   src: "../assets/fonts/inter-latin.woff2",
@@ -46,7 +47,13 @@ const sourceSerif = localFont({
   adjustFontFallback: false,
 });
 
-export const viewport = { themeColor: "#faf9f6" };
+export const viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#faf9f6" },
+    { media: "(prefers-color-scheme: dark)", color: "#1e1b18" },
+  ],
+};
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   applicationName: SITE_NAME,
@@ -74,10 +81,12 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      suppressHydrationWarning
       className={`${inter.variable} ${garamond.variable} ${sourceSerif.variable}`}
+      suppressHydrationWarning
     >
-      <body>{children}</body>
+      <body>
+        <AppPreferences>{children}</AppPreferences>
+      </body>
     </html>
   );
 }

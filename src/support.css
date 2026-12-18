@@ -5,6 +5,11 @@
   padding: 0;
   font-size: clamp(12px, 3vw, 14px);
 }
+.support-nav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
 .support {
   text-align: center;
   width: min(640px, 90%);
@@ -42,12 +47,7 @@
   font-size: 15px;
   font-weight: 600;
 }
-.giving .coffee svg {
-  width: 17px;
-  height: 25px;
-  flex: none;
-}
-.giving .sponsor svg {
+.giving svg {
   width: 19px;
   height: 19px;
   flex: none;
@@ -55,20 +55,23 @@
 .giving .coffee {
   color: #000;
   background: #fd0;
+  border-color: #d9bd00;
+}
+.giving .coffee:hover {
+  color: #000;
+  background: #f2d200;
 }
 .support section {
   text-align: left;
-  border-block: 3px double var(--rule);
+  border-block: 1px solid var(--line);
   padding: 28px 0;
 }
 .support h2 {
-  font: 500 34px/1.15 var(--display);
+  font: 500 26px/1.2 var(--display);
 }
 .support section p {
-  margin-top: 16px;
-}
-.support strong {
-  color: var(--red);
+  margin-top: 12px;
+  color: var(--muted);
 }
 .support .thanks {
   font: italic 21px/1.4 var(--display);

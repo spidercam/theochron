@@ -77,6 +77,7 @@ import { TraditionTree } from "./components/TraditionTree";
 import { QuoteCard } from "./components/QuoteCard";
 import { QuoteModal } from "./components/QuoteModal";
 import { BranchTimelineFeed } from "./components/BranchTimelineFeed";
+import { ThemeToggle } from "./components/ThemeToggle";
 
 const tabNames = ["Timeline", "Compare", "Sources", "Saved"] as const;
 type Tab = (typeof tabNames)[number];
@@ -787,6 +788,7 @@ export function App() {
               />
               <span>Saved{saved.length ? " (" + saved.length + ")" : ""}</span>
             </button>
+            <ThemeToggle />
           </div>
         </div>
       </header>

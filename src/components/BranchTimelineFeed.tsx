@@ -31,22 +31,30 @@ function isMilestoneRelevant(
   if (m.id === "schism-1054") {
     return (
       presentTraditions.has("Early Church") &&
-      (presentTraditions.has("Eastern Orthodox") ||
-        presentTraditions.has("Roman Catholic") ||
-        presentTraditions.has("Lutheran") ||
-        presentTraditions.has("Reformed") ||
-        presentTraditions.has("Baptist"))
+      [...presentTraditions].some((t) => t !== "Early Church")
     );
   }
   if (m.id === "reformation-1517") {
     return (
       presentTraditions.has("Lutheran") ||
       presentTraditions.has("Reformed") ||
-      presentTraditions.has("Baptist")
+      presentTraditions.has("Anglican") ||
+      presentTraditions.has("Anabaptist") ||
+      presentTraditions.has("Baptist") ||
+      presentTraditions.has("Wesleyan") ||
+      presentTraditions.has("Pentecostal")
     );
   }
   if (m.id === "baptist-17c") {
     return presentTraditions.has("Baptist");
+  }
+  if (m.id === "wesleyan-18c") {
+    return (
+      presentTraditions.has("Wesleyan") || presentTraditions.has("Pentecostal")
+    );
+  }
+  if (m.id === "pentecostal-20c") {
+    return presentTraditions.has("Pentecostal");
   }
   return true;
 }
@@ -79,10 +87,15 @@ const POST_SPLIT_GROUPS: readonly {
     traditions: ["Eastern Orthodox", "Roman Catholic"],
   },
   {
-    title: "Reformation & Dissenting Streams",
+    title: "Reformation Streams",
+    subtitle: "Branched from the Western Church in the 16th century",
+    traditions: ["Lutheran", "Reformed", "Anglican", "Anabaptist"],
+  },
+  {
+    title: "Dissenting & Revival Streams",
     subtitle:
-      "Branched from the Western Church (1517) and English Reformed Puritanism (17th c.)",
-    traditions: ["Lutheran", "Reformed", "Baptist"],
+      "Emerged from 17th-century Dissent, 18th-century Methodism, and 20th-century Pentecostalism",
+    traditions: ["Baptist", "Wesleyan", "Pentecostal"],
   },
 ];
 
@@ -140,7 +153,8 @@ export function BranchTimelineFeed({
             <div className="fork-badge">
               <GitFork />
               <span>
-                1054 Great Schism · 1517 Reformation · 17th c. Dissent
+                1054 Great Schism · 1517 Reformation · 17th c. Dissent · 18th c.
+                Revival · 1906 Pentecostalism
               </span>
             </div>
             <span className="fork-arms" />

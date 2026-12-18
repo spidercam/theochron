@@ -74,16 +74,16 @@ try {
     "Apologetics",
   ]);
   const doctrineCounts = {
-    Scripture: 26,
-    God: 26,
-    Creation: 25,
-    Man: 25,
-    Sin: 25,
-    Christ: 25,
-    "The Holy Spirit": 24,
-    "The Church": 24,
-    "Last Things": 24,
-    Salvation: 25,
+    Scripture: 35,
+    God: 36,
+    Creation: 33,
+    Man: 31,
+    Sin: 32,
+    Christ: 33,
+    "The Holy Spirit": 31,
+    "The Church": 32,
+    "Last Things": 31,
+    Salvation: 35,
   };
   assert.equal(await cards.locator(".volume-link span").count(), 55);
   const find = p.getByRole("searchbox", { name: "Find a doctrine" });
@@ -92,8 +92,12 @@ try {
   await cards.first().click();
   await p.getByRole("link", { name: /Could Christ Have Sinned/ }).click();
   await p.locator(".standards").waitFor();
-  assert.equal(await p.locator(".standards .stance").innerText(), "None");
-  assert.equal(await p.locator(".position-toggle").count(), 2);
+  assert.deepEqual(await p.locator(".standards .stance").allTextContents(), [
+    "None",
+    "None",
+    "None",
+  ]);
+  assert.equal(await p.locator(".position-toggle").count(), 5);
   await p.locator(".brand").click();
   await find.fill("Angelology");
   assert.equal(await cards.count(), 1);
@@ -126,20 +130,30 @@ try {
     const heights = await positions.evaluateAll((buttons) =>
       buttons.map((b) => b.offsetHeight),
     );
-    assert.ok(heights.length >= 2 && heights.length <= 6);
+    assert.ok(heights.length >= 2 && heights.length <= 10);
     assert.equal(new Set(heights).size, 1, p.url());
   };
   await checkSummaries();
-  assert.equal(await positions.count(), 6);
+  assert.equal(await positions.count(), 10);
   assert.equal(
-    await positions.nth(3).locator(".stance").innerText(),
+    await positions.nth(5).locator(".stance").innerText(),
     "Against",
   );
   assert.equal(await positions.nth(1).locator(".stance").innerText(), "For");
   assert.ok((await p.locator(".positions").boundingBox()).width > 800);
   await positions.first().press("Enter");
   assert.equal(await p.locator(".early-church .evidence:visible").count(), 2);
-  await positions.nth(3).click();
+  const backgrounds = await p
+    .locator(".position")
+    .evaluateAll((cards) =>
+      cards.map((card) => getComputedStyle(card).backgroundColor),
+    );
+  assert.equal(
+    new Set(backgrounds).size,
+    10,
+    "Each full card has its own tint",
+  );
+  await positions.nth(5).click();
   assert.match(
     await p.locator(".baptist .evidence:visible").innerText(),
     /1689/,
@@ -152,14 +166,19 @@ try {
   assert.deepEqual(dates, [
     "c. 200",
     "c. 253",
+    "1527",
     "1537",
+    "1571",
+    "1632",
     "1646",
     "1672",
     "1689",
+    "1784",
+    "1948",
     "1992",
   ]);
   await p.locator(".forks button").filter({ hasText: "Against ·" }).click();
-  assert.equal(await p.locator(".events li").count(), 2);
+  assert.equal(await p.locator(".events li").count(), 5);
   await p.getByText(/Show all branches/).click();
   await p.locator(".branch-chart button").last().click();
   assert.equal(await p.locator(".events li:focus time").innerText(), "1992");
@@ -231,7 +250,7 @@ try {
     assert.equal(await p.locator("article").count(), doctrineCounts[name]);
     assert.equal(await p.locator(".svg-node").count(), doctrineCounts[name]);
     await p.getByRole("button", { name: "Compare", exact: true }).click();
-    assert.equal(await p.locator(".compare section:has(article)").count(), 6);
+    assert.equal(await p.locator(".compare section:has(article)").count(), 10);
     await p.getByRole("button", { name: "Sources", exact: true }).click();
     assert.ok((await p.locator("a.source").count()) >= 15);
     await p.locator(".brand").click();
@@ -341,15 +360,15 @@ try {
   await p.keyboard.press("Escape");
   await click("nav button");
   await early.click();
-  assert.equal(await p.locator("article").count(), 18);
+  assert.equal(await p.locator("article").count(), 27);
   await p.locator("select").selectOption("1");
   assert.equal(await p.locator(".date").first().innerText(), "1965");
   await p.getByText("Compare", { exact: true }).first().click();
-  assert.equal(await p.locator(".compare section").count(), 5);
+  assert.equal(await p.locator(".compare section").count(), 9);
   await early.click();
-  assert.equal(await p.locator(".compare section").count(), 6);
+  assert.equal(await p.locator(".compare section").count(), 10);
   await p.getByText("Sources", { exact: true }).first().click();
-  assert.equal(await p.locator("a.source").count(), 21);
+  assert.equal(await p.locator("a.source").count(), 30);
   await click("nav button");
   await p.locator("select").selectOption("0");
   for (const width of [1024, 920, 768, 669, 390, 320]) {
@@ -374,8 +393,8 @@ try {
   // Verify branching timeline, keyboard milestone tabs, Branches view, and modal navigation
   await p.setViewportSize({ width: 1350, height: 940 });
   await p.getByRole("button", { name: "Reset all" }).click();
-  assert.equal(await p.locator("article").count(), 267);
-  assert.equal(await p.locator(".svg-node").count(), 267);
+  assert.equal(await p.locator("article").count(), 347);
+  assert.equal(await p.locator(".svg-node").count(), 347);
   await p.locator(".branch-svg").scrollIntoViewIfNeeded();
   const blocked = await p.locator(".svg-node").evaluateAll((nodes) =>
     nodes
@@ -402,7 +421,7 @@ try {
   assert.match(p.url(), /study=filioque\/history/);
   await p.goto(new URL("?doctrine=scripture", appUrl).href);
   assert.ok(await p.locator(".branch-svg").isVisible());
-  assert.equal(await p.locator(".split-divider").count(), 3);
+  assert.equal(await p.locator(".split-divider").count(), 5);
   const schismTab = p.getByRole("tab", { name: /Great Schism/ });
   await schismTab.focus();
   await p.keyboard.press("ArrowRight");
@@ -412,15 +431,15 @@ try {
   );
   await p.getByRole("button", { name: "Branches" }).click();
   assert.ok(await p.locator(".split-lanes").isVisible());
-  assert.equal(await p.locator(".branch-col").count(), 5);
+  assert.equal(await p.locator(".branch-col").count(), 9);
   await p.getByRole("button", { name: "Stream" }).click();
   await p.locator(".svg-node").first().click();
   await p.getByRole("button", { name: /Read full note/ }).click();
   assert.ok(await p.locator("dialog[open]").isVisible());
-  assert.equal(await p.locator(".modal-pos").innerText(), "1 / 26");
+  assert.equal(await p.locator(".modal-pos").innerText(), "1 / 35");
   assert.match(p.url(), /[?&]quote=/);
   await p.keyboard.press("ArrowRight");
-  assert.equal(await p.locator(".modal-pos").innerText(), "2 / 26");
+  assert.equal(await p.locator(".modal-pos").innerText(), "2 / 35");
 
   // Stepping inside modal does not pollute Back history; Escape closes cleanly
   await p.keyboard.press("Escape");
@@ -463,7 +482,7 @@ try {
     .locator(".filter-chip")
     .filter({ hasText: "Author: Francis Turretin" })
     .click();
-  assert.equal(await p.locator("article").count(), 26);
+  assert.equal(await p.locator("article").count(), 35);
 
   // Verify Thomas Boston, Louis Berkhof, and Francis Turretin entries via author deep link
   for (const name of ["Thomas Boston", "Louis Berkhof", "Francis Turretin"]) {
@@ -503,25 +522,25 @@ try {
   await chooseDoctrine("God");
   assert.match(p.url(), /doctrine=god/);
   assert.equal(await p.locator("h1").innerText(), "The Doctrine of God");
-  assert.equal(await p.locator("article").count(), 26);
-  assert.equal(await p.locator(".svg-node").count(), 26);
+  assert.equal(await p.locator("article").count(), 36);
+  assert.equal(await p.locator(".svg-node").count(), 36);
   assert.equal(
     await p.getByRole("button", { name: "See more topics" }).count(),
     0,
   );
   await click(".save");
   await p.locator(".topic").filter({ hasText: "Trinity" }).click();
-  assert.equal(await p.locator("article").count(), 8);
+  assert.equal(await p.locator("article").count(), 12);
   await chooseDoctrine("Creation");
   assert.match(p.url(), /doctrine=creation/);
   assert.doesNotMatch(p.url(), /topic=/);
   await p.goBack();
-  assert.equal(await p.locator("article").count(), 8);
+  assert.equal(await p.locator("article").count(), 12);
   await p.goForward();
   await p.reload();
   await p.getByRole("heading", { name: "God’s Work of Creation" }).waitFor();
-  assert.equal(await p.locator("article").count(), 25);
-  assert.equal(await p.locator(".svg-node").count(), 25);
+  assert.equal(await p.locator("article").count(), 33);
+  assert.equal(await p.locator(".svg-node").count(), 33);
   await click(".save");
   await click(".saved");
   assert.deepEqual(await p.locator(".saved-doctrine").allTextContents(), [
@@ -531,7 +550,7 @@ try {
   ]);
   // Global search also reaches unsaved entries from Saved.
   await p.keyboard.press("Control+k");
-  assert.equal(await p.locator(".search-results button").count(), 267);
+  assert.equal(await p.locator(".search-results button").count(), 347);
   await p.locator("input").fill("Aquinas");
   await p.keyboard.press("Enter");
   assert.match(p.url(), /scope=all/);
@@ -584,15 +603,15 @@ try {
   assert.equal(await p.locator(".search-trigger span").innerText(), "Search");
   assert.equal(await p.locator(".clear-search").count(), 0);
   assert.doesNotMatch(p.url(), /[?&]q=/);
-  assert.equal(await p.locator("article").count(), 24);
+  assert.equal(await p.locator("article").count(), 31);
   await chooseDoctrine("Creation");
   await p.getByText("Compare", { exact: true }).first().click();
-  assert.equal(await p.locator(".compare section").count(), 6);
+  assert.equal(await p.locator(".compare section").count(), 10);
   await p
     .locator(".topic-strip button")
     .filter({ hasText: "Providence" })
     .click();
-  assert.equal(await p.locator("article").count(), 9);
+  assert.equal(await p.locator("article").count(), 12);
   await click("nav button");
   for (const width of [1024, 768, 390, 320]) {
     await p.setViewportSize({ width, height: 850 });
@@ -698,6 +717,91 @@ try {
   );
   await support.getByRole("link", { name: "Back to the library" }).click();
   assert.equal(new URL(support.url()).pathname, "/");
+
+  // Dark mode toggle, persistence, keyboard activation, system preference, and /support sync.
+  const themePage = await browser.newPage({
+    viewport: { width: 1350, height: 940 },
+    colorScheme: "light",
+  });
+  await themePage.goto(appUrl);
+  const toggle = themePage.getByRole("button", { name: "Dark mode" });
+  await toggle.waitFor();
+  assert.equal(await toggle.getAttribute("aria-pressed"), "false");
+  const lightBg = await themePage.evaluate(
+    () => getComputedStyle(document.documentElement).backgroundColor,
+  );
+  await toggle.click();
+  assert.equal(await toggle.getAttribute("aria-pressed"), "true");
+  assert.equal(
+    await themePage.evaluate(() =>
+      document.documentElement.getAttribute("data-color-scheme"),
+    ),
+    "dark",
+  );
+  const darkBg = await themePage.evaluate(
+    () => getComputedStyle(document.documentElement).backgroundColor,
+  );
+  assert.notEqual(darkBg, lightBg, "Dark mode should change page background");
+  assert.equal(darkBg, "rgb(30, 27, 24)");
+
+  // Persists across reload and across /support
+  await themePage.reload();
+  assert.equal(await toggle.getAttribute("aria-pressed"), "true");
+  assert.equal(
+    await themePage.evaluate(
+      () => getComputedStyle(document.documentElement).backgroundColor,
+    ),
+    "rgb(30, 27, 24)",
+  );
+  await themePage.setViewportSize({ width: 320, height: 740 });
+  assert.ok(
+    await themePage.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+    "No horizontal overflow at 320px with theme toggle",
+  );
+  await themePage.getByRole("link", { name: "Support", exact: true }).click();
+  assert.equal(
+    await themePage.evaluate(() =>
+      document.documentElement.getAttribute("data-color-scheme"),
+    ),
+    "dark",
+  );
+  await themePage
+    .locator('button[aria-label="Dark mode"][aria-pressed="true"]')
+    .waitFor();
+  assert.ok(
+    await themePage.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+    "No horizontal overflow at 320px on /support",
+  );
+
+  // Keyboard toggle returns to system/light
+  await themePage.getByRole("button", { name: "Dark mode" }).focus();
+  await themePage.keyboard.press("Space");
+  assert.equal(
+    await themePage
+      .getByRole("button", { name: "Dark mode" })
+      .getAttribute("aria-pressed"),
+    "false",
+  );
+
+  // Follows system dark preference when unset
+  const systemDark = await browser.newPage({
+    viewport: { width: 1350, height: 940 },
+    colorScheme: "dark",
+  });
+  await systemDark.goto(appUrl);
+  await systemDark
+    .locator('button[aria-label="Dark mode"][aria-pressed="true"]')
+    .waitFor();
+  assert.equal(
+    await systemDark.evaluate(
+      () => getComputedStyle(document.documentElement).backgroundColor,
+    ),
+    "rgb(30, 27, 24)",
+  );
 
   console.log("Smoke checks passed");
 } finally {

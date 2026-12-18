@@ -94,12 +94,17 @@ function views(
   baptist: View,
   catholic: View,
   orthodox: View,
+  extra?: Views,
 ): Views {
   return {
     "Early Church": early,
     Lutheran: lutheran,
     Reformed: reformed,
+    ...(extra?.Anglican ? { Anglican: extra.Anglican } : {}),
+    ...(extra?.Anabaptist ? { Anabaptist: extra.Anabaptist } : {}),
     Baptist: baptist,
+    ...(extra?.Wesleyan ? { Wesleyan: extra.Wesleyan } : {}),
+    ...(extra?.Pentecostal ? { Pentecostal: extra.Pentecostal } : {}),
     "Roman Catholic": catholic,
     "Eastern Orthodox": orthodox,
   };
@@ -136,6 +141,14 @@ const lumen =
 const west = "https://opc.org/wcf.html";
 const dos = "https://www.crivoice.org/creeddositheus.html";
 const sbc = "https://bfm.sbc.net/bfm2000/";
+const articles39Url = "https://ccel.org/ccel/schaff/creeds3/creeds3.iv.xi.html";
+const methodistUrl = "https://ccel.org/ccel/schaff/creeds3/creeds3.v.vi.html";
+const dordrechtUrl =
+  "https://en.wikisource.org/wiki/Dordrecht_Confession_of_Faith";
+const schleitheimUrl =
+  "https://courses.washington.edu/hist112/SCHLEITHEIM%20CONFESSION%20OF%20FAITH.htm";
+const cogUrl = "https://churchofgod.org/beliefs/declaration-of-faith/";
+const iphcUrl = "https://iphc.org/beliefs/";
 const peace = cite(
   "1992",
   "Catechism of the Catholic Church §2313",
@@ -231,6 +244,32 @@ export const studies: Study[] = [
         "Jerusalem affirms divine teaching within the Church’s interpretation without defining this modern test.",
         "jerusalem-Decree II",
       ),
+      {
+        Anglican: pro(
+          "The Thirty-Nine Articles affirm the canonical Scriptures as God’s Word containing all things necessary to salvation.",
+          "articles39-Art. VI",
+        ),
+        Anabaptist: pro(
+          "Dordrecht confesses the Scriptures as Christ’s unalterable testament confirmed by his blood.",
+          "dordrecht-Art. V",
+        ),
+        Wesleyan: pro(
+          "The Methodist Articles affirm Scripture’s complete sufficiency as God’s authoritative revelation.",
+          "methodistArticles-Art. V",
+        ),
+        Pentecostal: pro(
+          "Pentecostal confessions affirm the verbal and plenary inspiration of the whole Bible.",
+          "iphc-Art. 5",
+          cite(
+            "1948",
+            "Church of God · Declaration of Faith §1",
+            "The Church of God believes the whole Bible to be completely and equally inspired and that it is the written Word of God.",
+            cogUrl,
+            undefined,
+            true,
+          ),
+        ),
+      },
     ),
   ),
   study(
@@ -241,7 +280,7 @@ export const studies: Study[] = [
     "Scripture is the only infallible rule by which the Church judges doctrine.",
     "A public written standard lets the Church test even venerable traditions against the apostolic witness.",
     "The Church transmitted the canon and taught the faith before the New Testament was collected. A text still needs interpretation.",
-    "The Reformation dispute concerns the final court of appeal. All six streams read Scripture.",
+    "The Reformation dispute concerns the final court of appeal. All of these streams read Scripture.",
     views(
       mixed(
         "Cyril appeals to biblical proof while Basil also defends unwritten practices.",
@@ -258,11 +297,13 @@ export const studies: Study[] = [
         "institutes-I.7.2",
         "institutes-I.7.4",
         "turretin-II.16.28",
+        "secondHelvetic-Ch. I",
       ),
       pro(
         "The London confession calls Scripture the sufficient rule and its own interpreter.",
         "london-1.1",
         "london-1.9",
+        "freewillBaptist-Ch. I",
       ),
       con(
         "Scripture and sacred tradition form one deposit entrusted to the Church.",
@@ -273,6 +314,24 @@ export const studies: Study[] = [
         "jerusalem-Decree II",
         "catechism-Q. 23",
       ),
+      {
+        Anglican: pro(
+          "Nothing not read in or proved by Holy Scripture may be required as an article of faith.",
+          "articles39-Art. VI",
+        ),
+        Anabaptist: pro(
+          "Neither angel nor human may alter, add to, or take away from Christ’s New Testament.",
+          "dordrecht-Art. V",
+        ),
+        Wesleyan: pro(
+          "Methodist standards adopt the Anglican rule of Scripture’s sufficiency for salvation.",
+          "methodistArticles-Art. V",
+        ),
+        Pentecostal: pro(
+          "The Bible is confessed as the full and complete revelation of redemption.",
+          "iphc-Art. 5",
+        ),
+      },
     ),
   ),
   study(
@@ -286,13 +345,14 @@ export const studies: Study[] = [
     "Omniscience, aseity, immutability and omnipresence are commonly called incommunicable attributes. Love, holiness, justice and mercy are described as communicable. The dispute concerns how certainty relates to freedom, not a formal church division.",
     views(
       pro(
-        "Augustine includes human choices within divine foreknowledge.",
+        "Augustine and Boethius include human choices within God’s eternal foreknowledge.",
         cite(
           "c. 415",
           "Augustine · City of God V.9",
           "He who foreknew all the causes of things would certainly among those causes not have been ignorant of our wills.",
           fathers + "120105.htm",
         ),
+        "god-boethius-V.6",
       ),
       pro(
         "The Formula of Concord includes future events, even evil acts, within foreknowledge.",
@@ -333,6 +393,24 @@ export const studies: Study[] = [
         "Philaret names omniscience among the divine attributes.",
         "god-catechism-Q. 86",
       ),
+      {
+        Anglican: pro(
+          "The Articles confess God as everlasting and of infinite wisdom and power.",
+          "god-articles39-Art. I",
+        ),
+        Anabaptist: pro(
+          "Dordrecht confesses one eternal, almighty, and incomprehensible God.",
+          "god-dordrecht-Art. I",
+        ),
+        Wesleyan: pro(
+          "Methodist standards confess God’s infinite wisdom and eternal knowledge.",
+          "god-methodistArticles-Art. I",
+        ),
+        Pentecostal: pro(
+          "IPHC confesses God as everlasting and of infinite power and wisdom.",
+          "god-iphc-Art. 1",
+        ),
+      },
     ),
   ),
   study(
@@ -351,6 +429,7 @@ export const studies: Study[] = [
           "",
           "For",
           "The Son shares the Father’s being and the Spirit is worshipped with both.",
+          "And in one Lord Jesus Christ, the Son of God … of one essence with the Father … And in the Holy Spirit, the Lord, the Creator of life … Who together with the Father and the Son is worshiped and glorified.",
         ).citation,
         "god-tertullianPrax-Ch. 2",
         "god-cyril-IV.16",
@@ -371,10 +450,37 @@ export const studies: Study[] = [
         "holy-spirit-baltimore-Q. 96",
       ),
       pro(
-        "Philaret and Jerusalem confess one God in three persons.",
+        "Philaret, John of Damascus, and Jerusalem confess one God in three persons.",
+        "god-damascus1-I.8",
         "god-dositheus-Decree I",
         "god-catechism-Q. 95",
       ),
+      {
+        Anglican: pro(
+          "Article I confesses three Persons of one substance, power, and eternity.",
+          "god-articles39-Art. I",
+        ),
+        Anabaptist: pro(
+          "Dordrecht confesses one eternal God—Father, Son, and Holy Ghost.",
+          "god-dordrecht-Art. I",
+        ),
+        Wesleyan: pro(
+          "The Methodist Articles confess one Godhead in three coequal persons.",
+          "god-methodistArticles-Art. I",
+        ),
+        Pentecostal: pro(
+          "Pentecostal standards affirm one living God in three coequal persons.",
+          "god-iphc-Art. 1",
+          cite(
+            "1948",
+            "Church of God · Declaration of Faith §2",
+            "In one God eternally existing in three persons; namely, the Father, Son, and Holy Ghost.",
+            cogUrl,
+            undefined,
+            true,
+          ),
+        ),
+      },
     ),
   ),
   study(
@@ -408,9 +514,28 @@ export const studies: Study[] = [
         "creation-creating-I, q. 45, a. 4, reply 3",
       ),
       pro(
-        "Philaret teaches that even the beginning of the world depends on God.",
+        "John of Damascus and Philaret confess God bringing all creatures out of nothing.",
+        "creation-damascus2-II.3",
         "creation-catechism-Q. 111",
       ),
+      {
+        Anglican: pro(
+          "Article I confesses God as Maker and Preserver of all things visible and invisible.",
+          "creation-articles39-Art. I",
+        ),
+        Anabaptist: pro(
+          "Dordrecht confesses God as Creator of all things visible and invisible.",
+          "creation-dordrecht-Art. I",
+        ),
+        Wesleyan: pro(
+          "Methodist standards confess God as Maker and Preserver of all things.",
+          "creation-methodistArticles-Art. I",
+        ),
+        Pentecostal: pro(
+          "IPHC confesses God as Maker and Preserver of all things visible and invisible.",
+          "creation-iphc-Art. 1",
+        ),
+      },
     ),
   ),
   study(
@@ -456,6 +581,24 @@ export const studies: Study[] = [
         "Philaret describes providence as God’s continuing activity.",
         "creation-catechism-Q. 127",
       ),
+      {
+        Anglican: pro(
+          "God is confessed as both Maker and Preserver of all things.",
+          "creation-articles39-Art. I",
+        ),
+        Anabaptist: pro(
+          "God still governs and upholds all his works through his wisdom and power.",
+          "creation-dordrecht-Art. I",
+        ),
+        Wesleyan: pro(
+          "Methodist standards confess God as continuing Preserver of all creation.",
+          "creation-methodistArticles-Art. I",
+        ),
+        Pentecostal: pro(
+          "IPHC confesses God as Preserver of all things visible and invisible.",
+          "creation-iphc-Art. 1",
+        ),
+      },
     ),
   ),
   study(
@@ -500,6 +643,25 @@ export const studies: Study[] = [
         "man-dositheus-Decree XIV",
         "man-ocaMan-Vol. I",
       ),
+      {
+        Anglican: pro(
+          "Article X affirms human accountability while denying unaided power to turn to God.",
+          "man-articles39-Art. X",
+        ),
+        Anabaptist: pro(
+          "Dordrecht holds that humans fell through willful disobedience to God’s command.",
+          "sin-dordrecht-Art. II",
+        ),
+        Wesleyan: pro(
+          "Wesley affirms human liberty and moral agency alongside dependence on prevenient grace.",
+          "man-wesleyFall-I.1",
+          "salvation-methodistArticles-Art. VIII",
+        ),
+        Pentecostal: pro(
+          "God commands repentance of all people as morally responsible sinners.",
+          "sin-cogDecl-§4",
+        ),
+      },
     ),
   ),
   study(
@@ -543,6 +705,24 @@ export const studies: Study[] = [
         "man-catechism-Q. 115",
         "last-things-catechism-Q. 366",
       ),
+      {
+        Anglican: pro(
+          "Christ’s bodily resurrection affirms flesh and bones as integral to human nature.",
+          "last-things-articles39-Art. IV",
+        ),
+        Anabaptist: pro(
+          "God formed Adam from dust and breathed life into him as a living soul.",
+          "man-dordrecht-Art. I",
+        ),
+        Wesleyan: pro(
+          "Wesley describes humanity as spirit clothed with a material body.",
+          "man-wesleyFall-I.1",
+        ),
+        Pentecostal: pro(
+          "Pentecostal standards affirm bodily resurrection of the whole person.",
+          "last-things-cogDecl-§13",
+        ),
+      },
     ),
   ),
   study(
@@ -556,8 +736,9 @@ export const studies: Study[] = [
     "The point of division is the extent of corruption and human cooperation. All these traditions teach a need for grace.",
     views(
       mixed(
-        "Augustine emphasizes dependence on grace without using the later confessional formula.",
+        "Augustine and the Council of Orange affirm deep corruption and the necessity of grace.",
         "salvation-augustineSpirit-Ch. 34",
+        "sin-orange529-Canon 1",
       ),
       pro(
         "Lutheran teaching denies unaided spiritual righteousness while preserving civil agency.",
@@ -591,6 +772,26 @@ export const studies: Study[] = [
         "sin-dositheus-Decree VI",
         "man-dositheus-Decree XIV",
       ),
+      {
+        Anglican: pro(
+          "Original sin corrupts human nature so that no one can turn to God without preventing grace.",
+          "sin-articles39-Art. IX",
+          "man-articles39-Art. X",
+        ),
+        Anabaptist: pro(
+          "Dordrecht confesses humanity’s utter inability after the fall and inclination to evil.",
+          "salvation-dordrecht-Art. VI",
+        ),
+        Wesleyan: pro(
+          "Methodist standards affirm total depravity while teaching universal prevenient grace.",
+          "sin-methodistArticles-Art. VII",
+          "salvation-methodistArticles-Art. VIII",
+        ),
+        Pentecostal: pro(
+          "All have sinned and require the blood of Christ and Spirit’s work for renewal.",
+          "sin-cogDecl-§4",
+        ),
+      },
     ),
   ),
   study(
@@ -632,6 +833,24 @@ export const studies: Study[] = [
         "sin-dositheus-Decree VI",
         "sin-catechism-Q. 158",
       ),
+      {
+        Anglican: pro(
+          "Article IX traces the corruption of nature to Adam’s offspring.",
+          "sin-articles39-Art. IX",
+        ),
+        Anabaptist: pro(
+          "Adam and Eve disobeyed God, bringing sin and death into the world.",
+          "sin-dordrecht-Art. II",
+        ),
+        Wesleyan: pro(
+          "Methodist standards confess original sin inherited by Adam’s offspring.",
+          "sin-methodistArticles-Art. VII",
+        ),
+        Pentecostal: pro(
+          "IPHC confesses Christ’s atonement for both original sin and actual guilt.",
+          "christ-iphc-Art. 2",
+        ),
+      },
     ),
   ),
   study(
@@ -652,6 +871,7 @@ export const studies: Study[] = [
           "",
           "For",
           "The council confesses one Christ in two natures without confusion or division.",
+          "of the same substance with his Father according to his Divinity, and of the same substance with us according to his humanity; for there became a union of two natures. Wherefore we confess one Christ, one Son, one Lord.",
         ).citation,
       ),
       pro(
@@ -674,10 +894,36 @@ export const studies: Study[] = [
         "christ-cccChrist-§457",
       ),
       pro(
-        "The Son assumes flesh into his own person.",
+        "Constantinople III, Jerusalem, and Philaret confess two natures and wills in one Christ.",
+        "christ-const3-Exposition",
         "christ-dositheus-Decree VII",
         "christ-catechism-Q. 178",
       ),
+      {
+        Anglican: pro(
+          "Article II confesses Godhead and Manhood joined in one Person never to be divided.",
+          "christ-articles39-Art. II",
+        ),
+        Anabaptist: pro(
+          "Dordrecht confesses the eternal Word becoming flesh and true humanity.",
+          "christ-dordrecht-Art. IV",
+        ),
+        Wesleyan: pro(
+          "Methodist standards adopt Article II’s confession of two perfect natures in one Person.",
+          cite(
+            "1784",
+            "Methodist Articles of Religion II",
+            "two whole and perfect natures—that is to say, the Godhead and manhood—were joined together in one person, never to be divided",
+            methodistUrl,
+            undefined,
+            true,
+          ),
+        ),
+        Pentecostal: pro(
+          "IPHC confesses Godhead and manhood united inseparably in one Christ.",
+          "christ-iphc-Art. 2",
+        ),
+      },
     ),
   ),
   study(
@@ -719,6 +965,24 @@ export const studies: Study[] = [
         "christ-dositheus-Decree VIII",
         "christ-ocaRedemption-Vol. I",
       ),
+      {
+        Anglican: pro(
+          "Christ truly suffered to reconcile his Father to us as a sacrifice for sin.",
+          "christ-articles39-Art. II",
+        ),
+        Anabaptist: pro(
+          "The promised Messiah came in the flesh as Redeemer and Saviour.",
+          "christ-dordrecht-Art. IV",
+        ),
+        Wesleyan: pro(
+          "Christ’s once-made offering is a perfect redemption and satisfaction for the whole world.",
+          "christ-methodistArticles-Art. XX",
+        ),
+        Pentecostal: pro(
+          "Christ suffered to reconcile the Father to us and atone for original and actual sin.",
+          "christ-iphc-Art. 2",
+        ),
+      },
     ),
   ),
   study(
@@ -791,6 +1055,29 @@ export const studies: Study[] = [
         "The catechism describes the Spirit’s life-giving work without resolving this narrower question.",
         "holy-spirit-catechism-Q. 240",
       ),
+      {
+        Wesleyan: pro(
+          "Wesley argues extraordinary gifts declined from coldness of faith, not divine withdrawal.",
+          cite(
+            "1787",
+            "John Wesley · Sermon 89, The More Excellent Way",
+            "This was the real cause why the extraordinary gifts of the Holy Ghost were no longer to be found in the Christian Church -- because the Christians were turned Heathens again, and had only a dead form left.",
+            "https://wesley.nnu.edu/john-wesley/the-sermons-of-john-wesley-1872-edition/sermon-89-the-more-excellent-way/",
+          ),
+        ),
+        Pentecostal: pro(
+          "Pentecostal confessions affirm speaking in tongues and divine healing as present gifts of the Spirit.",
+          "holy-spirit-iphc-Art. 11",
+          cite(
+            "1948",
+            "Church of God · Declaration of Faith §9",
+            "In speaking with other tongues as the Spirit gives utterance and that it is the initial evidence of the baptism in the Holy Ghost.",
+            cogUrl,
+            undefined,
+            true,
+          ),
+        ),
+      },
     ),
   ),
   study(
@@ -810,6 +1097,7 @@ export const studies: Study[] = [
           "",
           "None",
           "The Greek text names the Father as the source of procession without the later Western addition.",
+          "And in the Holy Spirit, the Lord, the Creator of life, Who proceeds from the Father …",
         ).citation,
       ),
       pro(
@@ -839,14 +1127,29 @@ export const studies: Study[] = [
         ),
       ),
       pro(
-        "Aquinas argues from the personal distinction of Son and Spirit.",
+        "Aquinas and the Council of Florence affirm eternal procession from Father and Son as one principle.",
         "holy-spirit-summaSpirit-I, q. 36, a. 2",
+        "holy-spirit-florence-Session VI",
       ),
       con(
         "Jerusalem and Philaret retain the wording “from the Father.”",
         "holy-spirit-dositheus-Decree I",
         "holy-spirit-catechism-Q. 241",
       ),
+      {
+        Anglican: pro(
+          "Article V confesses the Holy Ghost proceeding from the Father and the Son.",
+          "holy-spirit-articles39-Art. V",
+        ),
+        Wesleyan: pro(
+          "Methodist standards retain the Western confession of procession from Father and Son.",
+          "holy-spirit-methodistArticles-Art. IV",
+        ),
+        Pentecostal: pro(
+          "IPHC Article 4 confesses the Spirit proceeding from the Father and the Son.",
+          "holy-spirit-iphc-Art. 4",
+        ),
+      },
     ),
   ),
   study(
@@ -922,6 +1225,34 @@ export const studies: Study[] = [
           true,
         ),
       ),
+      {
+        Anglican: pro(
+          "The Articles uphold the historic threefold ordering of bishops, priests, and deacons.",
+          cite(
+            "1571",
+            "Thirty-Nine Articles of Religion XXXVI",
+            "The Book of Consecration of Archbishops and Bishops, and Ordering of Priests and Deacons … doth contain all things necessary to such Consecration and Ordering",
+            articles39Url,
+            undefined,
+            true,
+          ),
+        ),
+        Anabaptist: con(
+          "Anabaptist confessions place pastoral oversight in local congregational shepherds and deacons.",
+          cite(
+            "1527",
+            "Schleitheim Confession V",
+            "The pastor in the church of God shall, as Paul has prescribed, be one who out-and-out has a good report of those who are outside the faith.",
+            schleitheimUrl,
+            undefined,
+            true,
+          ),
+        ),
+        Wesleyan: mixed(
+          "Methodism retains bishops in American polity while grounding the Church in Word and sacraments.",
+          "church-methodistArticles-Art. XIII",
+        ),
+      },
     ),
   ),
   study(
@@ -1005,6 +1336,46 @@ export const studies: Study[] = [
           true,
         ),
       ),
+      {
+        Anglican: pro(
+          "Article XXVII insists that infant baptism be retained in the Church.",
+          cite(
+            "1571",
+            "Thirty-Nine Articles of Religion XXVII",
+            "The Baptism of young Children is in any wise to be retained in the Church, as most agreeable with the institution of Christ.",
+            articles39Url,
+            undefined,
+            true,
+          ),
+        ),
+        Anabaptist: con(
+          "Schleitheim and Dordrecht restrict baptism strictly to penitent, confessing believers.",
+          "church-schleitheim-Art. I",
+          "holy-spirit-dordrecht-Art. VII",
+        ),
+        Wesleyan: pro(
+          "The Methodist Articles retain the baptism of young children.",
+          cite(
+            "1784",
+            "Methodist Articles of Religion XVII",
+            "The baptism of young children is to be retained in the Church.",
+            methodistUrl,
+            undefined,
+            true,
+          ),
+        ),
+        Pentecostal: con(
+          "Pentecostal declarations reserve water baptism by immersion for those who repent.",
+          cite(
+            "1948",
+            "Church of God · Declaration of Faith §10",
+            "In water baptism by immersion, and all who repent should be baptized in the name of the Father, and of the Son, and of the Holy Ghost.",
+            cogUrl,
+            undefined,
+            true,
+          ),
+        ),
+      },
     ),
   ),
   study(
@@ -1043,8 +1414,14 @@ export const studies: Study[] = [
           "https://www.projectwittenberg.org/pub/resources/text/wittenberg/mosynod/web/doct-16.html",
         ),
       ),
-      none(
-        "Westminster affirms final judgment without specifying a millennium in this passage.",
+      con(
+        "Calvin expressly rejects chiliastic readings of a future earthly thousand-year reign.",
+        cite(
+          "1559",
+          "John Calvin · Institutes III.25.5",
+          "This fiction is too puerile to need or to deserve refutation … the thousand years there mentioned refer not to the eternal blessedness of the Church, but only to the various troubles which await the Church militant in this world.",
+          "https://ccel.org/ccel/calvin/institutes/institutes.v.xxvi.html",
+        ),
         "last-things-westminster-33.1",
       ),
       pro(
@@ -1070,6 +1447,28 @@ export const studies: Study[] = [
         "The Orthodox account here describes a renewed world without dating a thousand-year reign.",
         "last-things-ocaEternal-Vol. I",
       ),
+      {
+        Anglican: none(
+          "Article IV confesses Christ’s return to judge all at the last day without specifying a millennium.",
+          "last-things-articles39-Art. IV",
+        ),
+        Anabaptist: none(
+          "Dordrecht confesses resurrection and final judgment at the last day without a millennial interval.",
+          "last-things-dordrecht-Art. XVIII",
+        ),
+        Pentecostal: pro(
+          "Classical Pentecostal standards explicitly confess a premillennial return and thousand-year reign.",
+          "last-things-cogDecl-§13",
+          cite(
+            "1911",
+            "IPHC · Articles of Faith 13",
+            "We believe in the imminent, personal, premillennial second coming of our Lord Jesus Christ …",
+            iphcUrl,
+            undefined,
+            true,
+          ),
+        ),
+      },
     ),
   ),
   study(
@@ -1090,6 +1489,7 @@ export const studies: Study[] = [
           "",
           "For",
           "The creed looks forward to the resurrection of the dead and life in the age to come.",
+          "I look for the resurrection of the dead, and the life of the age to come.",
         ).citation,
       ),
       pro(
@@ -1111,10 +1511,36 @@ export const studies: Study[] = [
         "last-things-summaResurrection-Suppl., q. 75, a. 1, reply 2",
       ),
       pro(
-        "Resurrection restores bodies and renews creation.",
+        "John of Damascus, Philaret, and Hopko confess the true resurrection of human bodies.",
+        "last-things-damascus4-IV.27",
         "last-things-catechism-Q. 366",
         "last-things-ocaEternal-Vol. I",
       ),
+      {
+        Anglican: pro(
+          "Christ’s bodily resurrection with flesh and bones pledges the resurrection of his people.",
+          "last-things-articles39-Art. IV",
+        ),
+        Anabaptist: pro(
+          "Dordrecht confesses all who have died shall awake and rise again at the last day.",
+          "last-things-dordrecht-Art. XVIII",
+        ),
+        Wesleyan: pro(
+          "Wesley preaches the universal resurrection of all the dead before the judgment seat.",
+          "last-things-wesleyAssize-II.1",
+        ),
+        Pentecostal: pro(
+          "Pentecostal declarations explicitly confess bodily resurrection for eternal life or judgment.",
+          cite(
+            "1948",
+            "Church of God · Declaration of Faith §14",
+            "In the bodily resurrection; eternal life for the righteous, and eternal punishment for the wicked.",
+            cogUrl,
+            undefined,
+            true,
+          ),
+        ),
+      },
     ),
   ),
   study(
@@ -1158,6 +1584,32 @@ export const studies: Study[] = [
         "salvation-dositheus-Decree IX",
         "salvation-ocaFaith-Vol. I",
       ),
+      {
+        Anglican: pro(
+          "Article XI calls justification by faith only a most wholesome and comforting doctrine.",
+          "salvation-articles39-Art. XI",
+        ),
+        Anabaptist: mixed(
+          "Dordrecht pairs faith in Christ’s merit with repentance and active newness of life.",
+          "salvation-dordrecht-Art. VI",
+        ),
+        Wesleyan: pro(
+          "Wesley defines justification as free pardon through faith in Christ’s atonement alone.",
+          "salvation-wesleyJust-II.1",
+          cite(
+            "1784",
+            "Methodist Articles of Religion IX",
+            "We are accounted righteous before God only for the merit of our Lord and Saviour Jesus Christ by faith, and not for our own works or deservings.",
+            methodistUrl,
+            undefined,
+            true,
+          ),
+        ),
+        Pentecostal: pro(
+          "IPHC explicitly maintains justification by faith alone.",
+          "salvation-iphc-Art. 8",
+        ),
+      },
     ),
   ),
   study(
@@ -1171,8 +1623,9 @@ export const studies: Study[] = [
     "Agreement on the need for grace leaves open disputes about whether and how people can resist it.",
     views(
       pro(
-        "Augustine sees the law as pointing people toward grace.",
+        "Augustine and the Council of Orange teach that even the first desire for faith is a gift of grace.",
         "salvation-augustineSpirit-Ch. 34",
+        "salvation-orange529-Canon 5",
       ),
       pro(
         "Luther denies that reason alone can bring a person to faith.",
@@ -1198,6 +1651,25 @@ export const studies: Study[] = [
         "christ-dositheus-Decree VIII",
         "salvation-dositheus-Decree IX",
       ),
+      {
+        Anglican: pro(
+          "No one has power to do good works acceptable to God without preventing grace in Christ.",
+          "man-articles39-Art. X",
+        ),
+        Anabaptist: pro(
+          "Dordrecht confesses human utter inability and restoration solely through God’s promised Christ.",
+          "salvation-dordrecht-Art. VI",
+        ),
+        Wesleyan: pro(
+          "Wesley affirms grace is wholly free and precedes any human turning toward God.",
+          "salvation-wesleyFreeGrace-§2–3",
+          "salvation-methodistArticles-Art. VIII",
+        ),
+        Pentecostal: pro(
+          "Salvation and regeneration are wrought by faith in the shed blood of Christ.",
+          "salvation-iphc-Art. 8",
+        ),
+      },
     ),
   ),
   study(
@@ -1267,6 +1739,38 @@ export const studies: Study[] = [
           "https://www.oca.org/holy-synod/statements/his-beatitude-metropolitan-tikhon/statement-on-war-in-ukraine",
         ),
       ),
+      {
+        Anglican: none(
+          "Article XXXVII permits Christian service in war at the magistrate’s command without detailing captive rules.",
+          cite(
+            "1571",
+            "Thirty-Nine Articles of Religion XXXVII",
+            "It is lawfull for Christian men, at the commaundement of the Magistrate, to weare weapons, and serue in the warres.",
+            articles39Url,
+            undefined,
+            true,
+          ),
+        ),
+        Anabaptist: con(
+          "Anabaptist confessions reject Christian participation in armed violence altogether.",
+          cite(
+            "1527",
+            "Schleitheim Confession VI",
+            "The sword is ordained of God outside the perfection of Christ.",
+            schleitheimUrl,
+            undefined,
+            true,
+          ),
+          cite(
+            "1632",
+            "Dordrecht Confession of Faith XIV",
+            "the Lord Christ has forbidden and set aside to His disciples and followers all revenge and retaliation … to put the sword into the sheath",
+            dordrechtUrl,
+            undefined,
+            true,
+          ),
+        ),
+      },
     ),
   ),
   study(
@@ -1288,9 +1792,17 @@ export const studies: Study[] = [
         "man-augsburgFreeWill-XVIII.1–2",
         "sin-augsburgCause-XIX",
       ),
-      none(
-        "The definition here identifies a breach of law without grading personal responsibility.",
-        "sin-shorter-Q. 14",
+      pro(
+        "Westminster and Jonathan Edwards tie moral responsibility to uncoerced voluntary choice.",
+        cite(
+          "1646",
+          "Westminster Confession 9.1",
+          "God hath endued the will of man with that natural liberty, that it is neither forced, nor, by any absolute necessity of nature, determined to good, or evil.",
+          west,
+          undefined,
+          true,
+        ),
+        "man-edwardsWill-I.5",
       ),
       pro(
         "The confession connects agency with action free from compulsion.",
@@ -1306,6 +1818,20 @@ export const studies: Study[] = [
         "Jerusalem retains rational agency despite the damage of the fall.",
         "man-dositheus-Decree XIV",
       ),
+      {
+        Anglican: pro(
+          "Article X presupposes human will while insisting grace must restore it to choose good.",
+          "man-articles39-Art. X",
+        ),
+        Anabaptist: pro(
+          "Dordrecht grounds guilt and repentance in voluntary obedience or disobedience.",
+          "sin-dordrecht-Art. II",
+        ),
+        Wesleyan: pro(
+          "Wesley links moral agency to liberty of choice enabled by grace.",
+          "man-wesleyFall-I.1",
+        ),
+      },
     ),
   ),
   study(
@@ -1318,9 +1844,14 @@ export const studies: Study[] = [
     "Critics question whether an infinite chain is impossible and whether a first cause establishes the God of Christian worship.",
     "John of Damascus reasons from created things to their maker. Aquinas develops a distinct argument from motion. Neither requires a date for the universe’s beginning.",
     views(
-      none(
-        "Athanasius teaches creation without presenting a first-cause proof here.",
-        "creation-incarnation-§3.1",
+      pro(
+        "Augustine argues from the mutability of heaven and earth that they were created.",
+        cite(
+          "c. 400",
+          "Augustine · Confessions XI.4",
+          "Behold, the heaven and earth are; they proclaim that they were made, for they are changed and varied.",
+          fathers + "110111.htm",
+        ),
       ),
       none(
         "Luther confesses a creator without arguing from a causal series.",
@@ -1340,8 +1871,9 @@ export const studies: Study[] = [
         "god-londonGod-2.2",
       ),
       pro(
-        "Aquinas argues from motion to a mover that is not moved by another.",
+        "Aquinas argues from motion to an unmoved mover; Vatican I affirms rational certainty from created things.",
         "god-summaExistence-I, q. 2, a. 3",
+        "god-vatican1-Ch. 2",
       ),
       pro(
         "John of Damascus reasons from mutable things to an uncreated maker.",
@@ -1359,9 +1891,15 @@ export const studies: Study[] = [
     "The same world admits competing interpretations. Recognizing a cause need not reveal its character or saving purposes.",
     "Some witnesses make an argument from creation while others simply confess its maker. The distinction matters when comparing claims about proof.",
     views(
-      none(
-        "Basil confesses the Creator in exposition of Genesis.",
-        "creation-basilHex-I.1",
+      pro(
+        "Justin and Augustine affirm that creation and reason witness to God.",
+        "christ-justinApol1-Ch. 46",
+        cite(
+          "c. 400",
+          "Augustine · Confessions XI.4",
+          "Behold, the heaven and earth are; they proclaim that they were made, for they are changed and varied.",
+          fathers + "110111.htm",
+        ),
       ),
       none(
         "Luther’s creed describes personal trust without arguing from nature alone.",
@@ -1388,10 +1926,15 @@ export const studies: Study[] = [
         ),
       ),
       pro(
-        "Aquinas begins with motion observable in the world.",
+        "Aquinas and Vatican I affirm that human reason can know God with certainty from creation.",
         "god-summaExistence-I, q. 2, a. 3",
+        "god-vatican1-Ch. 2",
       ),
-      pro("John reasons from change to the maker of created things.", damascus),
+      pro(
+        "John of Damascus teaches that knowledge of God’s existence is implanted by nature and shown by creation.",
+        "god-damascus1-I.3",
+        damascus,
+      ),
     ),
   ),
   ...additionalStudies,
