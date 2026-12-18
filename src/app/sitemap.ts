@@ -4,7 +4,7 @@ import { areas, studies } from "../studies";
 
 export const dynamic = "force-static";
 
-const BASE = "https://theochron.com";
+const BASE = "https://www.theochron.com";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const staticPages: MetadataRoute.Sitemap = [

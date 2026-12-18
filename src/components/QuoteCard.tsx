@@ -119,7 +119,7 @@ export function QuoteCard({
           <CiteMenu
             compact
             getCitation={(fmt) => formatCitation(entry, fmt)}
-            permalink={`https://theochron.com/?doctrine=${entry.doctrine}&quote=${encodeURIComponent(entry.id)}`}
+            permalink={`https://www.theochron.com/?doctrine=${entry.doctrine}&quote=${encodeURIComponent(entry.id)}`}
           />
           {onSelectTopic ? (
             <button

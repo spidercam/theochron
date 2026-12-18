@@ -571,13 +571,13 @@ export function StudyGuide({
                 {studyDone ? "Studied" : "Mark studied"}
               </button>
               <CiteMenu
-                permalink={`https://theochron.com/studies/${study.id}/`}
+                permalink={`https://www.theochron.com/studies/${study.id}/`}
                 getCitation={(fmt) =>
                   formatStudyCitation(
                     {
                       source: `Theochron · ${study.title}`,
                       date: "2026",
-                      url: `https://theochron.com/studies/${study.id}/`,
+                      url: `https://www.theochron.com/studies/${study.id}/`,
                       paraphrase: study.claim,
                     },
                     fmt,

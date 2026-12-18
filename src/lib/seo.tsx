@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-export const SITE_URL = "https://theochron.com";
+export const SITE_URL = "https://www.theochron.com";
 export const SITE_NAME = "Theochron";
 
 export const OG_IMAGE = {

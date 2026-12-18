@@ -185,7 +185,7 @@ export function QuoteModal({
             </button>
             <CiteMenu
               getCitation={(fmt) => formatCitation(entry, fmt)}
-              permalink={`https://theochron.com/?doctrine=${entry.doctrine}&quote=${encodeURIComponent(entry.id)}`}
+              permalink={`https://www.theochron.com/?doctrine=${entry.doctrine}&quote=${encodeURIComponent(entry.id)}`}
             />
             <button
               type="button"

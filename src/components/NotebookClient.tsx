@@ -29,7 +29,7 @@ export function NotebookClient() {
       lines.push("## Saved Studies", "");
       for (const s of savedStudies) {
         lines.push(`- **${s.title}** (${fields[s.area][0]}) — ${s.claim}`);
-        lines.push(`  https://theochron.com/studies/${s.id}/`);
+        lines.push(`  https://www.theochron.com/studies/${s.id}/`);
         if (data.notes[`study:${s.id}`]) {
           lines.push(`  > Note: ${data.notes[`study:${s.id}`]}`);
         }
