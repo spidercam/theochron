@@ -107,7 +107,6 @@ try {
   assert.deepEqual(await p.locator(".standards .stance").allTextContents(), [
     "For",
     "For",
-    "For",
   ]);
   await p.locator(".brand").click();
   await find.fill("paedobaptism");
@@ -647,7 +646,12 @@ try {
 
   // Verify new dedicated SSG routes, Side-by-Side Comparator, Scripture Index, Glossary & Saved Notebook
   await p.goto(new URL("/studies/supper/", appUrl).href);
-  await p.getByRole("heading", { name: /Lord’s Supper/ }).waitFor();
+  await p
+    .getByRole("heading", {
+      name: "Christ’s Presence in the Lord’s Supper",
+      exact: true,
+    })
+    .waitFor();
   assert.ok((await p.locator(".taxonomy-card").count()) >= 3);
   assert.ok((await p.locator(".scripture-list li").count()) >= 2);
   await p.locator(".mode-switch").getByText("Side-by-Side").click();

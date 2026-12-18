@@ -106,7 +106,7 @@ header {
 .top {
   border: 0;
 }
-@media (min-width: 901px) {
+@media (min-width: 981px) {
   .top {
     height: 74px;
   }
