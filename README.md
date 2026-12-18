@@ -1,6 +1,6 @@
 # Theochron
 
-A historical reader for systematic theology. The collections cover Scripture, God, Creation, Man, Sin, Christ, The Holy Spirit, The Church, Last Things, and Salvation through English excerpts from theologians, confessions, and councils.
+**[theochron.com](https://theochron.com/)** — A historical reader for systematic theology by [Cameron Morgan](https://cammorgan.com/). Compare ten Christian traditions across thirteen doctrinal areas, fifty-seven studies, a [Primary Sources](https://theochron.com/sources/) archive, a [Scripture Index](https://theochron.com/scripture/), and a [Theological Glossary](https://theochron.com/glossary/).
 
 ## Local development
 
