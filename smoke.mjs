@@ -29,8 +29,19 @@ if (!development) {
 }
 
 const browser = await chromium.launch({ channel: "chrome" });
+
+// Keep test visits out of analytics. Cloudflare rejects reports from localhost.
+const beaconUrl = "https://static.cloudflareinsights.com/beacon.min.js";
+async function newTestPage(options) {
+  const page = await browser.newPage(options);
+  await page.route(beaconUrl, (route) =>
+    route.fulfill({ contentType: "application/javascript", body: "" }),
+  );
+  return page;
+}
+
 try {
-  const p = await browser.newPage({ viewport: { width: 1350, height: 940 } });
+  const p = await newTestPage({ viewport: { width: 1350, height: 940 } });
   p.setDefaultTimeout(4500);
 
   const pageErrors = [];
@@ -47,6 +58,10 @@ try {
   });
 
   await p.goto(appUrl);
+  assert.equal(
+    await p.locator(`script[src="${beaconUrl}"][data-cf-beacon]`).count(),
+    1,
+  );
   const cards = p.locator(".volume");
   await cards.first().waitFor();
   const additions = [
@@ -695,7 +710,7 @@ try {
   );
 
   // Verify the Support page renders cleanly with both giving buttons
-  const support = await browser.newPage({
+  const support = await newTestPage({
     viewport: { width: 320, height: 740 },
   });
   await support.goto(appUrl);
@@ -723,7 +738,7 @@ try {
   assert.equal(new URL(support.url()).pathname, "/");
 
   // Dark mode toggle, persistence, keyboard activation, system preference, and /support sync.
-  const themePage = await browser.newPage({
+  const themePage = await newTestPage({
     viewport: { width: 1350, height: 940 },
     colorScheme: "light",
   });
@@ -789,7 +804,7 @@ try {
     .waitFor();
 
   // Follows system dark preference when unset
-  const systemDark = await browser.newPage({
+  const systemDark = await newTestPage({
     viewport: { width: 1350, height: 940 },
     colorScheme: "dark",
   });
