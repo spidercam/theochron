@@ -179,21 +179,15 @@ export function DoctrineIndex({
       {!tokens.length && (
         <section className="paths-section" aria-label="Guided reading paths">
           <div className="paths-head">
-            <h2>Guided reading paths</h2>
-            <p>
-              Curated sequences through the 57 doctrinal studies ·{" "}
-              <Link href="/sources/" style={{ color: "var(--red)" }}>
-                Primary Sources
-              </Link>{" "}
-              ·{" "}
-              <Link href="/scripture/" style={{ color: "var(--red)" }}>
-                Scripture Index
-              </Link>{" "}
-              ·{" "}
-              <Link href="/glossary/" style={{ color: "var(--red)" }}>
-                Glossary
-              </Link>
-            </p>
+            <div>
+              <h2>Guided reading paths</h2>
+              <p>Choose a theme and follow the studies in order.</p>
+            </div>
+            <nav aria-label="Study resources" className="path-resources">
+              <Link href="/sources/">Primary Sources</Link>
+              <Link href="/scripture/">Scripture Index</Link>
+              <Link href="/glossary/">Glossary</Link>
+            </nav>
           </div>
           <div className="paths-grid">
             {readingPaths.map((p) => {

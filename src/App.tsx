@@ -1,5 +1,6 @@
 "use client";
 
+import { PrimaryNav } from "./components/PrimaryNav";
 import Link from "next/link";
 import { getStudy, StudyGuide, GuideLink } from "./components/StudyGuide";
 import { studies, fields } from "./studies";
@@ -300,7 +301,7 @@ export function App() {
 
   const [overlay, setOverlay] = useState<"search" | "doctrines">();
   const highlightTimer = useRef<number | undefined>(undefined);
-  const hydrated = useRef(false);
+  const [hydrated, setHydrated] = useState(false);
   const lastHistoryKey = useRef("");
   const lastNavSignature = useRef("home");
 
@@ -333,6 +334,7 @@ export function App() {
     };
 
     applyUrl();
+    setHydrated(true);
 
     window.addEventListener("popstate", applyUrl);
     return () => window.removeEventListener("popstate", applyUrl);
@@ -341,10 +343,7 @@ export function App() {
   // Sync view & filter state to URL synchronously on commit without breaking hydration
   useLayoutEffect(() => {
     // The initial render is the static index. Wait for applyUrl before writing history.
-    if (!hydrated.current) {
-      hydrated.current = true;
-      return;
-    }
+    if (!hydrated) return;
     const nextSearch = buildUrlSearch({
       home,
       path,
@@ -380,6 +379,7 @@ export function App() {
       // Ignore restricted history environments
     }
   }, [
+    hydrated,
     home,
     path,
     allDoctrines,
@@ -707,7 +707,7 @@ export function App() {
             <img src="/mark.svg" alt="" width="39" height="39" />
             Theochron
           </button>
-          <nav aria-label="Primary views">
+          <PrimaryNav label="Primary views">
             <a
               href="./"
               aria-current={home && !study ? "page" : undefined}
@@ -749,7 +749,7 @@ export function App() {
             <Link href="/scripture/">Scripture</Link>
             <Link href="/glossary/">Glossary</Link>
             <Link href="/support/">Support</Link>
-          </nav>
+          </PrimaryNav>
           <div className="header-utils">
             <div className="search">
               <button

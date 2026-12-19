@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
+import { PrimaryNav } from "./PrimaryNav";
 import Link from "next/link";
 import { Bookmark, Search } from "lucide-react";
 import { useNotebook } from "../lib/notebook";
@@ -61,7 +62,7 @@ export function SiteHeader({
             <img src="/mark.svg" alt="" width="39" height="39" />
             Theochron
           </Link>
-          <nav aria-label="Primary navigation">
+          <PrimaryNav label="Primary navigation">
             <Link
               href="/"
               aria-current={active === "doctrines" ? "page" : undefined}
@@ -92,7 +93,7 @@ export function SiteHeader({
             >
               Support
             </Link>
-          </nav>
+          </PrimaryNav>
           <div className="header-utils">
             <button
               type="button"

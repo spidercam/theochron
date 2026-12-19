@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Sun, Moon, BookOpenText, SlidersHorizontal } from "lucide-react";
+import { BookOpenText, SlidersHorizontal } from "lucide-react";
 import {
   Popover,
   PopoverContent,
@@ -41,14 +41,9 @@ export function ReaderPrefs() {
       <PopoverTrigger
         className="icon-btn"
         aria-label="Reading theme and text size"
+        title="Reading theme and text size"
       >
-        {theme === "dark" ? (
-          <Moon aria-hidden="true" />
-        ) : theme === "sepia" ? (
-          <BookOpenText aria-hidden="true" />
-        ) : (
-          <Sun aria-hidden="true" />
-        )}
+        <BookOpenText aria-hidden="true" />
       </PopoverTrigger>
       <PopoverContent align="end" sideOffset={8}>
         <PopoverTitle>Reader preferences</PopoverTitle>

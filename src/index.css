@@ -40,6 +40,7 @@
 .reading figure {
   margin: 0;
   max-width: 760px;
+  text-align: center;
 }
 .reading blockquote {
   margin: 0 auto 18px;
@@ -47,6 +48,8 @@
   text-wrap: balance;
 }
 .reading figcaption button {
+  text-align: center;
+  text-wrap: balance;
   margin: auto;
   color: var(--red);
   font: 500 17px/1.4 var(--display);
@@ -59,9 +62,16 @@
 @media (max-width: 760px) {
   .reading-body {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-content: center;
     justify-items: center;
     gap: 10px;
+  }
+  .reading-body > button:first-child {
+    justify-self: end;
+  }
+  .reading-body > button:last-child {
+    justify-self: start;
   }
   .reading figure {
     grid-row: 1;

@@ -714,7 +714,17 @@ try {
     viewport: { width: 320, height: 740 },
   });
   await support.goto(appUrl);
-  await support.getByRole("link", { name: "Support", exact: true }).click();
+  const menu = support.getByRole("button", { name: "Navigation menu" });
+  const views = support.getByRole("navigation", { name: "Primary views" });
+  assert.equal(await views.count(), 0);
+  await menu.press("Enter");
+  await views.waitFor();
+  assert.equal(await views.locator("button, a").count(), 7);
+  await support.keyboard.press("Escape");
+  await views.waitFor({ state: "hidden" });
+  assert.ok(await menu.evaluate((el) => document.activeElement === el));
+  await menu.click();
+  await views.getByRole("link", { name: "Support", exact: true }).click();
   await support.waitForURL(/\/support\/?$/);
   assert.match(new URL(support.url()).pathname, /^\/support\/?$/);
   const coffee = support.getByRole("link", { name: "Buy me a coffee" });
@@ -779,6 +789,7 @@ try {
     ),
     "No horizontal overflow at 320px with theme toggle",
   );
+  await themePage.getByRole("button", { name: "Navigation menu" }).click();
   await themePage.getByRole("link", { name: "Support", exact: true }).click();
   assert.equal(
     await themePage.evaluate(() =>
