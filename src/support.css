@@ -58,6 +58,10 @@
   background: #fd0;
   border-color: #d9bd00;
 }
+.giving .coffee svg {
+  width: auto;
+  height: 22px;
+}
 .giving .coffee:hover {
   color: #000;
   background: #f2d200;
