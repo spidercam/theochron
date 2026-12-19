@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Bookmark, Search } from "lucide-react";
 import { useNotebook } from "../lib/notebook";
 import { ReaderPrefs } from "./ReaderPrefs";
+import { ThemeToggle } from "./ThemeToggle";
 import { UnifiedSearch } from "./UnifiedSearch";
 
 export type NavSection =
@@ -107,6 +108,7 @@ export function SiteHeader({
               <kbd>{mac ? "⌘ K" : "Ctrl K"}</kbd>
             </button>
             <ReaderPrefs />
+            <ThemeToggle />
             <Link
               href="/saved/"
               className="saved"

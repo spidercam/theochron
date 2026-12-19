@@ -1,4 +1,5 @@
 import { chromium } from "playwright";
+import AxeBuilder from "@axe-core/playwright";
 import assert from "node:assert/strict";
 
 const appUrl = process.env.APP_URL || "http://127.0.0.1:5173/";
@@ -23,8 +24,13 @@ if (!development) {
   );
   assert.match(
     rawHtml,
-    /<style\b[^>]*>[^<]*--paper/,
-    "SSG HTML should inline critical CSS",
+    /<link\s+rel="stylesheet"[^>]*href="\/_next\/static\/[^"]+\.css"/,
+    "SSG HTML should link a cacheable stylesheet",
+  );
+  assert.match(
+    rawHtml,
+    /theochron\.theme.*theochron\.paper.*theochron\.scale/,
+    "SSG HTML should hydrate theme, paper, and scale preferences before paint",
   );
 }
 
@@ -355,10 +361,12 @@ try {
   for (const button of await p.locator(".open").all()) {
     await button.click();
     assert.match(
-      await p.locator('dialog a[target="_blank"]').getAttribute("href"),
+      await p
+        .locator('[role="dialog"] a[target="_blank"]')
+        .getAttribute("href"),
       /^https:\/\/www\.newadvent\.org\/fathers\/\d+\.htm#:~:text=.+/,
     );
-    assert.ok(await p.locator("dialog .context").isVisible());
+    assert.ok(await p.locator('[role="dialog"] .context').isVisible());
     await p.keyboard.press("Escape");
   }
   await p.getByRole("button", { name: "Select all" }).click();
@@ -368,7 +376,7 @@ try {
   assert.equal(await p.locator("article").count(), 1);
   await click(".open");
   assert.match(
-    await p.locator('dialog a[target="_blank"]').getAttribute("href"),
+    await p.locator('[role="dialog"] a[target="_blank"]').getAttribute("href"),
     /newadvent.*1010/,
   );
   await p.keyboard.press("Escape");
@@ -449,7 +457,7 @@ try {
   await p.getByRole("button", { name: "Stream" }).click();
   await p.locator(".svg-node").first().click();
   await p.getByRole("button", { name: /Read full note/ }).click();
-  assert.ok(await p.locator("dialog[open]").isVisible());
+  assert.ok(await p.locator('[role="dialog"]').isVisible());
   assert.equal(await p.locator(".modal-pos").innerText(), "1 / 35");
   assert.match(p.url(), /[?&]quote=/);
   await p.keyboard.press("ArrowRight");
@@ -457,7 +465,7 @@ try {
 
   // Stepping inside modal does not pollute Back history; Escape closes cleanly
   await p.keyboard.press("Escape");
-  assert.equal(await p.locator("dialog[open]").count(), 0);
+  assert.equal(await p.locator('[role="dialog"]').count(), 0);
 
   // Verify Topics & Authors "See More" collapsing (> 6 items) and Author filtering
   assert.equal(await p.locator(".topic").count(), 6);
@@ -745,6 +753,7 @@ try {
     ),
   );
   await support.getByRole("link", { name: "Back to the library" }).click();
+  await support.waitForURL(appUrl);
   assert.equal(new URL(support.url()).pathname, "/");
 
   // Dark mode toggle, persistence, keyboard activation, system preference, and /support sync.
@@ -829,6 +838,65 @@ try {
     ),
     "rgb(30, 27, 24)",
   );
+
+  // Reader preferences stay synchronized with Dark mode toggle and persist
+  await themePage
+    .getByRole("button", { name: "Reading theme and text size" })
+    .click();
+  await themePage.getByRole("button", { name: "Sepia", exact: true }).click();
+  assert.equal(
+    await themePage.evaluate(() =>
+      document.documentElement.getAttribute("data-paper"),
+    ),
+    "sepia",
+  );
+  await themePage.getByRole("button", { name: "Dark", exact: true }).click();
+  assert.equal(
+    await themePage.evaluate(() =>
+      document.documentElement.getAttribute("data-paper"),
+    ),
+    "default",
+  );
+  await themePage
+    .locator('button[aria-label="Dark mode"][aria-pressed="true"]')
+    .waitFor();
+  await themePage.getByRole("button", { name: "Large", exact: true }).click();
+  await themePage.keyboard.press("Escape");
+  await themePage.reload();
+  assert.equal(
+    await themePage.evaluate(() =>
+      document.documentElement.getAttribute("data-scale"),
+    ),
+    "lg",
+  );
+
+  // Automated WCAG 2.1 AA accessibility checks on key routes
+  const a11yContext = await browser.newContext({
+    viewport: { width: 1350, height: 940 },
+  });
+  try {
+    const a11yPage = await a11yContext.newPage();
+    await a11yPage.route(beaconUrl, (route) =>
+      route.fulfill({ contentType: "application/javascript", body: "" }),
+    );
+    for (const route of ["/", "/studies/baptism/", "/support/"]) {
+      await a11yPage.goto(new URL(route, appUrl).href);
+      await a11yPage.evaluate(() => document.fonts.ready);
+      const results = await new AxeBuilder({ page: a11yPage })
+        .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+        .analyze();
+      const blocking = results.violations.filter(
+        (v) => v.impact === "critical" || v.impact === "serious",
+      );
+      assert.deepEqual(
+        blocking.map((v) => `${v.id}: ${v.help}`),
+        [],
+        `Accessibility violations on ${route}`,
+      );
+    }
+  } finally {
+    await a11yContext.close();
+  }
 
   console.log("Smoke checks passed");
 } finally {

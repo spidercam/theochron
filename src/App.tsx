@@ -31,39 +31,19 @@ import {
   ChevronUp,
   SlidersHorizontal,
   ListFilter,
-  ArrowUpRight,
   Layers,
-  ScrollText,
-  Feather,
-  Sun,
-  Scale,
-  BookMarked,
-  Glasses,
-  Church,
   GitBranch,
   AlignLeft,
   Copy,
   Library,
-  Triangle,
-  Globe,
-  Eye,
-  Circle,
-  Infinity as InfinityIcon,
-  Sparkles,
   User,
   Users,
-  Orbit,
-  HandHeart,
 } from "lucide-react";
 import {
   entries,
-  entriesById,
-  works,
-  canonicalWorkTitle,
-  displayYear,
+  type works,
   domId,
   traditions,
-  traditionMeta,
   traditionClass,
   doctrines,
   doctrineKeys,
@@ -72,208 +52,25 @@ import {
   type Tradition,
   type Topic,
 } from "./catalog";
-import { copyText, formatCitation, slugify } from "./utils";
-import { Badge } from "./components/Badge";
+import { copyText, formatCitation } from "./utils";
 import { TraditionTree } from "./components/TraditionTree";
 import { QuoteCard } from "./components/QuoteCard";
 import { QuoteModal } from "./components/QuoteModal";
 import { BranchTimelineFeed } from "./components/BranchTimelineFeed";
+import { CompareView } from "./components/CompareView";
+import { SourcesView } from "./components/SourcesView";
 import { ThemeToggle } from "./components/ThemeToggle";
+import { topicIcons } from "./lib/topicIcons";
+import {
+  buildUrlSearch,
+  isMacPlatform,
+  readUrlState,
+  tabNames,
+  type Tab,
+  type TimelineMode,
+} from "./lib/urlState";
 
-const tabNames = ["Timeline", "Compare", "Sources", "Saved"] as const;
-type Tab = (typeof tabNames)[number];
-type TimelineMode = "stream" | "branches";
 const SIDEBAR_LIMIT = 6;
-
-const traditionSet = new Set<string>(traditions);
-const topicIcons = {
-  Authority: Scale,
-  Inspiration: Feather,
-  Canon: BookMarked,
-  Clarity: Sun,
-  Sufficiency: ScrollText,
-  Interpretation: Glasses,
-  Tradition: Church,
-  "Knowing God": Eye,
-  Unity: Circle,
-  Attributes: Sparkles,
-  Simplicity: InfinityIcon,
-  Trinity: Triangle,
-  Creator: Globe,
-  "Out of nothing": Sparkles,
-  "Created order": Orbit,
-  "Image of God": Users,
-  Providence: HandHeart,
-  "Body and soul": Users,
-  Vocation: HandHeart,
-  "The fall": GitBranch,
-  Transgression: Scale,
-  Incarnation: Users,
-  Redemption: HandHeart,
-  "Person of the Spirit": Triangle,
-  "Work of the Spirit": Feather,
-  Communion: Church,
-  Headship: Users,
-  Resurrection: Sun,
-  Judgment: Scale,
-  "Eternal life": InfinityIcon,
-  Grace: HandHeart,
-  Repentance: Eye,
-  "Saving faith": BookMarked,
-  "Holy angels": Sparkles,
-  "Fallen angels": GitBranch,
-  Conscience: Scale,
-  "Just war": Scale,
-  "Natural knowledge": Globe,
-  "Theistic arguments": Eye,
-} satisfies Record<Topic, typeof Layers>;
-
-function isMacPlatform() {
-  if (typeof navigator === "undefined") return true;
-  return /mac|iphone|ipad|ipod/i.test(
-    navigator.platform || navigator.userAgent,
-  );
-}
-
-type UrlState = {
-  home: boolean;
-  path: string;
-  allDoctrines: boolean;
-  doctrine: Doctrine;
-  tab: Tab;
-  timelineMode: TimelineMode;
-  active: readonly Tradition[];
-  topic: Topic | undefined;
-  author: string | undefined;
-  query: string;
-  reverse: boolean;
-  detail: Entry | undefined;
-};
-
-function readUrlState(): UrlState {
-  if (typeof window === "undefined") {
-    return {
-      home: true,
-      path: "",
-      allDoctrines: false,
-      doctrine: "scripture",
-      tab: "Timeline",
-      timelineMode: "stream",
-      active: traditions,
-      topic: undefined,
-      author: undefined,
-      query: "",
-      reverse: false,
-      detail: undefined,
-    };
-  }
-  const params = new URLSearchParams(window.location.search);
-
-  const rawTab = params.get("tab");
-  const tab: Tab =
-    rawTab && tabNames.includes(rawTab as Tab) ? (rawTab as Tab) : "Timeline";
-
-  const rawView = params.get("view");
-  const timelineMode: TimelineMode =
-    rawView === "branches" ? "branches" : "stream";
-
-  let active: readonly Tradition[] = traditions;
-  if (params.has("traditions")) {
-    const raw = params.get("traditions") ?? "";
-    if (raw === "none") {
-      active = [];
-    } else if (raw) {
-      const parsed = Array.from(
-        new Set(
-          raw.split(",").filter((t): t is Tradition => traditionSet.has(t)),
-        ),
-      );
-      if (parsed.length) active = parsed;
-    }
-  }
-
-  const allDoctrines = tab !== "Saved" && params.get("scope") === "all";
-  const detail = entriesById.get(params.get("quote") ?? "");
-  const rawTopic = params.get("topic");
-  const topicDoctrine = doctrineKeys.find((key) =>
-    doctrines[key].topics.some((t) => t === rawTopic),
-  );
-  const requested = doctrineKeys.find((key) => key === params.get("doctrine"));
-  const doctrine =
-    tab === "Saved" || allDoctrines
-      ? (requested ?? "scripture")
-      : (detail?.doctrine ?? requested ?? topicDoctrine ?? "scripture");
-  const topic =
-    topicDoctrine &&
-    (allDoctrines || tab === "Saved" || topicDoctrine === doctrine)
-      ? (rawTopic as Topic)
-      : undefined;
-  const rawAuthor = params.get("author");
-  const author =
-    rawAuthor &&
-    entries.some(
-      (e) =>
-        e.author === rawAuthor &&
-        (allDoctrines || tab === "Saved" || e.doctrine === doctrine),
-    )
-      ? rawAuthor
-      : undefined;
-  const query = params.get("q") ?? "";
-  const reverse = params.get("sort") === "newest";
-
-  const home = ![
-    "doctrine",
-    "tab",
-    "quote",
-    "view",
-    "traditions",
-    "scope",
-    "topic",
-    "author",
-    "q",
-    "sort",
-  ].some((key) => params.has(key));
-  return {
-    home,
-    path: home ? (params.get("study") ?? "") : "",
-    allDoctrines,
-    doctrine,
-    tab,
-    timelineMode,
-    active,
-    topic,
-    author,
-    query,
-    reverse,
-    detail,
-  };
-}
-
-function buildUrlSearch(state: UrlState): string {
-  const params = new URLSearchParams();
-  if (state.home) return state.path ? "?study=" + state.path : "";
-  if (state.allDoctrines) params.set("scope", "all");
-  if (!state.allDoctrines && state.tab !== "Saved")
-    params.set("doctrine", state.doctrine);
-  if (state.tab !== "Timeline") params.set("tab", state.tab);
-  if (state.tab === "Timeline" && state.timelineMode === "branches") {
-    params.set("view", "branches");
-  }
-  if (state.active.length !== traditions.length) {
-    params.set(
-      "traditions",
-      state.active.length ? state.active.join(",") : "none",
-    );
-  }
-  if (state.topic) params.set("topic", state.topic);
-  if (state.author) params.set("author", state.author);
-  const trimmed = state.query.trim();
-  if (trimmed) params.set("q", trimmed);
-  if (state.reverse) params.set("sort", "newest");
-  if (state.detail) params.set("quote", state.detail.id);
-  const qs = params.toString();
-  return qs ? `?${qs}` : "";
-}
 
 export function App() {
   const [path, setPath] = useState("");
@@ -396,7 +193,9 @@ export function App() {
 
   useEffect(() => {
     function shortcut(e: KeyboardEvent) {
-      const dialogOpen = Boolean(document.querySelector("dialog[open]"));
+      const dialogOpen = Boolean(
+        document.querySelector('[role="dialog"], dialog[open]'),
+      );
       if (dialogOpen) return;
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
@@ -1035,7 +834,11 @@ export function App() {
               </div>
 
               {hasFilters && (
-                <div className="active-filters" aria-label="Active filters">
+                <div
+                  className="active-filters"
+                  role="region"
+                  aria-label="Active filters"
+                >
                   {active.length !== traditions.length && (
                     <button
                       type="button"
@@ -1185,86 +988,18 @@ export function App() {
                   )}
                 </div>
               ) : tab === "Compare" ? (
-                <div className="compare">
-                  {traditions
-                    .filter((t) => activeSet.has(t))
-                    .map((t) => {
-                      const list = results.filter((e) => e.tradition === t);
-                      return (
-                        <section key={t}>
-                          <div className="compare-head">
-                            <Badge name={t} />
-                            <span className="compare-meta">
-                              {traditionMeta[t].span}
-                            </span>
-                          </div>
-                          {list.length ? (
-                            list.map((e) => (
-                              <QuoteCard
-                                key={e.id}
-                                entry={e}
-                                showDoctrine={allDoctrines}
-                                compact
-                                saved={savedSet.has(e.id)}
-                                highlighted={highlightedId === e.id}
-                                onToggleSave={save}
-                                onOpen={setDetail}
-                                onSelectTopic={toggleTopicFromCard}
-                              />
-                            ))
-                          ) : (
-                            <p className="compare-empty">
-                              No matching excerpts.
-                            </p>
-                          )}
-                        </section>
-                      );
-                    })}
-                </div>
+                <CompareView
+                  activeSet={activeSet}
+                  results={results}
+                  allDoctrines={allDoctrines}
+                  savedSet={savedSet}
+                  highlightedId={highlightedId}
+                  onToggleSave={save}
+                  onOpen={setDetail}
+                  onSelectTopic={toggleTopicFromCard}
+                />
               ) : tab === "Sources" ? (
-                <div className="sources-list">
-                  {sources.map((key) => {
-                    const w = works[key];
-                    const workEntries = entriesByWork.get(key) ?? [];
-                    const workTopics = [
-                      ...new Set(workEntries.map((e) => e.topic)),
-                    ];
-                    const workSlug = slugify(
-                      `${canonicalWorkTitle(w.title)}-${w.tradition}`,
-                    );
-                    return (
-                      <Link
-                        key={key}
-                        className={"source " + traditionClass(w.tradition)}
-                        href={`/sources/${workSlug}/`}
-                      >
-                        <div className="source-top">
-                          <Badge name={w.tradition} />
-                          <span className="source-count">
-                            {workEntries.length}{" "}
-                            {workEntries.length === 1 ? "excerpt" : "excerpts"}
-                          </span>
-                        </div>
-                        <h3>
-                          {w.title} <ArrowUpRight aria-hidden="true" />
-                        </h3>
-                        <div className="source-byline">
-                          {w.author} · {displayYear(w)}
-                        </div>
-                        {"context" in w && w.context && (
-                          <p className="source-context">{w.context}</p>
-                        )}
-                        <div className="source-topics">
-                          {workTopics.map((wt) => (
-                            <span key={wt} className="tag">
-                              {wt}
-                            </span>
-                          ))}
-                        </div>
-                      </Link>
-                    );
-                  })}
-                </div>
+                <SourcesView sources={sources} entriesByWork={entriesByWork} />
               ) : tab === "Timeline" ? (
                 <BranchTimelineFeed
                   showDoctrine={allDoctrines}

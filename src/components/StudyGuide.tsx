@@ -607,7 +607,11 @@ export function StudyGuide({
             <p className="study-context">{study.history}</p>
           )}
           {terms.length > 0 && (
-            <div className="glossary-strip" aria-label="Key theological terms">
+            <div
+              className="glossary-strip"
+              role="region"
+              aria-label="Key theological terms"
+            >
               <span className="glossary-strip-label">Key terms</span>
               {terms.map((t) => (
                 <Popover key={t.id}>

@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { BookOpenText, SlidersHorizontal } from "lucide-react";
 import {
   Popover,
@@ -8,32 +7,39 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from "@ui-sdk/react/popover";
+import { usePreference } from "@ui-sdk/react/preferences";
 import {
-  applyReaderPrefs,
-  readReaderPrefs,
+  colorScheme,
+  readerPaper,
+  readerScale,
   type ReaderScale,
   type ReaderTheme,
-} from "../lib/notebook";
+} from "../theme";
 
 export function ReaderPrefs() {
-  const [theme, setTheme] = useState<ReaderTheme>("light");
-  const [scale, setScale] = useState<ReaderScale>("md");
+  const { resolved } = usePreference(colorScheme);
+  const { value: paper } = usePreference(readerPaper);
+  const { value: scale } = usePreference(readerScale);
 
-  useEffect(() => {
-    const prefs = readReaderPrefs();
-    setTheme(prefs.theme);
-    setScale(prefs.scale);
-    applyReaderPrefs(prefs.theme, prefs.scale);
-  }, []);
+  const theme: ReaderTheme =
+    resolved === "dark" ? "dark" : paper === "sepia" ? "sepia" : "light";
 
   function updateTheme(next: ReaderTheme) {
-    setTheme(next);
-    applyReaderPrefs(next, scale);
+    const { system } = colorScheme.get();
+    if (next === "dark") {
+      readerPaper.set("default");
+      colorScheme.set(system === "dark" ? "system" : "dark");
+    } else if (next === "sepia") {
+      colorScheme.set(system === "light" ? "system" : "light");
+      readerPaper.set("sepia");
+    } else {
+      readerPaper.set("default");
+      colorScheme.set(system === "light" ? "system" : "light");
+    }
   }
 
   function updateScale(next: ReaderScale) {
-    setScale(next);
-    applyReaderPrefs(theme, next);
+    readerScale.set(next);
   }
 
   return (

@@ -1,39 +1,13 @@
-/* Dark & sepia overrides for legacy hardcoded surfaces */
-:root[data-theme="dark"] .paper,
-:root[data-theme="dark"] .volume,
-:root[data-theme="dark"] .branch-chart,
-:root[data-theme="dark"] .branch-chart button,
-:root[data-theme="dark"] .branch-tree-card,
-:root[data-theme="dark"] .source,
-:root[data-theme="dark"] .study-list a,
-:root[data-theme="dark"] .arguments > div,
-:root[data-theme="dark"] .reading,
-:root[data-theme="dark"] dialog,
-:root[data-theme="dark"] .library-dialog {
-  background: var(--surface);
-  color: var(--ink);
-  border-color: var(--line);
-}
-:root[data-theme="dark"] .mode-switch {
-  background: #27231f;
-}
-:root[data-theme="dark"] .stance {
-  background: #00000055;
-  color: var(--ink);
-}
-:root[data-theme="dark"] .arguments p,
-:root[data-theme="dark"] .excerpt {
-  color: var(--ink);
-}
-:root[data-theme="dark"] .evidence {
-  border-top-color: #ffffff22;
-}
-:root[data-theme="dark"] .expand-label {
-  color: var(--accent);
-}
-:root[data-theme="dark"] .volume img,
-:root[data-theme="dark"] .area-title img {
+/* Dark mode emblem legibility */
+:root[data-color-scheme="dark"] .volume img,
+:root[data-color-scheme="dark"] .area-title img {
   filter: brightness(1.18) contrast(1.05);
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-color-scheme="system"] .volume img,
+  :root[data-color-scheme="system"] .area-title img {
+    filter: brightness(1.18) contrast(1.05);
+  }
 }
 
 /* Reader font scaling */
@@ -545,8 +519,8 @@ blockquote,
   margin-right: 6px;
 }
 .role-pill.primary {
-  background: #e5f1e9;
-  color: #1e5b3a;
+  background: light-dark(#e5f1e9, #1d3a2a);
+  color: light-dark(#1e5b3a, #8ee0b0);
 }
 .role-pill.supporting {
   background: var(--paper);
@@ -556,10 +530,6 @@ blockquote,
 .role-pill.tension {
   background: var(--red-soft);
   color: var(--red);
-}
-:root[data-theme="dark"] .role-pill.primary {
-  background: #1d3a2a;
-  color: #8ee0b0;
 }
 
 /* Glossary chips & inline popover */
@@ -705,10 +675,7 @@ blockquote,
 }
 .path-step-link.done {
   border-color: #379068;
-  color: #226947;
-}
-:root[data-theme="dark"] .path-step-link.done {
-  color: #8ee0b0;
+  color: light-dark(#226947, #8ee0b0);
 }
 
 /* Unified search results grouping & mark highlights */

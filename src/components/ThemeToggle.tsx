@@ -4,7 +4,7 @@ import { useRef } from "react";
 import { Moon, Sun } from "lucide-react";
 import { usePreference } from "@ui-sdk/react/preferences";
 import { Toggle, ToggleIcon } from "@ui-sdk/react/toggle";
-import { colorScheme } from "../theme";
+import { colorScheme, readerPaper } from "../theme";
 
 export function ThemeToggle() {
   const { resolved } = usePreference(colorScheme);
@@ -24,6 +24,10 @@ export function ThemeToggle() {
         lastToggle.current = now;
         const next = pressed ? "dark" : "light";
         const { system } = colorScheme.get();
+        readerPaper.set("default", {
+          reason: "toggle-press",
+          event: details.event,
+        });
         colorScheme.set(next === system ? "system" : next, {
           reason: "toggle-press",
           event: details.event,

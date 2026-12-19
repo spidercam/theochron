@@ -1,14 +1,15 @@
-.top {
-  height: 85px;
-  color: var(--red);
-  flex-wrap: nowrap;
-  padding: 0;
-  font-size: clamp(12px, 3vw, 14px);
+.support-back {
+  margin: 0 0 16px;
 }
-.support-nav {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+.support-back a {
+  color: var(--red);
+  font:
+    500 14px/1.4 var(--inter),
+    sans-serif;
+}
+.support-back a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 .support {
   text-align: center;

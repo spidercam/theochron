@@ -1,7 +1,8 @@
+import Link from "next/link";
 import { Coffee } from "lucide-react";
 import "../../support.css";
 import { pageMetadata } from "../../lib/seo";
-import { ThemeToggle } from "../../components/ThemeToggle";
+import { SiteHeader } from "../../components/SiteHeader";
 
 const title = "Support Theochron";
 const description =
@@ -16,19 +17,11 @@ export const metadata = pageMetadata({
 export default function Support() {
   return (
     <>
-      <header>
-        <div className="wrap top">
-          <a className="brand" href="/">
-            <img src="/mark.svg" alt="" width="39" height="39" />
-            Theochron
-          </a>
-          <div className="support-nav">
-            <a href="/">← Back to the library</a>
-            <ThemeToggle />
-          </div>
-        </div>
-      </header>
-      <main className="support">
+      <SiteHeader active="support" />
+      <main className="support" id="main-content">
+        <p className="support-back">
+          <Link href="/">← Back to the library</Link>
+        </p>
         <h1>
           Support <em>Theochron</em>
         </h1>

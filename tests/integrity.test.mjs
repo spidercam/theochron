@@ -16,6 +16,7 @@ import { readingPaths } from "../src/paths.ts";
 import { studyTaxonomies } from "../src/positions.ts";
 import { buildScriptureIndex, studyScriptures } from "../src/scriptures.ts";
 import { formatCitation, matchesTokens, tokenizeQuery } from "../src/utils.ts";
+import { buildUrlSearch, readUrlState } from "../src/lib/urlState.ts";
 
 describe("Catalog & Doctrine integrity", () => {
   it("aligns all 13 study areas with catalog doctrines", () => {
@@ -195,6 +196,26 @@ describe("Citation formatting & multi-token search utilities", () => {
     assert.equal(
       matchesTokens("John Calvin wrote on Scripture.", tokens),
       false,
+    );
+  });
+
+  it("round-trips library and study URL state cleanly", () => {
+    const studyState = readUrlState("?study=baptism/history");
+    assert.equal(studyState.home, true);
+    assert.equal(studyState.path, "baptism/history");
+    assert.equal(buildUrlSearch(studyState), "?study=baptism/history");
+
+    const libraryState = readUrlState(
+      "?scope=all&tab=Timeline&view=branches&q=grace&sort=newest",
+    );
+    assert.equal(libraryState.home, false);
+    assert.equal(libraryState.allDoctrines, true);
+    assert.equal(libraryState.timelineMode, "branches");
+    assert.equal(libraryState.query, "grace");
+    assert.equal(libraryState.reverse, true);
+    assert.equal(
+      buildUrlSearch(libraryState),
+      "?scope=all&view=branches&q=grace&sort=newest",
     );
   });
 });

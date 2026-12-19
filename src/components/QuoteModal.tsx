@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   Bookmark,
@@ -12,6 +12,13 @@ import {
   Landmark,
   X,
 } from "lucide-react";
+import {
+  Dialog,
+  DialogBackdrop,
+  DialogClose,
+  DialogContent,
+  DialogTitle,
+} from "@ui-sdk/react/dialog";
 import {
   canonicalWorkTitle,
   displayYear,
@@ -42,33 +49,22 @@ export function QuoteModal({
   onSelect,
   onToggleSave,
 }: Props) {
-  const modal = useRef<HTMLDialogElement>(null);
-  const [copied, setCopied] = useState(false);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
   const { data, setNote } = useNotebook();
+  const copied = Boolean(entry && copiedId === entry.id);
 
   const index = entry ? list.findIndex((item) => item.id === entry.id) : -1;
   const prev = index > 0 ? list[index - 1] : undefined;
   const next =
     index >= 0 && index < list.length - 1 ? list[index + 1] : undefined;
 
-  useLayoutEffect(() => {
-    const dialog = modal.current;
-    if (!dialog) return;
-    if (entry) {
-      setCopied(false);
-      if (!dialog.open) dialog.showModal();
-    } else if (dialog.open) {
-      dialog.close();
-    }
-  }, [entry]);
+  useEffect(() => {
+    if (!copiedId) return;
+    const timer = window.setTimeout(() => setCopiedId(null), 2200);
+    return () => window.clearTimeout(timer);
+  }, [copiedId]);
 
   useEffect(() => {
-    if (!copied) return;
-    const timer = window.setTimeout(() => setCopied(false), 2200);
-    return () => window.clearTimeout(timer);
-  }, [copied]);
-
-  useLayoutEffect(() => {
     if (!entry) return;
     function onKey(e: KeyboardEvent) {
       const target = e.target;
@@ -92,7 +88,7 @@ export function QuoteModal({
 
   async function copyCitation(target: Entry) {
     const ok = await copyText(formatCitation(target));
-    if (ok) setCopied(true);
+    if (ok) setCopiedId(target.id);
   }
 
   const workSlug = entry
@@ -100,131 +96,130 @@ export function QuoteModal({
     : "";
 
   return (
-    <dialog
-      ref={modal}
-      aria-label={
-        entry ? `${entry.author} quotation details` : "Quotation details"
-      }
-      onClose={onClose}
-      onClick={(e) => {
-        if (e.target === modal.current) modal.current?.close();
+    <Dialog
+      open={Boolean(entry)}
+      onOpenChange={(open) => {
+        if (!open) onClose();
       }}
     >
-      {entry && (
-        <div className="detail">
-          <div className="detail-top">
-            <div className="detail-badges">
-              <Badge name={entry.tradition} />
-              <span className="tag">{entry.topic}</span>
+      <DialogBackdrop />
+      <DialogContent
+        className="quote-dialog"
+        aria-label={
+          entry ? `${entry.author} quotation details` : "Quotation details"
+        }
+      >
+        {entry && (
+          <div className="detail">
+            <div className="detail-top">
+              <div className="detail-badges">
+                <Badge name={entry.tradition} />
+                <span className="tag">{entry.topic}</span>
+              </div>
+              <DialogClose className="close" aria-label="Close">
+                <X aria-hidden="true" />
+              </DialogClose>
             </div>
-            <button
-              type="button"
-              className="close"
-              aria-label="Close"
-              onClick={() => modal.current?.close()}
-            >
-              <X aria-hidden="true" />
-            </button>
-          </div>
-          <div className="detail-author">
-            {entry.portrait ? (
-              <img
-                alt=""
-                src={portraits[entry.portrait]}
-                width={44}
-                height={44}
-                loading="lazy"
-                decoding="async"
-              />
-            ) : (
-              <span className="seal" aria-hidden="true">
-                <Landmark />
-              </span>
-            )}
-            <div>
-              <h2>
-                {entry.author} · {displayYear(entry)}
-              </h2>
-              <span className="detail-lineage">
-                {traditionMeta[entry.tradition].origin}
-              </span>
-            </div>
-          </div>
-          <blockquote>“{entry.quote}”</blockquote>
-          <div className="detail-source">
-            <em>{entry.title}</em>, {entry.section}
-          </div>
-          {entry.context && <p className="context">{entry.context}</p>}
-          <div className="note-box">
-            <label htmlFor={`note-${entry.id}`}>Personal study note</label>
-            <textarea
-              id={`note-${entry.id}`}
-              placeholder="Write a margin note (saved in this browser)…"
-              value={data.notes[entry.id] ?? ""}
-              onChange={(e) => setNote(entry.id, e.currentTarget.value)}
-            />
-          </div>
-          <div className="actions">
-            <a href={sourceLink(entry)} target="_blank" rel="noreferrer">
-              Read source <ExternalLink aria-hidden="true" />
-            </a>
-            <Link
-              href={`/sources/${workSlug}/`}
-              onClick={onClose}
-              className="mini-action"
-            >
-              All excerpts
-            </Link>
-            <button type="button" onClick={() => copyCitation(entry)}>
-              {copied ? (
-                <Check aria-hidden="true" />
+            <div className="detail-author">
+              {entry.portrait ? (
+                <img
+                  alt=""
+                  src={portraits[entry.portrait]}
+                  width={44}
+                  height={44}
+                  loading="lazy"
+                  decoding="async"
+                />
               ) : (
-                <Copy aria-hidden="true" />
+                <span className="seal" aria-hidden="true">
+                  <Landmark />
+                </span>
               )}
-              {copied ? "Copied" : "Copy quote"}
-            </button>
-            <CiteMenu
-              getCitation={(fmt) => formatCitation(entry, fmt)}
-              permalink={`https://www.theochron.com/?doctrine=${entry.doctrine}&quote=${encodeURIComponent(entry.id)}`}
-            />
-            <button
-              type="button"
-              className="save"
-              aria-label={saved ? "Remove bookmark" : "Save quotation"}
-              aria-pressed={saved}
-              onClick={() => onToggleSave(entry.id)}
-            >
-              <Bookmark
-                aria-hidden="true"
-                fill={saved ? "currentColor" : "none"}
+              <div>
+                <DialogTitle>
+                  {entry.author} · {displayYear(entry)}
+                </DialogTitle>
+                <span className="detail-lineage">
+                  {traditionMeta[entry.tradition].origin}
+                </span>
+              </div>
+            </div>
+            <blockquote>“{entry.quote}”</blockquote>
+            <div className="detail-source">
+              <em>{entry.title}</em>, {entry.section}
+            </div>
+            {entry.context && <p className="context">{entry.context}</p>}
+            <div className="note-box">
+              <label htmlFor={`note-${entry.id}`}>Personal study note</label>
+              <textarea
+                id={`note-${entry.id}`}
+                placeholder="Write a margin note (saved in this browser)…"
+                value={data.notes[entry.id] ?? ""}
+                onChange={(e) => setNote(entry.id, e.currentTarget.value)}
               />
-            </button>
-          </div>
-          {list.length > 1 && index >= 0 && (
-            <div className="modal-nav">
-              <button
-                type="button"
-                disabled={!prev}
-                onClick={() => prev && onSelect(prev)}
+            </div>
+            <div className="actions">
+              <a href={sourceLink(entry)} target="_blank" rel="noreferrer">
+                Read source <ExternalLink aria-hidden="true" />
+              </a>
+              <Link
+                href={`/sources/${workSlug}/`}
+                onClick={onClose}
+                className="mini-action"
               >
-                <ChevronLeft aria-hidden="true" />
-                {prev ? prev.author : "Start"}
+                All excerpts
+              </Link>
+              <button type="button" onClick={() => copyCitation(entry)}>
+                {copied ? (
+                  <Check aria-hidden="true" />
+                ) : (
+                  <Copy aria-hidden="true" />
+                )}
+                {copied ? "Copied" : "Copy quote"}
               </button>
-              <span className="modal-pos">
-                {index + 1} / {list.length}
-              </span>
+              <CiteMenu
+                getCitation={(fmt) => formatCitation(entry, fmt)}
+                permalink={`https://www.theochron.com/?doctrine=${entry.doctrine}&quote=${encodeURIComponent(entry.id)}`}
+              />
               <button
                 type="button"
-                disabled={!next}
-                onClick={() => next && onSelect(next)}
+                className="save"
+                aria-label={saved ? "Remove bookmark" : "Save quotation"}
+                aria-pressed={saved}
+                onClick={() => onToggleSave(entry.id)}
               >
-                {next ? next.author : "End"}
-                <ChevronRight aria-hidden="true" />
+                <Bookmark
+                  aria-hidden="true"
+                  fill={saved ? "currentColor" : "none"}
+                />
               </button>
             </div>
-          )}
-        </div>
-      )}
-    </dialog>
+            {list.length > 1 && index >= 0 && (
+              <div className="modal-nav">
+                <button
+                  type="button"
+                  disabled={!prev}
+                  onClick={() => prev && onSelect(prev)}
+                >
+                  <ChevronLeft aria-hidden="true" />
+                  {prev ? prev.author : "Start"}
+                </button>
+                <span className="modal-pos">
+                  {index + 1} / {list.length}
+                </span>
+                <button
+                  type="button"
+                  disabled={!next}
+                  onClick={() => next && onSelect(next)}
+                >
+                  {next ? next.author : "End"}
+                  <ChevronRight aria-hidden="true" />
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+      </DialogContent>
+    </Dialog>
   );
 }

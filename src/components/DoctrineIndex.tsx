@@ -130,6 +130,7 @@ export function DoctrineIndex({
       {tokens.length > 0 && matchingStudies.length > 0 && (
         <div
           className="glossary-strip"
+          role="region"
           aria-label="Matching doctrinal studies"
           style={{ maxWidth: "none", marginBottom: 18 }}
         >

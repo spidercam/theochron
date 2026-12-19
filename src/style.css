@@ -63,28 +63,22 @@ body {
     sans-serif;
   -webkit-font-smoothing: antialiased;
 }
-:root[data-theme="sepia"] {
+:root[data-paper="sepia"] {
   color-scheme: light;
   --paper: #f4ecdc;
   --surface: #fbf6ea;
+  --card: #fdf9ef;
+  --subtle: #eae0cc;
+  --subtle-2: #efe6d4;
   --line: #dfd3bc;
   --rule: #cbbba0;
   --ink: #2a2118;
+  --ink-2: #4e4031;
+  --ink-nav: #3d3226;
   --muted: #5b4d3e;
   --red: #7d291e;
   --red-soft: #eadbc6;
-}
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --paper: #171513;
-  --surface: #211e1b;
-  --line: #322d27;
-  --rule: #443d34;
-  --ink: #ece6dc;
-  --muted: #b0a699;
-  --red: #e07a6c;
-  --red-soft: #36221e;
-  --soft-shadow: 0 1px 2px #00000033, 0 3px 10px #00000022;
+  --red-soft-hover: #dfd0b8;
 }
 :root[data-scale="sm"] {
   --reader-scale: 0.92;
@@ -1489,14 +1483,11 @@ footer em,
 }
 
 /* Modal Dialog */
-dialog {
-  width: min(590px, 94%);
+[data-slot="dialog-content"].quote-dialog {
+  width: min(590px, 94vw);
   padding: 0;
   color: var(--ink);
-}
-dialog::backdrop {
-  background: var(--backdrop);
-  backdrop-filter: blur(2px);
+  border-radius: 6px;
 }
 .detail {
   padding: 26px 28px;
@@ -1972,26 +1963,22 @@ dialog::backdrop {
     font-size: 13px;
   }
 }
-html:has(.library-dialog[open]) {
-  overflow: hidden;
-}
-.library-dialog {
-  margin: min(13dvh, 110px) auto auto;
-  width: min(610px, 94%);
+[data-slot="dialog-content"].library-dialog {
+  top: min(13dvh, 110px);
+  transform: translateX(-50%);
+  width: min(610px, 94vw);
   max-height: 82dvh;
   border: 0;
   border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
   box-shadow:
     0 24px 90px #07163155,
     0 3px 14px #07163122;
 }
-.library-dialog::backdrop {
-  background: var(--library-backdrop);
-  backdrop-filter: blur(5px);
-}
 @media (prefers-reduced-motion: no-preference) {
-  .library-dialog[open],
-  .library-dialog[open]::backdrop {
+  [data-slot="dialog-content"].library-dialog[data-open] {
     animation: reveal-library 0.16s ease-out;
   }
   @keyframes reveal-library {
@@ -2107,8 +2094,8 @@ html:has(.library-dialog[open]) {
   padding: 4px;
 }
 @media (max-width: 640px) {
-  .library-dialog {
-    margin-top: 4dvh;
+  [data-slot="dialog-content"].library-dialog {
+    top: 4dvh;
     max-height: 90dvh;
   }
   .library-heading {

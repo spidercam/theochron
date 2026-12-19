@@ -294,7 +294,7 @@ export function TraditionTree({
               aria-label="Branching timeline showing the Early Church splitting at the 1054 Great Schism into Eastern Orthodox and Western Christianity, the 1517 Protestant Reformation branching Lutheran, Anglican, Reformed, and Anabaptist streams, 17th-century Baptist dissent, 18th-century Wesleyan Methodism, and 20th-century Pentecostalism."
             >
               {/* Subtle vertical era guide lines */}
-              <g className="branch-guides" aria-hidden="true">
+              <g className="branch-guides">
                 <line
                   x1="330"
                   y1="26"
@@ -812,7 +812,7 @@ export function TraditionTree({
               })}
 
               {/* Bottom chronological tick labels */}
-              <g className="branch-axis" aria-hidden="true">
+              <g className="branch-axis">
                 <line
                   x1="24"
                   y1="490"

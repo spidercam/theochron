@@ -1,10 +1,13 @@
+"use client";
+
+import { useMemo, useRef, useState, type ReactNode } from "react";
 import {
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+  Dialog,
+  DialogBackdrop,
+  DialogClose,
+  DialogContent,
+  DialogTitle,
+} from "@ui-sdk/react/dialog";
 import {
   ArrowUpRight,
   Check,
@@ -38,31 +41,31 @@ import { matchesTokens, tokenizeQuery } from "../utils";
 function LibraryDialog({
   label,
   onDismiss,
+  initialFocus,
   children,
 }: {
   label: string;
   onDismiss: () => void;
+  initialFocus?: string;
   children: ReactNode;
 }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useLayoutEffect(() => {
-    const dialog = ref.current!;
-    dialog.showModal();
-    dialog.querySelector("input")?.select();
-    return () => dialog.close();
-  }, []);
   return (
-    <dialog
-      ref={ref}
-      className="library-dialog"
-      aria-label={label}
-      onCancel={onDismiss}
-      onClick={(e) => {
-        if (e.target === ref.current) onDismiss();
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open) onDismiss();
       }}
     >
-      <div>{children}</div>
-    </dialog>
+      <DialogBackdrop />
+      <DialogContent
+        className="library-dialog"
+        aria-label={label}
+        initialFocus={initialFocus}
+      >
+        <DialogTitle className="sr-only">{label}</DialogTitle>
+        <div>{children}</div>
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -99,9 +102,9 @@ export function DoctrinePicker({
     <LibraryDialog label="Browse doctrines" onDismiss={onDismiss}>
       <div className="library-heading">
         <h2>Browse doctrines</h2>
-        <button type="button" aria-label="Close" onClick={onDismiss}>
+        <DialogClose aria-label="Close">
           <X aria-hidden="true" />
-        </button>
+        </DialogClose>
       </div>
       <div className="library-list doctrines">
         {onSelectAll && (
@@ -201,7 +204,11 @@ export function SearchDialog({
   }
 
   return (
-    <LibraryDialog label="Search quotations" onDismiss={onDismiss}>
+    <LibraryDialog
+      label="Search quotations"
+      initialFocus="input"
+      onDismiss={onDismiss}
+    >
       <form
         className="library-heading"
         onSubmit={(e) => {
@@ -231,9 +238,7 @@ export function SearchDialog({
             }
           }}
         />
-        <button type="button" aria-label="Close search" onClick={onDismiss}>
-          Esc
-        </button>
+        <DialogClose aria-label="Close search">Esc</DialogClose>
       </form>
       <div className="search-summary" role="status">
         All doctrines · {hits.length}{" "}
