@@ -72,8 +72,15 @@ blockquote,
 .header-utils {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   flex-shrink: 0;
+}
+.header-divider {
+  width: 1px;
+  height: 18px;
+  background: var(--line);
+  margin: 0 3px;
+  flex: none;
 }
 @media (min-width: 981px) {
   header .desktop-nav {
@@ -131,28 +138,44 @@ blockquote,
     display: none;
   }
   .nav-trigger {
-    display: flex;
+    display: inline-flex;
     order: 3;
+    align-items: center;
     justify-content: center;
-    height: 44px;
-    width: 42px;
+    height: 36px;
+    width: 36px;
+    border-radius: 9px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--ink-nav);
     flex: none;
+    transition:
+      background 0.15s,
+      border-color 0.15s,
+      color 0.15s;
+  }
+  .nav-trigger:hover,
+  .nav-trigger[aria-expanded="true"] {
+    background: var(--subtle);
+    border-color: var(--line);
+    color: var(--red);
   }
   .nav-trigger svg.lucide {
-    width: 23px;
-    height: 23px;
+    width: 20px;
+    height: 20px;
   }
   .header-utils {
     margin-left: auto;
-    gap: 3px;
+    gap: 4px;
   }
   .header-utils .saved {
-    width: 38px;
+    width: 36px;
+    height: 36px;
     justify-content: center;
   }
   .header-utils .search {
     max-width: none;
-    gap: 0;
+    gap: 2px;
   }
 }
 @media (max-width: 420px) {
@@ -160,14 +183,18 @@ blockquote,
     font-size: 26px;
   }
   .header-utils {
-    gap: 0;
+    gap: 2px;
+  }
+  .header-divider {
+    display: none;
   }
   .header-utils :is(.theme-toggle, .icon-btn, .saved, .search-trigger),
   .nav-trigger {
-    width: clamp(35px, 10vw, 42px);
-    height: 42px;
+    width: clamp(34px, 9.5vw, 38px);
+    height: 36px;
     background: transparent;
-    border: 0;
+    border-color: transparent;
+    box-shadow: none;
   }
   .top:has(.clear-search) .brand img {
     display: none;
@@ -205,16 +232,26 @@ blockquote,
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 8px;
-  border: var(--edge);
-  background: var(--surface);
-  color: var(--muted);
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-nav);
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    color 0.15s;
 }
-.icon-btn:hover {
+.icon-btn svg.lucide {
+  width: 17px;
+  height: 17px;
+}
+.icon-btn:hover,
+.icon-btn[aria-expanded="true"] {
+  background: var(--subtle);
+  border-color: var(--line);
   color: var(--red);
-  border-color: var(--rule);
 }
 .prefs-panel {
   display: grid;

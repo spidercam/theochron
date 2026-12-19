@@ -233,23 +233,68 @@ header nav {
   margin: auto;
 }
 header nav button,
-header nav a,
-.saved,
-.search-trigger {
+header nav a {
   height: 100%;
   position: relative;
   font-size: 14px;
   font-weight: 500;
   color: var(--ink-nav);
 }
+.saved,
+.search-trigger {
+  height: 36px;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink-nav);
+  border-radius: 9px;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    color 0.15s;
+}
+.saved {
+  padding: 0 10px;
+  gap: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+}
+.saved:hover,
+.saved[aria-current="page"] {
+  background: var(--subtle);
+  border-color: var(--line);
+  color: var(--red);
+}
+.saved[aria-current="page"]::after {
+  display: none;
+}
+.saved-badge {
+  display: none;
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--red);
+  color: var(--on-red);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 15px;
+  text-align: center;
+}
 .theme-toggle {
   flex: none;
   width: 36px;
   height: 36px;
   padding: 0;
-  border: 1px solid var(--line);
+  border: 1px solid transparent;
   border-radius: 9px;
-  background: var(--surface);
+  background: transparent;
   color: var(--ink-nav);
   display: inline-flex;
   align-items: center;
@@ -262,20 +307,22 @@ header nav a,
 .theme-toggle:hover,
 .theme-toggle[data-pressed]:hover {
   background: var(--subtle);
-  border-color: var(--rule);
+  border-color: var(--line);
   color: var(--red);
 }
 .theme-toggle[data-pressed] {
-  background: var(--surface);
+  background: transparent;
   color: var(--ink-nav);
-  border-color: var(--line);
+  border-color: transparent;
 }
 .theme-toggle [data-slot="toggle-icon"] {
   display: inline-flex;
   align-items: center;
   justify-content: center;
 }
-.theme-toggle svg.lucide {
+.theme-toggle svg.lucide,
+.saved svg.lucide,
+.search-trigger svg.lucide {
   width: 17px;
   height: 17px;
 }
@@ -310,8 +357,16 @@ header nav a,
 }
 .search-trigger {
   min-width: 0;
-  padding: 10px 0;
+  padding: 0 11px;
   gap: 7px;
+  border: var(--edge);
+  background: var(--surface);
+  box-shadow: var(--soft-shadow);
+}
+.search-trigger:hover {
+  background: var(--subtle);
+  border-color: var(--rule);
+  color: var(--red);
 }
 .search-trigger kbd {
   color: var(--muted);
@@ -1596,6 +1651,13 @@ footer em,
   .saved span {
     display: none;
   }
+  .saved {
+    width: 36px;
+    padding: 0;
+  }
+  .saved-badge {
+    display: inline-block;
+  }
 }
 @media (max-width: 1100px) {
   .branch-columns.cols-3 {
@@ -1638,9 +1700,6 @@ footer em,
     margin-left: auto;
     max-width: 36%;
   }
-  .saved {
-    height: 38px;
-  }
   header nav button,
   header nav a {
     font-size: inherit;
@@ -1672,9 +1731,6 @@ footer em,
   .search {
     margin-left: auto;
     max-width: 36%;
-  }
-  .saved {
-    height: 38px;
   }
   header nav button,
   header nav a {
@@ -1728,9 +1784,19 @@ footer em,
   }
   .search-trigger,
   .saved {
-    width: 38px;
+    width: 36px;
+    height: 36px;
+    padding: 0;
     justify-content: center;
-    height: 42px;
+  }
+  .search-trigger {
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+  }
+  .search-trigger:hover {
+    background: var(--subtle);
+    border-color: var(--line);
   }
   .search-trigger span {
     display: none;

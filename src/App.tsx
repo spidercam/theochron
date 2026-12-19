@@ -555,6 +555,9 @@ export function App() {
                 type="button"
                 className="search-trigger"
                 aria-label="Search quotations"
+                title={
+                  mac ? "Search quotations (⌘K)" : "Search quotations (Ctrl+K)"
+                }
                 aria-haspopup="dialog"
                 onClick={() => setOverlay("search")}
               >
@@ -573,11 +576,11 @@ export function App() {
                 </button>
               )}
             </div>
-            <ReaderPrefs />
             <button
               type="button"
               className="saved"
               aria-label="Saved quotations"
+              title="Saved quotations"
               aria-current={tab === "Saved" ? "page" : undefined}
               onClick={() => navigate("Saved")}
             >
@@ -586,7 +589,14 @@ export function App() {
                 fill={tab === "Saved" ? "currentColor" : "none"}
               />
               <span>Saved{saved.length ? " (" + saved.length + ")" : ""}</span>
+              {saved.length > 0 && (
+                <b className="saved-badge" aria-hidden="true">
+                  {saved.length}
+                </b>
+              )}
             </button>
+            <span className="header-divider" aria-hidden="true" />
+            <ReaderPrefs />
             <ThemeToggle />
           </div>
         </div>

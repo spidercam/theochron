@@ -100,6 +100,7 @@ export function SiteHeader({
               type="button"
               className="search-trigger"
               aria-label="Search studies, quotes, scripture, and glossary"
+              title={mac ? "Search (⌘K)" : "Search (Ctrl+K)"}
               aria-haspopup="dialog"
               onClick={() => setSearchOpen(true)}
             >
@@ -107,12 +108,11 @@ export function SiteHeader({
               <span>Search</span>
               <kbd>{mac ? "⌘ K" : "Ctrl K"}</kbd>
             </button>
-            <ReaderPrefs />
-            <ThemeToggle />
             <Link
               href="/saved/"
               className="saved"
               aria-label="Saved notebook"
+              title="Saved notebook"
               aria-current={active === "saved" ? "page" : undefined}
             >
               <Bookmark
@@ -120,7 +120,15 @@ export function SiteHeader({
                 fill={active === "saved" ? "currentColor" : "none"}
               />
               <span>Saved{savedTotal ? ` (${savedTotal})` : ""}</span>
+              {savedTotal > 0 && (
+                <b className="saved-badge" aria-hidden="true">
+                  {savedTotal}
+                </b>
+              )}
             </Link>
+            <span className="header-divider" aria-hidden="true" />
+            <ReaderPrefs />
+            <ThemeToggle />
             {rightSlot}
           </div>
         </div>

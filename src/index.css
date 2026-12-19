@@ -120,13 +120,6 @@ header {
   .top {
     height: 74px;
   }
-  .search-trigger {
-    padding: 8px 11px;
-    border: var(--edge);
-    background: var(--card);
-    border-radius: 9px;
-    box-shadow: var(--soft-shadow);
-  }
   html {
     scroll-padding-top: 84px;
   }
