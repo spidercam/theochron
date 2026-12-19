@@ -1,22 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-110 -88 220 176" fill="none" stroke="#a47a40" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-110 -88 220 176" fill="none" stroke="#a47a40" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
   <defs>
-    <path id="star" d="M0-6 1.4-1.4 5 0 1.4 1.4 0 6-1.4 1.4-5 0-1.4-1.4Z" fill="#ad8345" stroke="none"/>
-    <path id="pine" d="M0-30-5-18-2-19-7-10-3-11-9-1H9L3-11 7-10 2-19 5-18Z" fill="#fffdf7" stroke-width="1.4"/>
+    <mask id="sun-cut">
+      <rect x="-110" y="-88" width="220" height="176" fill="#fff"/>
+      <path d="M-58 34L-24 2L14 34Z" fill="#000"/>
+    </mask>
   </defs>
-  <path d="M-61 74V7Q-61-46 0-79 61-46 61 7V74Z"/>
-  <path d="M-55 68V7Q-55-42 0-72 55-42 55 7V68Z" stroke="#b28c52" stroke-width="1.1"/>
-  <path d="M5-55A11 11 0 1 0 16-39Q2-40 5-55Z" fill="#fffdf7" stroke-width="1.3"/>
-  <use href="#star" x="-19" y="-35"/>
-  <use href="#star" x="31" y="-19"/>
-  <circle cx="-32" cy="-15" r="1.5" fill="#ad8345" stroke="none"/>
-  <circle cx="20" cy="-26" r="1.5" fill="#ad8345" stroke="none"/>
-  <path d="M0-25V-8M-12-19-7-7M-23-13-13-3M-24-2-17 3M12-19 7-7M23-13 13-3M24-2 17 3" stroke-width="1.15" stroke="#b28c52"/>
-  <path d="M-15 14.7A15.2 15.2 0 0 1 13.6 8.6"/>
-  <path d="M-55 24-30 2 9 35M-5 23 26-1 55 23M-41 11.7l8 1 4-4 4 5 5-3.2M17 6l4 2 4-3 6 6 6-3"/>
-  <path d="M-55 35H55M-55 46Q-31 46-18 35M55 46Q31 46 18 35"/>
-  <use href="#pine" transform="translate(-46 45) scale(.85)"/>
-  <use href="#pine" transform="translate(-34 42) scale(.6)"/>
-  <use href="#pine" transform="translate(45 45)"/>
-  <use href="#pine" transform="translate(32 42) scale(.64)"/>
-  <path d="M-11 42H9M-43 51H-24M-17 49H-4M4 49H20M27 52H46M-32 59H-10M-3 56H8M13 60H31" stroke-width="1.25"/>
+  <path d="M-58 68V6Q-58-44 0-74 58-44 58 6V68Z"/>
+  <path d="M12-52A11 11 0 1 0 22-36Q8-38 12-52Z" stroke-width="1.7"/>
+  <path d="M-22-42l1.6 4.4 4.4 1.6-4.4 1.6-1.6 4.4-1.6-4.4-4.4-1.6 4.4-1.6Z" fill="#b28c52" stroke="none"/>
+  <g mask="url(#sun-cut)">
+    <path d="M-16 14A16 16 0 0 1 16 14" stroke-width="1.9"/>
+    <g stroke="#b28c52" stroke-width="1.45">
+      <path d="M0-14V-24M-14-8l-8-8M14-8l8-8M-22 6l-10-3M22 6l10-3"/>
+    </g>
+  </g>
+  <path d="M-58 34L-24 2L14 34"/>
+  <path d="M4 25L26 8L58 34"/>
+  <path d="M-58 34H58"/>
+  <path d="M-42 46H42M-28 56H28" stroke="#b28c52" stroke-width="1.6"/>
 </svg>

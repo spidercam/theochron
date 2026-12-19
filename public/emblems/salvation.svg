@@ -1,13 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-110 -88 220 176" fill="none" stroke="#a47a40" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-  <defs>
-    <g id="light" stroke="#b28c52" stroke-width="1.15">
-      <path d="M18-55 28-73M22-49l15-12M32-45l23-14M38-35l26-6M38-25l35 3M31-17l26 10M16-14 39 4M14-5l8 13"/>
-    </g>
-    <path id="waves" d="M-75 0q12 10 25 0 12 10 25 0 12 10 25 0 12 10 25 0 12 10 25 0 12 10 25 0"/>
-  </defs>
-  <use href="#light"/><use href="#light" transform="scale(-1 1)"/>
-  <circle cy="-60" r="13"/><circle cy="-60" r="8"/>
-  <path d="M-4-47V-33H-27V-25H-4V37Q-30 34-44 14L-34 10-59 4-55 29-49 20Q-36 45 0 53 36 45 49 20L55 29 59 4 34 10 44 14Q30 34 4 37V-25H27V-33H4V-47Z"/>
-  <path d="M0-20V39M-21-29H21M-41 24Q-28 42 0 47 28 42 41 24" stroke-width="1.1"/>
-  <use href="#waves" y="59"/><use href="#waves" transform="translate(0 70) scale(.65 1)"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-110 -88 220 176" fill="none" stroke="#a47a40" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <g stroke="#b28c52" stroke-width="1.4">
+    <path d="M-24-56l-10-12M24-56l10-12M-36-34l-14-5M36-34l14-5"/>
+  </g>
+  <circle cy="-52" r="11"/>
+  <path d="M0-41V42M-26-24H26" stroke-width="2.6"/>
+  <path d="M-46 14Q-34 42 0 46Q34 42 46 14" stroke-width="2.4"/>
+  <path d="M-54 22L-46 12L-36 19M54 22L46 12L36 19" stroke-width="2"/>
+  <path d="M-64 60q16 10 32 0t32 0 32 0 32 0" stroke="#b28c52" stroke-width="1.7"/>
+  <path d="M-40 71q13 8 26 0t27 0 27 0" stroke="#b28c52" stroke-width="1.4"/>
 </svg>

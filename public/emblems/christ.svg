@@ -1,19 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-110 -88 220 176" fill="none" stroke="#a47a40" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-110 -88 220 176" fill="none" stroke="#a47a40" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
   <defs>
-    <g id="rays" stroke="#b28c52" stroke-width="1.2">
-      <path d="M18-42l7-17M26-38l6-9M33-33l13-13M38-26l9-6M42-18l17-7"/>
-    </g>
-    <g id="vine" stroke-width="1.4">
-      <path d="M-16 77Q12 57 34 55T69 28M18 60Q21 44 34 40Q33 52 18 60ZM37 54Q39 37 54 32 51 47 37 54ZM54 46Q57 29 71 23 70 37 54 46ZM47 51Q64 43 78 47 65 59 47 51ZM29 56Q47 55 56 66 40 67 29 56ZM10 64Q25 61 36 75 20 74 10 64Z"/>
-    </g>
+    <path id="cross-shape" d="M-9-46H9L6-38V-6H38L46-9V9L38 6H6V54L9 62H-9L-6 54V6H-38L-46 9V-9L-38-6H-6V-38Z"/>
+    <mask id="cross-cut">
+      <rect x="-110" y="-88" width="220" height="176" fill="#fff"/>
+      <use href="#cross-shape" fill="#000" stroke="#000" stroke-width="5"/>
+    </mask>
   </defs>
-  <g transform="translate(0 -17)">
-    <use href="#rays"/><use href="#rays" transform="rotate(90)"/><use href="#rays" transform="rotate(180)"/><use href="#rays" transform="rotate(270)"/>
-    <path d="M0-55v-9M-55 0h-9M55 0h9" stroke-width="1.15"/>
-    <circle r="40"/><circle r="36" stroke-width="1"/>
-    <path d="M-10-49H10L6-40V-6H40L49-10V10L40 6H6V61L10 70H-10L-6 61V6H-40L-49 10V-10L-40-6H-6V-40Z" fill="#fffdf7" stroke-width="2"/>
-    <path d="M0-41V62M-42 0H42" stroke-width="1"/>
-    <path d="M0-9 9 0 0 9-9 0Z" fill="#a47a40"/>
+  <g transform="translate(0 -8)">
+    <g mask="url(#cross-cut)">
+      <circle r="38" stroke="#b28c52" stroke-width="1.6"/>
+      <g stroke="#b28c52" stroke-width="1.4">
+        <path d="M0-46v-12M-46 0h-12M46 0h12M32-32l11-11M-32-32l-11-11M32 32l11 11M-32 32l-11 11"/>
+      </g>
+    </g>
+    <use href="#cross-shape" stroke-width="2.1"/>
+    <path d="M0-8 8 0 0 8-8 0Z" fill="#a47a40" stroke="none"/>
   </g>
-  <use href="#vine"/><use href="#vine" transform="scale(-1 1)"/>
 </svg>

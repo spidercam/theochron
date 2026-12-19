@@ -1,18 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-110 -88 220 176" fill="none" stroke="#a47a40" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-110 -88 220 176" fill="none" stroke="#a47a40" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <defs>
-    <g id="balance">
-      <path d="M7-31C24-30 35-43 52-35Q62-30 56-25T49-29Q38-33 28-28T7-24"/>
-      <circle cx="52" cy="-23" r="3"/>
-      <path d="M52-20 27 17M52-20 77 17M52-20V17" stroke-width="1.25"/>
-      <path d="M24 17H80Q74 33 52 33T24 17ZM27 22H77M48 33Q52 41 56 33"/>
-      <path d="M34 23Q38 29 45 29M70 23Q66 29 59 29" stroke-width="1"/>
-      <path d="M10-53 15-73M17-48 28-66M26-45 43-59M39-43 59-50M15-11 25-17M13 1 29-5M13 13 21 12" stroke="#b28c52" stroke-width="1.15"/>
-      <path d="M30 69Q53 64 71 41M41 65Q39 54 49 48 50 59 41 65ZM54 58Q54 47 64 41 63 52 54 58ZM48 63Q59 65 68 56 58 55 48 63ZM63 50Q76 50 81 38 69 41 63 50Z" stroke-width="1.3"/>
+    <g id="side">
+      <path d="M8-28Q30-34 52-28"/>
+      <path d="M52-28L30 16M52-28L74 16" stroke="#b28c52" stroke-width="1.5"/>
+      <path d="M27 16H77Q71 32 52 32T27 16Z"/>
     </g>
   </defs>
-  <use href="#balance"/><use href="#balance" transform="scale(-1 1)"/>
-  <path d="M0-72V-42M-10-62H10" stroke-width="3"/>
-  <path d="M0-46 5-36H-5ZM-5-20H5L3 35 8 44H-8L-3 35ZM-7 44V50Q-9 60-22 63V68H22V63Q9 60 7 50V44M-21 63H21M-28 73H28"/>
-  <path d="M0-15V34M-6 50H6" stroke-width="1.1"/>
-  <circle cy="-28" r="8"/><circle cy="-28" r="3" fill="#b28c52"/>
+  <use href="#side"/>
+  <use href="#side" transform="scale(-1 1)"/>
+  <path d="M0-66V-38M-11-54H11" stroke-width="2.4"/>
+  <circle cy="-28" r="8"/>
+  <path d="M0-20V56" stroke-width="2.4"/>
+  <path d="M-24 64Q-14 56 0 56T24 64H-24Z"/>
+  <path d="M-32 70H32" stroke="#b28c52" stroke-width="1.7"/>
 </svg>

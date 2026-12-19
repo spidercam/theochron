@@ -100,12 +100,12 @@
 }
 [data-color-scheme="dark"] .volume img,
 [data-color-scheme="dark"] .area-title img {
-  filter: invert(0.835) hue-rotate(180deg);
+  filter: brightness(1.18) contrast(1.05);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-color-scheme="light"]) .volume img,
   :root:not([data-color-scheme="light"]) .area-title img {
-    filter: invert(0.835) hue-rotate(180deg);
+    filter: brightness(1.18) contrast(1.05);
   }
 }
 header {

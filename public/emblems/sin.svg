@@ -1,10 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-110 -88 220 176" fill="none" stroke="#a47a40" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">
-  <path d="M-63-30Q-38-67 5-61T69-72M-48-46Q-58-45-73-51M-22-58Q-29-69-41-74M30-60Q39-47 57-49"/>
-  <path d="M-53-41Q-52-17-76-11Q-75-32-53-41ZM-32-53Q-35-32-48-28Q-49-45-32-53ZM36-59Q47-79 68-72Q58-58 36-59ZM24-55Q22-32 52-28Q46-47 24-55ZM57-50Q72-49 77-32Q62-33 57-50Z"/>
-  <path d="M-66-24-53-41M24-55l16 17M37-60l15-7" stroke-width="1.1"/>
-  <path d="M-5-60Q-10-42 2-26M-9-26Q0-22 10-28M0-25C-38-49-55 15-20 43Q-13 49 0 44 15 52 26 36 47 7 30-20 20-35 0-25Z"/>
-  <path d="M-23-18Q-37-3-25 20M-22 26l3 4" stroke-width="1.2"/>
-  <path d="M-38 77C-4 75 51 62 56 35S26 13-5 22-66 19-62 1Q-60-10-46-8L-34 0-47 5Q-57 7-55 0C-68 24-8 14 8 10 55-3 81 14 59 48 41 75-11 78-38 77Z" fill="#fffdf7"/>
-  <circle cx="-47" cy="-2" r="1.6" fill="#a47a40" stroke="none"/>
-  <path d="M-34 0h10l6-3M-24 0l6 3M43 11q14 2 17 12M45 58Q31 68 8 71" stroke-width="1.2"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-110 -88 220 176" fill="none" stroke="#a47a40" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <path id="serpent" d="M-46 62C-10 66 50 56 54 32C58 10 22 10-8 16C-44 22-64 14-56-4Q-50-16-36-10L-26-4L-38 2Q-46 5-46-2"/>
+    <mask id="serpent-cut">
+      <rect x="-110" y="-88" width="220" height="176" fill="#fff"/>
+      <use href="#serpent" stroke="#000" stroke-width="7"/>
+    </mask>
+  </defs>
+  <path d="M0-28Q-4-48 8-60" stroke-width="1.9"/>
+  <path d="M4-44Q22-60 40-52Q30-34 4-44Z" stroke="#b28c52" stroke-width="1.7"/>
+  <g mask="url(#serpent-cut)">
+    <path d="M0-26C-34-42-48 8-22 34Q-12 44 0 38 12 44 22 34 48 8 32-18 20-34 0-26Z"/>
+    <path d="M-20-16Q-30-2-20 16" stroke="#b28c52" stroke-width="1.5"/>
+  </g>
+  <use href="#serpent" stroke-width="2.2"/>
+  <path d="M-26-4l9-3M-26-4l9 3" stroke="#b28c52" stroke-width="1.35"/>
+  <circle cx="-40" cy="-6" r="1.8" fill="#a47a40" stroke="none"/>
 </svg>

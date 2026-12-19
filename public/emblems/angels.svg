@@ -1,10 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-110 -88 220 176" fill="none" stroke="#a47a40" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round">
- <ellipse cy="-45" rx="27" ry="8"/>
- <ellipse cy="-45" rx="21" ry="5" stroke-width="1"/>
- <g id="wing">
-  <path d="M-4 40Q-1 4-34-7Q-74-19-91-55Q-98-18-66 6L-86-5Q-80 20-49 31L-68 28Q-58 46-29 48L-41 52Q-26 64-4 40Z" fill="#fffdf7"/>
-  <path d="M-4 40Q-18 12-38 9Q-73 1-91-55M-66 6Q-48 15-33 18L-41 11M-49 31L-27 32L-37 25M-29 48L-19 41M-86-5Q-65 22-37 25M-68 28Q-46 42-19 41M-81-30Q-59-5-35-2"/>
- </g>
- <use href="#wing" transform="scale(-1 1)"/>
- <path d="M0-27V-5M-8-16H8M-18-22L-12-10M18-22L12-10M0 53V68M-10 58L-13 64M10 58L13 64"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-110 -88 220 176" fill="none" stroke="#a47a40" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+  <ellipse cy="-48" rx="26" ry="8"/>
+  <g id="wing">
+    <path d="M-8 42Q-6 6-36-8Q-70-22-86-52Q-90-14-60 10L-76 4Q-68 28-40 36L-54 36Q-42 52-8 42Z"/>
+    <path d="M-12 34Q-24 12-44 6Q-68-4-82-42M-56 12Q-40 20-22 24M-40 34Q-28 36-18 36" stroke="#b28c52" stroke-width="1.5"/>
+  </g>
+  <use href="#wing" transform="scale(-1 1)"/>
+  <path d="M0-24 3-13 14-10 3-7 0 4-3-7-14-10-3-13Z" fill="#a47a40" stroke="none"/>
 </svg>

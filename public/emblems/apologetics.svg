@@ -1,22 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-110 -88 220 176" fill="none" stroke="#a47a40" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-110 -88 220 176" fill="none" stroke="#a47a40" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <defs>
-    <g id="rim" stroke="#b28c52" stroke-width="1.1">
-      <path d="M0-69V-62M7-69 6.6-65M14-68 13-64M21-66 19-60M28-64 26-60M35-60 33-57M41-56 37-51M46-51 44-48"/>
-      <circle cx="24" cy="-47" r="1.7" fill="#b28c52"/>
-      <path d="M13-34 17-41M21-29 30-41M28-23 33-27M34-17 45-22"/>
-    </g>
-    <g id="quarter">
-      <use href="#rim"/><use href="#rim" transform="rotate(45)"/>
-      <path d="M0-72 3-77 0-82-3-77Z" fill="#a47a40" stroke-width="1"/>
-      <path d="M0-57 11-12 0 0-11-12Z" fill="#fffdf7"/>
-      <path d="M0-57V0L-11-12Z" fill="#b28c52" stroke-width=".8"/>
-      <path d="M10-17 34-34 17-10 12-12Z" fill="#fffdf7"/>
-      <path d="M10-17 34-34 12-12Z" fill="#b28c52" stroke-width=".8"/>
+    <mask id="center-cut">
+      <rect x="-110" y="-88" width="220" height="176" fill="#fff"/>
+      <circle r="9" fill="#000"/>
+    </mask>
+    <g id="pt">
+      <path d="M0-58L11-11L0 0L-11-11Z"/>
+      <path d="M0-58V0" stroke="#b28c52" stroke-width="1.35"/>
+      <path d="M12-12L34-34L17-6" stroke="#b28c52" stroke-width="1.5"/>
+      <path d="M12-12L34-34L6-17" stroke="#b28c52" stroke-width="1.5"/>
     </g>
   </defs>
-  <circle r="74"/><circle r="61" stroke-width="1.2"/>
-  <circle r="30" stroke="#b28c52" stroke-width="1.1"/>
-  <use href="#quarter"/><use href="#quarter" transform="rotate(90)"/>
-  <use href="#quarter" transform="rotate(180)"/><use href="#quarter" transform="rotate(270)"/>
-  <circle r="10" fill="#fffdf7"/><circle r="4" fill="#a47a40"/>
+  <circle r="66" stroke="#b28c52" stroke-width="1.5"/>
+  <circle r="52" stroke="#b28c52" stroke-width="1.25" stroke-dasharray="3 7"/>
+  <g mask="url(#center-cut)">
+    <use href="#pt"/>
+    <use href="#pt" transform="rotate(90)"/>
+    <use href="#pt" transform="rotate(180)"/>
+    <use href="#pt" transform="rotate(270)"/>
+  </g>
+  <circle r="9"/>
+  <circle r="3.5" fill="#a47a40" stroke="none"/>
 </svg>
