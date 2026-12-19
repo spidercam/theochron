@@ -926,3 +926,191 @@ blockquote,
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+.site-directory-colophon {
+  margin: 24px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.site-directory-colophon a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Subtle footer for dedicated static pages */
+.site-footer {
+  margin-top: 48px;
+  padding: 24px 0 40px;
+  border-top: 1px solid var(--line);
+  font-family: var(--inter), system-ui, sans-serif;
+  font-size: 13px;
+  color: var(--muted);
+}
+.site-footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+.site-footer-brand {
+  margin: 0;
+  color: var(--muted);
+}
+.site-footer-brand strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+.site-footer a {
+  color: var(--ink);
+  text-decoration: none;
+}
+.site-footer-brand a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.site-footer a:hover {
+  color: var(--red);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.site-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+
+/* Comparison-intent subheading on study pages */
+.comparison-heading {
+  max-width: 760px;
+  margin: 0 auto 14px;
+  text-align: center;
+  font: 500 clamp(20px, 2.4vw, 26px) / 1.25 var(--display);
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+/* About & Tradition hub prose sections */
+.prose-sections {
+  max-width: 780px;
+  margin: 0 auto;
+  display: grid;
+  gap: 18px;
+}
+.prose-card {
+  border: var(--edge);
+  border-radius: 14px;
+  background: var(--surface);
+  padding: 22px 24px;
+  display: grid;
+  gap: 12px;
+}
+.prose-card h2 {
+  margin: 0;
+  font: 500 24px/1.2 var(--display);
+  color: var(--ink);
+}
+.prose-card p {
+  margin: 0;
+  font: 400 16.5px/1.6 var(--serif);
+  color: var(--ink);
+}
+.prose-card a {
+  color: var(--red);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.prose-card a.ref-link-pill {
+  color: var(--ink);
+  text-decoration: none;
+}
+.prose-card a.ref-link-pill:hover {
+  color: var(--red);
+  text-decoration: none;
+}
+.tradition-stats {
+  margin-top: 10px !important;
+  font:
+    500 13px/1.4 var(--inter),
+    sans-serif !important;
+  color: var(--muted);
+}
+.tradition-overview {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 36px;
+}
+@media (max-width: 720px) {
+  .tradition-overview {
+    grid-template-columns: 1fr;
+  }
+}
+.tradition-list {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 8px;
+  font: 400 16px/1.55 var(--serif);
+  color: var(--ink);
+}
+.tradition-section {
+  margin-bottom: 40px;
+}
+.tradition-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 16px;
+}
+.tradition-section-head h2,
+.tradition-section > h2 {
+  margin: 0 0 12px;
+  font: 500 28px/1.2 var(--display);
+}
+.tradition-section-head h2 {
+  margin: 0;
+}
+.tradition-section-head a {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--red);
+}
+.tradition-area-group {
+  margin-bottom: 28px;
+}
+.tradition-area-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.tradition-area-head h3 {
+  margin: 0;
+  font: 600 20px/1.25 var(--display);
+}
+.tradition-area-head h3 a {
+  color: var(--ink);
+}
+.tradition-area-head h3 a:hover {
+  color: var(--red);
+}
+.ref-card h4 {
+  margin: 0;
+  font: 600 19px/1.25 var(--display);
+}
+.ref-card h4 a {
+  color: var(--ink);
+}
+.ref-card h4 a:hover {
+  color: var(--red);
+}
+@media print {
+  .site-footer,
+  .site-directory {
+    display: none !important;
+  }
+}

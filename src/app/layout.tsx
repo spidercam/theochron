@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
-import { OG_IMAGE, SITE_NAME, SITE_URL } from "../lib/seo";
+import { OG_IMAGE, SITE_FULL_NAME, SITE_NAME, SITE_URL } from "../lib/seo";
 import "../fonts.css";
 import "../style.css";
 import "../index.css";
@@ -56,10 +56,10 @@ export const viewport = {
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  applicationName: SITE_NAME,
-  authors: [{ name: "Cam Morgan" }],
-  creator: "Cam Morgan",
-  publisher: SITE_NAME,
+  applicationName: SITE_FULL_NAME,
+  authors: [{ name: "Cameron Morgan", url: "https://cammorgan.com/" }],
+  creator: "Cameron Morgan",
+  publisher: SITE_FULL_NAME,
   icons: { icon: "/mark.svg" },
   openGraph: {
     siteName: SITE_NAME,

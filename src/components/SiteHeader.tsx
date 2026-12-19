@@ -10,7 +10,14 @@ import { ThemeToggle } from "./ThemeToggle";
 import { UnifiedSearch } from "./UnifiedSearch";
 
 export type NavSection =
-  "doctrines" | "library" | "scripture" | "glossary" | "saved" | "support";
+  | "doctrines"
+  | "library"
+  | "traditions"
+  | "scripture"
+  | "glossary"
+  | "saved"
+  | "about"
+  | "support";
 
 export function SiteHeader({
   active,

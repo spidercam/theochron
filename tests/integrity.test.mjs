@@ -8,6 +8,7 @@ import {
   entriesById,
   getAuthorDossiers,
   getCanonicalWorks,
+  isIndexedWork,
   isStandardWork,
 } from "../src/catalog.ts";
 import { areas, fields, studies, witnesses } from "../src/studies.ts";
@@ -17,6 +18,7 @@ import { studyTaxonomies } from "../src/positions.ts";
 import { buildScriptureIndex, studyScriptures } from "../src/scriptures.ts";
 import { formatCitation, matchesTokens, tokenizeQuery } from "../src/utils.ts";
 import { buildUrlSearch, readUrlState } from "../src/lib/urlState.ts";
+import { getTraditionBySlug, traditionProfiles } from "../src/traditions.ts";
 
 describe("Catalog & Doctrine integrity", () => {
   it("aligns all 13 study areas with catalog doctrines", () => {
@@ -90,6 +92,20 @@ describe("Catalog & Doctrine integrity", () => {
       "Author slugs must be unique",
     );
     assert.ok(authors.length >= 40);
+
+    const indexedWorks = works.filter(isIndexedWork);
+    assert.ok(
+      indexedWorks.length > 0 && indexedWorks.length < works.length,
+      "isIndexedWork should include multi-excerpt works and exclude 1-excerpt stubs",
+    );
+    assert.ok(indexedWorks.every((w) => w.entries.length >= 2));
+
+    assert.equal(traditionProfiles.length, 10);
+    for (const profile of traditionProfiles) {
+      assert.equal(getTraditionBySlug(profile.slug)?.name, profile.name);
+      assert.ok(profile.emphases.length >= 2);
+      assert.ok(profile.keyStandards.length >= 2);
+    }
   });
 });
 

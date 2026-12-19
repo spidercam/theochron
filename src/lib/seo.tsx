@@ -1,13 +1,33 @@
 import type { Metadata } from "next";
+export { isIndexedWork, MIN_INDEXED_SOURCE_EXCERPTS } from "../catalog";
 
 export const SITE_URL = "https://www.theochron.com";
 export const SITE_NAME = "Theochron";
+export const SITE_FULL_NAME = "Theochron Systematic Theology";
+export const SITE_PUBLISHED = "2026-12-13";
+export const SITE_MODIFIED = "2026-12-19";
+
+export const AUTHOR_PERSON = {
+  "@type": "Person",
+  "@id": "https://cammorgan.com/#person",
+  name: "Cameron Morgan",
+  url: "https://cammorgan.com/",
+} as const;
+
+export const PUBLISHER_ORG = {
+  "@type": "Organization",
+  "@id": `${SITE_URL}/#organization`,
+  name: SITE_FULL_NAME,
+  alternateName: SITE_NAME,
+  url: `${SITE_URL}/`,
+  founder: AUTHOR_PERSON,
+} as const;
 
 export const OG_IMAGE = {
   url: `${SITE_URL}/og-image.png`,
   width: 1200,
   height: 630,
-  alt: "Theochron — Systematic & Historical Christian Theology",
+  alt: "Theochron Systematic Theology — Historical Christian Doctrine",
 };
 
 export function pageMetadata({

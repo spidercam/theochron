@@ -1,7 +1,13 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
-import { displayYear, getCanonicalWorks, traditions } from "../../catalog";
+import {
+  displayYear,
+  getCanonicalWorks,
+  traditionClass,
+  traditions,
+} from "../../catalog";
 import { SiteHeader } from "../../components/SiteHeader";
+import { SiteFooter } from "../../components/SiteFooter";
 import { Badge } from "../../components/Badge";
 import { JsonLd, pageMetadata, SITE_URL } from "../../lib/seo";
 
@@ -110,7 +116,9 @@ export default function SourcesIndexPage() {
                   id={`sources-${tradition.toLowerCase().replace(/\s+/g, "-")}`}
                   style={{ margin: 0 }}
                 >
-                  {tradition}
+                  <Link href={`/traditions/${traditionClass(tradition)}/`}>
+                    {tradition}
+                  </Link>
                 </h2>
                 <span className="tag">{group.length}</span>
               </div>
@@ -142,6 +150,7 @@ export default function SourcesIndexPage() {
           );
         })}
       </main>
+      <SiteFooter />
     </>
   );
 }

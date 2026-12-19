@@ -1,4 +1,5 @@
 import { SiteHeader } from "../../components/SiteHeader";
+import { SiteFooter } from "../../components/SiteFooter";
 import { GlossaryClient } from "../../components/GlossaryClient";
 import { glossaryTerms } from "../../glossary";
 import { JsonLd, pageMetadata, SITE_URL } from "../../lib/seo";
@@ -59,6 +60,7 @@ export default function GlossaryPage() {
       <JsonLd data={jsonLd} />
       <SiteHeader active="glossary" />
       <GlossaryClient />
+      <SiteFooter />
     </>
   );
 }

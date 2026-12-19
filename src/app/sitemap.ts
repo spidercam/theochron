@@ -1,37 +1,94 @@
 import type { MetadataRoute } from "next";
 import { getCanonicalWorks } from "../catalog";
+import { isIndexedWork, SITE_MODIFIED, SITE_URL } from "../lib/seo";
 import { areas, studies } from "../studies";
+import { traditionProfiles } from "../traditions";
 
 export const dynamic = "force-static";
 
-const BASE = "https://www.theochron.com";
+const LAST_MODIFIED = new Date(SITE_MODIFIED);
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const staticPages: MetadataRoute.Sitemap = [
-    { url: `${BASE}/`, changeFrequency: "weekly", priority: 1 },
-    { url: `${BASE}/sources/`, changeFrequency: "monthly", priority: 0.85 },
-    { url: `${BASE}/scripture/`, changeFrequency: "monthly", priority: 0.8 },
-    { url: `${BASE}/glossary/`, changeFrequency: "monthly", priority: 0.8 },
-    { url: `${BASE}/support/`, changeFrequency: "yearly", priority: 0.4 },
+    {
+      url: `${SITE_URL}/`,
+      lastModified: LAST_MODIFIED,
+      changeFrequency: "weekly",
+      priority: 1,
+    },
+    {
+      url: `${SITE_URL}/traditions/`,
+      lastModified: LAST_MODIFIED,
+      changeFrequency: "monthly",
+      priority: 0.9,
+    },
+    {
+      url: `${SITE_URL}/sources/`,
+      lastModified: LAST_MODIFIED,
+      changeFrequency: "monthly",
+      priority: 0.85,
+    },
+    {
+      url: `${SITE_URL}/scripture/`,
+      lastModified: LAST_MODIFIED,
+      changeFrequency: "monthly",
+      priority: 0.8,
+    },
+    {
+      url: `${SITE_URL}/glossary/`,
+      lastModified: LAST_MODIFIED,
+      changeFrequency: "monthly",
+      priority: 0.8,
+    },
+    {
+      url: `${SITE_URL}/about/`,
+      lastModified: LAST_MODIFIED,
+      changeFrequency: "yearly",
+      priority: 0.6,
+    },
+    {
+      url: `${SITE_URL}/support/`,
+      lastModified: LAST_MODIFIED,
+      changeFrequency: "yearly",
+      priority: 0.4,
+    },
   ];
 
   const areaPages: MetadataRoute.Sitemap = areas.map((area) => ({
-    url: `${BASE}/doctrines/${area}/`,
+    url: `${SITE_URL}/doctrines/${area}/`,
+    lastModified: LAST_MODIFIED,
     changeFrequency: "monthly",
     priority: 0.9,
   }));
 
-  const studyPages: MetadataRoute.Sitemap = studies.map((s) => ({
-    url: `${BASE}/studies/${s.id}/`,
+  const traditionPages: MetadataRoute.Sitemap = traditionProfiles.map((t) => ({
+    url: `${SITE_URL}/traditions/${t.slug}/`,
+    lastModified: LAST_MODIFIED,
     changeFrequency: "monthly",
     priority: 0.85,
   }));
 
-  const workPages: MetadataRoute.Sitemap = getCanonicalWorks().map((w) => ({
-    url: `${BASE}/sources/${w.slug}/`,
+  const studyPages: MetadataRoute.Sitemap = studies.map((s) => ({
+    url: `${SITE_URL}/studies/${s.id}/`,
+    lastModified: LAST_MODIFIED,
     changeFrequency: "monthly",
-    priority: 0.65,
+    priority: 0.85,
   }));
 
-  return [...staticPages, ...areaPages, ...studyPages, ...workPages];
+  const workPages: MetadataRoute.Sitemap = getCanonicalWorks()
+    .filter(isIndexedWork)
+    .map((w) => ({
+      url: `${SITE_URL}/sources/${w.slug}/`,
+      lastModified: LAST_MODIFIED,
+      changeFrequency: "monthly",
+      priority: 0.65,
+    }));
+
+  return [
+    ...staticPages,
+    ...areaPages,
+    ...traditionPages,
+    ...studyPages,
+    ...workPages,
+  ];
 }

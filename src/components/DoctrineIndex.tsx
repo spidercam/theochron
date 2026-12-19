@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, Check, Search, X } from "lucide-react";
 import { entries, displayYear, type Entry } from "../catalog";
 import { areas, fields, studies, witnesses } from "../studies";
+import { traditionProfiles } from "../traditions";
 import { readingPaths } from "../paths";
 import { useNotebook } from "../lib/notebook";
 import { matchesTokens, tokenizeQuery } from "../utils";
@@ -185,6 +186,7 @@ export function DoctrineIndex({
               <p>Choose a theme and follow the studies in order.</p>
             </div>
             <nav aria-label="Study resources" className="path-resources">
+              <Link href="/traditions/">Traditions</Link>
               <Link href="/sources/">Primary Sources</Link>
               <Link href="/scripture/">Scripture Index</Link>
               <Link href="/glossary/">Glossary</Link>
@@ -245,6 +247,19 @@ export function DoctrineIndex({
             </ul>
           </div>
           <div className="site-directory-group">
+            <h2>Traditions</h2>
+            <ul>
+              <li>
+                <Link href="/traditions/">All Traditions</Link>
+              </li>
+              {traditionProfiles.map((t) => (
+                <li key={t.slug}>
+                  <Link href={`/traditions/${t.slug}/`}>{t.name}</Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="site-directory-group">
             <h2>Reference</h2>
             <ul>
               <li>
@@ -257,11 +272,20 @@ export function DoctrineIndex({
                 <Link href="/glossary/">Theological Glossary</Link>
               </li>
               <li>
+                <Link href="/about/">About &amp; Methodology</Link>
+              </li>
+              <li>
                 <Link href="/support/">Support Theochron</Link>
               </li>
             </ul>
           </div>
         </nav>
+        <p className="site-directory-colophon">
+          Theochron Systematic Theology · Built by{" "}
+          <a href="https://cammorgan.com/" rel="noopener">
+            Cam Morgan
+          </a>
+        </p>
       </footer>
     </main>
   );

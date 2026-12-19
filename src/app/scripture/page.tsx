@@ -1,4 +1,5 @@
 import { SiteHeader } from "../../components/SiteHeader";
+import { SiteFooter } from "../../components/SiteFooter";
 import { ScriptureIndexClient } from "../../components/ScriptureIndexClient";
 import { JsonLd, pageMetadata, SITE_NAME, SITE_URL } from "../../lib/seo";
 
@@ -55,6 +56,7 @@ export default function ScripturePage() {
       <JsonLd data={jsonLd} />
       <SiteHeader active="scripture" />
       <ScriptureIndexClient />
+      <SiteFooter />
     </>
   );
 }

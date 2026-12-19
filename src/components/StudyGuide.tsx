@@ -485,6 +485,29 @@ function History({
   );
 }
 
+const coreComparisonTraditions: readonly [Tradition, string][] = [
+  ["Early Church", "Early Church"],
+  ["Lutheran", "Lutheran"],
+  ["Reformed", "Reformed"],
+  ["Baptist", "Baptist"],
+  ["Roman Catholic", "Catholic"],
+  ["Eastern Orthodox", "Orthodox"],
+];
+
+function formatComparisonHeading(study: Study): string {
+  const present = coreComparisonTraditions
+    .filter(([key]) => Boolean(study.views[key]))
+    .map(([, label]) => label);
+  if (present.length < 2) {
+    return `How Christian traditions approach ${study.title}`;
+  }
+  const list =
+    present.length === 2
+      ? `${present[0]} and ${present[1]}`
+      : `${present.slice(0, -1).join(", ")}, and ${present[present.length - 1]}`;
+  return `How ${list} traditions approach ${study.title}`;
+}
+
 export function StudyGuide({
   area,
   study,
@@ -635,6 +658,9 @@ export function StudyGuide({
               ))}
             </div>
           )}
+          <h2 className="comparison-heading">
+            {formatComparisonHeading(study)}
+          </h2>
           <div className="study-tools">
             <SegmentedControl
               className="mode-switch"

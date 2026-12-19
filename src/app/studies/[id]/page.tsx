@@ -2,12 +2,16 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { fields, studies } from "../../../studies";
 import { SiteHeader } from "../../../components/SiteHeader";
+import { SiteFooter } from "../../../components/SiteFooter";
 import { StudyGuide } from "../../../components/StudyGuide";
 import {
+  AUTHOR_PERSON,
   JsonLd,
   OG_IMAGE,
   pageMetadata,
-  SITE_NAME,
+  PUBLISHER_ORG,
+  SITE_MODIFIED,
+  SITE_PUBLISHED,
   SITE_URL,
 } from "../../../lib/seo";
 
@@ -60,16 +64,16 @@ export default async function StudyPage(props: {
         mainEntityOfPage: url,
         image: OG_IMAGE.url,
         inLanguage: "en",
+        datePublished: SITE_PUBLISHED,
+        dateModified: SITE_MODIFIED,
+        author: AUTHOR_PERSON,
+        creator: AUTHOR_PERSON,
         articleSection: `${areaLabel} (${discipline})`,
         about: [
           { "@type": "Thing", name: study.title },
           { "@type": "Thing", name: areaLabel },
         ],
-        publisher: {
-          "@type": "Organization",
-          name: SITE_NAME,
-          url: `${SITE_URL}/`,
-        },
+        publisher: PUBLISHER_ORG,
       },
       {
         "@type": "BreadcrumbList",
@@ -97,6 +101,7 @@ export default async function StudyPage(props: {
       <JsonLd data={jsonLd} />
       <SiteHeader active="doctrines" />
       <StudyGuide area={study.area} study={study} timeline={false} />
+      <SiteFooter />
     </>
   );
 }

@@ -3,8 +3,16 @@ import { notFound } from "next/navigation";
 import { doctrines } from "../../../catalog";
 import { areas, fields, studies, type Area } from "../../../studies";
 import { SiteHeader } from "../../../components/SiteHeader";
+import { SiteFooter } from "../../../components/SiteFooter";
 import { StudyGuide } from "../../../components/StudyGuide";
-import { JsonLd, pageMetadata, SITE_NAME, SITE_URL } from "../../../lib/seo";
+import {
+  AUTHOR_PERSON,
+  JsonLd,
+  pageMetadata,
+  PUBLISHER_ORG,
+  SITE_NAME,
+  SITE_URL,
+} from "../../../lib/seo";
 
 export function generateStaticParams() {
   return areas.map((area) => ({ area }));
@@ -53,6 +61,8 @@ export default async function DoctrineAreaPage(props: {
         description: doctrines[key].description,
         url,
         isPartOf: { "@type": "WebSite", name: SITE_NAME, url: `${SITE_URL}/` },
+        author: AUTHOR_PERSON,
+        publisher: PUBLISHER_ORG,
         mainEntity: {
           "@type": "ItemList",
           numberOfItems: areaStudies.length,
@@ -85,6 +95,7 @@ export default async function DoctrineAreaPage(props: {
       <JsonLd data={jsonLd} />
       <SiteHeader active="doctrines" />
       <StudyGuide area={key} timeline={false} />
+      <SiteFooter />
     </>
   );
 }

@@ -10,12 +10,17 @@ import {
   traditionClass,
 } from "../../../catalog";
 import { SiteHeader } from "../../../components/SiteHeader";
+import { SiteFooter } from "../../../components/SiteFooter";
 import { Badge } from "../../../components/Badge";
 import {
+  AUTHOR_PERSON,
+  isIndexedWork,
   JsonLd,
   OG_IMAGE,
   pageMetadata,
-  SITE_NAME,
+  PUBLISHER_ORG,
+  SITE_MODIFIED,
+  SITE_PUBLISHED,
   SITE_URL,
 } from "../../../lib/seo";
 
@@ -31,13 +36,15 @@ export async function generateMetadata(props: {
   const { slug } = await props.params;
   const work = canonicalWorks.find((w) => w.slug === slug);
   if (!work) return {};
+  const excerptLabel = work.entries.length === 1 ? "excerpt" : "excerpts";
   const title = `${work.title} · ${work.author} · Theochron`;
-  const description = `${work.entries.length} primary-source theological excerpts from ${work.author}’s ${work.title} (${displayYear(work)}) in the ${work.tradition} tradition.`;
+  const description = `${work.entries.length} primary-source theological ${excerptLabel} from ${work.author}’s ${work.title} (${displayYear(work)}) in the ${work.tradition} tradition.`;
   return pageMetadata({
     title,
     description,
     path: `/sources/${work.slug}/`,
     type: "article",
+    noIndex: !isIndexedWork(work),
     keywords: [
       work.title,
       work.author,
@@ -55,6 +62,7 @@ export default async function WorkDossierPage(props: {
   const work = canonicalWorks.find((w) => w.slug === slug);
   if (!work) notFound();
   const byDoctrine = [...new Set(work.entries.map((e) => e.doctrine))];
+  const excerptLabel = work.entries.length === 1 ? "excerpt" : "excerpts";
   const url = `${SITE_URL}/sources/${work.slug}/`;
   const jsonLd = {
     "@context": "https://schema.org",
@@ -62,11 +70,15 @@ export default async function WorkDossierPage(props: {
       {
         "@type": "Article",
         headline: `${work.title} — ${work.author}`,
-        description: `${work.entries.length} primary-source theological excerpts from ${work.author}’s ${work.title} (${displayYear(work)}).`,
+        description: `${work.entries.length} primary-source theological ${excerptLabel} from ${work.author}’s ${work.title} (${displayYear(work)}).`,
         url,
         mainEntityOfPage: url,
         image: OG_IMAGE.url,
         inLanguage: "en",
+        datePublished: SITE_PUBLISHED,
+        dateModified: SITE_MODIFIED,
+        author: AUTHOR_PERSON,
+        creator: AUTHOR_PERSON,
         about: {
           "@type": "Book",
           name: work.title,
@@ -74,11 +86,7 @@ export default async function WorkDossierPage(props: {
           datePublished: String(work.year),
           sameAs: work.url,
         },
-        publisher: {
-          "@type": "Organization",
-          name: SITE_NAME,
-          url: `${SITE_URL}/`,
-        },
+        publisher: PUBLISHER_ORG,
       },
       {
         "@type": "BreadcrumbList",
@@ -115,7 +123,9 @@ export default async function WorkDossierPage(props: {
         </nav>
         <div className="ref-header">
           <div style={{ display: "inline-flex", gap: 8, marginBottom: 12 }}>
-            <Badge name={work.tradition} />
+            <Link href={`/traditions/${traditionClass(work.tradition)}/`}>
+              <Badge name={work.tradition} />
+            </Link>
             <span className="tag">{work.tier.replace("-", " ")}</span>
           </div>
           <h1>{work.title}</h1>
@@ -171,6 +181,7 @@ export default async function WorkDossierPage(props: {
           ))}
         </div>
       </main>
+      <SiteFooter />
     </>
   );
 }

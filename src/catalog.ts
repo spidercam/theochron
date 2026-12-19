@@ -3974,3 +3974,9 @@ export function getAuthorDossiers(): AuthorDossier[] {
     })
     .sort((a, b) => a.name.localeCompare(b.name));
 }
+
+export const MIN_INDEXED_SOURCE_EXCERPTS = 2;
+
+export function isIndexedWork(work: { entries: readonly unknown[] }): boolean {
+  return work.entries.length >= MIN_INDEXED_SOURCE_EXCERPTS;
+}

@@ -2,6 +2,7 @@ import Link from "next/link";
 import "../../support.css";
 import { pageMetadata } from "../../lib/seo";
 import { SiteHeader } from "../../components/SiteHeader";
+import { SiteFooter } from "../../components/SiteFooter";
 
 const title = "Support Theochron";
 const description =
@@ -133,6 +134,7 @@ export default function Support() {
           Theochron is free to read. Thank you for being here.
         </p>
       </main>
+      <SiteFooter />
     </>
   );
 }
