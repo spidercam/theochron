@@ -17,7 +17,11 @@ import { readingPaths } from "../src/paths.ts";
 import { studyTaxonomies } from "../src/positions.ts";
 import { buildScriptureIndex, studyScriptures } from "../src/scriptures.ts";
 import { formatCitation, matchesTokens, tokenizeQuery } from "../src/utils.ts";
-import { buildUrlSearch, readUrlState } from "../src/lib/urlState.ts";
+import {
+  buildUrlSearch,
+  isUrlStateHash,
+  readUrlState,
+} from "../src/lib/urlState.ts";
 import { getTraditionBySlug, traditionProfiles } from "../src/traditions.ts";
 
 describe("Catalog & Doctrine integrity", () => {
@@ -233,5 +237,12 @@ describe("Citation formatting & multi-token search utilities", () => {
       buildUrlSearch(libraryState),
       "?scope=all&view=branches&q=grace&sort=newest",
     );
+
+    assert.equal(isUrlStateHash("#scope=all&tab=Timeline"), true);
+    assert.equal(isUrlStateHash("#timeline"), false);
+    const hashState = readUrlState("#doctrine=scripture&tab=Timeline");
+    assert.equal(hashState.home, false);
+    assert.equal(hashState.doctrine, "scripture");
+    assert.equal(hashState.tab, "Timeline");
   });
 });

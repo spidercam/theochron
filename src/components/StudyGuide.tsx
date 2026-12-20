@@ -832,7 +832,7 @@ export function StudyGuide({
           <ArrowRight aria-hidden="true" />
         </button>
       ) : (
-        <Link className="open-library" href={`/?doctrine=${area}&tab=Timeline`}>
+        <Link className="open-library" href={`/#doctrine=${area}&tab=Timeline`}>
           <BookOpen aria-hidden="true" />
           Browse all {collectionCount} quotations on {label}
           <ArrowRight aria-hidden="true" />

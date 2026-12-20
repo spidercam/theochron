@@ -169,7 +169,7 @@ export default async function WorkDossierPage(props: {
                     {e.title}, {e.section} <ArrowUpRight aria-hidden="true" />
                   </a>
                   <Link
-                    href={`/?doctrine=${e.doctrine}&quote=${encodeURIComponent(e.id)}`}
+                    href={`/#doctrine=${e.doctrine}&quote=${encodeURIComponent(e.id)}`}
                     className="ref-link-pill"
                     style={{ marginLeft: "auto" }}
                   >

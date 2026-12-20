@@ -64,6 +64,7 @@ import { topicIcons } from "./lib/topicIcons";
 import {
   buildUrlSearch,
   isMacPlatform,
+  isUrlStateHash,
   readUrlState,
   tabNames,
   type Tab,
@@ -134,7 +135,11 @@ export function App() {
     setHydrated(true);
 
     window.addEventListener("popstate", applyUrl);
-    return () => window.removeEventListener("popstate", applyUrl);
+    window.addEventListener("hashchange", applyUrl);
+    return () => {
+      window.removeEventListener("popstate", applyUrl);
+      window.removeEventListener("hashchange", applyUrl);
+    };
   }, []);
 
   // Sync view & filter state to URL synchronously on commit without breaking hydration
@@ -164,8 +169,10 @@ export function App() {
     lastHistoryKey.current = nextSearch;
     lastNavSignature.current = navSignature;
 
-    const nextUrl =
-      window.location.pathname + nextSearch + window.location.hash;
+    const preservedHash = isUrlStateHash(window.location.hash)
+      ? ""
+      : window.location.hash;
+    const nextUrl = window.location.pathname + nextSearch + preservedHash;
     try {
       if (shouldPush) {
         window.history.pushState(null, "", nextUrl);

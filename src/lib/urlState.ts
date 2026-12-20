@@ -38,6 +38,25 @@ export type UrlState = {
   detail: Entry | undefined;
 };
 
+export function isUrlStateHash(hash: string): boolean {
+  const raw = hash.startsWith("#") ? hash.slice(1) : hash;
+  if (!raw?.includes("=")) return false;
+  const params = new URLSearchParams(raw);
+  return [
+    "study",
+    "doctrine",
+    "tab",
+    "quote",
+    "view",
+    "traditions",
+    "scope",
+    "topic",
+    "author",
+    "q",
+    "sort",
+  ].some((key) => params.has(key));
+}
+
 export function readUrlState(search?: string): UrlState {
   if (search === undefined && typeof window === "undefined") {
     return {
@@ -55,9 +74,17 @@ export function readUrlState(search?: string): UrlState {
       detail: undefined,
     };
   }
-  const params = new URLSearchParams(
-    search ?? (typeof window !== "undefined" ? window.location.search : ""),
-  );
+  const rawInput =
+    search !== undefined
+      ? search
+      : typeof window !== "undefined"
+        ? window.location.search ||
+          (isUrlStateHash(window.location.hash)
+            ? window.location.hash.slice(1)
+            : "")
+        : "";
+  const normalizedInput = rawInput.startsWith("#") ? rawInput.slice(1) : rawInput;
+  const params = new URLSearchParams(normalizedInput);
 
   const rawTab = params.get("tab");
   const tab: Tab =

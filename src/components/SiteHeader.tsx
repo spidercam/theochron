@@ -78,7 +78,7 @@ export function SiteHeader({
               Doctrines
             </Link>
             <Link
-              href="/?scope=all&tab=Timeline"
+              href="/#scope=all&tab=Timeline"
               aria-current={active === "library" ? "page" : undefined}
             >
               Library
