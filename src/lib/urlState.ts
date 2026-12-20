@@ -83,7 +83,9 @@ export function readUrlState(search?: string): UrlState {
             ? window.location.hash.slice(1)
             : "")
         : "";
-  const normalizedInput = rawInput.startsWith("#") ? rawInput.slice(1) : rawInput;
+  const normalizedInput = rawInput.startsWith("#")
+    ? rawInput.slice(1)
+    : rawInput;
   const params = new URLSearchParams(normalizedInput);
 
   const rawTab = params.get("tab");
