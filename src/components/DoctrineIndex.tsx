@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, type MouseEvent } from "react";
+import { useState, type MouseEvent } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Check, Search, X } from "lucide-react";
 import { entries, displayYear, type Entry } from "../catalog";
@@ -9,70 +9,8 @@ import { traditionProfiles } from "../traditions";
 import { readingPaths } from "../paths";
 import { useNotebook } from "../lib/notebook";
 import { matchesTokens, tokenizeQuery } from "../utils";
+import { CardPattern } from "./CardPattern";
 import { GuideLink, type Browse } from "./StudyGuide";
-
-function VolumePattern() {
-  const id = useId();
-  return (
-    <span className="volume-pattern" aria-hidden="true">
-      <span className="volume-pattern-base">
-        <svg className="volume-pattern-svg" aria-hidden="true">
-          <defs>
-            <pattern
-              id={id}
-              width="36"
-              height="36"
-              patternUnits="userSpaceOnUse"
-              x="100%"
-              y="-1"
-            >
-              <path d="M.5 36V.5H36" fill="none" />
-            </pattern>
-          </defs>
-          <rect
-            width="100%"
-            height="100%"
-            strokeWidth="0"
-            fill={`url(#${id})`}
-          />
-          <svg
-            x="100%"
-            y="-1"
-            overflow="visible"
-            className="volume-pattern-squares"
-          >
-            <rect strokeWidth="0" width="37" height="37" x="-72" y="0" />
-            <rect strokeWidth="0" width="37" height="37" x="-36" y="36" />
-            <rect strokeWidth="0" width="37" height="37" x="-108" y="36" />
-            <rect strokeWidth="0" width="37" height="37" x="-72" y="72" />
-          </svg>
-        </svg>
-      </span>
-      <span className="volume-pattern-glow" />
-      <span className="volume-pattern-highlight">
-        <svg className="volume-pattern-svg" aria-hidden="true">
-          <rect
-            width="100%"
-            height="100%"
-            strokeWidth="0"
-            fill={`url(#${id})`}
-          />
-          <svg
-            x="100%"
-            y="-1"
-            overflow="visible"
-            className="volume-pattern-squares"
-          >
-            <rect strokeWidth="0" width="37" height="37" x="-72" y="0" />
-            <rect strokeWidth="0" width="37" height="37" x="-36" y="36" />
-            <rect strokeWidth="0" width="37" height="37" x="-108" y="36" />
-            <rect strokeWidth="0" width="37" height="37" x="-72" y="72" />
-          </svg>
-        </svg>
-      </span>
-    </span>
-  );
-}
 
 const readings = ["clement", "simplicity", "creating", "smalcald", "institutes"]
   .map((work) => entries.find((entry) => entry.work === work))
@@ -222,7 +160,7 @@ export function DoctrineIndex({
           const [label, discipline] = fields[area];
           return (
             <GuideLink key={area} go={go} path={area} className="volume">
-              <VolumePattern />
+              <CardPattern />
               <span className="volume-number">
                 {String(areas.indexOf(area) + 1).padStart(2, "0")}
               </span>

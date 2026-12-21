@@ -10,7 +10,7 @@ import {
   SearchDialog,
   matchesQuery,
 } from "./components/LibraryDialog";
-import { Tracery } from "./components/Tracery";
+import { CardPattern } from "./components/CardPattern";
 import { ReaderPrefs } from "./components/ReaderPrefs";
 import { useNotebook } from "./lib/notebook";
 import {
@@ -640,20 +640,35 @@ export function App() {
         />
       ) : (
         <main id="main-content">
-          <section className="hero">
+          <section
+            className="hero"
+            onMouseMove={(e) => {
+              const rect = e.currentTarget.getBoundingClientRect();
+              e.currentTarget.style.setProperty(
+                "--mouse-x",
+                `${e.clientX - rect.left}px`,
+              );
+              e.currentTarget.style.setProperty(
+                "--mouse-y",
+                `${e.clientY - rect.top}px`,
+              );
+            }}
+          >
+            <CardPattern className="volume-pattern hero-pattern" />
             <div className="wrap">
-              <Tracery />
               <div className="eyebrow">
                 Systematic Theology <span />{" "}
-                {allDoctrines
-                  ? "Library"
-                  : tab === "Saved"
-                    ? "All doctrines"
-                    : "Doctrine " +
-                      String(doctrineKeys.indexOf(doctrine) + 1).padStart(
-                        2,
-                        "0",
-                      )}
+                <strong className="hero-badge">
+                  {allDoctrines
+                    ? "Library"
+                    : tab === "Saved"
+                      ? "All doctrines"
+                      : "Doctrine " +
+                        String(doctrineKeys.indexOf(doctrine) + 1).padStart(
+                          2,
+                          "0",
+                        )}
+                </strong>
               </div>
               <h1>{heading}</h1>
               <p>
