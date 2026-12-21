@@ -1,9 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-110 -88 220 176" fill="none" stroke="#a47a40" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
-  <ellipse cy="-48" rx="26" ry="8"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-110 -88 220 176" fill="none" stroke="#9c7136" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round">
+  <ellipse cy="-48" rx="26" ry="8" fill="#b89358" fill-opacity="0.14"/>
   <g id="wing">
-    <path d="M-8 42Q-6 6-36-8Q-70-22-86-52Q-90-14-60 10L-76 4Q-68 28-40 36L-54 36Q-42 52-8 42Z"/>
-    <path d="M-12 34Q-24 12-44 6Q-68-4-82-42M-56 12Q-40 20-22 24M-40 34Q-28 36-18 36" stroke="#b28c52" stroke-width="1.5"/>
+    <path d="M-8 42Q-6 6-36-8Q-70-22-86-52Q-90-14-60 10L-76 4Q-68 28-40 36L-54 36Q-42 52-8 42Z" fill="#b89358" fill-opacity="0.14"/>
+    <path d="M-12 34Q-24 12-44 6Q-68-4-82-42M-56 12Q-40 20-22 24M-40 34Q-28 36-18 36" stroke="#b89358" stroke-width="1.45"/>
   </g>
   <use href="#wing" transform="scale(-1 1)"/>
-  <path d="M0-24 3-13 14-10 3-7 0 4-3-7-14-10-3-13Z" fill="#a47a40" stroke="none"/>
+  <path d="M0-24 3-13 14-10 3-7 0 4-3-7-14-10-3-13Z" fill="#9c7136" stroke="none"/>
 </svg>

@@ -5,6 +5,7 @@ import Link from "next/link";
 import {
   ArrowUpRight,
   Bookmark,
+  ChevronDown,
   Columns2,
   GitFork,
   Landmark,
@@ -182,53 +183,62 @@ export function HistoricalTimelineClient() {
             </SegmentedControlItem>
           </SegmentedControl>
 
-          <select
-            aria-label="Trace a specific doctrine"
-            value={selectedStudy}
-            onChange={(e) => setSelectedStudy(e.currentTarget.value)}
-          >
-            <option value="all">All 57 doctrinal studies</option>
-            {areas.map((a) => (
-              <optgroup key={a} label={fields[a][0]}>
-                {studies
-                  .filter((s) => s.area === a)
-                  .map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.title}
-                    </option>
-                  ))}
-              </optgroup>
-            ))}
-          </select>
+          <div className="select-wrap">
+            <select
+              aria-label="Trace a specific doctrine"
+              value={selectedStudy}
+              onChange={(e) => setSelectedStudy(e.currentTarget.value)}
+            >
+              <option value="all">All 57 doctrinal studies</option>
+              {areas.map((a) => (
+                <optgroup key={a} label={fields[a][0]}>
+                  {studies
+                    .filter((s) => s.area === a)
+                    .map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.title}
+                      </option>
+                    ))}
+                </optgroup>
+              ))}
+            </select>
+            <ChevronDown className="select-chevron" aria-hidden="true" />
+          </div>
 
-          <select
-            aria-label="Filter by doctrinal area"
-            value={selectedArea}
-            onChange={(e) =>
-              setSelectedArea(e.currentTarget.value as "all" | Area)
-            }
-          >
-            <option value="all">All doctrinal areas</option>
-            {areas.map((a) => (
-              <option key={a} value={a}>
-                {fields[a][0]}
-              </option>
-            ))}
-          </select>
+          <div className="select-wrap">
+            <select
+              aria-label="Filter by doctrinal area"
+              value={selectedArea}
+              onChange={(e) =>
+                setSelectedArea(e.currentTarget.value as "all" | Area)
+              }
+            >
+              <option value="all">All doctrinal areas</option>
+              {areas.map((a) => (
+                <option key={a} value={a}>
+                  {fields[a][0]}
+                </option>
+              ))}
+            </select>
+            <ChevronDown className="select-chevron" aria-hidden="true" />
+          </div>
 
-          <select
-            aria-label="Filter by event type"
-            value={kindFilter}
-            onChange={(e) =>
-              setKindFilter(
-                e.currentTarget.value as "all" | "standards" | "witnesses",
-              )
-            }
-          >
-            <option value="all">Councils, confessions &amp; witnesses</option>
-            <option value="standards">Councils &amp; confessions only</option>
-            <option value="witnesses">Individual theologians only</option>
-          </select>
+          <div className="select-wrap">
+            <select
+              aria-label="Filter by event type"
+              value={kindFilter}
+              onChange={(e) =>
+                setKindFilter(
+                  e.currentTarget.value as "all" | "standards" | "witnesses",
+                )
+              }
+            >
+              <option value="all">Councils, confessions &amp; witnesses</option>
+              <option value="standards">Councils &amp; confessions only</option>
+              <option value="witnesses">Individual theologians only</option>
+            </select>
+            <ChevronDown className="select-chevron" aria-hidden="true" />
+          </div>
 
           <input
             type="search"

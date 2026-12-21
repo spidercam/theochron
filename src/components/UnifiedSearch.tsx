@@ -2,7 +2,14 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowUpRight, Bookmark, Clock, Search, Sparkles } from "lucide-react";
+import {
+  ArrowUpRight,
+  Bookmark,
+  ChevronDown,
+  Clock,
+  Search,
+  Sparkles,
+} from "lucide-react";
 import {
   Dialog,
   DialogBackdrop,
@@ -304,29 +311,35 @@ export function UnifiedSearch({
             ))}
           </div>
           <div className="search-selects">
-            <select
-              aria-label="Filter by tradition"
-              value={tradition}
-              onChange={(e) => setTradition(e.currentTarget.value)}
-            >
-              <option value="all">All traditions</option>
-              {TRADITION_OPTIONS.map((t) => (
-                <option key={t} value={t}>
-                  {t}
-                </option>
-              ))}
-            </select>
-            <select
-              aria-label="Filter by historical era"
-              value={era}
-              onChange={(e) => setEra(e.currentTarget.value as SearchEra)}
-            >
-              <option value="all">All eras</option>
-              <option value="early">Early Church (≤ 500)</option>
-              <option value="medieval">Medieval (501–1500)</option>
-              <option value="reformation">Reformation (1501–1700)</option>
-              <option value="modern">Modern (1701+)</option>
-            </select>
+            <div className="select-wrap">
+              <select
+                aria-label="Filter by tradition"
+                value={tradition}
+                onChange={(e) => setTradition(e.currentTarget.value)}
+              >
+                <option value="all">All traditions</option>
+                {TRADITION_OPTIONS.map((t) => (
+                  <option key={t} value={t}>
+                    {t}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown className="select-chevron" aria-hidden="true" />
+            </div>
+            <div className="select-wrap">
+              <select
+                aria-label="Filter by historical era"
+                value={era}
+                onChange={(e) => setEra(e.currentTarget.value as SearchEra)}
+              >
+                <option value="all">All eras</option>
+                <option value="early">Early Church (≤ 500)</option>
+                <option value="medieval">Medieval (501–1500)</option>
+                <option value="reformation">Reformation (1501–1700)</option>
+                <option value="modern">Modern (1701+)</option>
+              </select>
+              <ChevronDown className="select-chevron" aria-hidden="true" />
+            </div>
             <button
               type="button"
               className="search-saved-btn"

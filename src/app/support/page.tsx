@@ -131,11 +131,11 @@ export default function Support() {
           <p>
             Theochron has no ads, subscriptions, or paywalls. Contributions go
             toward domain and hosting expenses as well as the ongoing
-            maintenance needed to keep the site running smoothly.
+            maintenance needed to keep the site running&nbsp;smoothly.
           </p>
         </section>
         <p className="thanks">
-          Theochron is free to read. Thank you for being here.
+          Theochron is free to read. Thank you for being&nbsp;here.
         </p>
       </main>
       <SiteFooter />

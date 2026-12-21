@@ -7,6 +7,7 @@ import {
   Bookmark,
   BookOpenCheck,
   Check,
+  ChevronDown,
   Copy,
   Download,
   Folder,
@@ -342,17 +343,20 @@ export function NotebookClient() {
             {copiedMd ? "Copied Markdown" : "Copy as Markdown"}
           </button>
           <div className="notebook-bib-group">
-            <select
-              aria-label="Bibliography format"
-              value={bibFormat}
-              onChange={(e) =>
-                setBibFormat(e.currentTarget.value as CitationFormat)
-              }
-            >
-              <option value="chicago">Chicago</option>
-              <option value="sbl">SBL</option>
-              <option value="bibtex">BibTeX</option>
-            </select>
+            <div className="select-wrap">
+              <select
+                aria-label="Bibliography format"
+                value={bibFormat}
+                onChange={(e) =>
+                  setBibFormat(e.currentTarget.value as CitationFormat)
+                }
+              >
+                <option value="chicago">Chicago</option>
+                <option value="sbl">SBL</option>
+                <option value="bibtex">BibTeX</option>
+              </select>
+              <ChevronDown className="select-chevron" aria-hidden="true" />
+            </div>
             <button
               type="button"
               className="pill-btn"
@@ -515,18 +519,21 @@ export function NotebookClient() {
             />
           </div>
           {allTags.length > 0 && (
-            <select
-              aria-label="Filter by tag"
-              value={activeTag}
-              onChange={(e) => setActiveTag(e.currentTarget.value)}
-            >
-              <option value="__all__">All tags ({allTags.length})</option>
-              {allTags.map((t) => (
-                <option key={t} value={t}>
-                  #{t}
-                </option>
-              ))}
-            </select>
+            <div className="select-wrap">
+              <select
+                aria-label="Filter by tag"
+                value={activeTag}
+                onChange={(e) => setActiveTag(e.currentTarget.value)}
+              >
+                <option value="__all__">All tags ({allTags.length})</option>
+                {allTags.map((t) => (
+                  <option key={t} value={t}>
+                    #{t}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown className="select-chevron" aria-hidden="true" />
+            </div>
           )}
         </div>
       </section>

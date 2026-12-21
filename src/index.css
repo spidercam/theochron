@@ -27,15 +27,30 @@
 }
 .reading-body > button {
   color: var(--red);
-  padding: 12px;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  flex: none;
+  justify-content: center;
+  border-radius: 50%;
+  border: var(--edge);
+  background: var(--surface);
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
 }
-.reading-body > button:hover {
-  background: var(--subtle);
+@media (hover: hover) and (pointer: fine) {
+  .reading-body > button:hover {
+    background: var(--red);
+    border-color: var(--red);
+    color: var(--on-red);
+  }
 }
 .reading-body svg.lucide {
-  width: 25px;
-  height: 25px;
-  stroke-width: 1.25;
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.65;
 }
 .reading figure {
   margin: 0;
@@ -109,9 +124,27 @@
   }
 }
 header {
-  background: color-mix(in srgb, var(--paper) 92%, transparent);
-  backdrop-filter: blur(16px);
   border-bottom: var(--edge);
+}
+@media (min-width: 981px) {
+  @supports (backdrop-filter: blur(1px)) {
+    header {
+      background: color-mix(in srgb, var(--paper) 84%, transparent);
+      backdrop-filter: saturate(145%) blur(22px);
+      border-bottom-color: transparent;
+      box-shadow:
+        0 1px 0 color-mix(in srgb, var(--ink) 9%, transparent),
+        0 5px 18px light-dark(#34180205, #00000018);
+    }
+  }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  header {
+    background: var(--paper);
+    backdrop-filter: none;
+    border-bottom: 1px solid var(--rule);
+    box-shadow: none;
+  }
 }
 .top {
   border: 0;
@@ -141,11 +174,11 @@ header {
 .frontispiece h1,
 .guide h1 {
   color: var(--ink);
-  letter-spacing: -0.046em;
+  letter-spacing: -0.035em;
   text-wrap: balance;
 }
 .frontispiece h1 {
-  font: 450 clamp(38px, 6.3vw, 82px)/1.04 var(--display);
+  font: 470 clamp(2.7rem, 6.3vw, 5.85rem)/1.06 var(--display);
   margin: 0 0 16px;
 }
 .frontispiece em {
@@ -201,15 +234,20 @@ header {
   color: var(--ink-2);
 }
 .index-tools label {
-  border: 1px solid var(--rule);
-  border-radius: 10px;
-  background: var(--card);
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--ink) 6%, var(--paper));
   padding: 10px 13px;
-  box-shadow: var(--soft-shadow);
+  min-height: 44px;
   color: var(--muted);
-  width: min(44%, 255px);
+  width: min(50%, 280px);
+}
+.index-tools input::placeholder {
+  color: var(--muted);
+  opacity: 1;
 }
 .index-tools label:focus-within {
+  background: var(--card);
   outline: 2px solid var(--red);
   outline-offset: 2px;
 }
@@ -246,9 +284,14 @@ header {
   align-items: flex-start;
   padding: 23px 24px 18px;
   gap: 0;
-  transition:
-    border-color 0.18s,
-    box-shadow 0.18s;
+}
+.volume,
+.study-list a {
+  border-radius: 20px;
+  box-shadow:
+    0 2px 4px light-dark(#34180205, #0002),
+    0 8px 24px light-dark(#34180206, #0001);
+  touch-action: manipulation;
 }
 .volume-number {
   font:
@@ -261,11 +304,12 @@ header {
 }
 .volume img {
   position: absolute;
-  top: 6px;
-  right: 10px;
-  width: clamp(93px, 9.2vw, 132px);
+  top: 8px;
+  right: 12px;
+  width: clamp(96px, 9.4vw, 134px);
   height: auto;
   aspect-ratio: 5/4;
+  transition: filter 180ms ease;
 }
 .field-name,
 .study-list small {
@@ -276,9 +320,10 @@ header {
   color: var(--red);
 }
 .volume h2 {
-  font: 500 clamp(32px, 2.9vw, 40px)/1.12 var(--display);
-  letter-spacing: -0.035em;
-  margin: 5px 0 21px;
+  font: 540 clamp(2.25rem, 2.9vw, 2.85rem)/1.1 var(--display);
+  letter-spacing: -0.025em;
+  margin: 6px 0 18px;
+  text-wrap: balance;
 }
 .volume-link {
   border-top: var(--edge);
@@ -286,30 +331,125 @@ header {
   flex: 1;
   width: 100%;
   color: var(--ink-2);
-  font-size: 13px;
-  gap: 4px;
+  font-size: 1rem;
+  gap: 0.25rem;
   align-items: flex-start;
   flex-direction: column;
   position: relative;
   line-height: 1.4;
-  padding-right: 25px;
+  padding-right: 34px;
 }
-.volume-link svg {
+.volume,
+.study-list a,
+.open-library,
+.forks button,
+.position {
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+.volume-link svg.lucide {
   position: absolute;
   right: 0;
-  bottom: 10px;
+  bottom: 0;
+  width: 32px;
+  height: 32px;
+  padding: 7px;
+  border-radius: 50%;
+  border: var(--edge);
   color: var(--red);
-  transition: transform 0.2s;
+  background: var(--surface);
+  transition:
+    color 150ms ease,
+    background-color 150ms ease,
+    border-color 150ms ease;
 }
-.volume:hover,
-.study-list a:hover,
-.open-library:hover,
-.forks button:hover {
-  border-color: var(--hover-border);
-  box-shadow: var(--hover-shadow);
+@media (hover: hover) and (pointer: fine) {
+  .volume:hover,
+  .study-list a:hover,
+  .open-library:hover,
+  .forks button:hover {
+    border-color: var(--hover-border);
+    box-shadow: var(--hover-shadow);
+  }
+  .volume:is(:hover, :focus-visible) .volume-link svg {
+    color: var(--on-red);
+    background: var(--red);
+    border-color: var(--red);
+  }
+  .volume:hover img {
+    filter: saturate(1.14) brightness(0.95);
+  }
+  [data-color-scheme="dark"] .volume:hover img {
+    filter: brightness(1.28) contrast(1.06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-color-scheme="light"]) .volume:hover img {
+      filter: brightness(1.28) contrast(1.06);
+    }
+  }
 }
-.volume:hover .volume-link svg {
-  transform: translateX(3px);
+.volume:active,
+.study-list a:active,
+.path-steps .path-step-link:active,
+.reading-body > button:active {
+  background: var(--subtle);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .volume,
+  .study-list a {
+    transition:
+      border-color 180ms ease,
+      box-shadow 180ms ease,
+      transform 160ms var(--ease-out);
+    &:active {
+      transform: scale(0.985);
+      transition-duration: 80ms;
+    }
+  }
+  .path-step-link,
+  .reading-body > button,
+  .mode-switch button {
+    transition:
+      background-color 150ms ease,
+      border-color 150ms ease,
+      color 150ms ease,
+      transform 160ms var(--ease-out);
+    &:active {
+      transform: scale(0.96);
+      transition-duration: 80ms;
+    }
+  }
+  .volume-link svg.lucide {
+    transition:
+      color 150ms ease,
+      background-color 150ms ease,
+      border-color 150ms ease,
+      transform 180ms var(--ease-out);
+  }
+  .study-list svg.lucide {
+    transition: transform 180ms var(--ease-out);
+  }
+  .position-toggle svg {
+    transition: transform 180ms var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .volume:is(:hover, :focus-visible) .volume-link svg {
+      transform: translateX(2px);
+    }
+    .study-list a:is(:hover, :focus-visible) svg.lucide {
+      transform: translateX(3px);
+    }
+  }
+}
+@media (prefers-contrast: more) {
+  .index-tools label,
+  .volume,
+  .study-list a,
+  .paths-grid .path-card,
+  .path-steps .path-step-link {
+    border-color: var(--ink-2);
+  }
 }
 .guide {
   max-width: 960px;
@@ -365,7 +505,7 @@ header {
   gap: 6px;
 }
 .study-list strong {
-  font: 500 30px/1.14 var(--display);
+  font: 540 2.15rem/1.14 var(--display);
   letter-spacing: -0.025em;
 }
 .study-list a span span,
@@ -374,6 +514,7 @@ header {
   font-size: 14px;
   line-height: 1.55;
   color: var(--muted);
+  text-wrap: pretty;
 }
 .study-list svg.lucide {
   width: 24px;
@@ -478,8 +619,10 @@ header {
   border-radius: 15px 15px 0 0;
   border-bottom-color: transparent;
 }
-.position:has(.position-toggle:hover[aria-expanded="false"]) {
-  border-color: var(--accent);
+@media (hover: hover) and (pointer: fine) {
+  .position:has(.position-toggle:hover[aria-expanded="false"]) {
+    border-color: var(--accent);
+  }
 }
 .position-toggle::after {
   display: none;
@@ -525,6 +668,7 @@ header {
 }
 .position-text {
   min-height: 3em;
+  text-wrap: pretty;
 }
 .expand-label {
   justify-content: space-between;
@@ -747,10 +891,13 @@ header {
   .index-tools h2 {
     font-size: 26px;
   }
+  .index-tools {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 12px;
+  }
   .index-tools label {
-    padding: 10px;
-    width: 49%;
-    gap: 5px;
+    width: 100%;
   }
   .index-tools input {
     font-size: 16px;
@@ -766,7 +913,7 @@ header {
     width: 100px;
   }
   .frontispiece {
-    padding: 36px 0;
+    padding: 32px 0;
   }
   .frontispiece p {
     font-size: 17px;
@@ -815,9 +962,14 @@ header {
   min-width: 54px;
   border-radius: 7px;
   font-variant-numeric: tabular-nums;
+  transition:
+    border-color 150ms ease,
+    color 150ms ease;
 }
-.branch-chart button:hover {
-  border-color: var(--accent);
+@media (hover: hover) and (pointer: fine) {
+  .branch-chart button:hover {
+    border-color: var(--accent);
+  }
 }
 .events li {
   scroll-margin-top: 100px;
@@ -826,13 +978,8 @@ header {
   outline: 2px solid var(--dark);
   outline-offset: 2px;
 }
-.study-shortcuts select {
-  font-size: 13px;
-  min-width: 0;
+.study-shortcuts .select-wrap {
   max-width: 100%;
-  padding: 8px;
-  border: var(--edge);
-  border-radius: 8px;
 }
 
 .index-tools input[type="search"]::-webkit-search-cancel-button {

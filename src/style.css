@@ -53,6 +53,7 @@ body {
   --context-ink: light-dark(#484d48, #d4ccc0);
   --shadow-card: 0 2px 4px light-dark(#322e1b06, #00000038);
   --shadow-hover: 0 4px 16px light-dark(#30290e12, #0000004d);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --backdrop: light-dark(#14201c78, #0a08069e);
   --library-backdrop: light-dark(#39251888, #0a0806a8);
   background: var(--paper);
@@ -185,9 +186,11 @@ a,
 select {
   cursor: pointer;
 }
-button:hover,
-a:hover {
-  color: var(--red);
+@media (hover: hover) and (pointer: fine) {
+  button:hover,
+  a:hover {
+    color: var(--red);
+  }
 }
 button:disabled {
   opacity: 0.4;
@@ -239,6 +242,7 @@ header nav a {
   font-size: 14px;
   font-weight: 500;
   color: var(--ink-nav);
+  transition: color 150ms ease;
 }
 .saved,
 .search-trigger {
@@ -252,9 +256,9 @@ header nav a {
   color: var(--ink-nav);
   border-radius: 9px;
   transition:
-    background 0.15s,
-    border-color 0.15s,
-    color 0.15s;
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
 }
 .saved {
   padding: 0 10px;
@@ -262,11 +266,17 @@ header nav a {
   border: 1px solid transparent;
   background: transparent;
 }
-.saved:hover,
 .saved[aria-current="page"] {
   background: var(--subtle);
   border-color: var(--line);
   color: var(--red);
+}
+@media (hover: hover) and (pointer: fine) {
+  .saved:hover {
+    background: var(--subtle);
+    border-color: var(--line);
+    color: var(--red);
+  }
 }
 .saved[aria-current="page"]::after {
   display: none;
@@ -300,15 +310,17 @@ header nav a {
   align-items: center;
   justify-content: center;
   transition:
-    background 0.15s,
-    border-color 0.15s,
-    color 0.15s;
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
 }
-.theme-toggle:hover,
-.theme-toggle[data-pressed]:hover {
-  background: var(--subtle);
-  border-color: var(--line);
-  color: var(--red);
+@media (hover: hover) and (pointer: fine) {
+  .theme-toggle:hover,
+  .theme-toggle[data-pressed]:hover {
+    background: var(--subtle);
+    border-color: var(--line);
+    color: var(--red);
+  }
 }
 .theme-toggle[data-pressed] {
   background: transparent;
@@ -339,7 +351,7 @@ header nav a {
 .sort,
 .mobile {
   border: 1px solid var(--line);
-  border-radius: 3px;
+  border-radius: 10px;
   padding: 9px 12px;
   background: var(--surface);
 }
@@ -363,10 +375,12 @@ header nav a {
   background: var(--surface);
   box-shadow: var(--soft-shadow);
 }
-.search-trigger:hover {
-  background: var(--subtle);
-  border-color: var(--rule);
-  color: var(--red);
+@media (hover: hover) and (pointer: fine) {
+  .search-trigger:hover {
+    background: var(--subtle);
+    border-color: var(--rule);
+    color: var(--red);
+  }
 }
 .search-trigger kbd {
   color: var(--muted);
@@ -388,10 +402,15 @@ input[type="search"]::-webkit-search-cancel-button {
   padding: 2px;
   border-radius: 4px;
   color: var(--muted);
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
 }
-.clear-search:hover {
-  background: var(--subtle);
-  color: var(--ink);
+@media (hover: hover) and (pointer: fine) {
+  .clear-search:hover {
+    background: var(--subtle);
+    color: var(--ink);
+  }
 }
 .clear-search svg.lucide {
   width: 14px;
@@ -511,6 +530,9 @@ p {
   max-width: 68ch;
   text-wrap: pretty;
 }
+blockquote {
+  text-wrap: pretty;
+}
 
 /* Main Grid */
 .layout {
@@ -542,9 +564,12 @@ aside {
   display: flex;
   align-items: center;
   border-radius: 3px;
+  transition: background-color 150ms ease;
 }
-.trad-row:hover {
-  background: var(--line);
+@media (hover: hover) and (pointer: fine) {
+  .trad-row:hover {
+    background: var(--line);
+  }
 }
 .trad {
   width: 100%;
@@ -555,8 +580,10 @@ aside {
   color: var(--ink);
   border-radius: 3px;
 }
-.trad:hover {
-  color: var(--ink);
+@media (hover: hover) and (pointer: fine) {
+  .trad:hover {
+    color: var(--ink);
+  }
 }
 .trad-name {
   white-space: nowrap;
@@ -594,17 +621,26 @@ aside {
   border: 1px solid var(--line);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.14s;
+  transition:
+    opacity 140ms ease,
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
 }
-.trad-row:hover .only-btn,
 .trad-row:focus-within .only-btn {
   opacity: 1;
   pointer-events: auto;
 }
-.only-btn:hover {
-  background: var(--red);
-  color: var(--on-red);
-  border-color: var(--red);
+@media (hover: hover) and (pointer: fine) {
+  .trad-row:hover .only-btn {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .only-btn:hover {
+    background: var(--red);
+    color: var(--on-red);
+    border-color: var(--red);
+  }
 }
 hr {
   border: 0;
@@ -621,6 +657,9 @@ hr {
   color: var(--ink);
   border-radius: 3px;
   margin: 2px 0;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
 }
 .topic .filter-label,
 .author-filter .filter-label {
@@ -630,9 +669,11 @@ hr {
   min-width: 0;
   text-align: left;
 }
-.topic:hover,
-.author-filter:hover {
-  background: var(--line);
+@media (hover: hover) and (pointer: fine) {
+  .topic:hover,
+  .author-filter:hover {
+    background: var(--line);
+  }
 }
 .topic[aria-pressed="true"],
 .author-filter[aria-pressed="true"] {
@@ -649,13 +690,16 @@ hr {
   font-weight: 560;
   color: var(--red);
   gap: 6px;
+  transition: background-color 150ms ease;
 }
 .see-more svg.lucide {
   width: 14px;
   height: 14px;
 }
-.see-more:hover {
-  background: var(--line);
+@media (hover: hover) and (pointer: fine) {
+  .see-more:hover {
+    background: var(--line);
+  }
 }
 aside small {
   margin-left: auto;
@@ -760,13 +804,16 @@ h2 {
   padding: 5px 9px;
   border-radius: 999px;
   gap: 5px;
+  transition: background-color 150ms ease;
 }
 .filter-chip svg.lucide {
   width: 13px;
   height: 13px;
 }
-.filter-chip:hover {
-  background: var(--red-soft-hover);
+@media (hover: hover) and (pointer: fine) {
+  .filter-chip:hover {
+    background: var(--red-soft-hover);
+  }
 }
 .reset-link {
   font-size: 12px;
@@ -1225,12 +1272,14 @@ dialog {
   background: var(--card);
   border-left: 4px solid var(--accent);
   transition:
-    box-shadow 0.2s,
-    border-color 0.2s;
+    box-shadow 180ms ease,
+    border-color 180ms ease;
 }
-.paper:hover,
-.source:hover {
-  box-shadow: var(--shadow-hover);
+@media (hover: hover) and (pointer: fine) {
+  .paper:hover,
+  .source:hover {
+    box-shadow: var(--shadow-hover);
+  }
 }
 article.highlighted .paper {
   box-shadow:
@@ -1294,10 +1343,15 @@ h3 {
   color: var(--muted);
   padding: 5px;
   border-radius: 3px;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
 }
-.save:hover,
-.close:hover {
-  background: var(--subtle);
+@media (hover: hover) and (pointer: fine) {
+  .save:hover,
+  .close:hover {
+    background: var(--subtle);
+  }
 }
 .save[aria-pressed="true"] {
   color: var(--red);
@@ -1350,10 +1404,15 @@ footer em,
   white-space: nowrap;
   padding: 2px 6px;
   border-radius: 4px;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
 }
-.context-hint:hover {
-  background: var(--red-soft);
-  color: var(--red);
+@media (hover: hover) and (pointer: fine) {
+  .context-hint:hover {
+    background: var(--red-soft);
+    color: var(--red);
+  }
 }
 .context-hint svg.lucide {
   width: 13px;
@@ -1368,11 +1427,15 @@ footer em,
 .tag-btn {
   position: relative;
   z-index: 1;
-  transition: background 0.15s;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
 }
-.tag-btn:hover {
-  background: var(--red-soft);
-  color: var(--red);
+@media (hover: hover) and (pointer: fine) {
+  .tag-btn:hover {
+    background: var(--red-soft);
+    color: var(--red);
+  }
 }
 
 /* Mobile filter button & Empty state */
@@ -1403,10 +1466,15 @@ footer em,
   background: var(--red);
   color: var(--on-red);
   font-weight: 550;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
 }
-.empty button:hover {
-  color: white;
-  background: var(--hero-btn-hover);
+@media (hover: hover) and (pointer: fine) {
+  .empty button:hover {
+    color: white;
+    background: var(--hero-btn-hover);
+  }
 }
 
 /* Sources Tab */
@@ -1419,7 +1487,7 @@ footer em,
   display: block;
   padding: 20px 22px;
   border-left: 4px solid var(--accent);
-  transition: box-shadow 0.2s;
+  transition: box-shadow 180ms ease;
 }
 .source-top {
   display: flex;
@@ -1464,6 +1532,7 @@ footer em,
   position: relative;
   display: inline-flex;
   align-items: center;
+  max-width: 100%;
 }
 .select-wrap select {
   appearance: none;
@@ -1476,6 +1545,15 @@ footer em,
   font-size: 14px;
   line-height: 1.4;
   min-width: 0;
+  max-width: 100%;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .select-wrap select:hover {
+    border-color: var(--hover-border, var(--rule));
+  }
 }
 .select-wrap select:focus-visible {
   outline: 2px solid var(--red);
@@ -2134,6 +2212,10 @@ footer em,
   font-weight: 550;
   gap: 11px;
   box-shadow: 0 3px 12px #00173b33;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
 }
 .browse-doctrines svg:first-child {
   color: #ffda8e;
@@ -2142,12 +2224,18 @@ footer em,
   margin-left: 12px;
   width: 16px;
 }
-.browse-doctrines:hover,
 .browse-doctrines:focus-visible {
   color: white;
   background: var(--hero-btn-hover);
   border-color: #ffda8e;
   outline-color: #ffda8e;
+}
+@media (hover: hover) and (pointer: fine) {
+  .browse-doctrines:hover {
+    color: white;
+    background: var(--hero-btn-hover);
+    border-color: #ffda8e;
+  }
 }
 @media (max-width: 640px) {
   .browse-doctrines {
@@ -2206,9 +2294,14 @@ footer em,
   padding: 5px 7px;
   font-size: 12px;
   color: var(--muted);
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
 }
-.library-heading button:hover {
-  background: var(--paper);
+@media (hover: hover) and (pointer: fine) {
+  .library-heading button:hover {
+    background: var(--paper);
+  }
 }
 .library-heading > svg {
   color: var(--red);
@@ -2228,11 +2321,18 @@ footer em,
   border-radius: 8px;
   gap: 12px;
   overflow-wrap: anywhere;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
 }
-.library-list button:hover,
 .library-list button:focus-visible {
   background: var(--paper);
   outline-offset: -2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .library-list button:hover {
+    background: var(--paper);
+  }
 }
 .library-list strong {
   font-weight: 600;

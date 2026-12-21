@@ -322,32 +322,38 @@ function SideBySideCompare({
       <div className="diff-controls">
         <label>
           First tradition
-          <select
-            aria-label="First tradition"
-            value={left}
-            onChange={(e) => setLeft(e.currentTarget.value as Tradition)}
-          >
-            {available.map((t) => (
-              <option key={t} value={t}>
-                {t}
-              </option>
-            ))}
-          </select>
+          <span className="select-wrap">
+            <select
+              aria-label="First tradition"
+              value={left}
+              onChange={(e) => setLeft(e.currentTarget.value as Tradition)}
+            >
+              {available.map((t) => (
+                <option key={t} value={t}>
+                  {t}
+                </option>
+              ))}
+            </select>
+            <ChevronDown className="select-chevron" aria-hidden="true" />
+          </span>
         </label>
         <span className="diff-vs">vs.</span>
         <label>
           Second tradition
-          <select
-            aria-label="Second tradition"
-            value={right}
-            onChange={(e) => setRight(e.currentTarget.value as Tradition)}
-          >
-            {available.map((t) => (
-              <option key={t} value={t}>
-                {t}
-              </option>
-            ))}
-          </select>
+          <span className="select-wrap">
+            <select
+              aria-label="Second tradition"
+              value={right}
+              onChange={(e) => setRight(e.currentTarget.value as Tradition)}
+            >
+              {available.map((t) => (
+                <option key={t} value={t}>
+                  {t}
+                </option>
+              ))}
+            </select>
+            <ChevronDown className="select-chevron" aria-hidden="true" />
+          </span>
         </label>
       </div>
       <div className="diff-grid">
@@ -764,7 +770,7 @@ export function StudyGuide({
             For means the source supports the claim above. Against means it
             rejects the claim. Neutral means a mixed or qualified reading. None
             means the cited text leaves the question open. Labels describe the
-            selected witnesses, not every member of a tradition.
+            selected witnesses, not every member of a&nbsp;tradition.
           </p>
           {taxonomy && effectiveMode === "views" && (
             <section

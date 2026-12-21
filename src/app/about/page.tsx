@@ -98,20 +98,20 @@ export default function AboutPage() {
             <p>
               Theological debates are easier to understand when you can read
               what each tradition actually wrote in its own words. Theochron
-              organizes {studies.length} doctrinal studies across {areas.length}{" "}
-              classical areas of systematic theology—from Scripture and the
-              Doctrine of God to Salvation, the Church, and Last Things—and
-              pairs them with {entries.length} curated excerpts drawn from{" "}
-              {worksCount} historical works.
+              organizes {studies.length}&nbsp;doctrinal studies across{" "}
+              {areas.length}&nbsp;classical areas of systematic theology—from
+              Scripture and the Doctrine of God to Salvation, the Church, and
+              Last Things—and pairs them with {entries.length}&nbsp;curated
+              excerpts drawn from {worksCount}&nbsp;historical&nbsp;works.
             </p>
             <p>
               Each study compares witnesses across{" "}
               <Link href="/traditions/">
-                {traditions.length} Christian traditions
+                {traditions.length}&nbsp;Christian traditions
               </Link>
               , including Early Church, Lutheran, Reformed, Anglican,
               Anabaptist, Baptist, Wesleyan, Pentecostal, Roman Catholic, and
-              Eastern Orthodox sources.
+              Eastern Orthodox&nbsp;sources.
             </p>
           </section>
 
@@ -120,15 +120,15 @@ export default function AboutPage() {
             <p>
               Source selection prioritizes foundational and widely recognized
               texts for each communion: ecumenical creeds, church councils,
-              historic confessions and catechisms, and landmark theological
-              treatises.
+              historic confessions and catechisms, and landmark
+              theological&nbsp;treatises.
             </p>
             <p>
               Every quotation and doctrinal witness links directly to a publicly
               accessible edition of the primary text (such as CCEL, New Advent,
               the Book of Concord, Vatican archives, and Orthodox reference
               editions) so students, pastors, and researchers can verify every
-              passage in its original context.
+              passage in its original&nbsp;context.
             </p>
           </section>
 
@@ -139,14 +139,14 @@ export default function AboutPage() {
               doctrinal study presents both the strongest case for and the
               strongest case against the question under discussion, maps the
               spectrum of theological positions, and lists contested Scripture
-              passages alongside historical witnesses.
+              passages alongside historical&nbsp;witnesses.
             </p>
             <p>
               Stance labels (<em>For</em>, <em>Against</em>, <em>Neutral</em>,{" "}
               <em>None</em>) describe the specific cited witnesses rather than
               claiming unanimity among all Christians in a given tradition.
               Where writers within the same tradition disagree, both voices are
-              preserved on the chronological timeline.
+              preserved on the chronological&nbsp;timeline.
             </p>
           </section>
 
@@ -156,9 +156,10 @@ export default function AboutPage() {
               Theochron Systematic Theology is designed, researched, and
               maintained by{" "}
               <a href="https://cammorgan.com/" rel="noopener">
-                Cameron Morgan <ArrowUpRight aria-hidden="true" />
+                Cameron&nbsp;Morgan <ArrowUpRight aria-hidden="true" />
               </a>
-              . The site is free to read with no ads, paywalls, or accounts.
+              . The site is free to read with no ads, paywalls,
+              or&nbsp;accounts.
             </p>
             <div className="ref-links">
               <Link href="/traditions/" className="ref-link-pill">

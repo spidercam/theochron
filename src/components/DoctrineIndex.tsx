@@ -283,7 +283,7 @@ export function DoctrineIndex({
         <p className="site-directory-colophon">
           Theochron Systematic Theology · Built by{" "}
           <a href="https://cammorgan.com/" rel="noopener">
-            Cam Morgan
+            Cam&nbsp;Morgan
           </a>
         </p>
       </footer>

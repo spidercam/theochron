@@ -14,7 +14,7 @@ export const readingPaths: readonly ReadingPath[] = [
     subtitle: "Core Christian consensus",
     duration: "6 studies",
     description:
-      "Start with the pillars shared across historic Christianity: revelation, the Trinity, creation from nothing, the two natures of Christ, redemption, and the resurrection.",
+      "Start with the pillars shared across historic Christianity: revelation, the\u00a0Trinity, creation from nothing, the\u00a0two natures of\u00a0Christ, redemption, and the\u00a0resurrection.",
     studies: [
       "revelation",
       "trinity",
@@ -30,7 +30,7 @@ export const readingPaths: readonly ReadingPath[] = [
     subtitle: "16th-century debates",
     duration: "6 studies",
     description:
-      "Trace why Western Christianity fractured in the 1500s—from Scripture alone and justification by faith to grace, baptism, the Lord’s Supper, and church governance.",
+      "Trace why Western Christianity fractured in\u00a0the\u00a01500s—from Scripture alone and justification by\u00a0faith to\u00a0grace, baptism, the\u00a0Lord’s Supper, and church\u00a0governance.",
     studies: [
       "authority",
       "canon",
@@ -46,7 +46,7 @@ export const readingPaths: readonly ReadingPath[] = [
     subtitle: "The Great Schism & beyond",
     duration: "5 studies",
     description:
-      "Compare Greek Patristic and Eastern Orthodox theology with the Latin West across the Filioque, original sin, grace, ecclesiology, and the state after death.",
+      "Compare Greek Patristic and Eastern Orthodox theology with the\u00a0Latin West across the\u00a0Filioque, original sin, grace, ecclesiology, and the\u00a0state after\u00a0death.",
     studies: ["filioque", "imputation", "grace", "episcopal", "intermediate"],
   },
   {
@@ -55,7 +55,7 @@ export const readingPaths: readonly ReadingPath[] = [
     subtitle: "Lutheran, Reformed & Baptist",
     duration: "6 studies",
     description:
-      "Dig into the questions that divide Protestant confessions from one another: definite atonement, perseverance, spiritual gifts, infant baptism, polity, and the millennium.",
+      "Dig into the questions that divide Protestant confessions from one another: definite atonement, perseverance, spiritual gifts, infant baptism, polity, and the\u00a0millennium.",
     studies: [
       "extent",
       "security",

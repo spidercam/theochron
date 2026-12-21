@@ -266,18 +266,21 @@ export function ComparisonMatrixClient() {
             value={query}
             onChange={(e) => setQuery(e.currentTarget.value)}
           />
-          <select
-            aria-label="Filter by doctrinal area"
-            value={area}
-            onChange={(e) => setArea(e.currentTarget.value as "all" | Area)}
-          >
-            <option value="all">All 13 doctrinal areas</option>
-            {areas.map((a) => (
-              <option key={a} value={a}>
-                {fields[a][0]}
-              </option>
-            ))}
-          </select>
+          <div className="select-wrap">
+            <select
+              aria-label="Filter by doctrinal area"
+              value={area}
+              onChange={(e) => setArea(e.currentTarget.value as "all" | Area)}
+            >
+              <option value="all">All 13 doctrinal areas</option>
+              {areas.map((a) => (
+                <option key={a} value={a}>
+                  {fields[a][0]}
+                </option>
+              ))}
+            </select>
+            <ChevronDown className="select-chevron" aria-hidden="true" />
+          </div>
           <button
             type="button"
             className="pill-btn"

@@ -1,24 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-110 -88 220 176" fill="none" stroke="#a47a40" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-110 -88 220 176" fill="none" stroke="#9c7136" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
   <defs>
     <mask id="center-cut">
       <rect x="-110" y="-88" width="220" height="176" fill="#fff"/>
       <circle r="9" fill="#000"/>
     </mask>
     <g id="pt">
-      <path d="M0-58L11-11L0 0L-11-11Z"/>
-      <path d="M0-58V0" stroke="#b28c52" stroke-width="1.35"/>
-      <path d="M12-12L34-34L17-6" stroke="#b28c52" stroke-width="1.5"/>
-      <path d="M12-12L34-34L6-17" stroke="#b28c52" stroke-width="1.5"/>
+      <path d="M0-58L11-11L0 0L-11-11Z" fill="#b89358" fill-opacity="0.16"/>
+      <path d="M0-58V0" stroke="#b89358" stroke-width="1.35"/>
+      <path d="M12-12L34-34L17-6" stroke="#b89358" stroke-width="1.45"/>
+      <path d="M12-12L34-34L6-17" stroke="#b89358" stroke-width="1.45"/>
     </g>
   </defs>
-  <circle r="66" stroke="#b28c52" stroke-width="1.5"/>
-  <circle r="52" stroke="#b28c52" stroke-width="1.25" stroke-dasharray="3 7"/>
+  <circle r="66" fill="#b89358" fill-opacity="0.08" stroke="#b89358" stroke-width="1.5"/>
+  <circle r="52" stroke="#b89358" stroke-width="1.25" stroke-dasharray="3 7"/>
   <g mask="url(#center-cut)">
     <use href="#pt"/>
     <use href="#pt" transform="rotate(90)"/>
     <use href="#pt" transform="rotate(180)"/>
     <use href="#pt" transform="rotate(270)"/>
   </g>
-  <circle r="9"/>
-  <circle r="3.5" fill="#a47a40" stroke="none"/>
+  <circle r="9" fill="#b89358" fill-opacity="0.2"/>
+  <circle r="3.5" fill="#9c7136" stroke="none"/>
 </svg>

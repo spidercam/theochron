@@ -920,26 +920,32 @@ export function App() {
                     <GitBranch />
                     Doctrinal timelines
                     {allDoctrines ? (
-                      <select
-                        aria-label="Choose a doctrinal timeline"
-                        value=""
-                        onChange={(e) => browse(e.target.value + "/history")}
-                      >
-                        <option value="" disabled>
-                          Choose a question…
-                        </option>
-                        {Object.entries(fields).map(([key, [name]]) => (
-                          <optgroup key={key} label={name}>
-                            {studies
-                              .filter((s) => s.area === key)
-                              .map((s) => (
-                                <option key={s.id} value={s.id}>
-                                  {s.title}
-                                </option>
-                              ))}
-                          </optgroup>
-                        ))}
-                      </select>
+                      <div className="select-wrap">
+                        <select
+                          aria-label="Choose a doctrinal timeline"
+                          value=""
+                          onChange={(e) => browse(e.target.value + "/history")}
+                        >
+                          <option value="" disabled>
+                            Choose a question…
+                          </option>
+                          {Object.entries(fields).map(([key, [name]]) => (
+                            <optgroup key={key} label={name}>
+                              {studies
+                                .filter((s) => s.area === key)
+                                .map((s) => (
+                                  <option key={s.id} value={s.id}>
+                                    {s.title}
+                                  </option>
+                                ))}
+                            </optgroup>
+                          ))}
+                        </select>
+                        <ChevronDown
+                          className="select-chevron"
+                          aria-hidden="true"
+                        />
+                      </div>
                     ) : (
                       studies
                         .filter((s) => s.area === doctrine)
