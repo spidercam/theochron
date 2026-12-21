@@ -333,6 +333,16 @@ describe("Intelligent search, notebook workspace & historical timeline", () => {
     assert.ok(res.studies.some((s) => s.id === "supper"));
   });
 
+  it("keeps fuzzy rankings and empty results stable across searches", () => {
+    const index = structuredClone(sampleIndex);
+    const initial = runIntelligentSearch(index, "");
+    assert.ok(initial.studies.length > 0);
+    const first = runIntelligentSearch(index, "justificaton");
+    runIntelligentSearch(index, "baptism", { category: "glossary" });
+    assert.deepEqual(runIntelligentSearch(index, ""), initial);
+    assert.deepEqual(runIntelligentSearch(index, "justificaton"), first);
+  });
+
   it("handles typos, exact phrases, and saved-only filtering", () => {
     const typoRes = runIntelligentSearch(sampleIndex, "justificaton");
     assert.ok(

@@ -388,29 +388,85 @@ export function editDistanceWithin(
   return prev[lenB] <= maxDist;
 }
 
-function fuzzyMatchesText(token: string, words: readonly string[]): boolean {
-  if (token.length < 4) return false;
-  const maxDist = token.length >= 7 ? 2 : 1;
-  for (const w of words) {
-    if (w.length < 4) continue;
-    if (w[0] !== token[0] && w[1] !== token[0]) continue;
-    if (editDistanceWithin(token, w, maxDist)) return true;
+type Field = { pLower: string; sLower: string };
+type Vocabulary = Map<string, [string, string[]][]>;
+
+// The dialog reuses one immutable JSON payload across keystrokes.
+const prepared = new WeakMap<
+  SearchIndexPayload,
+  ReturnType<typeof prepareSearch>
+>();
+
+function prepareSearch(index: SearchIndexPayload) {
+  const fields = new Map<object, Field>();
+  function add(item: object, primary: string, secondary: string) {
+    fields.set(item, {
+      pLower: primary.toLowerCase(),
+      sLower: secondary.toLowerCase(),
+    });
   }
-  return false;
+  for (const s of index.studies)
+    add(s, `${s.title} ${s.areaLabel} ${s.group}`, `${s.claim} ${s.history}`);
+  for (const g of index.glossary)
+    add(g, `${g.term} ${g.original ?? ""}`, g.definition);
+  for (const sc of index.scriptures) add(sc, `${sc.ref} ${sc.book}`, sc.notes);
+  for (const e of index.quotations)
+    add(
+      e,
+      `${e.author} ${e.title} ${e.topic} ${e.doctrineLabel} ${e.tradition}`,
+      `${e.quote} ${e.section} ${e.year} ${e.context ?? ""}`,
+    );
+
+  let vocabulary: Vocabulary | undefined;
+  function fuzzyFields(token: string) {
+    const hits = new Set<string>();
+    if (token.length < 4) return hits;
+    vocabulary ??= buildVocabulary(fields.values());
+    const candidates = vocabulary.get(token[0]);
+    if (!candidates) return hits;
+    const maxDist = token.length >= 7 ? 2 : 1;
+    for (const [word, texts] of candidates) {
+      if (editDistanceWithin(token, word, maxDist)) {
+        for (const text of texts) hits.add(text);
+      }
+    }
+    return hits;
+  }
+  return { fields, fuzzyFields };
+}
+
+function buildVocabulary(fields: Iterable<Field>): Vocabulary {
+  const occurrences = new Map<string, string[]>();
+  for (const { pLower, sLower } of fields) {
+    for (const text of [pLower, sLower]) {
+      for (const word of text.match(/[a-z0-9]{4,}/g) ?? []) {
+        const texts = occurrences.get(word);
+        if (texts) texts.push(text);
+        else occurrences.set(word, [text]);
+      }
+    }
+  }
+  // Preserve the fuzzy matcher's first-or-second character rule.
+  const vocabulary: Vocabulary = new Map();
+  for (const entry of occurrences) {
+    const [word] = entry;
+    for (const key of new Set([word[0], word[1]])) {
+      const bucket = vocabulary.get(key);
+      if (bucket) bucket.push(entry);
+      else vocabulary.set(key, [entry]);
+    }
+  }
+  return vocabulary;
 }
 
 function scoreField(
-  primary: string,
-  secondary: string,
+  { pLower, sLower }: Field,
   parsed: ParsedQuery,
+  fuzzy: Set<string>[],
 ): number {
-  const pLower = primary.toLowerCase();
-  const sLower = secondary.toLowerCase();
-  const combined = `${pLower} ${sLower}`;
-
   // Exact phrases must appear in combined text
   for (const phrase of parsed.phrases) {
-    if (!combined.includes(phrase)) return 0;
+    if (!`${pLower} ${sLower}`.includes(phrase)) return 0;
   }
 
   let score = 0;
@@ -434,33 +490,21 @@ function scoreField(
     else if (sLower.includes(normSc)) score += 60;
   }
 
-  let primaryWords: string[] | null = null;
-  let allWords: string[] | null = null;
   let matchedDirectTokens = 0;
 
-  for (const tok of parsed.tokens) {
+  for (const [i, tok] of parsed.tokens.entries()) {
     if (pLower.includes(tok)) {
       matchedDirectTokens++;
       score += 35;
     } else if (sLower.includes(tok)) {
       matchedDirectTokens++;
       score += 16;
-    } else {
-      if (!primaryWords) {
-        primaryWords = pLower.split(/[^a-z0-9]+/).filter(Boolean);
-      }
-      if (fuzzyMatchesText(tok, primaryWords)) {
-        matchedDirectTokens++;
-        score += 14;
-      } else {
-        if (!allWords) {
-          allWords = sLower.split(/[^a-z0-9]+/).filter(Boolean);
-        }
-        if (fuzzyMatchesText(tok, allWords)) {
-          matchedDirectTokens++;
-          score += 8;
-        }
-      }
+    } else if (fuzzy[i].has(pLower)) {
+      matchedDirectTokens++;
+      score += 14;
+    } else if (fuzzy[i].has(sLower)) {
+      matchedDirectTokens++;
+      score += 8;
     }
   }
 
@@ -536,6 +580,17 @@ export function runIntelligentSearch(
     parsed.phrases.length > 0 ||
     Boolean(parsed.scriptureNormalized);
 
+  let cache = hasQuery ? prepared.get(index) : undefined;
+  if (!cache && hasQuery) {
+    cache = prepareSearch(index);
+    prepared.set(index, cache);
+  }
+  const fuzzy = cache ? parsed.tokens.map(cache.fuzzyFields) : [];
+  function score(item: object) {
+    const field = cache?.fields.get(item);
+    return field ? scoreField(field, parsed, fuzzy) : 1;
+  }
+
   const studyHits =
     category === "all" || category === "studies"
       ? index.studies
@@ -546,13 +601,7 @@ export function runIntelligentSearch(
           })
           .map((s) => ({
             item: s,
-            score: hasQuery
-              ? scoreField(
-                  `${s.title} ${s.areaLabel} ${s.group}`,
-                  `${s.claim} ${s.history}`,
-                  parsed,
-                )
-              : 1,
+            score: score(s),
           }))
           .filter((r) => r.score > 0)
           .sort((a, b) => b.score - a.score)
@@ -567,11 +616,7 @@ export function runIntelligentSearch(
         : index.glossary
             .map((g) => ({
               item: g,
-              score: scoreField(
-                `${g.term} ${g.original ?? ""}`,
-                g.definition,
-                parsed,
-              ),
+              score: score(g),
             }))
             .filter((r) => r.score > 0)
             .sort((a, b) => b.score - a.score)
@@ -586,7 +631,7 @@ export function runIntelligentSearch(
         : index.scriptures
             .map((sc) => ({
               item: sc,
-              score: scoreField(`${sc.ref} ${sc.book}`, sc.notes, parsed),
+              score: score(sc),
             }))
             .filter((r) => r.score > 0)
             .sort((a, b) => b.score - a.score)
@@ -605,13 +650,7 @@ export function runIntelligentSearch(
           })
           .map((e) => ({
             item: e,
-            score: hasQuery
-              ? scoreField(
-                  `${e.author} ${e.title} ${e.topic} ${e.doctrineLabel} ${e.tradition}`,
-                  `${e.quote} ${e.section} ${e.year} ${e.context ?? ""}`,
-                  parsed,
-                )
-              : 1,
+            score: score(e),
           }))
           .filter((r) => r.score > 0)
           .sort((a, b) => b.score - a.score)
