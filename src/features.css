@@ -580,6 +580,8 @@ blockquote,
   max-width: 840px;
 }
 .glossary-strip-label {
+  flex: 0 0 100%;
+  text-align: center;
   font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;

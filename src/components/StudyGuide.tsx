@@ -738,9 +738,10 @@ export function StudyGuide({
               aria-label="Study view"
               value={effectiveMode}
               onValueChange={(value) => {
+                if (!value) return;
                 const next = value as "views" | "diff" | "history";
                 setMode(next);
-                if (go && (next === "history" || next === "views")) {
+                if (go && (next === "history") !== timeline) {
                   go(study.id + (next === "history" ? "/history" : ""));
                 }
               }}

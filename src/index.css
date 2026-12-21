@@ -383,7 +383,10 @@ header {
 .open-library {
   padding: 13px 18px;
   border-radius: 10px;
-  text-align: left;
+  width: fit-content;
+  margin-inline: auto;
+  justify-content: center;
+  text-align: center;
   color: var(--red);
   font-weight: 550;
 }
