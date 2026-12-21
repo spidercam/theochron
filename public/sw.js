@@ -1,4 +1,5 @@
-const CACHE_NAME = "theochron-offline-v1";
+const CACHE_NAME = "theochron-offline-v2";
+const MAX_CACHE_ENTRIES = 120;
 const PRECACHE_URLS = [
   "/",
   "/compare/",
@@ -7,6 +8,13 @@ const PRECACHE_URLS = [
   "/saved/",
   "/search-index.json",
 ];
+
+async function pruneCache(cache) {
+  const keys = await cache.keys();
+  if (keys.length <= MAX_CACHE_ENTRIES) return;
+  const excess = keys.length - MAX_CACHE_ENTRIES;
+  await Promise.all(keys.slice(0, excess).map((key) => cache.delete(key)));
+}
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -42,7 +50,10 @@ self.addEventListener("fetch", (event) => {
       const networkFetch = fetch(req)
         .then((res) => {
           if (res.ok && res.type === "basic") {
-            cache.put(req, res.clone()).catch(() => undefined);
+            cache
+              .put(req, res.clone())
+              .then(() => pruneCache(cache))
+              .catch(() => undefined);
           }
           return res;
         })

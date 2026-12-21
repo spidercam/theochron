@@ -3997,10 +3997,7 @@ export type AuthorityTier =
   | "patristic"
   | "theologian";
 
-export function getAuthorityTier(
-  workKey: string,
-  title: string,
-): AuthorityTier {
+function getAuthorityTier(workKey: string, title: string): AuthorityTier {
   const lower = `${workKey} ${title}`.toLowerCase();
   if (/nicene|chalcedon|creed/.test(lower) && !/dositheos/.test(lower)) {
     return "ecumenical-creed";

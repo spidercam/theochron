@@ -36,7 +36,7 @@ import {
   type Entry,
 } from "../catalog";
 import { studies, fields, type Study } from "../studies";
-import { matchesTokens, tokenizeQuery } from "../utils";
+import { matchesQuery, matchesTokens, tokenizeQuery } from "../utils";
 
 function LibraryDialog({
   label,
@@ -136,26 +136,6 @@ export function DoctrinePicker({
         })}
       </div>
     </LibraryDialog>
-  );
-}
-
-export function matchesQuery(e: Entry, normalized: string) {
-  const tokens = tokenizeQuery(normalized);
-  if (!tokens.length) return true;
-  return matchesTokens(
-    [
-      doctrines[e.doctrine].title,
-      doctrines[e.doctrine].label,
-      e.author,
-      e.quote,
-      e.title,
-      e.section,
-      e.topic,
-      e.tradition,
-      e.year,
-      e.context ?? "",
-    ].join(" "),
-    tokens,
   );
 }
 

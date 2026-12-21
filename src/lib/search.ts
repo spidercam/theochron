@@ -312,7 +312,7 @@ export function normalizeScriptureQuery(raw: string): string | null {
   return `${fullBook} ${refPart}`;
 }
 
-export function expandSynonyms(
+function expandSynonyms(
   normalizedQuery: string,
   tokens: readonly string[],
 ): string[] {
@@ -358,11 +358,7 @@ export function parseSearchQuery(raw: string): ParsedQuery {
   };
 }
 
-export function editDistanceWithin(
-  a: string,
-  b: string,
-  maxDist: number,
-): boolean {
+function editDistanceWithin(a: string, b: string, maxDist: number): boolean {
   if (Math.abs(a.length - b.length) > maxDist) return false;
   if (a === b) return true;
   const lenA = a.length;
@@ -539,7 +535,7 @@ function scoreField(
   return score;
 }
 
-export function matchesEra(year: number, era: SearchEra): boolean {
+function matchesEra(year: number, era: SearchEra): boolean {
   switch (era) {
     case "early":
       return year <= 500;

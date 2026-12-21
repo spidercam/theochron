@@ -14,7 +14,7 @@ export type WitnessAuthority =
   | "minority"
   | "limited-evidence";
 
-export const authorityLabels: Record<WitnessAuthority, string> = {
+const authorityLabels: Record<WitnessAuthority, string> = {
   confessional: "Confessional standard",
   theologian: "Individual theologians",
   "internal-debate": "Internal debate",

@@ -75,7 +75,7 @@ function parseAuthorAndTitle(source: string): {
   return { author: source.trim(), title: source.trim() };
 }
 
-export function buildInlineWitnessId(
+function buildInlineWitnessId(
   studyId: string,
   tradition: Tradition,
   citation: Pick<Citation, "year" | "source">,
@@ -190,7 +190,7 @@ const registry = (() => {
   return { byId, studyMap };
 })();
 
-export const witnessById: ReadonlyMap<string, WitnessRecord> = registry.byId;
+const witnessById: ReadonlyMap<string, WitnessRecord> = registry.byId;
 export const allWitnessRecords: readonly WitnessRecord[] = Array.from(
   registry.byId.values(),
 );

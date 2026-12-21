@@ -1,4 +1,4 @@
-import { displayYear, sourceLink, type Entry } from "./catalog";
+import { displayYear, doctrines, sourceLink, type Entry } from "./catalog";
 
 export type CitationFormat =
   "plain" | "sbl" | "chicago" | "bibtex" | "markdown";
@@ -128,4 +128,24 @@ export function matchesTokens(
   if (!tokens.length) return true;
   const lower = haystack.toLowerCase();
   return tokens.every((tok) => lower.includes(tok));
+}
+
+export function matchesQuery(e: Entry, normalized: string) {
+  const tokens = tokenizeQuery(normalized);
+  if (!tokens.length) return true;
+  return matchesTokens(
+    [
+      doctrines[e.doctrine].title,
+      doctrines[e.doctrine].label,
+      e.author,
+      e.quote,
+      e.title,
+      e.section,
+      e.topic,
+      e.tradition,
+      e.year,
+      e.context ?? "",
+    ].join(" "),
+    tokens,
+  );
 }

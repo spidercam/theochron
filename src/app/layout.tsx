@@ -18,11 +18,11 @@ const inter = localFont({
 const garamond = localFont({
   src: [
     {
-      path: "../../node_modules/@fontsource-variable/eb-garamond/files/eb-garamond-latin-wght-normal.woff2",
+      path: "../assets/fonts/eb-garamond-latin-wght-normal.woff2",
       style: "normal",
     },
     {
-      path: "../../node_modules/@fontsource-variable/eb-garamond/files/eb-garamond-latin-wght-italic.woff2",
+      path: "../assets/fonts/eb-garamond-latin-wght-italic.woff2",
       style: "italic",
     },
   ],

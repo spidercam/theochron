@@ -190,12 +190,6 @@ const dordrecht = document(
   "Dordrecht Confession of Faith",
   "https://en.wikisource.org/wiki/Dordrecht_Confession_of_Faith",
 );
-const schleitheim = document(
-  "Anabaptist",
-  1527,
-  "Schleitheim Confession",
-  "https://courses.washington.edu/hist112/SCHLEITHEIM%20CONFESSION%20OF%20FAITH.htm",
-);
 const methodist = document(
   "Wesleyan",
   1784,

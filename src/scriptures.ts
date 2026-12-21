@@ -49,7 +49,7 @@ const NT_BOOKS = [
   "Revelation",
 ] as const;
 
-export const CANON_ORDER: readonly string[] = [...OT_BOOKS, ...NT_BOOKS];
+const CANON_ORDER: readonly string[] = [...OT_BOOKS, ...NT_BOOKS];
 const otSet = new Set<string>(OT_BOOKS);
 
 function s(ref: string, role: ScriptureRole, note: string): ScriptureRef {

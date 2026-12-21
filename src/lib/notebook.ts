@@ -26,7 +26,7 @@ const NOTEBOOK_KEY = "theochron.notebook";
 const CHANGE_EVENT = "theochron:notebook-change";
 const ERROR_EVENT = "theochron:notebook-error";
 
-export function readNotebook(): NotebookData {
+function readNotebook(): NotebookData {
   if (typeof window === "undefined") return EMPTY_NOTEBOOK;
   try {
     const legacyRaw = localStorage.getItem(SAVED_KEY);
@@ -46,7 +46,7 @@ export function readNotebook(): NotebookData {
   }
 }
 
-export function writeNotebook(next: NotebookData): {
+function writeNotebook(next: NotebookData): {
   ok: boolean;
   error?: string;
 } {

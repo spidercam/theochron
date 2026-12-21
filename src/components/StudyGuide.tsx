@@ -118,7 +118,7 @@ export function GuideLink({
   );
 }
 
-export function Emblem({ area }: { area: Area }) {
+function Emblem({ area }: { area: Area }) {
   return (
     <img width="110" height="88" alt="" src={"/emblems/" + area + ".svg"} />
   );

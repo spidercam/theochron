@@ -5,11 +5,7 @@ import Link from "next/link";
 import { getStudy, StudyGuide, GuideLink } from "./components/StudyGuide";
 import { studies, fields } from "./studies";
 import { DoctrineIndex } from "./components/DoctrineIndex";
-import {
-  DoctrinePicker,
-  SearchDialog,
-  matchesQuery,
-} from "./components/LibraryDialog";
+import { DoctrinePicker, SearchDialog } from "./components/LibraryDialog";
 import { CardPattern } from "./components/CardPattern";
 import { ReaderPrefs } from "./components/ReaderPrefs";
 import { useNotebook } from "./lib/notebook";
@@ -52,7 +48,7 @@ import {
   type Tradition,
   type Topic,
 } from "./catalog";
-import { copyText, formatCitation } from "./utils";
+import { copyText, formatCitation, matchesQuery } from "./utils";
 import { TraditionTree } from "./components/TraditionTree";
 import { QuoteCard } from "./components/QuoteCard";
 import { QuoteModal } from "./components/QuoteModal";
@@ -1223,14 +1219,16 @@ export function App() {
           onDismiss={() => setOverlay(undefined)}
         />
       )}
-      <QuoteModal
-        entry={detail}
-        list={results}
-        saved={detail ? savedSet.has(detail.id) : false}
-        onClose={() => setDetail(undefined)}
-        onSelect={setDetail}
-        onToggleSave={save}
-      />
+      {detail && (
+        <QuoteModal
+          entry={detail}
+          list={results}
+          saved={savedSet.has(detail.id)}
+          onClose={() => setDetail(undefined)}
+          onSelect={setDetail}
+          onToggleSave={save}
+        />
+      )}
     </>
   );
 }
