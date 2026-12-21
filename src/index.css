@@ -113,14 +113,6 @@
   --stance-border: light-dark(#0001, #ffffff1c);
   --evidence-border: light-dark(#0002, #ffffff20);
 }
-[data-color-scheme="dark"] .area-title img {
-  filter: brightness(1.18) contrast(1.05);
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-color-scheme="light"]) .area-title img {
-    filter: brightness(1.18) contrast(1.05);
-  }
-}
 header {
   border-bottom: var(--edge);
 }
@@ -199,7 +191,6 @@ header {
 .index-tools label,
 .volume-link,
 .crumbs,
-.area-title,
 .study-tools,
 .tradition-line,
 .expand-label,
@@ -546,15 +537,43 @@ header {
 .crumbs a {
   color: var(--red);
 }
+.page-pattern-band {
+  position: relative;
+  height: 0;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 0;
+}
+.page-pattern {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: auto;
+  height: clamp(340px, 42vw, 520px);
+  border-radius: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.page-pattern .volume-pattern-base {
+  -webkit-mask-image: radial-gradient(
+    min(72vw, 900px) 100% at 100% 0%,
+    #000 0%,
+    rgba(0, 0, 0, 0.62) 44%,
+    transparent 82%
+  );
+  mask-image: radial-gradient(
+    min(72vw, 900px) 100% at 100% 0%,
+    #000 0%,
+    rgba(0, 0, 0, 0.62) 44%,
+    transparent 82%
+  );
+}
+main {
+  position: relative;
+}
 .area-title {
   padding: 32px 0 40px;
-  flex-direction: row-reverse;
-  justify-content: space-between;
-  gap: 26px;
-}
-.area-title img {
-  width: clamp(128px, 18vw, 212px);
-  height: auto;
 }
 .study-title {
   padding: 18px 0 28px;
@@ -910,9 +929,6 @@ header {
   .arguments > div + div {
     border-left: 0;
     border-top: var(--edge);
-  }
-  .area-title img {
-    display: none;
   }
   .area-title {
     padding: 10px 0;

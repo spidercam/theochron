@@ -1,13 +1,3 @@
-/* Dark mode emblem legibility */
-:root[data-color-scheme="dark"] .area-title img {
-  filter: brightness(1.18) contrast(1.05);
-}
-@media (prefers-color-scheme: dark) {
-  :root[data-color-scheme="system"] .area-title img {
-    filter: brightness(1.18) contrast(1.05);
-  }
-}
-
 /* Reader font scaling */
 blockquote,
 .evidence blockquote,
@@ -985,6 +975,7 @@ blockquote,
   .open-library,
   .reading,
   .paths-section,
+  .page-pattern-band,
   .skip-link,
   [data-slot="dialog-backdrop"],
   [data-slot="dialog-content"] {

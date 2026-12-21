@@ -616,6 +616,11 @@ export function App() {
           </div>
         </div>
       </header>
+      {home && (
+        <div className="page-pattern-band" aria-hidden="true">
+          <CardPattern className="volume-pattern page-pattern" tileSize={48} />
+        </div>
+      )}
       {home && area ? (
         <StudyGuide
           area={area}

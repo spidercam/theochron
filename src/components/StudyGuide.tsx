@@ -118,12 +118,6 @@ export function GuideLink({
   );
 }
 
-function Emblem({ area }: { area: Area }) {
-  return (
-    <img width="110" height="88" alt="" src={"/emblems/" + area + ".svg"} />
-  );
-}
-
 function Evidence({
   studyId,
   tradition,
@@ -892,7 +886,6 @@ export function StudyGuide({
         </>
       ) : (
         <div className="area-title">
-          <Emblem area={area} />
           <div>
             <span className="field-name">{discipline}</span>
             <h1>{label}</h1>

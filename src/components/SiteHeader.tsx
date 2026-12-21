@@ -8,6 +8,7 @@ import { Bookmark, Search } from "lucide-react";
 import { useNotebook } from "../lib/notebook";
 import { ReaderPrefs } from "./ReaderPrefs";
 import { ThemeToggle } from "./ThemeToggle";
+import { CardPattern } from "./CardPattern";
 
 const UnifiedSearch = dynamic(
   () => import("./UnifiedSearch").then((m) => m.UnifiedSearch),
@@ -165,6 +166,9 @@ export function SiteHeader({
           </div>
         </div>
       </header>
+      <div className="page-pattern-band" aria-hidden="true">
+        <CardPattern className="volume-pattern page-pattern" tileSize={48} />
+      </div>
       {searchMounted && (
         <UnifiedSearch open={searchOpen} onOpenChange={setSearchOpen} />
       )}
