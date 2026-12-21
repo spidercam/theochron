@@ -1,15 +1,37 @@
 .support-back {
-  margin: 0 0 16px;
+  display: flex;
+  justify-content: center;
+  margin: 0 0 24px;
 }
 .support-back a {
-  color: var(--red);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border-radius: 10px;
+  border: var(--edge);
+  background: var(--card);
+  box-shadow: var(--soft-shadow);
+  color: var(--ink);
   font:
-    500 14px/1.4 var(--inter),
+    550 14px/1.2 var(--inter),
     sans-serif;
+  transition:
+    border-color 0.18s,
+    box-shadow 0.18s,
+    color 0.18s;
 }
 .support-back a:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  color: var(--red);
+  border-color: var(--hover-border);
+  box-shadow: var(--hover-shadow);
+  text-decoration: none;
+}
+.support-back a svg {
+  width: 15px;
+  height: 15px;
+  color: var(--red);
 }
 .support {
   text-align: center;

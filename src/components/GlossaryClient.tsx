@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { BookOpen, Columns2, ScrollText } from "lucide-react";
+import { BookOpen, ChevronDown, Columns2, ScrollText } from "lucide-react";
 import {
   canonicalWorkTitle,
   displayYear,
@@ -85,26 +85,21 @@ export function GlossaryClient() {
           value={query}
           onChange={(e) => setQuery(e.currentTarget.value)}
         />
-        <select
-          aria-label="Filter by doctrine"
-          value={area}
-          onChange={(e) => setArea(e.currentTarget.value as "all" | Area)}
-          style={{
-            padding: "10px 12px",
-            border: "var(--edge)",
-            borderRadius: 10,
-            background: "var(--surface)",
-            color: "var(--ink)",
-            fontSize: 14,
-          }}
-        >
-          <option value="all">All doctrines ({glossaryTerms.length})</option>
-          {areas.map((a) => (
-            <option key={a} value={a}>
-              {fields[a][0]}
-            </option>
-          ))}
-        </select>
+        <div className="select-wrap">
+          <select
+            aria-label="Filter by doctrine"
+            value={area}
+            onChange={(e) => setArea(e.currentTarget.value as "all" | Area)}
+          >
+            <option value="all">All doctrines ({glossaryTerms.length})</option>
+            {areas.map((a) => (
+              <option key={a} value={a}>
+                {fields[a][0]}
+              </option>
+            ))}
+          </select>
+          <ChevronDown className="select-chevron" aria-hidden="true" />
+        </div>
       </div>
       <p className="method" aria-live="polite">
         Showing {filtered.length} of {glossaryTerms.length} terms.

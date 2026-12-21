@@ -756,7 +756,7 @@ blockquote,
 .ref-controls {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: stretch;
   gap: 10px;
   margin-bottom: 24px;
 }
@@ -770,6 +770,15 @@ blockquote,
   background: var(--surface);
   color: var(--ink);
   font-size: 16px;
+}
+.ref-controls .select-wrap select {
+  height: 100%;
+  padding: 10px 38px 10px 14px;
+  border: var(--edge);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 14px;
 }
 .ref-grid {
   display: grid;

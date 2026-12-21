@@ -87,6 +87,7 @@ export function App() {
   const [author, setAuthor] = useState<string>();
   const [showAllTopics, setShowAllTopics] = useState(false);
   const [showAllAuthors, setShowAllAuthors] = useState(false);
+  const [topicPanelOpen, setTopicPanelOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [reverse, setReverse] = useState(false);
   const [filters, setFilters] = useState(false);
@@ -457,6 +458,17 @@ export function App() {
   );
 
   const topicItems: readonly (Topic | undefined)[] = [undefined, ...topics];
+  const topicGroups = useMemo(() => {
+    if (topics.length <= 8) return [];
+    const available = new Set(topics);
+    return doctrineKeys
+      .map((key) => ({
+        key,
+        label: fields[key][0],
+        items: doctrines[key].topics.filter((t) => available.has(t)),
+      }))
+      .filter((g) => g.items.length > 0);
+  }, [topics]);
   const visibleTopics =
     showAllTopics || topicItems.length <= SIDEBAR_LIMIT
       ? topicItems
@@ -955,31 +967,124 @@ export function App() {
                 </>
               )}
 
-              {tab === "Compare" && (
-                <div
-                  className="topic-strip"
-                  role="group"
-                  aria-label="Filter by topic"
-                >
-                  <button
-                    type="button"
-                    aria-pressed={!topic}
-                    onClick={() => setTopic(undefined)}
+              {tab === "Compare" &&
+                (topics.length <= 8 ? (
+                  <div
+                    className="topic-strip"
+                    role="group"
+                    aria-label="Filter by topic"
                   >
-                    All Topics
-                  </button>
-                  {topics.map((t) => (
                     <button
                       type="button"
-                      key={t}
-                      aria-pressed={topic === t}
-                      onClick={() => setTopic(topic === t ? undefined : t)}
+                      aria-pressed={!topic}
+                      onClick={() => setTopic(undefined)}
                     >
-                      {t}
+                      All Topics
                     </button>
-                  ))}
-                </div>
-              )}
+                    {topics.map((t) => (
+                      <button
+                        type="button"
+                        key={t}
+                        aria-pressed={topic === t}
+                        onClick={() => setTopic(topic === t ? undefined : t)}
+                      >
+                        {t}
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <div
+                    className="topic-filter-bar"
+                    role="region"
+                    aria-label="Filter by topic"
+                  >
+                    <div className="topic-filter-row">
+                      <span className="topic-filter-label">
+                        <ListFilter aria-hidden="true" />
+                        Topic
+                      </span>
+                      <div className="select-wrap topic-select-wrap">
+                        <select
+                          aria-label="Filter by topic"
+                          value={topic ?? ""}
+                          onChange={(e) =>
+                            setTopic(
+                              (e.currentTarget.value || undefined) as
+                                | Topic
+                                | undefined,
+                            )
+                          }
+                        >
+                          <option value="">
+                            All topics ({allTopicsCount})
+                          </option>
+                          {topicGroups.map((group) => (
+                            <optgroup key={group.key} label={group.label}>
+                              {group.items.map((t) => (
+                                <option key={t} value={t}>
+                                  {t} ({topicCounts.get(t) ?? 0})
+                                </option>
+                              ))}
+                            </optgroup>
+                          ))}
+                        </select>
+                        <ChevronDown
+                          className="select-chevron"
+                          aria-hidden="true"
+                        />
+                      </div>
+                      {topic && (
+                        <button
+                          type="button"
+                          className="topic-clear-btn"
+                          onClick={() => setTopic(undefined)}
+                        >
+                          <X aria-hidden="true" />
+                          Clear
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        className="topic-browse-btn"
+                        aria-expanded={topicPanelOpen}
+                        onClick={() => setTopicPanelOpen((v) => !v)}
+                      >
+                        Browse by doctrine
+                        {topicPanelOpen ? (
+                          <ChevronUp aria-hidden="true" />
+                        ) : (
+                          <ChevronDown aria-hidden="true" />
+                        )}
+                      </button>
+                    </div>
+                    {topicPanelOpen && (
+                      <div className="topic-groups-panel">
+                        {topicGroups.map((group) => (
+                          <div className="topic-group" key={group.key}>
+                            <span className="topic-group-label">
+                              {group.label}
+                            </span>
+                            <div className="topic-group-pills">
+                              {group.items.map((t) => (
+                                <button
+                                  type="button"
+                                  key={t}
+                                  aria-pressed={topic === t}
+                                  onClick={() => {
+                                    setTopic(topic === t ? undefined : t);
+                                    setTopicPanelOpen(false);
+                                  }}
+                                >
+                                  {t}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                ))}
 
               {!count ? (
                 <div className="empty">

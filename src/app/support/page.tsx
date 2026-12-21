@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import "../../support.css";
 import { pageMetadata } from "../../lib/seo";
 import { SiteHeader } from "../../components/SiteHeader";
@@ -20,7 +21,10 @@ export default function Support() {
       <SiteHeader active="support" />
       <main className="support" id="main-content">
         <p className="support-back">
-          <Link href="/">← Back to the library</Link>
+          <Link href="/">
+            <ArrowLeft aria-hidden="true" />
+            Back to the library
+          </Link>
         </p>
         <h1>
           Support <em>Theochron</em>
