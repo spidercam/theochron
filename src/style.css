@@ -429,7 +429,7 @@ kbd {
 .hero {
   position: relative;
   overflow: hidden;
-  background: var(--card);
+  background: var(--card) url("/paper.webp");
   border-bottom: var(--edge);
 }
 .hero .wrap {

@@ -276,6 +276,7 @@ header {
   box-shadow: var(--soft-shadow);
 }
 .volume {
+  background-image: url("/paper.webp");
   position: relative;
   overflow: hidden;
   display: flex;
