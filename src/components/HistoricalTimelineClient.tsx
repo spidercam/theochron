@@ -189,7 +189,9 @@ export function HistoricalTimelineClient() {
               value={selectedStudy}
               onChange={(e) => setSelectedStudy(e.currentTarget.value)}
             >
-              <option value="all">All 57 doctrinal studies</option>
+              <option value="all">
+                All {studies.length} doctrinal studies
+              </option>
               {areas.map((a) => (
                 <optgroup key={a} label={fields[a][0]}>
                   {studies

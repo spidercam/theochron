@@ -58,6 +58,13 @@ export const topicIcons = {
   "Fallen angels": GitBranch,
   Conscience: Scale,
   "Just war": Scale,
+  "Natural law": Globe,
+  "Civil magistrate": Scale,
+  "Moral law": ScrollText,
+  "Marriage & divorce": HandHeart,
   "Natural knowledge": Globe,
   "Theistic arguments": Eye,
+  "Apologetic method": Glasses,
+  "Miracles & evidence": Sparkles,
+  "Other religions": Users,
 } satisfies Record<Topic, typeof Layers>;

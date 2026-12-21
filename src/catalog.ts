@@ -122,19 +122,32 @@ export const doctrines = {
     title: "Ethics",
     label: "Ethics",
     summary:
-      "How Christians judge human actions, conscience, and justice in public and private life.",
+      "How Christians judge human actions, natural law, conscience, civil authority, and justice in public and private life.",
     description:
-      "Examine classical Christian teaching on conscience, voluntary moral responsibility, civil authority, and restraint in war.",
-    topics: ["Conscience", "Just war"],
+      "Examine classical Christian teaching on natural law, conscience, the moral law, civil authority, marriage, and restraint in war.",
+    topics: [
+      "Conscience",
+      "Just war",
+      "Natural law",
+      "Civil magistrate",
+      "Moral law",
+      "Marriage & divorce",
+    ],
   },
   apologetics: {
     title: "Apologetics",
     label: "Apologetics",
     summary:
-      "What reason and the created order disclose about God, and the relation of faith and reason.",
+      "What reason, history, and the created order disclose about God, and how faith engages reason and other religions.",
     description:
-      "Trace classical arguments from creation and causality alongside confessional accounts of natural knowledge of God.",
-    topics: ["Natural knowledge", "Theistic arguments"],
+      "Trace classical arguments from creation and miracles alongside confessional accounts of natural knowledge, apologetic method, and religious pluralism.",
+    topics: [
+      "Natural knowledge",
+      "Theistic arguments",
+      "Apologetic method",
+      "Miracles & evidence",
+      "Other religions",
+    ],
   },
 } as const;
 export type Doctrine = keyof typeof doctrines;
@@ -1373,6 +1386,49 @@ export const works = {
     tradition: "Roman Catholic",
     title: "Catechism of the Catholic Church · Safeguarding Peace",
     url: "https://www.vatican.va/content/catechism/en/part_three/section_two/chapter_two/article_5/iii_safeguarding_peace.html",
+  },
+  summaLaw: {
+    year: 1274,
+    author: "Thomas Aquinas",
+    tradition: "Roman Catholic",
+    title: "Summa Theologiae · On Law",
+    url: "https://www.newadvent.org/summa/2091.htm",
+  },
+  cccNaturalLaw: {
+    year: 1992,
+    author: "Catholic Church",
+    tradition: "Roman Catholic",
+    title: "Catechism of the Catholic Church · The Moral Law",
+    url: "https://www.vatican.va/content/catechism/en/part_three/section_one/chapter_three/article_1/i_the_natural_moral_law.html",
+  },
+  cccMarriage: {
+    year: 1992,
+    author: "Catholic Church",
+    tradition: "Roman Catholic",
+    title: "Catechism of the Catholic Church · Matrimony",
+    url: "https://www.vatican.va/content/catechism/en/part_three/section_two/chapter_two/article_6/iv_offenses_against_the_dignity_of_marriage.html",
+  },
+  concordLaw: {
+    year: 1577,
+    author: "Formula of Concord",
+    tradition: "Lutheran",
+    title: "Formula of Concord · Epitome",
+    url: "https://bookofconcord.org/epitome/third-use-of-the-law/",
+  },
+  vatican1Faith: {
+    year: 1870,
+    author: "First Vatican Council",
+    tradition: "Roman Catholic",
+    title: "Dei Filius · On Faith and Reason",
+    url: "https://www.papalencyclicals.net/councils/ecum20.htm",
+  },
+  origenCelsus: {
+    year: 248,
+    approximate: true,
+    author: "Origen",
+    tradition: "Early Church",
+    title: "Contra Celsum",
+    url: "https://www.newadvent.org/fathers/04161.htm",
   },
   wlcGod: {
     year: 1648,
@@ -3279,6 +3335,78 @@ export const entries = [
     "Conscience",
     "We believe man in falling by the transgression became comparable and like unto the beasts, that is, he was utterly undone, and fell from his perfection and impassibility, yet did not lose the nature and power which he had received from the supremely good God.",
   ),
+  ethics(
+    "summaLaw",
+    "I-II, q. 91, a. 2",
+    "Natural law",
+    "… the natural law is nothing else than the rational creature’s participation of the eternal law.",
+  ),
+  ethics(
+    "cccNaturalLaw",
+    "§1954",
+    "Natural law",
+    "The natural law expresses the original moral sense which enables man to discern by reason the good and the evil, the truth and the lie.",
+  ),
+  ethics(
+    "westminster",
+    "19.2",
+    "Natural law",
+    "This law, after his fall, continued to be a perfect rule of righteousness; and, as such, was delivered by God upon Mount Sinai, in ten commandments, and written in two tables …",
+  ),
+  ethics(
+    "westminster",
+    "23.1",
+    "Civil magistrate",
+    "God, the supreme Lord and King of all the world, hath ordained civil magistrates, to be, under him, over the people, for his own glory, and the public good: and, to this end, hath armed them with the power of the sword …",
+  ),
+  ethics(
+    "schleitheim",
+    "Art. VI",
+    "Civil magistrate",
+    "The sword is ordained of God outside the perfection of Christ. It punishes and puts to death the wicked, and guards and protects the good. … Within the perfection of Christ, however, only the ban is used for a warning and for the exclusion of the one who has sinned …",
+  ),
+  ethics(
+    "articles39",
+    "Art. XXXVII",
+    "Civil magistrate",
+    "The King’s Majesty hath the chief power in this Realm of England, and other his Dominions … It is lawful for Christian men, at the commandment of the Magistrate, to wear weapons, and serve in the wars.",
+  ),
+  ethics(
+    "concordLaw",
+    "Epitome VI.1",
+    "Moral law",
+    "Although the truly believing and truly converted to God and justified Christians are liberated and made free from the curse of the Law, yet they should daily exercise themselves in the Law of the Lord …",
+  ),
+  ethics(
+    "westminster",
+    "19.6",
+    "Moral law",
+    "Although true believers be not under the law, as a covenant of works, to be thereby justified, or condemned; yet is it of great use to them, as well as to others; in that, as a rule of life informing them of the will of God, and their duty, it directs and binds them to walk accordingly …",
+  ),
+  ethics(
+    "london",
+    "19.5",
+    "Moral law",
+    "The moral law doth for ever bind all, as well justified persons as others, to the obedience thereof, and that not only in regard of the matter contained in it, but also in respect of the authority of God the Creator, who gave it …",
+  ),
+  ethics(
+    "cccMarriage",
+    "§2384",
+    "Marriage & divorce",
+    "Divorce is a grave offense against the natural law. It claims to break the contract, to which the spouses freely consented, to live with each other till death.",
+  ),
+  ethics(
+    "westminster",
+    "24.5–6",
+    "Marriage & divorce",
+    "In the case of adultery after marriage, it is lawful for the innocent party to sue out a divorce: and, after the divorce, to marry another, as if the offending party were dead. … nothing but adultery, or such willful desertion as can no way be remedied by the church, or civil magistrate, is cause sufficient of dissolving the bond of marriage.",
+  ),
+  ethics(
+    "dordrecht",
+    "Art. XII",
+    "Marriage & divorce",
+    "We also confess that there is in the church of God an honorable state of matrimony between two believers of the different sexes, as God first instituted the same in paradise between Adam and Eve …",
+  ),
   // Apologetics
   apologetics(
     "damascusFaith",
@@ -3315,6 +3443,54 @@ export const entries = [
     "Q. 47",
     "Natural knowledge",
     "The contemplation of the visible world leads us to acknowledge the invisible Creator, though full saving knowledge is given by Divine Revelation.",
+  ),
+  apologetics(
+    "vatican1Faith",
+    "Ch. 4",
+    "Apologetic method",
+    "Even though faith is above reason, there can never be any real disagreement between faith and reason, since it is the same God who reveals the mysteries and infuses faith, and who has endowed the human mind with the light of reason.",
+  ),
+  apologetics(
+    "institutes",
+    "I.7.5",
+    "Apologetic method",
+    "Therefore, illumined by his power, we believe neither by our own nor by anyone else’s judgment that Scripture is from God; but above human judgment we affirm with utter certainty … that it has flowed to us from the very mouth of God by the ministry of men.",
+  ),
+  apologetics(
+    "origenCelsus",
+    "I.2",
+    "Miracles & evidence",
+    "Moreover, I have to say that the Gospel has a demonstration of its own, more divine than any established by Grecian dialectics. And this diviner method is called by the apostle the ‘manifestation of the Spirit and of power’: of ‘the Spirit,’ on account of the prophecies … and of ‘power,’ because of the signs and wonders which we must believe to have been performed.",
+  ),
+  apologetics(
+    "vatican1Faith",
+    "Ch. 3",
+    "Miracles & evidence",
+    "Nevertheless, in order that the submission of our faith should be in accordance with reason, it was God’s will that there should be linked to the internal assistance of the Holy Spirit external indications of his revelation, that is to say divine acts, and first and foremost miracles and prophecies.",
+  ),
+  apologetics(
+    "justinApol1",
+    "Ch. 46",
+    "Other religions",
+    "We have been taught that Christ is the first-born of God, and we have declared above that He is the Word of whom every race of men were partakers; and those who lived reasonably are Christians, even though they have been thought atheists …",
+  ),
+  apologetics(
+    "lumenGentium",
+    "§16",
+    "Other religions",
+    "Those also can attain to salvation who through no fault of their own do not know the Gospel of Christ or His Church, yet sincerely seek God and moved by grace strive by their deeds to do His will as it is known to them through the dictates of conscience.",
+  ),
+  apologetics(
+    "westminster",
+    "10.4",
+    "Other religions",
+    "Much less can men, not professing the Christian religion, be saved in any other way whatsoever, be they never so diligent to frame their lives according to the light of nature, and the laws of that religion they do profess.",
+  ),
+  apologetics(
+    "articles39",
+    "Art. XVIII",
+    "Other religions",
+    "They also are to be had accursed that presume to say, That every man shall be saved by the Law or Sect which he professeth, so that he be diligent to frame his life according to that Law, and the light of Nature. For holy Scripture doth set out unto us only the Name of Jesus Christ, whereby men must be saved.",
   ),
   // Expanded entries across all 10 doctrines and 10 traditions
   // Scripture

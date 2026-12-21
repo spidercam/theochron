@@ -1015,6 +1015,125 @@ export const studyScriptures: Record<string, readonly ScriptureRef[]> = {
       "The world did not know God through wisdom; saving knowledge comes through the cross.",
     ),
   ],
+  "natural-law": [
+    s(
+      "Romans 2:14–15",
+      "primary",
+      "Gentiles who do not have the law show the work of the law written on their hearts, their conscience bearing witness.",
+    ),
+    s(
+      "Psalm 19:1–4",
+      "supporting",
+      "Creation’s universal speech testifies to the Creator’s moral and rational order.",
+    ),
+    s(
+      "Ephesians 4:17–18",
+      "tension",
+      "Fallen human understanding is darkened, raising debate over how reliable unaided moral reason remains.",
+    ),
+  ],
+  magistrate: [
+    s(
+      "Romans 13:1–4",
+      "primary",
+      "Governing authorities are instituted by God and bear the sword as God’s servant for good.",
+    ),
+    s(
+      "1 Peter 2:13–14",
+      "supporting",
+      "Believers honor civil rulers sent to punish wrongdoers and praise those who do good.",
+    ),
+    s(
+      "Matthew 5:38–44",
+      "tension",
+      "Jesus’ command not to resist an evil person and to love enemies anchors Anabaptist nonresistance.",
+    ),
+  ],
+  "third-use": [
+    s(
+      "Matthew 5:17–19",
+      "primary",
+      "Jesus came not to abolish the Law or the Prophets but to fulfill them.",
+    ),
+    s(
+      "Romans 7:12",
+      "supporting",
+      "The law is holy, and the commandment is holy and righteous and good.",
+    ),
+    s(
+      "Galatians 3:24–25",
+      "tension",
+      "Now that faith has come, believers are no longer under a guardian—cited in debates over Law and Gospel.",
+    ),
+  ],
+  divorce: [
+    s(
+      "Matthew 19:4–9",
+      "primary",
+      "What God has joined together let not man separate—with the Matthean exception clause for sexual immorality.",
+    ),
+    s(
+      "1 Corinthians 7:10–15",
+      "supporting",
+      "Paul upholds lifelong marriage while addressing abandonment by an unbelieving spouse.",
+    ),
+    s(
+      "Mark 10:11–12",
+      "tension",
+      "States Jesus’ prohibition of remarriage after divorce without an exception clause.",
+    ),
+  ],
+  "apologetic-method": [
+    s(
+      "1 Peter 3:15",
+      "primary",
+      "Always be prepared to make a defense (apologia) for the hope within you with gentleness and respect.",
+    ),
+    s(
+      "Acts 17:22–31",
+      "supporting",
+      "Paul appeals to shared creation and Athenian poets before proclaiming the risen Christ.",
+    ),
+    s(
+      "1 Corinthians 2:14",
+      "tension",
+      "The natural person does not accept the things of the Spirit of God—key to presuppositional critiques of neutral reason.",
+    ),
+  ],
+  "miracles-evidence": [
+    s(
+      "1 Corinthians 15:3–8",
+      "primary",
+      "Paul cites named eyewitnesses to Christ’s bodily resurrection as public historical grounding for faith.",
+    ),
+    s(
+      "John 20:30–31",
+      "supporting",
+      "Jesus’ signs are written so that readers may believe that he is the Christ, the Son of God.",
+    ),
+    s(
+      "Luke 16:31",
+      "tension",
+      "If they do not hear Moses and the Prophets, neither will they be convinced if someone should rise from the dead.",
+    ),
+  ],
+  inclusivism: [
+    s(
+      "Acts 4:12",
+      "primary",
+      "There is salvation in no one else, for there is no other name under heaven given among men by which we must be saved.",
+    ),
+    s(
+      "Romans 10:13–15",
+      "supporting",
+      "Links calling on the Lord to hearing the preached Gospel.",
+    ),
+    s(
+      "Acts 10:34–35",
+      "tension",
+      "In every nation anyone who fears God and does what is right is acceptable to him—cited in inclusivist discussions.",
+    ),
+  ],
 };
 
 export type ScriptureIndexEntry = {

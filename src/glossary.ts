@@ -399,7 +399,37 @@ export const glossaryTerms: readonly GlossaryTerm[] = [
     area: "ethics",
     definition:
       "The two halves of classical Just War ethics: just cause and legitimate authority for entering war (jus ad bellum), and proportionality plus non-combatant immunity in conducting war (jus in bello).",
-    studies: ["conduct", "voluntary"],
+    studies: ["conduct", "voluntary", "magistrate"],
+  },
+  {
+    id: "natural-law",
+    term: "Natural Law",
+    original: "lex naturalis",
+    language: "Latin",
+    area: "ethics",
+    definition:
+      "The universal moral order inscribed by God on human nature and discernible by reason—defined by Thomas Aquinas as the rational creature’s participation in the eternal law.",
+    studies: ["natural-law", "voluntary", "third-use"],
+  },
+  {
+    id: "third-use-of-the-law",
+    term: "Third Use of the Law",
+    original: "tertius usus legis",
+    language: "Latin",
+    area: "ethics",
+    definition:
+      "The Reformation teaching that beyond restraining evil (first use) and exposing sin (second use), God’s moral law serves regenerate believers as a positive guide for holy living.",
+    studies: ["third-use", "natural-law"],
+  },
+  {
+    id: "oikonomia",
+    term: "Oikonomia (Pastoral Economy)",
+    original: "οἰκονομία",
+    language: "Greek",
+    area: "ethics",
+    definition:
+      "In Eastern Orthodox theology, pastoral stewardship that applies canonical norms with mercy in tragic human situations—such as allowing limited remarriage after marital breakdown without abandoning the ideal of lifelong union.",
+    studies: ["divorce"],
   },
   {
     id: "natural-theology",
@@ -409,7 +439,33 @@ export const glossaryTerms: readonly GlossaryTerm[] = [
     area: "apologetics",
     definition:
       "Knowledge of God’s existence and attributes accessible through created order and human reason apart from special revelation—debated across Catholic, Reformed, Lutheran, and Orthodox thinkers.",
-    studies: ["natural", "cosmological", "revelation", "existence"],
+    studies: [
+      "natural",
+      "cosmological",
+      "apologetic-method",
+      "revelation",
+      "existence",
+    ],
+  },
+  {
+    id: "presuppositionalism",
+    term: "Presuppositional Apologetics",
+    original: "apologetica",
+    language: "Latin",
+    area: "apologetics",
+    definition:
+      "An apologetic method rooted in Reformed theology holding that human reason is never religiously neutral and that Christian defense must begin from the self-attesting authority of Scripture rather than autonomous proofs.",
+    studies: ["apologetic-method", "miracles-evidence", "natural"],
+  },
+  {
+    id: "logos-spermatikos",
+    term: "Logos Spermatikos",
+    original: "λόγος σπερματικός",
+    language: "Greek",
+    area: "apologetics",
+    definition:
+      "Justin Martyr’s phrase (“seed-bearing Word”) describing how Christ, the eternal Logos, scattered sparks of truth across all humanity before the incarnation—often cited in debates over general revelation and inclusivism.",
+    studies: ["inclusivism", "natural", "apologetic-method"],
   },
 ];
 

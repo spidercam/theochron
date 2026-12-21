@@ -1462,4 +1462,208 @@ export const studyTaxonomies: Record<string, StudyTaxonomy> = {
       Lutheran: "law-without-gospel",
     },
   },
+  "natural-law": {
+    positions: [
+      {
+        id: "universal-natural-law",
+        label: "Universal Natural Moral Law",
+        summary:
+          "God’s eternal moral order is inscribed on human nature and genuinely accessible to reason apart from special revelation.",
+      },
+      {
+        id: "civic-and-revelatory",
+        label: "Civic Natural Order / Christocentric Ethic",
+        summary:
+          "Recognizes natural moral awareness for civil life while insisting that saving obedience and Christian discipleship must be governed by the Gospel.",
+      },
+    ],
+    mapping: {
+      "Early Church": "universal-natural-law",
+      Reformed: "universal-natural-law",
+      Anglican: "universal-natural-law",
+      Baptist: "universal-natural-law",
+      "Roman Catholic": "universal-natural-law",
+      "Eastern Orthodox": "universal-natural-law",
+      Lutheran: "civic-and-revelatory",
+      Anabaptist: "civic-and-revelatory",
+    },
+  },
+  magistrate: {
+    positions: [
+      {
+        id: "lawful-vocation",
+        label: "Civil Office as Lawful Christian Vocation",
+        summary:
+          "Civil government is ordained by God for public justice, and Christians may lawfully serve as magistrates, judges, and defenders of the peace.",
+      },
+      {
+        id: "nonresistant-separation",
+        label: "Nonresistance / Separation from the Sword",
+        summary:
+          "Civil government belongs to the fallen order outside the perfection of Christ; believers pray for rulers but refuse coercive office and the sword.",
+      },
+      {
+        id: "patristic-tension",
+        label: "Patristic Tension (Civic Loyalty vs. Sword)",
+        summary:
+          "Early writers honored imperial order and prayed for rulers while debating whether disciples could bear lethal weapons.",
+      },
+    ],
+    mapping: {
+      "Early Church": "patristic-tension",
+      Lutheran: "lawful-vocation",
+      Reformed: "lawful-vocation",
+      Anglican: "lawful-vocation",
+      Baptist: "lawful-vocation",
+      Wesleyan: "lawful-vocation",
+      "Roman Catholic": "lawful-vocation",
+      "Eastern Orthodox": "lawful-vocation",
+      Anabaptist: "nonresistant-separation",
+    },
+  },
+  "third-use": {
+    positions: [
+      {
+        id: "enduring-moral-rule",
+        label: "Decalogue as Enduring Moral Rule",
+        summary:
+          "Freed from the law’s curse, believers remain bound to the moral law of the Ten Commandments as a Spirit-enabled guide for holy living.",
+      },
+      {
+        id: "christocentric-new-covenant",
+        label: "Law of Christ / New Covenant Focus",
+        summary:
+          "Subordinates Old Covenant codes directly to the explicit commands and example of Christ in the New Testament.",
+      },
+    ],
+    mapping: {
+      "Early Church": "enduring-moral-rule",
+      Lutheran: "enduring-moral-rule",
+      Reformed: "enduring-moral-rule",
+      Anglican: "enduring-moral-rule",
+      Baptist: "enduring-moral-rule",
+      Wesleyan: "enduring-moral-rule",
+      "Roman Catholic": "enduring-moral-rule",
+      "Eastern Orthodox": "enduring-moral-rule",
+      Anabaptist: "christocentric-new-covenant",
+    },
+  },
+  divorce: {
+    positions: [
+      {
+        id: "indissoluble-bond",
+        label: "Sacramental / Lifelong Indissolubility",
+        summary:
+          "A valid marriage bond cannot be dissolved except by death; separation may be permitted for grave cause, but not remarriage.",
+      },
+      {
+        id: "biblical-exceptions",
+        label: "Biblical Exceptions (Adultery & Desertion)",
+        summary:
+          "Permits divorce and remarriage for an innocent spouse on the explicit biblical grounds of sexual immorality or willful desertion.",
+      },
+      {
+        id: "pastoral-oikonomia",
+        label: "Lifelong Norm with Pastoral Economy",
+        summary:
+          "Upholds lifelong covenant marriage as the norm while exercising pastoral mercy (oikonomia) in tragic breakdowns.",
+      },
+    ],
+    mapping: {
+      "Early Church": "indissoluble-bond",
+      "Roman Catholic": "indissoluble-bond",
+      Anabaptist: "indissoluble-bond",
+      Lutheran: "biblical-exceptions",
+      Reformed: "biblical-exceptions",
+      Baptist: "pastoral-oikonomia",
+      "Eastern Orthodox": "pastoral-oikonomia",
+    },
+  },
+  "apologetic-method": {
+    positions: [
+      {
+        id: "classical-preambles",
+        label: "Classical / Shared Rational Preambles",
+        summary:
+          "Engages unbelievers from shared reason, causality, and moral reality to establish rational preambles before appealing to special revelation.",
+      },
+      {
+        id: "presuppositional-witness",
+        label: "Self-Attesting Scripture & Spirit’s Witness",
+        summary:
+          "Insists that no reason is neutral and grounds ultimate certainty in the self-attesting Word of God illuminated by the Holy Spirit.",
+      },
+      {
+        id: "balanced-word-and-reason",
+        label: "Word-Centered with Limited Natural Witness",
+        summary:
+          "Acknowledges creation’s testimony to reason while keeping saving certainty strictly anchored in revealed Word and spiritual renewal.",
+      },
+    ],
+    mapping: {
+      "Early Church": "classical-preambles",
+      "Roman Catholic": "classical-preambles",
+      Reformed: "presuppositional-witness",
+      Lutheran: "balanced-word-and-reason",
+      Baptist: "balanced-word-and-reason",
+      "Eastern Orthodox": "balanced-word-and-reason",
+    },
+  },
+  "miracles-evidence": {
+    positions: [
+      {
+        id: "external-signs-warrant",
+        label: "Miracles & History as Rational Warrant",
+        summary:
+          "Public historical evidence—chiefly prophecy, miracles, and Christ’s bodily resurrection—provides genuine rational credibility for Christian faith.",
+      },
+      {
+        id: "spirit-primary-evidence-secondary",
+        label: "Spirit’s Inward Witness Primary",
+        summary:
+          "Affirms Christ’s historical miracles and resurrection while maintaining that saving assurance rests primarily on the Holy Spirit’s witness to the Word.",
+      },
+    ],
+    mapping: {
+      "Early Church": "external-signs-warrant",
+      "Roman Catholic": "external-signs-warrant",
+      "Eastern Orthodox": "external-signs-warrant",
+      Anglican: "external-signs-warrant",
+      Lutheran: "spirit-primary-evidence-secondary",
+      Reformed: "spirit-primary-evidence-secondary",
+      Baptist: "spirit-primary-evidence-secondary",
+    },
+  },
+  inclusivism: {
+    positions: [
+      {
+        id: "explicit-faith-exclusivism",
+        label: "Exclusivism (Explicit Faith in Christ)",
+        summary:
+          "General revelation leaves humanity without excuse, and salvation requires explicit faith in Jesus Christ through the proclaimed Gospel.",
+      },
+      {
+        id: "christocentric-inclusivism",
+        label: "Christocentric Inclusivism",
+        summary:
+          "Christ is the sole Savior, yet his grace may save those who through no fault of their own have not heard the Gospel and sincerely seek God.",
+      },
+      {
+        id: "pastoral-agnosticism",
+        label: "Christ Alone, Final Judgment Left to Mercy",
+        summary:
+          "Confesses Christ as the only way of salvation while refusing to limit God’s uncovenanted mercy toward those outside visible boundaries.",
+      },
+    ],
+    mapping: {
+      "Early Church": "christocentric-inclusivism",
+      "Roman Catholic": "christocentric-inclusivism",
+      Lutheran: "explicit-faith-exclusivism",
+      Reformed: "explicit-faith-exclusivism",
+      Anglican: "explicit-faith-exclusivism",
+      Baptist: "explicit-faith-exclusivism",
+      "Eastern Orthodox": "pastoral-agnosticism",
+      Wesleyan: "pastoral-agnosticism",
+    },
+  },
 };

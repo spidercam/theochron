@@ -1835,6 +1835,326 @@ export const studies: Study[] = [
     ),
   ),
   study(
+    "ethics",
+    "natural-law",
+    "Moral Law",
+    "Natural Law",
+    "God’s moral law is written on human nature and accessible to reason apart from Scripture.",
+    "Universal moral awareness—honesty, justice, and care for the innocent—reflects a Creator whose rational order is inscribed on conscience before Sinai.",
+    "Sin darkens human reason so deeply that appeals to ‘nature’ often baptize cultural bias; Christian ethics must therefore be anchored in Christ and Scripture.",
+    "Paul’s words in Romans 2 shaped patristic and medieval natural-law thought culminating in Aquinas. Reformers retained natural law for civil life while differing over how far sin impairs moral reason.",
+    views(
+      pro(
+        "Justin Martyr and Augustine recognize a rational moral law implanted in every human conscience.",
+        "apologetics-justinApol1-Ch. 46",
+        cite(
+          "c. 400",
+          "Augustine · Confessions II.4.9",
+          "Thy law, O Lord, punishes thievery, and this law is so written in the hearts of men that iniquity itself cannot blot it out.",
+          fathers + "110102.htm",
+        ),
+      ),
+      mixed(
+        "Augsburg affirms civil reason and natural ordinances while stressing that reason cannot grasp saving righteousness.",
+        "ethics-augsburgCivil-Art. XVI",
+        "man-augsburgFreeWill-XVIII.1–2",
+      ),
+      pro(
+        "Calvin and Westminster affirm a moral law written on the heart and republished in the Ten Commandments.",
+        "apologetics-institutesGod-I.3.1",
+        "ethics-westminster-19.2",
+      ),
+      pro(
+        "The Second London Confession teaches that the moral law binds all people by creation as well as Scripture.",
+        "ethics-london-19.5",
+      ),
+      pro(
+        "Aquinas defines natural law as rational participation in eternal law; the Catechism affirms its universal accessibility.",
+        "ethics-summaLaw-I-II, q. 91, a. 2",
+        "ethics-cccNaturalLaw-§1954",
+      ),
+      pro(
+        "John of Damascus and Orthodox catechesis teach that God implanted rational moral discernment in human nature.",
+        "god-damascus1-I.3",
+        "ethics-dositheus-Decree XIV",
+      ),
+      {
+        Anglican: pro(
+          "Anglican formularies treat the moral law summarized in the Decalogue as universally binding.",
+          cite(
+            "1571",
+            "Thirty-Nine Articles of Religion VII",
+            "no Christian man whatsoever is free from the obedience of the Commandments which are called Moral.",
+            articles39Url,
+            undefined,
+            true,
+          ),
+        ),
+        Anabaptist: mixed(
+          "Anabaptist confessions acknowledge civil order outside the church while insisting Christ’s commands govern disciples.",
+          "ethics-schleitheim-Art. VI",
+        ),
+      },
+    ),
+  ),
+  study(
+    "ethics",
+    "magistrate",
+    "Political Theology",
+    "Church & Civil Magistrate",
+    "Christians may lawfully hold civil office and exercise the state’s coercive authority.",
+    "Romans 13 calls the magistrate God’s servant for public good; serving in courts or government is a vocation of neighbor-love that restrains evil.",
+    "Jesus forbade his disciples to rule like Gentile kings or retaliate with the sword, creating a fundamental tension between gospel nonviolence and state coercion.",
+    "After Constantine, mainstream Catholic, Orthodox, Lutheran, Reformed, and Anglican traditions affirmed Christian magistracy, while the Radical Reformation insisted disciples remain outside the sword.",
+    views(
+      mixed(
+        "Early fathers urged prayer and obedience to rulers while debating whether believers could bear the sword.",
+        cite(
+          "c. 155",
+          "Justin Martyr · First Apology 17",
+          "To God alone we render worship, but in other things we gladly serve you, acknowledging you as kings and rulers of men.",
+          fathers + "0126.htm",
+        ),
+        cite(
+          "418",
+          "Augustine · Letter 189.6",
+          "Do not think that it is impossible for any one to please God while engaged in active military service.",
+          fathers + "1102189.htm",
+        ),
+      ),
+      pro(
+        "Augsburg explicitly teaches that Christians may hold civil office, sit as judges, and enforce just laws.",
+        "ethics-augsburgCivil-Art. XVI",
+      ),
+      pro(
+        "Westminster affirms civil magistracy as God’s ordinance for public good and permits Christians to accept office.",
+        "ethics-westminster-23.1",
+      ),
+      pro(
+        "Baptist confessions affirm civil government as ordained by God while insisting on liberty of conscience.",
+        cite(
+          "1689",
+          "Second London Confession 24.2",
+          "It is lawful for Christians to accept and execute the office of a magistrate when called thereunto.",
+          "https://www.the1689confession.com/1689/chapter-24",
+          undefined,
+          true,
+        ),
+        cite(
+          "2000",
+          "Baptist Faith and Message XV & XVII",
+          "Civil government being ordained of God, it is the duty of Christians to render loyal obedience thereto in all things not contrary to the revealed will of God.",
+          sbc,
+          undefined,
+          true,
+        ),
+      ),
+      pro(
+        "Catholic teaching affirms legitimate political authority ordered to the common good and human dignity.",
+        "ethics-cccPeace-§2313",
+        cite(
+          "1992",
+          "Catechism of the Catholic Church §1898",
+          "Every human community needs an authority to govern it. The foundation of such authority lies in human nature.",
+          vatican +
+            "part_three/section_one/chapter_two/article_2/i_authority.html",
+          undefined,
+          true,
+        ),
+      ),
+      pro(
+        "Orthodox teaching honors lawful civil authority while calling rulers to justice and mercy.",
+        cite(
+          "1839",
+          "Philaret of Moscow · Longer Catechism Q. 545",
+          "We are bound to honor those who have authority over us, and to obey them in all things not contrary to the law of God.",
+          "https://www.pravoslavieto.com/docs/eng/Orthodox_Catechism_of_Philaret.htm",
+          undefined,
+          true,
+        ),
+      ),
+      {
+        Anglican: pro(
+          "Article XXXVII affirms the magistrate’s lawful authority and Christian participation in civil and military service.",
+          "ethics-articles39-Art. XXXVII",
+        ),
+        Anabaptist: con(
+          "Schleitheim and Dordrecht place the coercive sword outside the perfection of Christ and forbid believers to wield it.",
+          "ethics-schleitheim-Art. VI",
+          cite(
+            "1632",
+            "Dordrecht Confession of Faith XIII",
+            "We are to pray to the Lord for them, that He would grant them wisdom … yet not to wield the sword ourselves.",
+            dordrechtUrl,
+            undefined,
+            true,
+          ),
+        ),
+        Wesleyan: pro(
+          "The Methodist Articles recognize civil government as a lawful authority under God.",
+          cite(
+            "1784",
+            "Methodist Articles of Religion XXIII",
+            "The President, the Congress, the General Assemblies, the Governors, and the Councils of State … are the rulers of the United States of America.",
+            methodistUrl,
+            undefined,
+            true,
+          ),
+        ),
+      },
+    ),
+  ),
+  study(
+    "ethics",
+    "third-use",
+    "Law & Gospel",
+    "The Third Use of the Law",
+    "The moral law summarized in the Ten Commandments remains a binding rule of life for believers.",
+    "Grace frees Christians from the law’s condemnation, not from God’s moral character; the Decalogue instructs the regenerate in how love looks in practice.",
+    "Over-emphasizing Mosaic commands risks sliding back into legalism or obscuring the freedom of life led by the Spirit under the New Covenant.",
+    "Melanchthon and Calvin formulated the ‘third use’ of the law as a guide for believers, codified in the Formula of Concord and Westminster, while some Lutheran and New Covenant voices stress the sharp distinction between Law and Gospel.",
+    views(
+      pro(
+        "Irenaeus teaches that Christ did not abolish the natural precepts of the Decalogue but fulfilled and deepened them.",
+        cite(
+          "c. 180",
+          "Irenaeus · Against Heresies IV.13.1",
+          "The Lord did not abrogate the natural precepts of the law, by which man is justified … but He extended and fulfilled them.",
+          fathers + "0103413.htm",
+        ),
+      ),
+      pro(
+        "The Formula of Concord explicitly affirms the third use of the law as a daily rule for regenerate believers.",
+        "ethics-concordLaw-Epitome VI.1",
+      ),
+      pro(
+        "Westminster affirms that although believers are not under the law as a covenant of works, it remains a binding rule of life.",
+        "ethics-westminster-19.6",
+      ),
+      pro(
+        "The Second London Confession teaches that the moral law forever binds justified believers as well as others.",
+        "ethics-london-19.5",
+      ),
+      pro(
+        "Catholic catechesis affirms the enduring validity of the Ten Commandments as the foundation of Christian moral life.",
+        cite(
+          "1992",
+          "Catechism of the Catholic Church §2068",
+          "The Council of Trent teaches that the Ten Commandments are obligatory for Christians and that the justified man is still bound to keep them.",
+          vatican +
+            "part_three/section_two/i_the_ten_commandments_in_sacred_scripture.html",
+          undefined,
+          true,
+        ),
+      ),
+      pro(
+        "Orthodox catechesis treats the Decalogue illuminated by the Beatitudes as the enduring rule of Christian obedience.",
+        cite(
+          "1839",
+          "Philaret of Moscow · Longer Catechism Q. 488",
+          "The Ten Commandments remain in force for Christians, explained and perfected by the Gospel of Jesus Christ.",
+          "https://www.pravoslavieto.com/docs/eng/Orthodox_Catechism_of_Philaret.htm",
+          undefined,
+          true,
+        ),
+      ),
+      {
+        Anglican: pro(
+          "Article VII declares that no Christian is free from obedience to the moral commandments.",
+          cite(
+            "1571",
+            "Thirty-Nine Articles of Religion VII",
+            "no Christian man whatsoever is free from the obedience of the Commandments which are called Moral.",
+            articles39Url,
+            undefined,
+            true,
+          ),
+        ),
+        Anabaptist: mixed(
+          "Anabaptist confessions subordinate the Old Covenant law to the direct teaching and example of Christ in the New Testament.",
+          "ethics-schleitheim-Art. VI",
+        ),
+        Wesleyan: pro(
+          "Methodist formularies retain the moral commandments as binding alongside the call to Spirit-empowered holiness.",
+          cite(
+            "1784",
+            "Methodist Articles of Religion VI",
+            "no Christian whatsoever is free from the obedience of the commandments which are called moral.",
+            methodistUrl,
+            undefined,
+            true,
+          ),
+        ),
+      },
+    ),
+  ),
+  study(
+    "ethics",
+    "divorce",
+    "Vocation & Family",
+    "Marriage, Divorce & Remarriage",
+    "Scripture permits divorce and remarriage in cases of adultery or willful desertion.",
+    "Matthew 19:9 and 1 Corinthians 7:15 explicitly name sexual immorality and desertion by an unbelieving spouse as grounds that release the innocent party.",
+    "Mark 10 and Luke 16 state Jesus’ prohibition without exception clauses, teaching that a valid sacramental marriage bond is indissoluble until death.",
+    "Early fathers generally forbade remarriage after separation. Rome defined sacramental indissolubility at Trent; the East developed pastoral economy (oikonomia); Reformers allowed divorce and remarriage on biblical grounds.",
+    views(
+      con(
+        "Early patristic witnesses including Augustine taught that the marriage bond endures until death even after separation.",
+        cite(
+          "c. 401",
+          "Augustine · On the Good of Marriage 7",
+          "Once marriage is entered upon in the city of our God … it cannot be dissolved except by the death of one of the parties.",
+          fathers + "1309.htm",
+        ),
+      ),
+      pro(
+        "Lutheran Reformers allowed divorce and remarriage for the innocent party in cases of adultery or malicious desertion.",
+        cite(
+          "1537",
+          "Treatise on the Power and Primacy of the Pope §78",
+          "Unjust also is the tradition which forbids an innocent person to marry after divorce.",
+          concord + "treatise/",
+          undefined,
+          true,
+        ),
+      ),
+      pro(
+        "Westminster explicitly permits divorce and remarriage for the innocent party in cases of adultery or irremediable desertion.",
+        "ethics-westminster-24.5–6",
+      ),
+      mixed(
+        "Baptist confessions uphold lifelong covenant marriage while churches differ over remarriage exceptions.",
+        cite(
+          "2000",
+          "Baptist Faith and Message XVIII",
+          "Marriage is the uniting of one man and one woman in covenant commitment for a lifetime.",
+          sbc,
+          undefined,
+          true,
+        ),
+      ),
+      con(
+        "Roman Catholic teaching holds that a ratified and consummated marriage between baptized persons can never be dissolved except by death.",
+        "ethics-cccMarriage-§2384",
+      ),
+      mixed(
+        "Eastern Orthodoxy upholds lifelong marriage as the norm while permitting limited remarriage by pastoral economy (oikonomia).",
+        cite(
+          "c. 375",
+          "Basil the Great · Canonical Letter 188 (Canon 9)",
+          "The sentence of the Lord applies equally to men and women, yet custom has granted pastoral concession in tragic breakdown.",
+          fathers + "3202188.htm",
+        ),
+      ),
+      {
+        Anabaptist: con(
+          "Dordrecht confesses marriage as a lifelong union instituted by God in paradise.",
+          "ethics-dordrecht-Art. XII",
+        ),
+      },
+    ),
+  ),
+  study(
     "apologetics",
     "cosmological",
     "Theistic Arguments",
@@ -1935,6 +2255,142 @@ export const studies: Study[] = [
         "god-damascus1-I.3",
         damascus,
       ),
+    ),
+  ),
+  study(
+    "apologetics",
+    "apologetic-method",
+    "Apologetic Method",
+    "Classical vs. Presuppositional Method",
+    "Christian apologetics should begin from shared rational premises before appealing to Scripture.",
+    "Starting from common ground—logic, causation, and moral experience—meets skeptics where they stand and shows that faith does not contradict reason.",
+    "No human reason is religiously neutral; treating autonomous reason as judge over God’s Word concedes the very authority apologetics exists to defend.",
+    "Justin Martyr, Aquinas, and Vatican I modeled classical preambles of faith, while Calvin’s insistence on the Spirit’s internal witness inspired later Reformed presuppositionalism.",
+    views(
+      pro(
+        "Justin Martyr and Origen engage pagan philosophy directly from shared reason and the universal Logos.",
+        "apologetics-justinApol1-Ch. 46",
+        "apologetics-origenCelsus-I.2",
+      ),
+      mixed(
+        "Lutheran theology honors reason in civic life while insisting that saving certainty rests on Word and Spirit alone.",
+        "creation-smallCreed-II.1",
+      ),
+      con(
+        "Calvin insists that the highest proof of Scripture is the Spirit’s testimony above human judgment—the root of presuppositional method.",
+        "apologetics-institutes-I.7.5",
+        "apologetics-wlcGod-Q. 2",
+      ),
+      mixed(
+        "The Second London Confession affirms the light of nature while grounding saving assurance in the Spirit’s witness to Scripture.",
+        "apologetics-london-1.1",
+      ),
+      pro(
+        "Aquinas and Vatican I affirm genuine harmony between reason and faith, with rational preambles preparing the way for revelation.",
+        "apologetics-summaExistence-I, q. 2, a. 3",
+        "apologetics-vatican1Faith-Ch. 4",
+      ),
+      mixed(
+        "John of Damascus reasons from creation while emphasizing that true knowledge of God is received through revelation and purification of heart.",
+        "apologetics-damascusFaith-I.3",
+        "apologetics-catechism-Q. 47",
+      ),
+    ),
+  ),
+  study(
+    "apologetics",
+    "miracles-evidence",
+    "Historical Apologetics",
+    "Miracles & Historical Evidence",
+    "Historical evidence for Christ’s resurrection and miracles provides rational warrant for Christian faith.",
+    "Christianity makes public historical claims—witnessed miracles, fulfilled prophecy, and an empty tomb—that invite examination rather than blind credulity.",
+    "External proofs can silence objections or confirm probability, yet saving faith is a Spirit-wrought trust that historical argument alone cannot produce.",
+    "From Origen’s reply to Celsus to Vatican I’s Dei Filius, apologists cited miracles and prophecy as external signs, while Reformers carefully subordinated external evidences to the Spirit’s inward testimony.",
+    views(
+      pro(
+        "Origen appeals to fulfilled prophecy and Christ’s miracles as a public ‘demonstration of the Spirit and of power.’",
+        "apologetics-origenCelsus-I.2",
+      ),
+      mixed(
+        "Lutheran confessions confess Christ’s historical resurrection while locating saving certainty in the Gospel’s promise.",
+        "christ-augsburgSon-III.1–2",
+      ),
+      mixed(
+        "Westminster recognizes external evidences as valuable confirmations while insisting full persuasion comes from the Holy Spirit.",
+        cite(
+          "1646",
+          "Westminster Confession 1.5",
+          "yet notwithstanding, our full persuasion and assurance of the infallible truth and divine authority thereof, is from the inward work of the Holy Spirit bearing witness by and with the Word in our hearts.",
+          west,
+          undefined,
+          true,
+        ),
+        "apologetics-institutes-I.7.5",
+      ),
+      mixed(
+        "Baptist confessions affirm the historical resurrection while anchoring saving faith in God’s Word and Spirit.",
+        "apologetics-london-1.1",
+      ),
+      pro(
+        "Vatican I teaches that God joined external signs—chiefly miracles and prophecies—to the Spirit’s help so faith accords with reason.",
+        "apologetics-vatican1Faith-Ch. 3",
+      ),
+      pro(
+        "Eastern Orthodox catechesis affirms Christ’s bodily resurrection and miracles as historical witness to his divinity.",
+        "last-things-damascus4-IV.27",
+      ),
+      {
+        Anglican: pro(
+          "Article IV confesses Christ’s bodily resurrection with flesh and bones as a public historical fact.",
+          "last-things-articles39-Art. IV",
+        ),
+      },
+    ),
+  ),
+  study(
+    "apologetics",
+    "inclusivism",
+    "Religious Pluralism",
+    "Exclusivism & Inclusivism",
+    "People who never hear the gospel may still be saved through Christ’s grace via general revelation and conscience.",
+    "God’s mercy is wider than human missionary reach; Christ’s saving grace can reach those who sincerely seek God according to the light they have without knowing his name.",
+    "Scripture declares there is salvation in no other name and links faith to hearing the preached gospel; inclusivism risks weakening the necessity of explicit faith and mission.",
+    "Justin Martyr spoke of the Logos active among righteous pagans and Vatican II taught that sincere seekers may attain salvation, whereas Reformed, Anglican, and Lutheran confessions explicitly denied salvation by the light of nature.",
+    views(
+      pro(
+        "Justin Martyr affirms that those who lived reasonably by the universal Logos before Christ belonged to him.",
+        "apologetics-justinApol1-Ch. 46",
+      ),
+      con(
+        "Lutheran confessions teach that saving faith comes only through the proclaimed Gospel and sacraments.",
+        "salvation-augsburgJust-IV.1–3",
+      ),
+      con(
+        "Westminster explicitly denies that those outside the Christian religion can be saved by the light of nature.",
+        "apologetics-westminster-10.4",
+      ),
+      con(
+        "The Second London Confession teaches that the light of nature leaves humanity without excuse but is insufficient for salvation.",
+        "apologetics-london-1.1",
+      ),
+      pro(
+        "Vatican II teaches that those who through no fault of their own do not know the Gospel yet sincerely seek God by grace can attain salvation.",
+        "apologetics-lumenGentium-§16",
+      ),
+      mixed(
+        "Orthodox theology confesses Christ as the sole Savior while leaving the final judgment of those outside the visible Church to God’s mercy.",
+        "apologetics-catechism-Q. 47",
+      ),
+      {
+        Anglican: con(
+          "Article XVIII rejects the claim that anyone may be saved by following their own law or the light of nature apart from Christ.",
+          "apologetics-articles39-Art. XVIII",
+        ),
+        Wesleyan: mixed(
+          "Wesleyan theology insists Christ is the sole ground of salvation while recognizing prevenient grace at work in every person.",
+          "man-wesleyFall-I.1",
+        ),
+      },
     ),
   ),
   ...additionalStudies,

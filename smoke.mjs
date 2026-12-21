@@ -106,7 +106,7 @@ try {
     "Last Things": 31,
     Salvation: 35,
   };
-  assert.equal(await cards.locator(".volume-link span").count(), 55);
+  assert.equal(await cards.locator(".volume-link span").count(), 62);
   const find = p.getByRole("searchbox", { name: "Find a doctrine" });
   await find.fill("Chalcedon");
   assert.equal(await cards.count(), 1);
@@ -408,15 +408,15 @@ try {
   await click(".search-trigger");
   await p.locator("input").fill("Calvin");
   await p.keyboard.press("Enter");
-  assert.equal(await p.locator("article").count(), 12);
+  assert.equal(await p.locator("article").count(), 13);
   assert.equal(await p.locator("h1").innerText(), "All doctrines");
   assert.doesNotMatch(p.url(), /topic=/);
 
   // Verify branching timeline, keyboard milestone tabs, Branches view, and modal navigation
   await p.setViewportSize({ width: 1350, height: 940 });
   await p.getByRole("button", { name: "Reset all" }).click();
-  assert.equal(await p.locator("article").count(), 347);
-  assert.equal(await p.locator(".svg-node").count(), 347);
+  assert.equal(await p.locator("article").count(), 367);
+  assert.equal(await p.locator(".svg-node").count(), 367);
   await p.locator(".branch-svg").scrollIntoViewIfNeeded();
   const blocked = await p.locator(".svg-node").evaluateAll((nodes) =>
     nodes
@@ -433,7 +433,7 @@ try {
   );
   assert.deepEqual(blocked, [], "All quotation markers should be clickable");
   const chooser = p.getByLabel("Choose a doctrinal timeline");
-  assert.equal(await chooser.locator("optgroup option").count(), 57);
+  assert.equal(await chooser.locator("optgroup option").count(), 64);
   assert.equal(
     await chooser.evaluate((el) => getComputedStyle(el).opacity),
     "1",
@@ -572,13 +572,13 @@ try {
   ]);
   // Global search also reaches unsaved entries from Saved.
   await p.keyboard.press("Control+k");
-  assert.equal(await p.locator(".search-results button").count(), 347);
+  assert.equal(await p.locator(".search-results button").count(), 367);
   await p.locator("input").fill("Aquinas");
   await p.keyboard.press("Enter");
   assert.match(p.url(), /scope=all/);
   await p.reload();
   await p.getByRole("heading", { name: "All doctrines" }).waitFor();
-  assert.equal(await p.locator("article").count(), 16);
+  assert.equal(await p.locator("article").count(), 17);
   assert.deepEqual(
     new Set(await p.locator(".saved-doctrine").allTextContents()),
     new Set([
@@ -591,6 +591,7 @@ try {
       "The Church",
       "Last Things",
       "Salvation",
+      "Ethics",
       "Apologetics",
     ]),
   );
@@ -611,7 +612,7 @@ try {
   await chooseDoctrine("Scripture");
   await p.keyboard.press("Control+k");
   await p.locator("input").fill("Aquinas");
-  assert.equal(await p.locator(".search-results button").count(), 17);
+  assert.equal(await p.locator(".search-results button").count(), 20);
   await p
     .locator(".search-results button")
     .filter({ hasText: "Thomas Aquinas" })
@@ -702,7 +703,7 @@ try {
     const searchIndexRes = await fetch(new URL("/search-index.json", appUrl));
     assert.equal(searchIndexRes.status, 200);
     const searchJson = await searchIndexRes.json();
-    assert.equal(searchJson.studies.length, 57);
+    assert.equal(searchJson.studies.length, 64);
   }
 
   assert.deepEqual(pageErrors, [], `Unexpected page errors: ${pageErrors}`);
@@ -800,6 +801,8 @@ try {
   );
   await themePage.getByRole("button", { name: "Navigation menu" }).click();
   await themePage.getByRole("link", { name: "Support", exact: true }).click();
+  await themePage.waitForURL(/\/support\/?$/);
+  await themePage.getByRole("heading", { name: "Support Theochron" }).waitFor();
   assert.equal(
     await themePage.evaluate(() =>
       document.documentElement.getAttribute("data-color-scheme"),
@@ -817,8 +820,7 @@ try {
   );
 
   // Keyboard toggle returns to system/light
-  await themePage.getByRole("button", { name: "Dark mode" }).focus();
-  await themePage.keyboard.press("Space");
+  await themePage.getByRole("button", { name: "Dark mode" }).press("Space");
   await themePage
     .locator('button[aria-label="Dark mode"][aria-pressed="false"]')
     .waitFor();

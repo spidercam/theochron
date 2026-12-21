@@ -7,7 +7,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Theochron — Systematic Theology",
     short_name: "Theochron",
     description:
-      "Compare Christian traditions across 13 areas of doctrine, 57 systematic theology studies, and two thousand years of primary quotations.",
+      "Compare Christian traditions across 13 areas of doctrine, 64 systematic theology studies, and two thousand years of primary quotations.",
     start_url: "/",
     scope: "/",
     display: "standalone",
