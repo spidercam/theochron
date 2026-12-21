@@ -1,5 +1,12 @@
 const CACHE_NAME = "theochron-offline-v1";
-const PRECACHE_URLS = ["/", "/compare/", "/timeline/", "/glossary/", "/saved/", "/search-index.json"];
+const PRECACHE_URLS = [
+  "/",
+  "/compare/",
+  "/timeline/",
+  "/glossary/",
+  "/saved/",
+  "/search-index.json",
+];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -16,9 +23,7 @@ self.addEventListener("activate", (event) => {
       .keys()
       .then((keys) =>
         Promise.all(
-          keys
-            .filter((k) => k !== CACHE_NAME)
-            .map((k) => caches.delete(k)),
+          keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)),
         ),
       )
       .then(() => self.clients.claim()),

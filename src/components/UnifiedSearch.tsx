@@ -39,7 +39,7 @@ const SUGGESTED_QUERIES = [
   "Filioque",
   "Rom 3:28",
   "Homoousios",
-  "\"real presence\"",
+  '"real presence"',
 ];
 
 let cachedIndex: SearchIndexPayload | null = null;
@@ -261,7 +261,7 @@ export function UnifiedSearch({
             ref={inputRef}
             type="search"
             aria-label="Search studies, quotes, scripture, and glossary"
-            placeholder="Search studies, quotes, authors, Scripture (e.g. Rom 3:28), or &quot;exact phrase&quot;…"
+            placeholder='Search studies, quotes, authors, Scripture (e.g. Rom 3:28), or "exact phrase"…'
             value={draft}
             onChange={(e) => {
               setDraft(e.currentTarget.value);
@@ -277,7 +277,11 @@ export function UnifiedSearch({
           <DialogClose aria-label="Close search">Esc</DialogClose>
         </form>
 
-        <div className="search-filters" role="group" aria-label="Search filters">
+        <div
+          className="search-filters"
+          role="group"
+          aria-label="Search filters"
+        >
           <div className="search-cats">
             {(
               [
@@ -329,7 +333,10 @@ export function UnifiedSearch({
               aria-pressed={savedOnly}
               onClick={() => setSavedOnly((v) => !v)}
             >
-              <Bookmark aria-hidden="true" fill={savedOnly ? "currentColor" : "none"} />
+              <Bookmark
+                aria-hidden="true"
+                fill={savedOnly ? "currentColor" : "none"}
+              />
               Saved
             </button>
           </div>

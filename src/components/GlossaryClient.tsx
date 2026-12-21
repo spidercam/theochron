@@ -20,13 +20,19 @@ function relatedSourcesForTerm(term: GlossaryTerm): Entry[] {
   const needles = [
     term.term.toLowerCase().split("(")[0].trim(),
     ...(term.original
-      ? [term.original.toLowerCase().replace(/[^a-z\s]/g, "").trim()]
+      ? [
+          term.original
+            .toLowerCase()
+            .replace(/[^a-z\s]/g, "")
+            .trim(),
+        ]
       : []),
   ].filter((n) => n.length >= 4);
 
   const direct = entries.filter((e) => {
     if (e.doctrine !== term.area) return false;
-    const hay = `${e.quote} ${e.topic} ${e.title} ${e.context ?? ""}`.toLowerCase();
+    const hay =
+      `${e.quote} ${e.topic} ${e.title} ${e.context ?? ""}`.toLowerCase();
     return needles.some((n) => hay.includes(n));
   });
   if (direct.length >= 2) return direct.slice(0, 3);
@@ -168,9 +174,7 @@ export function GlossaryClient() {
 
                 {sources.length > 0 && (
                   <details className="glossary-sources-details">
-                    <summary>
-                      Primary sources ({sources.length})
-                    </summary>
+                    <summary>Primary sources ({sources.length})</summary>
                     <ul className="glossary-sources-list">
                       {sources.map((src) => {
                         const workSlug = slugify(

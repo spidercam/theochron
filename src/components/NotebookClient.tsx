@@ -108,7 +108,10 @@ export function NotebookClient() {
     return savedStudies.filter((s) => {
       const key = `study:${s.id}`;
       if (folderItemSet && !folderItemSet.has(key)) return false;
-      if (activeTag !== "__all__" && !(data.tags[key] ?? []).includes(activeTag)) {
+      if (
+        activeTag !== "__all__" &&
+        !(data.tags[key] ?? []).includes(activeTag)
+      ) {
         return false;
       }
       if (!tokens.length) return true;
@@ -156,7 +159,9 @@ export function NotebookClient() {
       for (const s of filteredStudies) {
         const key = `study:${s.id}`;
         const done = data.completedStudies.includes(s.id) ? " [Completed]" : "";
-        lines.push(`- **${s.title}**${done} (${fields[s.area][0]}) — ${s.claim}`);
+        lines.push(
+          `- **${s.title}**${done} (${fields[s.area][0]}) — ${s.claim}`,
+        );
         lines.push(`  https://www.theochron.com/studies/${s.id}/`);
         if (data.tags[key]?.length) {
           lines.push(`  Tags: ${data.tags[key].map((t) => `#${t}`).join(" ")}`);
@@ -187,7 +192,9 @@ export function NotebookClient() {
           );
         }
         if (data.tags[src.id]?.length) {
-          lines.push(`- *Tags:* ${data.tags[src.id].map((t) => `#${t}`).join(" ")}`);
+          lines.push(
+            `- *Tags:* ${data.tags[src.id].map((t) => `#${t}`).join(" ")}`,
+          );
         }
         if (data.notes[src.id]) {
           lines.push(`- *Note:* ${data.notes[src.id]}`);
@@ -338,7 +345,9 @@ export function NotebookClient() {
             <select
               aria-label="Bibliography format"
               value={bibFormat}
-              onChange={(e) => setBibFormat(e.currentTarget.value as CitationFormat)}
+              onChange={(e) =>
+                setBibFormat(e.currentTarget.value as CitationFormat)
+              }
             >
               <option value="chicago">Chicago</option>
               <option value="sbl">SBL</option>
@@ -384,7 +393,11 @@ export function NotebookClient() {
         )}
 
         {pendingImport && (
-          <div className="notebook-import-panel" role="region" aria-label="Import backup preview">
+          <div
+            className="notebook-import-panel"
+            role="region"
+            aria-label="Import backup preview"
+          >
             <h3>Review backup before importing</h3>
             <p>
               Found +{pendingImport.preview.newStudies} new studies, +
@@ -400,7 +413,8 @@ export function NotebookClient() {
                       ? "conflict"
                       : "conflicts"}
                   </strong>{" "}
-                  detected where both notebooks have different notes for the same item.
+                  detected where both notebooks have different notes for the
+                  same item.
                 </>
               )}
             </p>
@@ -579,9 +593,9 @@ export function NotebookClient() {
                       {folderNames.length > 0 && (
                         <div className="notebook-assign-row">
                           {folderNames.map((fname) => {
-                            const inFolder = (data.folders[fname] ?? []).includes(
-                              key,
-                            );
+                            const inFolder = (
+                              data.folders[fname] ?? []
+                            ).includes(key);
                             return (
                               <button
                                 key={fname}
@@ -705,9 +719,9 @@ export function NotebookClient() {
                       {folderNames.length > 0 && (
                         <div className="notebook-assign-row">
                           {folderNames.map((fname) => {
-                            const inFolder = (data.folders[fname] ?? []).includes(
-                              src.id,
-                            );
+                            const inFolder = (
+                              data.folders[fname] ?? []
+                            ).includes(src.id);
                             return (
                               <button
                                 key={fname}
@@ -801,7 +815,9 @@ export function NotebookClient() {
           )}
 
           <section className="notebook-area-progress">
-            <h2 className="notebook-section-title">Progress by doctrinal area</h2>
+            <h2 className="notebook-section-title">
+              Progress by doctrinal area
+            </h2>
             <div className="area-progress-grid">
               {areas.map((area) => {
                 const areaStudies = studies.filter((s) => s.area === area);

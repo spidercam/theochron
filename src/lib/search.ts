@@ -51,18 +51,9 @@ export type SearchIndexPayload = {
 };
 
 export type SearchCategory =
-  | "all"
-  | "studies"
-  | "quotations"
-  | "glossary"
-  | "scripture";
+  "all" | "studies" | "quotations" | "glossary" | "scripture";
 
-export type SearchEra =
-  | "all"
-  | "early"
-  | "medieval"
-  | "reformation"
-  | "modern";
+export type SearchEra = "all" | "early" | "medieval" | "reformation" | "modern";
 
 export type SearchFilters = {
   category?: SearchCategory;
@@ -232,14 +223,7 @@ const SYNONYM_GROUPS: readonly (readonly string[])[] = [
     "natural theology",
     "general revelation",
   ],
-  [
-    "war",
-    "just war",
-    "jus in bello",
-    "pacifism",
-    "nonresistance",
-    "ethics",
-  ],
+  ["war", "just war", "jus in bello", "pacifism", "nonresistance", "ethics"],
 ];
 
 const BOOK_ABBREVS: Record<string, string> = {
@@ -374,7 +358,11 @@ export function parseSearchQuery(raw: string): ParsedQuery {
   };
 }
 
-export function editDistanceWithin(a: string, b: string, maxDist: number): boolean {
+export function editDistanceWithin(
+  a: string,
+  b: string,
+  maxDist: number,
+): boolean {
   if (Math.abs(a.length - b.length) > maxDist) return false;
   if (a === b) return true;
   const lenA = a.length;
@@ -388,11 +376,7 @@ export function editDistanceWithin(a: string, b: string, maxDist: number): boole
     let rowMin = i;
     for (let j = 1; j <= lenB; j++) {
       const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-      const val = Math.min(
-        prev[j] + 1,
-        curr[j - 1] + 1,
-        prev[j - 1] + cost,
-      );
+      const val = Math.min(prev[j] + 1, curr[j - 1] + 1, prev[j - 1] + cost);
       curr[j] = val;
       if (val < rowMin) rowMin = val;
     }
@@ -492,7 +476,11 @@ function scoreField(
     }
   }
 
-  if (parsed.tokens.length > 0 && matchedDirectTokens === 0 && synonymHits === 0) {
+  if (
+    parsed.tokens.length > 0 &&
+    matchedDirectTokens === 0 &&
+    synonymHits === 0
+  ) {
     if (!parsed.scriptureNormalized || score === 0) return 0;
   }
   if (
@@ -539,7 +527,8 @@ export function runIntelligentSearch(
 ): SearchResults {
   const parsed = parseSearchQuery(rawQuery);
   const category = filters.category ?? "all";
-  const tradition = filters.tradition && filters.tradition !== "all" ? filters.tradition : null;
+  const tradition =
+    filters.tradition && filters.tradition !== "all" ? filters.tradition : null;
   const era = filters.era ?? "all";
   const savedOnly = Boolean(filters.savedOnly);
   const hasQuery =

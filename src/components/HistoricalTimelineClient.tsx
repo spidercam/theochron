@@ -36,8 +36,12 @@ export function HistoricalTimelineClient() {
   const [view, setView] = useState<"stream" | "tracks">("stream");
   const [selectedStudy, setSelectedStudy] = useState<string>("all");
   const [selectedArea, setSelectedArea] = useState<"all" | Area>("all");
-  const [selectedEra, setSelectedEra] = useState<"all" | HistoricalEraId>("all");
-  const [kindFilter, setKindFilter] = useState<"all" | "standards" | "witnesses">("all");
+  const [selectedEra, setSelectedEra] = useState<"all" | HistoricalEraId>(
+    "all",
+  );
+  const [kindFilter, setKindFilter] = useState<
+    "all" | "standards" | "witnesses"
+  >("all");
   const [activeTraditions, setActiveTraditions] = useState<Set<Tradition>>(
     () => new Set(traditions),
   );
@@ -200,7 +204,9 @@ export function HistoricalTimelineClient() {
           <select
             aria-label="Filter by doctrinal area"
             value={selectedArea}
-            onChange={(e) => setSelectedArea(e.currentTarget.value as "all" | Area)}
+            onChange={(e) =>
+              setSelectedArea(e.currentTarget.value as "all" | Area)
+            }
           >
             <option value="all">All doctrinal areas</option>
             {areas.map((a) => (
@@ -233,7 +239,11 @@ export function HistoricalTimelineClient() {
           />
         </div>
 
-        <div className="timeline-era-pills" role="group" aria-label="Filter by era">
+        <div
+          className="timeline-era-pills"
+          role="group"
+          aria-label="Filter by era"
+        >
           <button
             type="button"
             className="search-chip"
@@ -255,7 +265,11 @@ export function HistoricalTimelineClient() {
           ))}
         </div>
 
-        <div className="matrix-trad-pills" role="group" aria-label="Filter traditions">
+        <div
+          className="matrix-trad-pills"
+          role="group"
+          aria-label="Filter traditions"
+        >
           {traditions.map((t) => (
             <button
               key={t}
@@ -279,7 +293,9 @@ export function HistoricalTimelineClient() {
       {filtered.length === 0 ? (
         <div className="empty">
           <h3>No timeline events match those filters</h3>
-          <p>Broaden the era, tradition, or doctrine filter to see more history.</p>
+          <p>
+            Broaden the era, tradition, or doctrine filter to see more history.
+          </p>
           <button
             type="button"
             className="pill-btn"
@@ -312,7 +328,9 @@ export function HistoricalTimelineClient() {
                 </div>
                 <ol className="timeline-stream-list">
                   {eraEvents.map((ev) => {
-                    const saved = Boolean(ev.sourceId && savedSet.has(ev.sourceId));
+                    const saved = Boolean(
+                      ev.sourceId && savedSet.has(ev.sourceId),
+                    );
                     return (
                       <li
                         key={ev.id}
@@ -321,7 +339,10 @@ export function HistoricalTimelineClient() {
                         <div className="timeline-card-meta">
                           <time>{ev.date}</time>
                           <span className="tradition-line">
-                            <span className="tradition-dot" aria-hidden="true" />
+                            <span
+                              className="tradition-dot"
+                              aria-hidden="true"
+                            />
                             {ev.tradition}
                           </span>
                           <span className="timeline-kind-pill">

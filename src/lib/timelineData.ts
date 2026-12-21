@@ -3,11 +3,7 @@ import type { Area } from "../studies";
 import { allWitnessRecords } from "./witnesses";
 
 export type HistoricalEraId =
-  | "patristic"
-  | "medieval"
-  | "reformation"
-  | "post-reformation"
-  | "modern";
+  "patristic" | "medieval" | "reformation" | "post-reformation" | "modern";
 
 export type HistoricalEra = {
   id: HistoricalEraId;
@@ -254,7 +250,13 @@ const LANDMARK_COUNCILS: readonly TimelineEvent[] = [
     author: "Particular Baptists",
     excerpt:
       "Reformed Baptist adaptation of Westminster affirming credobaptism, congregational polity, and sovereign grace.",
-    studyIds: ["baptism", "episcopal", "justification", "security", "authority"],
+    studyIds: [
+      "baptism",
+      "episcopal",
+      "justification",
+      "security",
+      "authority",
+    ],
     areas: ["church", "salvation", "scripture"],
     url: "https://www.the1689confession.com/",
     standard: true,

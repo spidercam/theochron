@@ -655,17 +655,11 @@ export function StudyGuide({
                 }
               />
               <PrintButton />
-              <Link
-                className="pill-btn"
-                href={`/compare/?area=${study.area}`}
-              >
+              <Link className="pill-btn" href={`/compare/?area=${study.area}`}>
                 <Columns2 aria-hidden="true" />
                 Compare matrix
               </Link>
-              <Link
-                className="pill-btn"
-                href={`/timeline/?study=${study.id}`}
-              >
+              <Link className="pill-btn" href={`/timeline/?study=${study.id}`}>
                 <GitFork aria-hidden="true" />
                 Historical timeline
               </Link>

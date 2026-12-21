@@ -17,10 +17,7 @@ import {
 import { areas, fields, studies, witnesses } from "../src/studies.ts";
 import { glossaryTerms } from "../src/glossary.ts";
 import { readingPaths } from "../src/paths.ts";
-import {
-  classifyWitnessAuthority,
-  studyTaxonomies,
-} from "../src/positions.ts";
+import { classifyWitnessAuthority, studyTaxonomies } from "../src/positions.ts";
 import { buildScriptureIndex, studyScriptures } from "../src/scriptures.ts";
 import { formatCitation, matchesTokens, tokenizeQuery } from "../src/utils.ts";
 import {
@@ -405,7 +402,10 @@ describe("Intelligent search, notebook workspace & historical timeline", () => {
     for (const ev of allTimelineEvents) {
       assert.ok(ev.year > 0 && ev.year <= 2030);
       for (const sid of ev.studyIds) {
-        assert.ok(studyIds.has(sid), `Invalid studyId ${sid} in timeline event ${ev.id}`);
+        assert.ok(
+          studyIds.has(sid),
+          `Invalid studyId ${sid} in timeline event ${ev.id}`,
+        );
       }
     }
   });
@@ -414,7 +414,9 @@ describe("Intelligent search, notebook workspace & historical timeline", () => {
     const aboutHtmlPath = path.resolve("dist/about/index.html");
     if (!fs.existsSync(aboutHtmlPath)) return;
     const html = fs.readFileSync(aboutHtmlPath, "utf8");
-    const chunkMatches = [...html.matchAll(/\/_next\/static\/chunks\/([^"']+\.js)/g)];
+    const chunkMatches = [
+      ...html.matchAll(/\/_next\/static\/chunks\/([^"']+\.js)/g),
+    ];
     for (const m of chunkMatches) {
       const chunkPath = path.resolve("dist/_next/static/chunks", m[1]);
       if (fs.existsSync(chunkPath)) {

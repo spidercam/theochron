@@ -54,7 +54,10 @@ export type ResolvedSource = {
   workSlug?: string;
 };
 
-function parseAuthorAndTitle(source: string): { author: string; title: string } {
+function parseAuthorAndTitle(source: string): {
+  author: string;
+  title: string;
+} {
   const dotIdx = source.indexOf(" · ");
   if (dotIdx !== -1) {
     return {
@@ -210,7 +213,9 @@ export function resolveSourceById(id: string): ResolvedSource | undefined {
       tradition: entry.tradition,
       standard: Boolean(witness?.standard),
       studyIds: witness?.studyIds ?? [],
-      workSlug: slugify(`${canonicalWorkTitle(entry.title)}-${entry.tradition}`),
+      workSlug: slugify(
+        `${canonicalWorkTitle(entry.title)}-${entry.tradition}`,
+      ),
     };
   }
   if (witness) {

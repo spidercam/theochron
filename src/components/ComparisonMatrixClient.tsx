@@ -201,7 +201,11 @@ export function ComparisonMatrixClient() {
             )}
             {copiedLink ? "Copied link" : "Share comparison"}
           </button>
-          <button type="button" className="pill-btn" onClick={copyMarkdownTable}>
+          <button
+            type="button"
+            className="pill-btn"
+            onClick={copyMarkdownTable}
+          >
             {copiedMd ? (
               <Check aria-hidden="true" />
             ) : (
@@ -228,7 +232,11 @@ export function ComparisonMatrixClient() {
           ))}
         </div>
 
-        <div className="matrix-traditions" role="group" aria-label="Select traditions to compare">
+        <div
+          className="matrix-traditions"
+          role="group"
+          aria-label="Select traditions to compare"
+        >
           <span className="matrix-label">Traditions (min 2)</span>
           <div className="matrix-trad-pills">
             {traditions.map((t) => {
@@ -323,7 +331,9 @@ export function ComparisonMatrixClient() {
                         {fields[study.area][0]} ·{" "}
                         <span
                           className={
-                            differs ? "matrix-status-diff" : "matrix-status-agree"
+                            differs
+                              ? "matrix-status-diff"
+                              : "matrix-status-agree"
                           }
                         >
                           {differs ? "Diverges" : "Agrees"}
@@ -352,7 +362,10 @@ export function ComparisonMatrixClient() {
                       }
 
                       return (
-                        <td key={t} className={`matrix-cell ${traditionClass(t)}`}>
+                        <td
+                          key={t}
+                          className={`matrix-cell ${traditionClass(t)}`}
+                        >
                           <button
                             type="button"
                             className="matrix-cell-btn"

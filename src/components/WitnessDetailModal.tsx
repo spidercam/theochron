@@ -75,7 +75,9 @@ export function WitnessDetailModal({
             {source.quote ? (
               <blockquote>“{source.quote}”</blockquote>
             ) : (
-              source.paraphrase && <p className="context">{source.paraphrase}</p>
+              source.paraphrase && (
+                <p className="context">{source.paraphrase}</p>
+              )
             )}
             <div className="detail-source">
               <em>{source.title}</em>
