@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { BookOpen, ChevronDown, Columns2, ScrollText } from "lucide-react";
 import {
@@ -53,6 +53,7 @@ function relatedScripturesForTerm(term: GlossaryTerm): string[] {
 }
 
 export function GlossaryClient() {
+  const search = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
   const [area, setArea] = useState<"all" | Area>("all");
   const tokens = useMemo(() => tokenizeQuery(query), [query]);
@@ -79,9 +80,10 @@ export function GlossaryClient() {
       </div>
       <div className="ref-controls">
         <input
+          ref={search}
           type="search"
           aria-label="Filter glossary terms"
-          placeholder="Search terms, Greek/Latin roots, or definitions…"
+          placeholder="Term, root, or definition…"
           value={query}
           onChange={(e) => setQuery(e.currentTarget.value)}
         />
@@ -102,8 +104,27 @@ export function GlossaryClient() {
         </div>
       </div>
       <p className="method" aria-live="polite">
-        Showing {filtered.length} of {glossaryTerms.length} terms.
+        {filtered.length ? (
+          <>
+            Showing {filtered.length} of {glossaryTerms.length} terms.
+          </>
+        ) : (
+          "No glossary terms match your filters."
+        )}
       </p>
+      {filtered.length === 0 && (
+        <button
+          className="pill-btn"
+          type="button"
+          onClick={() => {
+            setQuery("");
+            setArea("all");
+            search.current?.focus();
+          }}
+        >
+          Clear filters
+        </button>
+      )}
       <div className="ref-grid">
         {filtered.map((item) => {
           const sources = relatedSourcesForTerm(item);

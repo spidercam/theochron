@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { buildScriptureIndex, type ScriptureRole } from "../scriptures";
 import { studies, fields } from "../studies";
@@ -10,6 +10,7 @@ const index = buildScriptureIndex();
 const studyMap = new Map(studies.map((s) => [s.id, s]));
 
 export function ScriptureIndexClient() {
+  const search = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
   const [testament, setTestament] = useState<
     "all" | "Old Testament" | "New Testament"
@@ -43,44 +44,70 @@ export function ScriptureIndexClient() {
       </div>
       <div className="ref-controls">
         <input
+          ref={search}
           type="search"
           aria-label="Filter Scripture passages"
-          placeholder="Filter by book, reference, or topic (e.g. Romans, James 2:24, baptism)…"
+          placeholder="Book, verse, or topic…"
           value={query}
           onChange={(e) => setQuery(e.currentTarget.value)}
         />
-        <div className="study-actions-bar" style={{ marginTop: 0 }}>
-          {(["all", "Old Testament", "New Testament"] as const).map((t) => (
-            <button
-              key={t}
-              type="button"
-              className="pill-btn"
-              aria-pressed={testament === t}
-              onClick={() => setTestament(t)}
-            >
-              {t === "all" ? "All Scripture" : t}
-            </button>
-          ))}
-          {(["all", "primary", "tension"] as const).map((r) => (
-            <button
-              key={r}
-              type="button"
-              className="pill-btn"
-              aria-pressed={role === r}
-              onClick={() => setRole(r)}
-            >
-              {r === "all"
-                ? "All roles"
-                : r === "primary"
-                  ? "Primary texts"
-                  : "Contested tensions"}
-            </button>
-          ))}
+        <div className="scripture-filters">
+          <div role="group" aria-label="Testament">
+            {(["all", "Old Testament", "New Testament"] as const).map((t) => (
+              <button
+                key={t}
+                type="button"
+                className="pill-btn"
+                aria-pressed={testament === t}
+                onClick={() => setTestament(t)}
+              >
+                {t === "all" ? "All Scripture" : t}
+              </button>
+            ))}
+          </div>
+          <div role="group" aria-label="Passage role">
+            {(["all", "primary", "tension"] as const).map((r) => (
+              <button
+                key={r}
+                type="button"
+                className="pill-btn"
+                aria-pressed={role === r}
+                onClick={() => setRole(r)}
+              >
+                {r === "all"
+                  ? "All roles"
+                  : r === "primary"
+                    ? "Primary texts"
+                    : "Contested tensions"}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
       <p className="method" aria-live="polite">
-        Showing {filtered.length} of {index.length} passages in canonical order.
+        {filtered.length ? (
+          <>
+            Showing {filtered.length} of {index.length} passages in canonical
+            order.
+          </>
+        ) : (
+          "No passages match your filters."
+        )}
       </p>
+      {filtered.length === 0 && (
+        <button
+          className="pill-btn"
+          type="button"
+          onClick={() => {
+            setQuery("");
+            setTestament("all");
+            setRole("all");
+            search.current?.focus();
+          }}
+        >
+          Clear filters
+        </button>
+      )}
       <div className="ref-grid">
         {filtered.map((item) => (
           <article className="ref-card" key={item.ref}>

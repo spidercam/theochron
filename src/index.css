@@ -113,12 +113,10 @@
   --stance-border: light-dark(#0001, #ffffff1c);
   --evidence-border: light-dark(#0002, #ffffff20);
 }
-[data-color-scheme="dark"] .volume img,
 [data-color-scheme="dark"] .area-title img {
   filter: brightness(1.18) contrast(1.05);
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-color-scheme="light"]) .volume img,
   :root:not([data-color-scheme="light"]) .area-title img {
     filter: brightness(1.18) contrast(1.05);
   }
@@ -279,37 +277,119 @@ header {
 }
 .volume {
   position: relative;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  padding: 23px 24px 18px;
+  padding: 24px 24px 20px;
   gap: 0;
+}
+.volume > :not(.volume-pattern) {
+  position: relative;
+  z-index: 1;
 }
 .volume,
 .study-list a {
-  border-radius: 20px;
+  border-radius: 16px;
   box-shadow:
-    0 2px 4px light-dark(#34180205, #0002),
-    0 8px 24px light-dark(#34180206, #0001);
+    0 1px 2px light-dark(#34180206, #00000038),
+    0 6px 20px light-dark(#34180206, #00000020);
   touch-action: manipulation;
 }
+.volume-pattern {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+.volume-pattern-base,
+.volume-pattern-glow,
+.volume-pattern-highlight {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.volume-pattern-base {
+  -webkit-mask-image: radial-gradient(
+    250px 210px at 100% 0%,
+    #000 0%,
+    rgba(0, 0, 0, 0.56) 44%,
+    transparent 82%
+  );
+  mask-image: radial-gradient(
+    250px 210px at 100% 0%,
+    #000 0%,
+    rgba(0, 0, 0, 0.56) 44%,
+    transparent 82%
+  );
+}
+.volume-pattern-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.volume-pattern-base .volume-pattern-svg {
+  stroke: light-dark(rgba(68, 52, 34, 0.14), rgba(243, 237, 228, 0.12));
+}
+.volume-pattern-base .volume-pattern-squares {
+  fill: light-dark(rgba(68, 52, 34, 0.055), rgba(243, 237, 228, 0.055));
+}
+.volume-pattern-glow {
+  opacity: 0;
+  background: radial-gradient(
+    220px circle at var(--mouse-x, 100%) var(--mouse-y, 0%),
+    color-mix(in srgb, var(--red) 13%, transparent) 0%,
+    color-mix(in srgb, var(--red) 4%, transparent) 42%,
+    transparent 74%
+  );
+  transition: opacity 240ms ease;
+}
+.volume-pattern-highlight {
+  opacity: 0;
+  -webkit-mask-image: radial-gradient(
+    200px circle at var(--mouse-x, 100%) var(--mouse-y, 0%),
+    #000 0%,
+    rgba(0, 0, 0, 0.45) 45%,
+    transparent 78%
+  );
+  mask-image: radial-gradient(
+    200px circle at var(--mouse-x, 100%) var(--mouse-y, 0%),
+    #000 0%,
+    rgba(0, 0, 0, 0.45) 45%,
+    transparent 78%
+  );
+  transition: opacity 240ms ease;
+}
+.volume-pattern-highlight .volume-pattern-svg {
+  stroke: color-mix(in srgb, var(--red) 36%, transparent);
+}
+.volume-pattern-highlight .volume-pattern-squares {
+  fill: color-mix(in srgb, var(--red) 14%, transparent);
+}
 .volume-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  height: 28px;
+  padding: 0 9px;
+  border-radius: 999px;
+  border: var(--edge);
+  background: var(--surface);
   font:
-    500 12px var(--inter),
+    550 11.5px/1 var(--inter),
     sans-serif;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.05em;
-  margin-bottom: 35px;
-}
-.volume img {
-  position: absolute;
-  top: 8px;
-  right: 12px;
-  width: clamp(96px, 9.4vw, 134px);
-  height: auto;
-  aspect-ratio: 5/4;
-  transition: filter 180ms ease;
+  letter-spacing: 0.04em;
+  margin-bottom: 28px;
+  transition:
+    color 180ms ease,
+    border-color 180ms ease,
+    background-color 180ms ease;
 }
 .field-name,
 .study-list small {
@@ -377,16 +457,14 @@ header {
     background: var(--red);
     border-color: var(--red);
   }
-  .volume:hover img {
-    filter: saturate(1.14) brightness(0.95);
+  .volume:is(:hover, :focus-visible) .volume-pattern-glow,
+  .volume:is(:hover, :focus-visible) .volume-pattern-highlight {
+    opacity: 1;
   }
-  [data-color-scheme="dark"] .volume:hover img {
-    filter: brightness(1.28) contrast(1.06);
-  }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-color-scheme="light"]) .volume:hover img {
-      filter: brightness(1.28) contrast(1.06);
-    }
+  .volume:is(:hover, :focus-visible) .volume-number {
+    color: var(--red);
+    border-color: color-mix(in srgb, var(--red) 35%, var(--line));
+    background: var(--red-soft);
   }
 }
 .volume:active,
@@ -822,9 +900,6 @@ header {
   .volumes {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .volume img {
-    width: 114px;
-  }
 }
 @media (max-width: 720px) {
   .positions,
@@ -907,10 +982,6 @@ header {
   }
   .volume {
     padding: 20px;
-  }
-  .volume img {
-    top: 0;
-    width: 100px;
   }
   .frontispiece {
     padding: 32px 0;

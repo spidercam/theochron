@@ -1,10 +1,8 @@
 /* Dark mode emblem legibility */
-:root[data-color-scheme="dark"] .volume img,
 :root[data-color-scheme="dark"] .area-title img {
   filter: brightness(1.18) contrast(1.05);
 }
 @media (prefers-color-scheme: dark) {
-  :root[data-color-scheme="system"] .volume img,
   :root[data-color-scheme="system"] .area-title img {
     filter: brightness(1.18) contrast(1.05);
   }
@@ -20,6 +18,18 @@ blockquote,
 }
 .paper blockquote {
   font-size: calc(20px * var(--reader-scale));
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 
 /* ui-sdk Dialog & Popover */
@@ -630,7 +640,8 @@ blockquote,
   }
 }
 .glossary-strip [data-slot="popover-content"] {
-  padding: 20px 24px;
+  padding: 30px 36px;
+  max-width: min(380px, 90vw);
 }
 .glossary-origin {
   font: italic 13px var(--serif);
@@ -838,9 +849,58 @@ blockquote,
   color: var(--ink);
   font-size: 14px;
 }
+.ref-controls input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+.scripture-filters,
+.scripture-filters [role="group"] {
+  display: flex;
+  gap: 8px;
+}
+.scripture-filters {
+  flex-wrap: wrap;
+  gap: 12px 20px;
+}
+@media (max-width: 860px) {
+  .ref-controls {
+    flex-direction: column;
+  }
+  .ref-controls input {
+    flex: auto;
+  }
+  .ref-controls .select-wrap select {
+    width: 100%;
+    font-size: 16px;
+  }
+  .scripture-filters [role="group"] {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+  }
+  .scripture-filters .pill-btn {
+    padding-inline: 6px;
+    text-wrap: balance;
+  }
+  .study-title .study-actions-bar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 8px;
+  }
+  .study-title .pill-btn {
+    padding-inline: 8px;
+  }
+  .study-title .pill-btn,
+  .ref-page .pill-btn {
+    justify-content: center;
+    min-height: 44px;
+    text-align: center;
+  }
+}
 .ref-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
   gap: 14px;
 }
 .ref-card {

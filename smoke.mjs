@@ -685,8 +685,8 @@ try {
     await definition.evaluate((el) => {
       const style = getComputedStyle(el);
       return (
-        parseFloat(style.paddingTop) >= 20 &&
-        parseFloat(style.paddingLeft) >= 24 &&
+        parseFloat(style.paddingTop) >= 30 &&
+        parseFloat(style.paddingLeft) >= 36 &&
         el.scrollWidth <= el.clientWidth
       );
     }),
@@ -710,13 +710,24 @@ try {
   await p.goto(new URL("/doctrines/salvation/", appUrl).href);
   await p.getByRole("heading", { name: "Salvation", exact: true }).waitFor();
 
+  async function verifyFilterReset() {
+    const search = p.locator(".ref-controls input");
+    const count = await p.locator(".ref-card").count();
+    await search.fill("no-such-result-xyz");
+    await p.getByRole("button", { name: "Clear filters", exact: true }).click();
+    assert.equal(await p.locator(".ref-card").count(), count);
+    assert.ok(await search.evaluate((el) => el === document.activeElement));
+  }
+
   await p.goto(new URL("/scripture/", appUrl).href);
   await p.getByRole("heading", { name: "Scripture Index" }).waitFor();
   assert.ok((await p.locator(".ref-card").count()) >= 50);
+  await verifyFilterReset();
 
   await p.goto(new URL("/glossary/", appUrl).href);
   await p.getByRole("heading", { name: "Theological Glossary" }).waitFor();
   assert.ok((await p.locator(".ref-card").count()) >= 35);
+  await verifyFilterReset();
 
   await p.goto(new URL("/saved/", appUrl).href);
   await p.getByRole("heading", { name: "Study Notebook" }).waitFor();
