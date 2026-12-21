@@ -1010,8 +1010,7 @@ export function App() {
                           onChange={(e) =>
                             setTopic(
                               (e.currentTarget.value || undefined) as
-                                | Topic
-                                | undefined,
+                                Topic | undefined,
                             )
                           }
                         >
