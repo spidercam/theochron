@@ -135,11 +135,10 @@ export default function AboutPage() {
           <section className="prose-card">
             <h2>Editorial Neutrality</h2>
             <p>
-              Theochron does not advocate for a single denomination. Every
-              doctrinal study presents both the strongest case for and the
-              strongest case against the question under discussion, maps the
-              spectrum of theological positions, and lists contested Scripture
-              passages alongside historical&nbsp;witnesses.
+              Theochron does not advocate for a single denomination. Studies
+              trace theological positions through Scripture and historical
+              sources. Where a question invites debate, we also present the case
+              for and against the stated claim.
             </p>
             <p>
               Stance labels (<em>For</em>, <em>Against</em>, <em>Neutral</em>,{" "}

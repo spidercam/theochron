@@ -629,6 +629,9 @@ blockquote,
     color: var(--red);
   }
 }
+.glossary-strip [data-slot="popover-content"] {
+  padding: 20px 24px;
+}
 .glossary-origin {
   font: italic 13px var(--serif);
   color: var(--muted);

@@ -46,6 +46,7 @@ import {
 import {
   fields,
   areas,
+  hasDebate,
   studies,
   type Area,
   type Citation,
@@ -671,22 +672,24 @@ export function StudyGuide({
               </Link>
             </div>
           </div>
-          <div className="arguments">
-            <div>
-              <strong>
-                <Plus aria-hidden="true" />
-                Case for
-              </strong>
-              <p>{study.reason}</p>
+          {hasDebate(study) && (
+            <div className="arguments">
+              <div>
+                <strong>
+                  <Plus aria-hidden="true" />
+                  Case for
+                </strong>
+                <p>{study.reason}</p>
+              </div>
+              <div>
+                <strong>
+                  <Minus aria-hidden="true" />
+                  Case against
+                </strong>
+                <p>{study.objection}</p>
+              </div>
             </div>
-            <div>
-              <strong>
-                <Minus aria-hidden="true" />
-                Case against
-              </strong>
-              <p>{study.objection}</p>
-            </div>
-          </div>
+          )}
           {effectiveMode !== "history" && (
             <p className="study-context">{study.history}</p>
           )}

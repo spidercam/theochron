@@ -668,6 +668,32 @@ try {
   );
   assert.deepEqual(brokenImages, [], "All portrait images must load cleanly");
 
+  await p.goto(new URL("/studies/trinity/", appUrl).href);
+  await p
+    .getByRole("heading", { name: "One God in Three Persons", exact: true })
+    .waitFor();
+  assert.equal(await p.locator(".arguments").count(), 0);
+
+  await p.goto(new URL("?study=cosmological", appUrl).href);
+  await p.getByText("Case for", { exact: true }).waitFor();
+  await p.getByText("Case against", { exact: true }).waitFor();
+  const term = p.getByRole("button", { name: "Divine Aseity", exact: true });
+  await term.press("Enter");
+  const definition = p.getByRole("dialog", { name: "Divine Aseity" });
+  await definition.waitFor();
+  assert.ok(
+    await definition.evaluate((el) => {
+      const style = getComputedStyle(el);
+      return (
+        parseFloat(style.paddingTop) >= 20 &&
+        parseFloat(style.paddingLeft) >= 24 &&
+        el.scrollWidth <= el.clientWidth
+      );
+    }),
+  );
+  await p.keyboard.press("Escape");
+  await definition.waitFor({ state: "hidden" });
+
   // Verify new dedicated SSG routes, Side-by-Side Comparator, Scripture Index, Glossary & Saved Notebook
   await p.goto(new URL("/studies/supper/", appUrl).href);
   await p

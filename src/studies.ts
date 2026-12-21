@@ -120,6 +120,40 @@ export type Study = {
   history: string;
   views: Views;
 };
+// These studies explain a shared teaching or framework. Their questions
+// concern its meaning or application rather than a competing position.
+const overviewIds = new Set([
+  "omniscience",
+  "trinity",
+  "ex-nihilo",
+  "providence",
+  "responsibility",
+  "body",
+  "fall",
+  "union",
+  "redemption",
+  "resurrection",
+  "grace",
+  "voluntary",
+  "inspiration",
+  "illumination",
+  "interpretation",
+  "evil",
+  "incarnation",
+  "states",
+  "offices",
+  "personhood",
+  "ministry",
+  "satan",
+  "demons",
+  "marks",
+  "missions",
+]);
+
+export function hasDebate(study: Study) {
+  return !overviewIds.has(study.id);
+}
+
 function study(
   area: Area,
   id: string,
