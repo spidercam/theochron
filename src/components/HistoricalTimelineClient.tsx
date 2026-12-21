@@ -1,0 +1,486 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import {
+  ArrowUpRight,
+  Bookmark,
+  Columns2,
+  GitFork,
+  Landmark,
+  ScrollText,
+} from "lucide-react";
+import {
+  SegmentedControl,
+  SegmentedControlItem,
+} from "@ui-sdk/react/segmented-control";
+import { traditionClass, traditions, type Tradition } from "../catalog";
+import { areas, fields, studies, type Area } from "../studies";
+import {
+  allTimelineEvents,
+  getEraForYear,
+  HISTORICAL_ERAS,
+  type HistoricalEraId,
+} from "../lib/timelineData";
+import { useNotebook } from "../lib/notebook";
+import { resolveSourceById, type ResolvedSource } from "../lib/witnesses";
+import { matchesTokens, tokenizeQuery } from "../utils";
+import { WitnessDetailModal } from "./WitnessDetailModal";
+
+const studyMap = new Map(studies.map((s) => [s.id, s]));
+
+export function HistoricalTimelineClient() {
+  const { data, toggleQuote } = useNotebook();
+  const savedSet = useMemo(() => new Set(data.savedQuotes), [data.savedQuotes]);
+
+  const [view, setView] = useState<"stream" | "tracks">("stream");
+  const [selectedStudy, setSelectedStudy] = useState<string>("all");
+  const [selectedArea, setSelectedArea] = useState<"all" | Area>("all");
+  const [selectedEra, setSelectedEra] = useState<"all" | HistoricalEraId>("all");
+  const [kindFilter, setKindFilter] = useState<"all" | "standards" | "witnesses">("all");
+  const [activeTraditions, setActiveTraditions] = useState<Set<Tradition>>(
+    () => new Set(traditions),
+  );
+  const [query, setQuery] = useState("");
+  const [inspected, setInspected] = useState<ResolvedSource | undefined>();
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const s = params.get("study");
+    if (s && studyMap.has(s)) setSelectedStudy(s);
+    const a = params.get("area");
+    if (a && (areas as readonly string[]).includes(a)) {
+      setSelectedArea(a as Area);
+    }
+    const v = params.get("view");
+    if (v === "tracks" || v === "stream") setView(v);
+    const era = params.get("era");
+    if (era && HISTORICAL_ERAS.some((e) => e.id === era)) {
+      setSelectedEra(era as HistoricalEraId);
+    }
+  }, []);
+
+  useEffect(() => {
+    const params = new URLSearchParams();
+    if (selectedStudy !== "all") params.set("study", selectedStudy);
+    if (selectedArea !== "all") params.set("area", selectedArea);
+    if (view !== "stream") params.set("view", view);
+    if (selectedEra !== "all") params.set("era", selectedEra);
+    const qs = params.toString();
+    window.history.replaceState(
+      null,
+      "",
+      qs ? `${window.location.pathname}?${qs}` : window.location.pathname,
+    );
+  }, [selectedStudy, selectedArea, view, selectedEra]);
+
+  const tokens = useMemo(() => tokenizeQuery(query), [query]);
+
+  const filtered = useMemo(() => {
+    return allTimelineEvents.filter((ev) => {
+      if (!activeTraditions.has(ev.tradition)) return false;
+      if (selectedStudy !== "all" && !ev.studyIds.includes(selectedStudy)) {
+        return false;
+      }
+      if (selectedArea !== "all" && !ev.areas.includes(selectedArea)) {
+        return false;
+      }
+      if (selectedEra !== "all" && getEraForYear(ev.year) !== selectedEra) {
+        return false;
+      }
+      if (kindFilter === "standards" && ev.kind === "witness") return false;
+      if (kindFilter === "witnesses" && ev.kind !== "witness") return false;
+      if (!tokens.length) return true;
+      return matchesTokens(
+        `${ev.title} ${ev.author} ${ev.tradition} ${ev.date} ${ev.excerpt}`,
+        tokens,
+      );
+    });
+  }, [
+    activeTraditions,
+    selectedStudy,
+    selectedArea,
+    selectedEra,
+    kindFilter,
+    tokens,
+  ]);
+
+  const activeTradList = useMemo(
+    () =>
+      traditions.filter(
+        (t) =>
+          activeTraditions.has(t) && filtered.some((ev) => ev.tradition === t),
+      ),
+    [activeTraditions, filtered],
+  );
+
+  function toggleTradition(t: Tradition) {
+    setActiveTraditions((prev) => {
+      const next = new Set(prev);
+      if (next.has(t) && next.size > 1) next.delete(t);
+      else next.add(t);
+      return next;
+    });
+  }
+
+  const activeStudyObj =
+    selectedStudy !== "all" ? studyMap.get(selectedStudy) : undefined;
+
+  return (
+    <main className="wrap ref-page timeline-page" id="main-content">
+      <div className="ref-header">
+        <h1>Historical Theology Timeline</h1>
+        <p>
+          Explore two millennia of Christian councils, confessions, and primary
+          witnesses across parallel tradition tracks. Select any doctrine to
+          trace its historical development.
+        </p>
+        {activeStudyObj && (
+          <div className="timeline-study-banner">
+            <div>
+              <strong>Tracing doctrine: {activeStudyObj.title}</strong>
+              <p>{activeStudyObj.claim}</p>
+            </div>
+            <div className="study-actions-bar">
+              <Link
+                href={`/studies/${activeStudyObj.id}/`}
+                className="pill-btn"
+              >
+                Open study <ArrowUpRight aria-hidden="true" />
+              </Link>
+              <button
+                type="button"
+                className="mini-action"
+                onClick={() => setSelectedStudy("all")}
+              >
+                Show all doctrines
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+
+      <section className="timeline-controls" aria-label="Timeline filters">
+        <div className="timeline-top-row">
+          <SegmentedControl
+            className="mode-switch"
+            aria-label="Timeline layout"
+            value={view}
+            onValueChange={(v) => setView(v as "stream" | "tracks")}
+          >
+            <SegmentedControlItem value="stream">
+              <GitFork aria-hidden="true" />
+              Chronological Eras
+            </SegmentedControlItem>
+            <SegmentedControlItem value="tracks">
+              <Columns2 aria-hidden="true" />
+              Tradition Tracks
+            </SegmentedControlItem>
+          </SegmentedControl>
+
+          <select
+            aria-label="Trace a specific doctrine"
+            value={selectedStudy}
+            onChange={(e) => setSelectedStudy(e.currentTarget.value)}
+          >
+            <option value="all">All 57 doctrinal studies</option>
+            {areas.map((a) => (
+              <optgroup key={a} label={fields[a][0]}>
+                {studies
+                  .filter((s) => s.area === a)
+                  .map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.title}
+                    </option>
+                  ))}
+              </optgroup>
+            ))}
+          </select>
+
+          <select
+            aria-label="Filter by doctrinal area"
+            value={selectedArea}
+            onChange={(e) => setSelectedArea(e.currentTarget.value as "all" | Area)}
+          >
+            <option value="all">All doctrinal areas</option>
+            {areas.map((a) => (
+              <option key={a} value={a}>
+                {fields[a][0]}
+              </option>
+            ))}
+          </select>
+
+          <select
+            aria-label="Filter by event type"
+            value={kindFilter}
+            onChange={(e) =>
+              setKindFilter(
+                e.currentTarget.value as "all" | "standards" | "witnesses",
+              )
+            }
+          >
+            <option value="all">Councils, confessions &amp; witnesses</option>
+            <option value="standards">Councils &amp; confessions only</option>
+            <option value="witnesses">Individual theologians only</option>
+          </select>
+
+          <input
+            type="search"
+            aria-label="Search historical timeline"
+            placeholder="Search councils, authors, texts…"
+            value={query}
+            onChange={(e) => setQuery(e.currentTarget.value)}
+          />
+        </div>
+
+        <div className="timeline-era-pills" role="group" aria-label="Filter by era">
+          <button
+            type="button"
+            className="search-chip"
+            aria-pressed={selectedEra === "all"}
+            onClick={() => setSelectedEra("all")}
+          >
+            All eras
+          </button>
+          {HISTORICAL_ERAS.map((era) => (
+            <button
+              key={era.id}
+              type="button"
+              className="search-chip"
+              aria-pressed={selectedEra === era.id}
+              onClick={() => setSelectedEra(era.id)}
+            >
+              {era.label} ({era.span})
+            </button>
+          ))}
+        </div>
+
+        <div className="matrix-trad-pills" role="group" aria-label="Filter traditions">
+          {traditions.map((t) => (
+            <button
+              key={t}
+              type="button"
+              className={`trad-toggle ${traditionClass(t)}`}
+              aria-pressed={activeTraditions.has(t)}
+              onClick={() => toggleTradition(t)}
+            >
+              <span className="tradition-dot" aria-hidden="true" />
+              {t}
+            </button>
+          ))}
+        </div>
+
+        <p className="method" aria-live="polite">
+          Showing <strong>{filtered.length}</strong> historical events across{" "}
+          <strong>{activeTradList.length}</strong> traditions.
+        </p>
+      </section>
+
+      {filtered.length === 0 ? (
+        <div className="empty">
+          <h3>No timeline events match those filters</h3>
+          <p>Broaden the era, tradition, or doctrine filter to see more history.</p>
+          <button
+            type="button"
+            className="pill-btn"
+            onClick={() => {
+              setSelectedStudy("all");
+              setSelectedArea("all");
+              setSelectedEra("all");
+              setKindFilter("all");
+              setQuery("");
+              setActiveTraditions(new Set(traditions));
+            }}
+          >
+            Reset timeline filters
+          </button>
+        </div>
+      ) : view === "stream" ? (
+        <div className="timeline-eras">
+          {HISTORICAL_ERAS.map((era) => {
+            const eraEvents = filtered.filter(
+              (ev) => getEraForYear(ev.year) === era.id,
+            );
+            if (!eraEvents.length) return null;
+            return (
+              <section key={era.id} className="timeline-era-section">
+                <div className="timeline-era-head">
+                  <h2>{era.label}</h2>
+                  <span>
+                    {era.span} · {eraEvents.length} events
+                  </span>
+                </div>
+                <ol className="timeline-stream-list">
+                  {eraEvents.map((ev) => {
+                    const saved = Boolean(ev.sourceId && savedSet.has(ev.sourceId));
+                    return (
+                      <li
+                        key={ev.id}
+                        className={`timeline-card ${traditionClass(ev.tradition)} ${ev.kind === "council" ? "timeline-card-council" : ""}`}
+                      >
+                        <div className="timeline-card-meta">
+                          <time>{ev.date}</time>
+                          <span className="tradition-line">
+                            <span className="tradition-dot" aria-hidden="true" />
+                            {ev.tradition}
+                          </span>
+                          <span className="timeline-kind-pill">
+                            {ev.kind === "council" ? (
+                              <>
+                                <Landmark aria-hidden="true" /> Council
+                              </>
+                            ) : ev.kind === "confession" ? (
+                              <>
+                                <ScrollText aria-hidden="true" /> Confession
+                              </>
+                            ) : (
+                              "Witness"
+                            )}
+                          </span>
+                        </div>
+                        <h3>{ev.title}</h3>
+                        {ev.excerpt && (
+                          <p className="timeline-excerpt">“{ev.excerpt}”</p>
+                        )}
+                        <div className="timeline-card-foot">
+                          <div className="ref-links">
+                            {ev.studyIds.slice(0, 3).map((sid) => {
+                              const st = studyMap.get(sid);
+                              if (!st) return null;
+                              return (
+                                <Link
+                                  key={sid}
+                                  href={`/studies/${sid}/`}
+                                  className="ref-link-pill"
+                                >
+                                  {st.title}
+                                </Link>
+                              );
+                            })}
+                          </div>
+                          <div className="evidence-actions">
+                            {ev.sourceId && (
+                              <>
+                                <button
+                                  type="button"
+                                  className="mini-action"
+                                  aria-pressed={saved}
+                                  onClick={() => toggleQuote(ev.sourceId!)}
+                                >
+                                  <Bookmark
+                                    aria-hidden="true"
+                                    fill={saved ? "currentColor" : "none"}
+                                  />
+                                  {saved ? "Saved" : "Save"}
+                                </button>
+                                <button
+                                  type="button"
+                                  className="mini-action"
+                                  onClick={() => {
+                                    const res = resolveSourceById(ev.sourceId!);
+                                    if (res) setInspected(res);
+                                  }}
+                                >
+                                  Context
+                                </button>
+                              </>
+                            )}
+                            <a
+                              href={ev.url}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="mini-action"
+                            >
+                              Source <ArrowUpRight aria-hidden="true" />
+                            </a>
+                          </div>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </section>
+            );
+          })}
+        </div>
+      ) : (
+        <div className="timeline-tracks-scroll">
+          <div
+            className="timeline-tracks-grid"
+            style={{
+              gridTemplateColumns: `repeat(${Math.max(1, activeTradList.length)}, minmax(260px, 1fr))`,
+            }}
+          >
+            {activeTradList.map((trad) => {
+              const tradEvents = filtered.filter((ev) => ev.tradition === trad);
+              return (
+                <section
+                  key={trad}
+                  className={`timeline-track ${traditionClass(trad)}`}
+                >
+                  <div className="timeline-track-head">
+                    <span className="tradition-line">
+                      <span className="tradition-dot" aria-hidden="true" />
+                      <strong>{trad}</strong>
+                    </span>
+                    <small>{tradEvents.length} events</small>
+                  </div>
+                  <ol className="timeline-track-list">
+                    {tradEvents.map((ev) => (
+                      <li key={ev.id} className="timeline-track-item">
+                        <div className="timeline-card-meta">
+                          <time>{ev.date}</time>
+                          {ev.kind !== "witness" && (
+                            <span className="timeline-kind-pill">
+                              {ev.kind === "council" ? "Council" : "Confession"}
+                            </span>
+                          )}
+                        </div>
+                        <h4>{ev.title}</h4>
+                        {ev.excerpt && (
+                          <p className="timeline-excerpt">
+                            “{ev.excerpt.slice(0, 140)}
+                            {ev.excerpt.length > 140 ? "…" : ""}”
+                          </p>
+                        )}
+                        <div className="evidence-actions">
+                          {ev.sourceId && (
+                            <button
+                              type="button"
+                              className="mini-action"
+                              onClick={() => {
+                                const res = resolveSourceById(ev.sourceId!);
+                                if (res) setInspected(res);
+                              }}
+                            >
+                              Inspect
+                            </button>
+                          )}
+                          {ev.studyIds[0] && (
+                            <Link
+                              href={`/studies/${ev.studyIds[0]}/`}
+                              className="mini-action"
+                            >
+                              Study
+                            </Link>
+                          )}
+                        </div>
+                      </li>
+                    ))}
+                  </ol>
+                </section>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      <WitnessDetailModal
+        source={inspected}
+        saved={Boolean(inspected && savedSet.has(inspected.id))}
+        onClose={() => setInspected(undefined)}
+        onToggleSave={toggleQuote}
+      />
+    </main>
+  );
+}

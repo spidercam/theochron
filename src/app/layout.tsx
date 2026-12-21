@@ -6,6 +6,7 @@ import "../style.css";
 import "../index.css";
 import "../features.css";
 import { AppPreferences } from "../components/AppPreferences";
+import { OfflineRegistrar } from "../components/OfflineRegistrar";
 
 const inter = localFont({
   src: "../assets/fonts/inter-latin.woff2",
@@ -90,6 +91,7 @@ export default function RootLayout({
     >
       <body>
         <AppPreferences>{children}</AppPreferences>
+        <OfflineRegistrar />
         <script
           type="module"
           src="https://static.cloudflareinsights.com/beacon.min.js"

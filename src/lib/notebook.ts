@@ -1,26 +1,30 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import {
+  EMPTY_NOTEBOOK,
+  mergeNotebookData,
+  normalizeNotebookData,
+  type ImportStrategy,
+  type NotebookData,
+} from "./notebookCore";
 
-export type NotebookData = {
-  savedQuotes: string[];
-  savedStudies: string[];
-  completedStudies: string[];
-  notes: Record<string, string>;
-  folders: Record<string, string[]>;
-};
+export type {
+  ImportPreview,
+  ImportStrategy,
+  NoteConflict,
+  NotebookData,
+} from "./notebookCore";
+export {
+  detectImportConflicts,
+  mergeNotebookData,
+  normalizeNotebookData,
+} from "./notebookCore";
 
 const SAVED_KEY = "theochron.saved";
 const NOTEBOOK_KEY = "theochron.notebook";
 const CHANGE_EVENT = "theochron:notebook-change";
-
-const EMPTY_NOTEBOOK: NotebookData = {
-  savedQuotes: [],
-  savedStudies: [],
-  completedStudies: [],
-  notes: {},
-  folders: {},
-};
+const ERROR_EVENT = "theochron:notebook-error";
 
 export function readNotebook(): NotebookData {
   if (typeof window === "undefined") return EMPTY_NOTEBOOK;
@@ -33,62 +37,56 @@ export function readNotebook(): NotebookData {
 
     const raw = localStorage.getItem(NOTEBOOK_KEY);
     if (!raw) {
-      return { ...EMPTY_NOTEBOOK, savedQuotes: legacyQuotes };
+      return normalizeNotebookData(null, legacyQuotes);
     }
     const parsed = JSON.parse(raw) as Partial<NotebookData>;
-    const savedQuotes = Array.from(
-      new Set([
-        ...legacyQuotes,
-        ...(Array.isArray(parsed.savedQuotes)
-          ? parsed.savedQuotes.filter((x): x is string => typeof x === "string")
-          : []),
-      ]),
-    );
-    return {
-      savedQuotes,
-      savedStudies: Array.isArray(parsed.savedStudies)
-        ? parsed.savedStudies.filter((x): x is string => typeof x === "string")
-        : [],
-      completedStudies: Array.isArray(parsed.completedStudies)
-        ? parsed.completedStudies.filter(
-            (x): x is string => typeof x === "string",
-          )
-        : [],
-      notes:
-        parsed.notes && typeof parsed.notes === "object" ? parsed.notes : {},
-      folders:
-        parsed.folders && typeof parsed.folders === "object"
-          ? parsed.folders
-          : {},
-    };
+    return normalizeNotebookData(parsed, legacyQuotes);
   } catch {
     return EMPTY_NOTEBOOK;
   }
 }
 
-export function writeNotebook(next: NotebookData): boolean {
-  if (typeof window === "undefined") return false;
+export function writeNotebook(next: NotebookData): {
+  ok: boolean;
+  error?: string;
+} {
+  if (typeof window === "undefined") {
+    return { ok: false, error: "Browser storage is unavailable." };
+  }
   try {
     localStorage.setItem(SAVED_KEY, JSON.stringify(next.savedQuotes));
     localStorage.setItem(NOTEBOOK_KEY, JSON.stringify(next));
     window.dispatchEvent(new Event(CHANGE_EVENT));
-    return true;
-  } catch {
-    return false;
+    window.dispatchEvent(new CustomEvent(ERROR_EVENT, { detail: null }));
+    return { ok: true };
+  } catch (err) {
+    const msg =
+      err instanceof Error && err.name === "QuotaExceededError"
+        ? "Browser storage is full. Export a JSON backup and remove unused items so your notes are not lost."
+        : "Could not save changes to browser storage (private browsing or restricted storage). Export a JSON backup to keep your notes.";
+    window.dispatchEvent(new CustomEvent(ERROR_EVENT, { detail: msg }));
+    return { ok: false, error: msg };
   }
 }
 
 export function useNotebook() {
   const [data, setData] = useState<NotebookData>(EMPTY_NOTEBOOK);
+  const [storageError, setStorageError] = useState<string | null>(null);
 
   useEffect(() => {
     const sync = () => setData(readNotebook());
+    const onError = (e: Event) => {
+      const detail = (e as CustomEvent<string | null>).detail;
+      setStorageError(detail ?? null);
+    };
     sync();
     window.addEventListener(CHANGE_EVENT, sync);
     window.addEventListener("storage", sync);
+    window.addEventListener(ERROR_EVENT, onError);
     return () => {
       window.removeEventListener(CHANGE_EVENT, sync);
       window.removeEventListener("storage", sync);
+      window.removeEventListener(ERROR_EVENT, onError);
     };
   }, []);
 
@@ -97,7 +95,12 @@ export function useNotebook() {
       const current = readNotebook();
       const next = mutator(current);
       setData(next);
-      writeNotebook(next);
+      const res = writeNotebook(next);
+      if (!res.ok && res.error) {
+        setStorageError(res.error);
+      } else {
+        setStorageError(null);
+      }
     },
     [],
   );
@@ -150,6 +153,36 @@ export function useNotebook() {
     [update],
   );
 
+  const createFolder = useCallback(
+    (name: string) => {
+      const clean = name.trim();
+      if (!clean) return;
+      update((prev) => {
+        if (clean in prev.folders) return prev;
+        return { ...prev, folders: { ...prev.folders, [clean]: [] } };
+      });
+    },
+    [update],
+  );
+
+  const renameFolder = useCallback(
+    (oldName: string, newName: string) => {
+      const clean = newName.trim();
+      if (!clean || clean === oldName) return;
+      update((prev) => {
+        if (!(oldName in prev.folders)) return prev;
+        const folders = { ...prev.folders };
+        const items = folders[oldName] ?? [];
+        delete folders[oldName];
+        folders[clean] = Array.from(
+          new Set([...(folders[clean] ?? []), ...items]),
+        );
+        return { ...prev, folders };
+      });
+    },
+    [update],
+  );
+
   const toggleFolderItem = useCallback(
     (folder: string, itemId: string) => {
       const clean = folder.trim();
@@ -177,64 +210,56 @@ export function useNotebook() {
     [update],
   );
 
+  const addTag = useCallback(
+    (itemId: string, rawTag: string) => {
+      const tag = rawTag.trim().toLowerCase().replace(/^#/, "");
+      if (!tag) return;
+      update((prev) => {
+        const list = prev.tags[itemId] ?? [];
+        if (list.includes(tag)) return prev;
+        return { ...prev, tags: { ...prev.tags, [itemId]: [...list, tag] } };
+      });
+    },
+    [update],
+  );
+
+  const removeTag = useCallback(
+    (itemId: string, tag: string) => {
+      update((prev) => {
+        const list = (prev.tags[itemId] ?? []).filter((t) => t !== tag);
+        const tags = { ...prev.tags };
+        if (list.length) tags[itemId] = list;
+        else delete tags[itemId];
+        return { ...prev, tags };
+      });
+    },
+    [update],
+  );
+
   const importData = useCallback(
-    (incoming: Partial<NotebookData>) => {
-      update((prev) => ({
-        savedQuotes: Array.from(
-          new Set([
-            ...prev.savedQuotes,
-            ...(Array.isArray(incoming.savedQuotes)
-              ? incoming.savedQuotes.filter(
-                  (x): x is string => typeof x === "string",
-                )
-              : []),
-          ]),
-        ),
-        savedStudies: Array.from(
-          new Set([
-            ...prev.savedStudies,
-            ...(Array.isArray(incoming.savedStudies)
-              ? incoming.savedStudies.filter(
-                  (x): x is string => typeof x === "string",
-                )
-              : []),
-          ]),
-        ),
-        completedStudies: Array.from(
-          new Set([
-            ...prev.completedStudies,
-            ...(Array.isArray(incoming.completedStudies)
-              ? incoming.completedStudies.filter(
-                  (x): x is string => typeof x === "string",
-                )
-              : []),
-          ]),
-        ),
-        notes: {
-          ...prev.notes,
-          ...(incoming.notes && typeof incoming.notes === "object"
-            ? incoming.notes
-            : {}),
-        },
-        folders: {
-          ...prev.folders,
-          ...(incoming.folders && typeof incoming.folders === "object"
-            ? incoming.folders
-            : {}),
-        },
-      }));
+    (
+      incoming: Partial<NotebookData>,
+      strategy: ImportStrategy = "merge-prefer-import",
+    ) => {
+      update((prev) => mergeNotebookData(prev, incoming, strategy));
     },
     [update],
   );
 
   return {
     data,
+    storageError,
+    clearStorageError: () => setStorageError(null),
     toggleQuote,
     toggleStudy,
     toggleCompleted,
     setNote,
+    createFolder,
+    renameFolder,
     toggleFolderItem,
     deleteFolder,
+    addTag,
+    removeTag,
     importData,
   };
 }

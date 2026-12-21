@@ -14,6 +14,8 @@ export async function GET() {
       group: s.group,
       title: s.title,
       claim: s.claim,
+      history: s.history,
+      traditions: Object.keys(s.views),
       url: `/studies/${s.id}/`,
     })),
     quotations: entries.map((e) => ({
@@ -24,15 +26,19 @@ export async function GET() {
       title: e.title,
       section: e.section,
       year: displayYear(e),
+      yearNum: e.year,
       tradition: e.tradition,
       topic: e.topic,
       quote: e.quote,
+      context: e.context,
     })),
     glossary: glossaryTerms.map((g) => ({
       id: g.id,
       term: g.term,
       original: g.original,
+      area: g.area,
       definition: g.definition,
+      studies: g.studies,
       url: `/glossary/#${g.id}`,
     })),
     scriptures: buildScriptureIndex().map((sc) => ({
@@ -40,6 +46,7 @@ export async function GET() {
       book: sc.book,
       testament: sc.testament,
       studyIds: sc.studies.map((s) => s.studyId),
+      notes: sc.studies.map((s) => s.note).join(" "),
     })),
   });
 }

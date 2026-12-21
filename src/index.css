@@ -415,6 +415,7 @@ header {
 }
 .study-tools {
   margin: 28px 0 14px;
+  justify-content: center;
 }
 .mode-switch {
   display: inline-flex;

@@ -1,16 +1,23 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import dynamic from "next/dynamic";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { PrimaryNav } from "./PrimaryNav";
 import Link from "next/link";
 import { Bookmark, Search } from "lucide-react";
 import { useNotebook } from "../lib/notebook";
 import { ReaderPrefs } from "./ReaderPrefs";
 import { ThemeToggle } from "./ThemeToggle";
-import { UnifiedSearch } from "./UnifiedSearch";
+
+const UnifiedSearch = dynamic(
+  () => import("./UnifiedSearch").then((m) => m.UnifiedSearch),
+  { ssr: false },
+);
 
 export type NavSection =
   | "doctrines"
+  | "compare"
+  | "timeline"
   | "library"
   | "traditions"
   | "scripture"
@@ -28,7 +35,13 @@ export function SiteHeader({
 }) {
   const { data } = useNotebook();
   const [searchOpen, setSearchOpen] = useState(false);
+  const [searchMounted, setSearchMounted] = useState(false);
   const [mac, setMac] = useState(true);
+
+  const openSearch = useCallback(() => {
+    setSearchMounted(true);
+    setSearchOpen(true);
+  }, []);
 
   useEffect(() => {
     setMac(
@@ -45,17 +58,17 @@ export function SiteHeader({
         (activeEl instanceof HTMLElement && activeEl.isContentEditable);
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        setSearchOpen(true);
+        openSearch();
         return;
       }
       if (e.key === "/" && !e.metaKey && !e.ctrlKey && !e.altKey && !typing) {
         e.preventDefault();
-        setSearchOpen(true);
+        openSearch();
       }
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [openSearch]);
 
   const savedTotal = data.savedQuotes.length + data.savedStudies.length;
 
@@ -76,6 +89,18 @@ export function SiteHeader({
               aria-current={active === "doctrines" ? "page" : undefined}
             >
               Doctrines
+            </Link>
+            <Link
+              href="/compare/"
+              aria-current={active === "compare" ? "page" : undefined}
+            >
+              Compare
+            </Link>
+            <Link
+              href="/timeline/"
+              aria-current={active === "timeline" ? "page" : undefined}
+            >
+              Timeline
             </Link>
             <Link
               href="/#scope=all&tab=Timeline"
@@ -109,7 +134,7 @@ export function SiteHeader({
               aria-label="Search studies, quotes, scripture, and glossary"
               title={mac ? "Search (⌘K)" : "Search (Ctrl+K)"}
               aria-haspopup="dialog"
-              onClick={() => setSearchOpen(true)}
+              onClick={openSearch}
             >
               <Search aria-hidden="true" />
               <span>Search</span>
@@ -140,7 +165,9 @@ export function SiteHeader({
           </div>
         </div>
       </header>
-      <UnifiedSearch open={searchOpen} onOpenChange={setSearchOpen} />
+      {searchMounted && (
+        <UnifiedSearch open={searchOpen} onOpenChange={setSearchOpen} />
+      )}
     </>
   );
 }

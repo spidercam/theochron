@@ -55,11 +55,17 @@ import {
 } from "../studies";
 import { glossaryForStudy } from "../glossary";
 import { studyScriptures } from "../scriptures";
-import { studyTaxonomies } from "../positions";
+import { classifyWitnessAuthority, studyTaxonomies } from "../positions";
 import { useNotebook } from "../lib/notebook";
+import {
+  getCitationId,
+  resolveSourceById,
+  type ResolvedSource,
+} from "../lib/witnesses";
 import { formatStudyCitation } from "../utils";
 import { CiteMenu } from "./CiteMenu";
 import { PrintButton } from "./ReaderPrefs";
+import { WitnessDetailModal } from "./WitnessDetailModal";
 
 export type Browse = (path: string) => void;
 export function getStudy(path: string) {
@@ -118,16 +124,23 @@ export function Emblem({ area }: { area: Area }) {
 }
 
 function Evidence({
+  studyId,
+  tradition,
   source,
   saved,
   onToggleSave,
   onInspect,
+  onInspectWitness,
 }: {
+  studyId: string;
+  tradition: Tradition;
   source: Citation;
   saved: boolean;
   onToggleSave?: (id: string) => void;
   onInspect?: (entry: Entry) => void;
+  onInspectWitness?: (resolved: ResolvedSource) => void;
 }) {
+  const citationId = getCitationId(studyId, tradition, source);
   const catalogEntry = source.entryId
     ? entriesById.get(source.entryId)
     : undefined;
@@ -143,13 +156,13 @@ function Evidence({
           {source.date} · {source.source} <ArrowUpRight aria-hidden="true" />
         </a>
         <div className="evidence-actions">
-          {catalogEntry && onToggleSave && (
+          {onToggleSave && (
             <button
               type="button"
               className="mini-action"
               aria-pressed={saved}
               aria-label={saved ? "Remove bookmark" : "Save quotation"}
-              onClick={() => onToggleSave(catalogEntry.id)}
+              onClick={() => onToggleSave(citationId)}
             >
               <Bookmark
                 aria-hidden="true"
@@ -158,11 +171,18 @@ function Evidence({
               {saved ? "Saved" : "Save"}
             </button>
           )}
-          {catalogEntry && onInspect && (
+          {(catalogEntry || onInspectWitness) && (
             <button
               type="button"
               className="mini-action"
-              onClick={() => onInspect(catalogEntry)}
+              onClick={() => {
+                if (catalogEntry && onInspect) {
+                  onInspect(catalogEntry);
+                } else if (onInspectWitness) {
+                  const resolved = resolveSourceById(citationId);
+                  if (resolved) onInspectWitness(resolved);
+                }
+              }}
             >
               Context
             </button>
@@ -193,11 +213,13 @@ function Views({
   savedSet,
   onToggleSave,
   onInspect,
+  onInspectWitness,
 }: {
   study: Study;
   savedSet: ReadonlySet<string>;
   onToggleSave: (id: string) => void;
   onInspect?: (entry: Entry) => void;
+  onInspectWitness?: (resolved: ResolvedSource) => void;
 }) {
   const taxonomy = studyTaxonomies[study.id];
   return (
@@ -208,6 +230,7 @@ function Views({
         const { stance, summary, sources } = view;
         const posId = taxonomy?.mapping[name];
         const posLabel = taxonomy?.positions.find((p) => p.id === posId)?.label;
+        const authority = classifyWitnessAuthority(study, name);
         return (
           <AccordionItem
             className={"position " + traditionClass(name)}
@@ -217,9 +240,17 @@ function Views({
             <AccordionHeader>
               <AccordionTrigger className="position-toggle">
                 <TraditionName name={name} stance={stance} />
-                {posLabel && (
-                  <span className="diff-position-tag">{posLabel}</span>
-                )}
+                <span className="position-tags">
+                  {posLabel && (
+                    <span className="diff-position-tag">{posLabel}</span>
+                  )}
+                  <span
+                    className={`authority-tag authority-${authority.authority}`}
+                    title={authority.note ?? authority.label}
+                  >
+                    {authority.label}
+                  </span>
+                </span>
                 <span className="position-text">{summary}</span>
                 <span className="expand-label">
                   {sources.length} {stance === "None" ? "contextual " : ""}
@@ -235,17 +266,21 @@ function Views({
               </AccordionTrigger>
             </AccordionHeader>
             <AccordionPanel className="position-sources">
-              {sources.map((source) => (
-                <Evidence
-                  key={source.source}
-                  source={source}
-                  saved={Boolean(
-                    source.entryId && savedSet.has(source.entryId),
-                  )}
-                  onToggleSave={onToggleSave}
-                  onInspect={onInspect}
-                />
-              ))}
+              {sources.map((source) => {
+                const cid = getCitationId(study.id, name, source);
+                return (
+                  <Evidence
+                    key={cid}
+                    studyId={study.id}
+                    tradition={name}
+                    source={source}
+                    saved={savedSet.has(cid)}
+                    onToggleSave={onToggleSave}
+                    onInspect={onInspect}
+                    onInspectWitness={onInspectWitness}
+                  />
+                );
+              })}
             </AccordionPanel>
           </AccordionItem>
         );
@@ -259,11 +294,13 @@ function SideBySideCompare({
   savedSet,
   onToggleSave,
   onInspect,
+  onInspectWitness,
 }: {
   study: Study;
   savedSet: ReadonlySet<string>;
   onToggleSave: (id: string) => void;
   onInspect?: (entry: Entry) => void;
+  onInspectWitness?: (resolved: ResolvedSource) => void;
 }) {
   const available = traditions.filter((t) => Boolean(study.views[t]));
   const [left, setLeft] = useState<Tradition>(
@@ -333,17 +370,21 @@ function SideBySideCompare({
                 <span className="diff-position-tag">{posLabel}</span>
               )}
               <p className="diff-summary">{view.summary}</p>
-              {view.sources.map((source) => (
-                <Evidence
-                  key={source.source}
-                  source={source}
-                  saved={Boolean(
-                    source.entryId && savedSet.has(source.entryId),
-                  )}
-                  onToggleSave={onToggleSave}
-                  onInspect={onInspect}
-                />
-              ))}
+              {view.sources.map((source) => {
+                const cid = getCitationId(study.id, name, source);
+                return (
+                  <Evidence
+                    key={cid}
+                    studyId={study.id}
+                    tradition={name}
+                    source={source}
+                    saved={savedSet.has(cid)}
+                    onToggleSave={onToggleSave}
+                    onInspect={onInspect}
+                    onInspectWitness={onInspectWitness}
+                  />
+                );
+              })}
             </div>
           );
         })}
@@ -357,11 +398,13 @@ function History({
   savedSet,
   onToggleSave,
   onInspect,
+  onInspectWitness,
 }: {
   study: Study;
   savedSet: ReadonlySet<string>;
   onToggleSave: (id: string) => void;
   onInspect?: (entry: Entry) => void;
+  onInspectWitness?: (resolved: ResolvedSource) => void;
 }) {
   const [filter, setFilter] = useState<Stance>();
   const events = witnesses(study);
@@ -470,12 +513,13 @@ function History({
               <div>
                 <TraditionName name={name} stance={stance} />
                 <Evidence
+                  studyId={study.id}
+                  tradition={name}
                   source={source}
-                  saved={Boolean(
-                    source.entryId && savedSet.has(source.entryId),
-                  )}
+                  saved={savedSet.has(getCitationId(study.id, name, source))}
                   onToggleSave={onToggleSave}
                   onInspect={onInspect}
+                  onInspectWitness={onInspectWitness}
                 />
               </div>
             </li>
@@ -527,6 +571,9 @@ export function StudyGuide({
   const [mode, setMode] = useState<"views" | "diff" | "history">(
     timeline ? "history" : "views",
   );
+  const [inspectedWitness, setInspectedWitness] = useState<
+    ResolvedSource | undefined
+  >();
   const effectiveMode =
     go && timeline
       ? "history"
@@ -608,6 +655,20 @@ export function StudyGuide({
                 }
               />
               <PrintButton />
+              <Link
+                className="pill-btn"
+                href={`/compare/?area=${study.area}`}
+              >
+                <Columns2 aria-hidden="true" />
+                Compare matrix
+              </Link>
+              <Link
+                className="pill-btn"
+                href={`/timeline/?study=${study.id}`}
+              >
+                <GitFork aria-hidden="true" />
+                Historical timeline
+              </Link>
             </div>
           </div>
           <div className="arguments">
@@ -650,6 +711,22 @@ export function StudyGuide({
                       </p>
                     )}
                     <p className="glossary-def">{t.definition}</p>
+                    {t.studies.filter((sid) => sid !== study.id).length > 0 && (
+                      <div className="glossary-popover-related">
+                        <span>Also appears in:</span>{" "}
+                        {t.studies
+                          .filter((sid) => sid !== study.id)
+                          .slice(0, 3)
+                          .map((sid) => {
+                            const rel = studies.find((s) => s.id === sid);
+                            return rel ? (
+                              <Link key={sid} href={`/studies/${sid}/`}>
+                                {rel.title}
+                              </Link>
+                            ) : null;
+                          })}
+                      </div>
+                    )}
                     <Link className="glossary-more" href={`/glossary/#${t.id}`}>
                       Open in Glossary →
                     </Link>
@@ -757,6 +834,7 @@ export function StudyGuide({
               savedSet={savedSet}
               onToggleSave={toggleQuote}
               onInspect={onInspectEntry}
+              onInspectWitness={setInspectedWitness}
             />
           ) : effectiveMode === "diff" ? (
             <SideBySideCompare
@@ -765,6 +843,7 @@ export function StudyGuide({
               savedSet={savedSet}
               onToggleSave={toggleQuote}
               onInspect={onInspectEntry}
+              onInspectWitness={setInspectedWitness}
             />
           ) : (
             <Views
@@ -773,8 +852,17 @@ export function StudyGuide({
               savedSet={savedSet}
               onToggleSave={toggleQuote}
               onInspect={onInspectEntry}
+              onInspectWitness={setInspectedWitness}
             />
           )}
+          <WitnessDetailModal
+            source={inspectedWitness}
+            saved={Boolean(
+              inspectedWitness && savedSet.has(inspectedWitness.id),
+            )}
+            onClose={() => setInspectedWitness(undefined)}
+            onToggleSave={toggleQuote}
+          />
           {scriptures.length > 0 && (
             <section
               className="scriptures-panel"

@@ -1,8 +1,8 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowUpRight, Search } from "lucide-react";
+import { ArrowUpRight, Bookmark, Clock, Search, Sparkles } from "lucide-react";
 import {
   Dialog,
   DialogBackdrop,
@@ -10,13 +10,90 @@ import {
   DialogContent,
   DialogTitle,
 } from "@ui-sdk/react/dialog";
-import { doctrines, displayYear, entries, type Entry } from "../catalog";
-import { studies, fields, type Study } from "../studies";
-import { glossaryTerms, type GlossaryTerm } from "../glossary";
-import { buildScriptureIndex, type ScriptureIndexEntry } from "../scriptures";
-import { matchesTokens, tokenizeQuery } from "../utils";
+import { useNotebook } from "../lib/notebook";
+import {
+  parseSearchQuery,
+  runIntelligentSearch,
+  type SearchCategory,
+  type SearchEra,
+  type SearchIndexPayload,
+} from "../lib/search";
 
-const allScriptures = buildScriptureIndex();
+const RECENT_KEY = "theochron.recentSearches";
+const TRADITION_OPTIONS = [
+  "Early Church",
+  "Lutheran",
+  "Reformed",
+  "Anglican",
+  "Anabaptist",
+  "Baptist",
+  "Wesleyan",
+  "Pentecostal",
+  "Roman Catholic",
+  "Eastern Orthodox",
+] as const;
+
+const SUGGESTED_QUERIES = [
+  "Lord's Supper",
+  "Sola Fide",
+  "Filioque",
+  "Rom 3:28",
+  "Homoousios",
+  "\"real presence\"",
+];
+
+let cachedIndex: SearchIndexPayload | null = null;
+let inflightIndex: Promise<SearchIndexPayload> | null = null;
+
+function loadSearchIndex(): Promise<SearchIndexPayload> {
+  if (cachedIndex) return Promise.resolve(cachedIndex);
+  if (!inflightIndex) {
+    inflightIndex = fetch("/search-index.json")
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json() as Promise<SearchIndexPayload>;
+      })
+      .then((data) => {
+        cachedIndex = data;
+        return data;
+      })
+      .catch((err) => {
+        inflightIndex = null;
+        throw err;
+      });
+  }
+  return inflightIndex;
+}
+
+function readRecentSearches(): string[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = localStorage.getItem(RECENT_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed)
+      ? parsed.filter((x): x is string => typeof x === "string").slice(0, 6)
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveRecentSearch(query: string): string[] {
+  const clean = query.trim();
+  if (!clean || typeof window === "undefined") return readRecentSearches();
+  const next = [
+    clean,
+    ...readRecentSearches().filter(
+      (q) => q.toLowerCase() !== clean.toLowerCase(),
+    ),
+  ].slice(0, 6);
+  try {
+    localStorage.setItem(RECENT_KEY, JSON.stringify(next));
+  } catch {
+    // ignore storage failures for recent searches
+  }
+  return next;
+}
 
 function Highlight({ text, tokens }: { text: string; tokens: string[] }) {
   if (!tokens.length) return <>{text}</>;
@@ -41,81 +118,115 @@ export function UnifiedSearch({
   open,
   onOpenChange,
   initialQuery = "",
-  onSelectEntry,
   onApplyQuery,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   initialQuery?: string;
-  onSelectEntry?: (entry: Entry) => void;
   onApplyQuery?: (query: string) => void;
 }) {
   const router = useRouter();
+  const { data: notebook } = useNotebook();
   const [draft, setDraft] = useState(initialQuery);
+  const [index, setIndex] = useState<SearchIndexPayload | null>(cachedIndex);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [category, setCategory] = useState<SearchCategory>("all");
+  const [tradition, setTradition] = useState("all");
+  const [era, setEra] = useState<SearchEra>("all");
+  const [savedOnly, setSavedOnly] = useState(false);
+  const [recent, setRecent] = useState<string[]>([]);
+
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
-  const tokens = useMemo(() => tokenizeQuery(draft), [draft]);
 
-  const studyHits: Study[] = useMemo(() => {
-    if (!tokens.length) return studies.slice(0, 5);
-    return studies
-      .filter((s) =>
-        matchesTokens(
-          `${fields[s.area][0]} ${fields[s.area][1]} ${s.group} ${s.title} ${s.claim} ${s.history}`,
-          tokens,
-        ),
-      )
-      .slice(0, 8);
-  }, [tokens]);
+  useEffect(() => {
+    if (!open) return;
+    setRecent(readRecentSearches());
+    if (cachedIndex) {
+      setIndex(cachedIndex);
+      return;
+    }
+    let active = true;
+    setLoadError(null);
+    loadSearchIndex()
+      .then((payload) => {
+        if (active) setIndex(payload);
+      })
+      .catch(() => {
+        if (active) setLoadError("Could not load the search index.");
+      });
+    return () => {
+      active = false;
+    };
+  }, [open]);
 
-  const glossaryHits: GlossaryTerm[] = useMemo(() => {
-    if (!tokens.length) return [];
-    return glossaryTerms
-      .filter((g) =>
-        matchesTokens(`${g.term} ${g.original ?? ""} ${g.definition}`, tokens),
-      )
-      .slice(0, 5);
-  }, [tokens]);
+  const parsed = useMemo(() => parseSearchQuery(draft), [draft]);
+  const highlightTokens = useMemo(
+    () => [...parsed.phrases, ...parsed.tokens],
+    [parsed],
+  );
 
-  const scriptureHits: ScriptureIndexEntry[] = useMemo(() => {
-    if (!tokens.length) return [];
-    return allScriptures
-      .filter((sc) =>
-        matchesTokens(
-          `${sc.ref} ${sc.book} ${sc.studies.map((x) => x.note).join(" ")}`,
-          tokens,
-        ),
-      )
-      .slice(0, 5);
-  }, [tokens]);
+  const savedStudyIds = useMemo(
+    () => new Set(notebook.savedStudies),
+    [notebook.savedStudies],
+  );
+  const savedQuoteIds = useMemo(
+    () => new Set(notebook.savedQuotes),
+    [notebook.savedQuotes],
+  );
 
-  const quoteHits: Entry[] = useMemo(() => {
-    if (!tokens.length) return entries.slice(0, 8);
-    return entries
-      .filter((e) =>
-        matchesTokens(
-          `${doctrines[e.doctrine].title} ${doctrines[e.doctrine].label} ${e.author} ${e.quote} ${e.title} ${e.section} ${e.topic} ${e.tradition} ${e.year} ${e.context ?? ""}`,
-          tokens,
-        ),
-      )
-      .slice(0, 20);
-  }, [tokens]);
+  const results = useMemo(() => {
+    if (!index) {
+      return {
+        studies: [],
+        glossary: [],
+        scriptures: [],
+        quotations: [],
+        usedSynonyms: [],
+        normalizedScripture: parsed.scriptureNormalized,
+      };
+    }
+    return runIntelligentSearch(index, draft, {
+      category,
+      tradition,
+      era,
+      savedOnly,
+      savedStudyIds,
+      savedQuoteIds,
+    });
+  }, [
+    index,
+    draft,
+    category,
+    tradition,
+    era,
+    savedOnly,
+    savedStudyIds,
+    savedQuoteIds,
+    parsed.scriptureNormalized,
+  ]);
 
   const totalHits =
-    studyHits.length +
-    glossaryHits.length +
-    scriptureHits.length +
-    quoteHits.length;
+    results.studies.length +
+    results.glossary.length +
+    results.scriptures.length +
+    results.quotations.length;
 
-  function move(index: number) {
-    if (index < 0) inputRef.current?.focus();
-    else listRef.current?.querySelectorAll("button")[index]?.focus();
+  function move(idx: number) {
+    if (idx < 0) inputRef.current?.focus();
+    else listRef.current?.querySelectorAll("button")[idx]?.focus();
   }
 
-  function goTo(href: string) {
+  function recordAndNavigate(href: string) {
+    if (draft.trim()) setRecent(saveRecentSearch(draft));
     onOpenChange(false);
     router.push(href);
   }
+
+  const hasQuery =
+    parsed.tokens.length > 0 ||
+    parsed.phrases.length > 0 ||
+    Boolean(parsed.scriptureNormalized);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -132,6 +243,7 @@ export function UnifiedSearch({
           onSubmit={(e) => {
             e.preventDefault();
             const q = draft.trim();
+            if (q) setRecent(saveRecentSearch(q));
             onOpenChange(false);
             if (onApplyQuery) {
               onApplyQuery(q);
@@ -149,7 +261,7 @@ export function UnifiedSearch({
             ref={inputRef}
             type="search"
             aria-label="Search studies, quotes, scripture, and glossary"
-            placeholder="Search studies, quotes, authors, Scripture, terms…"
+            placeholder="Search studies, quotes, authors, Scripture (e.g. Rom 3:28), or &quot;exact phrase&quot;…"
             value={draft}
             onChange={(e) => {
               setDraft(e.currentTarget.value);
@@ -164,30 +276,146 @@ export function UnifiedSearch({
           />
           <DialogClose aria-label="Close search">Esc</DialogClose>
         </form>
-        <div className="search-summary" role="status">
-          {tokens.length
-            ? `${totalHits} matches across studies, quotes, Scripture, and glossary`
-            : "Quick jump · Studies & Primary Quotations"}
+
+        <div className="search-filters" role="group" aria-label="Search filters">
+          <div className="search-cats">
+            {(
+              [
+                ["all", "All"],
+                ["studies", "Studies"],
+                ["quotations", "Quotes"],
+                ["glossary", "Glossary"],
+                ["scripture", "Scripture"],
+              ] as const
+            ).map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                className="search-cat-btn"
+                aria-pressed={category === key}
+                onClick={() => setCategory(key)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <div className="search-selects">
+            <select
+              aria-label="Filter by tradition"
+              value={tradition}
+              onChange={(e) => setTradition(e.currentTarget.value)}
+            >
+              <option value="all">All traditions</option>
+              {TRADITION_OPTIONS.map((t) => (
+                <option key={t} value={t}>
+                  {t}
+                </option>
+              ))}
+            </select>
+            <select
+              aria-label="Filter by historical era"
+              value={era}
+              onChange={(e) => setEra(e.currentTarget.value as SearchEra)}
+            >
+              <option value="all">All eras</option>
+              <option value="early">Early Church (≤ 500)</option>
+              <option value="medieval">Medieval (501–1500)</option>
+              <option value="reformation">Reformation (1501–1700)</option>
+              <option value="modern">Modern (1701+)</option>
+            </select>
+            <button
+              type="button"
+              className="search-saved-btn"
+              aria-pressed={savedOnly}
+              onClick={() => setSavedOnly((v) => !v)}
+            >
+              <Bookmark aria-hidden="true" fill={savedOnly ? "currentColor" : "none"} />
+              Saved
+            </button>
+          </div>
         </div>
+
+        <div className="search-summary" role="status">
+          {loadError ? (
+            loadError
+          ) : !index ? (
+            "Loading theological index…"
+          ) : hasQuery ? (
+            <>
+              {totalHits} matches
+              {results.normalizedScripture && (
+                <span> · Scripture: {results.normalizedScripture}</span>
+              )}
+              {results.usedSynonyms.length > 0 && (
+                <span>
+                  {" "}
+                  · Also matching: {results.usedSynonyms.slice(0, 3).join(", ")}
+                </span>
+              )}
+            </>
+          ) : savedOnly ? (
+            `Showing ${totalHits} saved items from your notebook`
+          ) : (
+            "Quick jump · Studies & Primary Quotations"
+          )}
+        </div>
+
+        {!hasQuery && (
+          <div className="search-suggestions">
+            {recent.length > 0 && (
+              <div className="search-chip-row">
+                <span className="search-chip-label">
+                  <Clock aria-hidden="true" /> Recent
+                </span>
+                {recent.map((item) => (
+                  <button
+                    key={item}
+                    type="button"
+                    className="search-chip"
+                    onClick={() => setDraft(item)}
+                  >
+                    {item}
+                  </button>
+                ))}
+              </div>
+            )}
+            <div className="search-chip-row">
+              <span className="search-chip-label">
+                <Sparkles aria-hidden="true" /> Try
+              </span>
+              {SUGGESTED_QUERIES.map((item) => (
+                <button
+                  key={item}
+                  type="button"
+                  className="search-chip"
+                  onClick={() => setDraft(item)}
+                >
+                  {item}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
         <div ref={listRef} className="library-list search-results">
-          {studyHits.length > 0 && (
+          {results.studies.length > 0 && (
             <>
               <div className="search-group-label">Doctrinal Studies</div>
-              {studyHits.map((s) => (
+              {results.studies.map((s) => (
                 <button
                   type="button"
                   key={`study-${s.id}`}
-                  onClick={() => goTo(`/studies/${s.id}/`)}
+                  onClick={() => recordAndNavigate(s.url)}
                 >
                   <span>
                     <strong>
-                      <Highlight text={s.title} tokens={tokens} />
+                      <Highlight text={s.title} tokens={highlightTokens} />
                     </strong>{" "}
                     <small>
-                      {fields[s.area][0]} · {s.group}
+                      {s.areaLabel} · {s.group}
                     </small>
                     <span className="excerpt">
-                      <Highlight text={s.claim} tokens={tokens} />
+                      <Highlight text={s.claim} tokens={highlightTokens} />
                     </span>
                   </span>
                   <ArrowUpRight aria-hidden="true" />
@@ -195,22 +423,22 @@ export function UnifiedSearch({
               ))}
             </>
           )}
-          {glossaryHits.length > 0 && (
+          {results.glossary.length > 0 && (
             <>
               <div className="search-group-label">Glossary Terms</div>
-              {glossaryHits.map((g) => (
+              {results.glossary.map((g) => (
                 <button
                   type="button"
                   key={`term-${g.id}`}
-                  onClick={() => goTo(`/glossary/#${g.id}`)}
+                  onClick={() => recordAndNavigate(g.url)}
                 >
                   <span>
                     <strong>
-                      <Highlight text={g.term} tokens={tokens} />
+                      <Highlight text={g.term} tokens={highlightTokens} />
                     </strong>{" "}
                     {g.original && <small>{g.original}</small>}
                     <span className="excerpt">
-                      <Highlight text={g.definition} tokens={tokens} />
+                      <Highlight text={g.definition} tokens={highlightTokens} />
                     </span>
                   </span>
                   <ArrowUpRight aria-hidden="true" />
@@ -218,30 +446,29 @@ export function UnifiedSearch({
               ))}
             </>
           )}
-          {scriptureHits.length > 0 && (
+          {results.scriptures.length > 0 && (
             <>
               <div className="search-group-label">Scripture Index</div>
-              {scriptureHits.map((sc) => (
+              {results.scriptures.map((sc) => (
                 <button
                   type="button"
                   key={`sc-${sc.ref}`}
                   onClick={() =>
-                    goTo(`/scripture/?q=${encodeURIComponent(sc.ref)}`)
+                    recordAndNavigate(
+                      `/scripture/?q=${encodeURIComponent(sc.ref)}`,
+                    )
                   }
                 >
                   <span>
                     <strong>
-                      <Highlight text={sc.ref} tokens={tokens} />
+                      <Highlight text={sc.ref} tokens={highlightTokens} />
                     </strong>{" "}
                     <small>
-                      {sc.studies.length}{" "}
-                      {sc.studies.length === 1 ? "study" : "studies"}
+                      {sc.studyIds.length}{" "}
+                      {sc.studyIds.length === 1 ? "study" : "studies"}
                     </small>
                     <span className="excerpt">
-                      <Highlight
-                        text={sc.studies[0]?.note ?? ""}
-                        tokens={tokens}
-                      />
+                      <Highlight text={sc.notes} tokens={highlightTokens} />
                     </span>
                   </span>
                   <ArrowUpRight aria-hidden="true" />
@@ -249,34 +476,28 @@ export function UnifiedSearch({
               ))}
             </>
           )}
-          {quoteHits.length > 0 && (
+          {results.quotations.length > 0 && (
             <>
               <div className="search-group-label">Primary Quotations</div>
-              {quoteHits.map((entry) => (
+              {results.quotations.map((entry) => (
                 <button
                   type="button"
                   key={`quote-${entry.id}`}
-                  onClick={() => {
-                    onOpenChange(false);
-                    if (onSelectEntry) {
-                      onSelectEntry(entry);
-                    } else {
-                      router.push(
-                        `/?doctrine=${entry.doctrine}&quote=${encodeURIComponent(entry.id)}`,
-                      );
-                    }
-                  }}
+                  onClick={() =>
+                    recordAndNavigate(
+                      `/?doctrine=${entry.doctrine}&quote=${encodeURIComponent(entry.id)}`,
+                    )
+                  }
                 >
                   <span>
                     <strong>
-                      <Highlight text={entry.author} tokens={tokens} />
+                      <Highlight text={entry.author} tokens={highlightTokens} />
                     </strong>{" "}
                     <small>
-                      {doctrines[entry.doctrine].label} · {entry.topic} ·{" "}
-                      {displayYear(entry)}
+                      {entry.doctrineLabel} · {entry.tradition} · {entry.year}
                     </small>
                     <span className="excerpt">
-                      <Highlight text={entry.quote} tokens={tokens} />
+                      <Highlight text={entry.quote} tokens={highlightTokens} />
                     </span>
                   </span>
                   <ArrowUpRight aria-hidden="true" />
@@ -284,16 +505,23 @@ export function UnifiedSearch({
               ))}
             </>
           )}
-          {totalHits === 0 && (
-            <p>No matches found. Try broader or fewer terms.</p>
+          {index && totalHits === 0 && (
+            <p>
+              No matches found. Try broader terms, theological synonyms, or
+              clear active filters.
+            </p>
           )}
         </div>
         <div className="search-actions">
-          <span>Multi-term search across all doctrines</span>
+          <span>
+            Supports synonyms, typo tolerance, Scripture refs, and &quot;exact
+            phrases&quot;
+          </span>
           <button
             type="button"
             onClick={() => {
               const q = draft.trim();
+              if (q) setRecent(saveRecentSearch(q));
               onOpenChange(false);
               if (onApplyQuery) onApplyQuery(q);
               else
@@ -304,9 +532,7 @@ export function UnifiedSearch({
                 );
             }}
           >
-            {tokens.length
-              ? "Filter library by results"
-              : "Browse full library"}
+            {hasQuery ? "Filter library by results" : "Browse full library"}
           </button>
         </div>
       </DialogContent>

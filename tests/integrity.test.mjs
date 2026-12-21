@@ -1,5 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
 import {
   doctrines,
   doctrineKeys,
@@ -10,11 +12,15 @@ import {
   getCanonicalWorks,
   isIndexedWork,
   isStandardWork,
+  traditions,
 } from "../src/catalog.ts";
 import { areas, fields, studies, witnesses } from "../src/studies.ts";
 import { glossaryTerms } from "../src/glossary.ts";
 import { readingPaths } from "../src/paths.ts";
-import { studyTaxonomies } from "../src/positions.ts";
+import {
+  classifyWitnessAuthority,
+  studyTaxonomies,
+} from "../src/positions.ts";
 import { buildScriptureIndex, studyScriptures } from "../src/scriptures.ts";
 import { formatCitation, matchesTokens, tokenizeQuery } from "../src/utils.ts";
 import {
@@ -23,6 +29,23 @@ import {
   readUrlState,
 } from "../src/lib/urlState.ts";
 import { getTraditionBySlug, traditionProfiles } from "../src/traditions.ts";
+import {
+  allWitnessRecords,
+  getCitationId,
+  resolveSourceById,
+  studiesForSource,
+} from "../src/lib/witnesses.ts";
+import {
+  normalizeScriptureQuery,
+  parseSearchQuery,
+  runIntelligentSearch,
+} from "../src/lib/search.ts";
+import {
+  detectImportConflicts,
+  mergeNotebookData,
+  normalizeNotebookData,
+} from "../src/lib/notebookCore.ts";
+import { allTimelineEvents, HISTORICAL_ERAS } from "../src/lib/timelineData.ts";
 
 describe("Catalog & Doctrine integrity", () => {
   it("aligns all 13 study areas with catalog doctrines", () => {
@@ -184,13 +207,221 @@ describe("Studies, Scriptures, Glossary & Taxonomies integrity", () => {
         );
       }
     }
+    assert.equal(
+      Object.keys(studyTaxonomies).length,
+      studies.length,
+      "Every study must have a position taxonomy",
+    );
     for (const [sid, tax] of Object.entries(studyTaxonomies)) {
       assert.ok(studyIds.has(sid), `Invalid study ${sid} in taxonomy`);
+      assert.ok(
+        tax.positions.length >= 1,
+        `Study ${sid} taxonomy must define at least 1 position`,
+      );
       const posIds = new Set(tax.positions.map((p) => p.id));
       for (const [trad, posId] of Object.entries(tax.mapping)) {
         assert.ok(
+          traditions.includes(trad),
+          `Unknown tradition ${trad} in ${sid} taxonomy`,
+        );
+        assert.ok(
           posIds.has(posId),
           `Invalid position ${posId} for ${trad} in ${sid}`,
+        );
+      }
+    }
+  });
+
+  it("resolves every single study witness with stable IDs, valid dates, and authority classification", () => {
+    const validStances = new Set(["For", "Against", "Neutral", "None"]);
+    let totalWitnessRefs = 0;
+
+    for (const s of studies) {
+      for (const t of traditions) {
+        const view = s.views[t];
+        if (!view) continue;
+        assert.ok(
+          validStances.has(view.stance),
+          `Invalid stance ${view.stance} in ${s.id}/${t}`,
+        );
+        assert.ok(
+          view.summary.trim().length > 10,
+          `Summary too short in ${s.id}/${t}`,
+        );
+        const auth = classifyWitnessAuthority(s, t);
+        assert.ok(auth.label.length > 0);
+        for (const src of view.sources) {
+          totalWitnessRefs++;
+          assert.ok(
+            src.year > 0 && src.year <= 2030,
+            `Invalid witness year ${src.year} in ${s.id}/${t}`,
+          );
+          const id = getCitationId(s.id, t, src);
+          const resolved = resolveSourceById(id);
+          assert.ok(resolved, `Could not resolve witness ID ${id}`);
+          assert.ok(
+            resolved.quote || resolved.paraphrase,
+            `Resolved witness ${id} missing quote/paraphrase`,
+          );
+          assert.ok(
+            studiesForSource(id).some((st) => st.id === s.id),
+            `Reverse study link missing for ${id} -> ${s.id}`,
+          );
+        }
+      }
+    }
+    assert.ok(
+      totalWitnessRefs >= 500,
+      `Expected >= 500 witness refs, got ${totalWitnessRefs}`,
+    );
+    assert.ok(allWitnessRecords.length >= 400);
+  });
+});
+
+describe("Intelligent search, notebook workspace & historical timeline", () => {
+  const sampleIndex = {
+    studies: studies.map((s) => ({
+      id: s.id,
+      area: s.area,
+      areaLabel: fields[s.area][0],
+      group: s.group,
+      title: s.title,
+      claim: s.claim,
+      history: s.history,
+      traditions: Object.keys(s.views),
+      url: `/studies/${s.id}/`,
+    })),
+    quotations: entries.map((e) => ({
+      id: e.id,
+      doctrine: e.doctrine,
+      doctrineLabel: doctrines[e.doctrine].label,
+      author: e.author,
+      title: e.title,
+      section: e.section,
+      year: String(e.year),
+      yearNum: e.year,
+      tradition: e.tradition,
+      topic: e.topic,
+      quote: e.quote,
+      context: e.context,
+    })),
+    glossary: glossaryTerms.map((g) => ({
+      id: g.id,
+      term: g.term,
+      original: g.original,
+      area: g.area,
+      definition: g.definition,
+      studies: [...g.studies],
+      url: `/glossary/#${g.id}`,
+    })),
+    scriptures: buildScriptureIndex().map((sc) => ({
+      ref: sc.ref,
+      book: sc.book,
+      testament: sc.testament,
+      studyIds: sc.studies.map((s) => s.studyId),
+      notes: sc.studies.map((s) => s.note).join(" "),
+    })),
+  };
+
+  it("normalizes Scripture abbreviations and expands theological synonyms", () => {
+    assert.equal(normalizeScriptureQuery("rom 3:28"), "Romans 3:28");
+    assert.equal(normalizeScriptureQuery("1 cor 11:24"), "1 Corinthians 11:24");
+    assert.equal(normalizeScriptureQuery("jn 1:1"), "John 1:1");
+
+    const parsed = parseSearchQuery("Lord's Supper");
+    assert.ok(parsed.expandedTerms.includes("eucharist"));
+    assert.ok(parsed.expandedTerms.includes("transubstantiation"));
+
+    const res = runIntelligentSearch(sampleIndex, "Lord's Supper");
+    assert.ok(res.studies.some((s) => s.id === "supper"));
+  });
+
+  it("handles typos, exact phrases, and saved-only filtering", () => {
+    const typoRes = runIntelligentSearch(sampleIndex, "justificaton");
+    assert.ok(
+      typoRes.studies.some((s) => s.id === "justification"),
+      "Typo query 'justificaton' should still match Justification",
+    );
+
+    const phraseRes = runIntelligentSearch(sampleIndex, '"faith alone"');
+    assert.ok(
+      phraseRes.quotations.length > 0 || phraseRes.studies.length > 0,
+      "Exact phrase search should find matches",
+    );
+
+    const savedRes = runIntelligentSearch(sampleIndex, "", {
+      savedOnly: true,
+      savedStudyIds: new Set(["baptism"]),
+      savedQuoteIds: new Set(),
+    });
+    assert.deepEqual(
+      savedRes.studies.map((s) => s.id),
+      ["baptism"],
+    );
+  });
+
+  it("migrates legacy notebook data and resolves import conflicts", () => {
+    const migrated = normalizeNotebookData(
+      { savedStudies: ["baptism"], notes: { "study:baptism": "Local note" } },
+      ["legacy-quote-1"],
+    );
+    assert.deepEqual(migrated.savedQuotes, ["legacy-quote-1"]);
+
+    const incoming = {
+      savedStudies: ["baptism", "supper"],
+      notes: { "study:baptism": "Imported note", "study:supper": "New note" },
+      folders: { Research: ["study:supper"] },
+    };
+    const preview = detectImportConflicts(migrated, incoming);
+    assert.equal(preview.noteConflicts.length, 1);
+    assert.equal(preview.newStudies, 1);
+    assert.equal(preview.newFolders, 1);
+
+    const keepLocal = mergeNotebookData(migrated, incoming, "merge-keep");
+    assert.equal(keepLocal.notes["study:baptism"], "Local note");
+    assert.equal(keepLocal.notes["study:supper"], "New note");
+
+    const preferImport = mergeNotebookData(
+      migrated,
+      incoming,
+      "merge-prefer-import",
+    );
+    assert.equal(preferImport.notes["study:baptism"], "Imported note");
+
+    const replaced = mergeNotebookData(migrated, incoming, "replace");
+    assert.deepEqual(replaced.savedQuotes, []);
+  });
+
+  it("builds a chronologically ordered historical timeline with valid study references", () => {
+    assert.equal(HISTORICAL_ERAS.length, 5);
+    assert.ok(allTimelineEvents.length >= 400);
+    const studyIds = new Set(studies.map((s) => s.id));
+    for (let i = 1; i < allTimelineEvents.length; i++) {
+      assert.ok(
+        allTimelineEvents[i].year >= allTimelineEvents[i - 1].year,
+        "Timeline events must be chronologically sorted",
+      );
+    }
+    for (const ev of allTimelineEvents) {
+      assert.ok(ev.year > 0 && ev.year <= 2030);
+      for (const sid of ev.studyIds) {
+        assert.ok(studyIds.has(sid), `Invalid studyId ${sid} in timeline event ${ev.id}`);
+      }
+    }
+  });
+
+  it("keeps static reference pages free of bloated data chunks when dist/ is built", () => {
+    const aboutHtmlPath = path.resolve("dist/about/index.html");
+    if (!fs.existsSync(aboutHtmlPath)) return;
+    const html = fs.readFileSync(aboutHtmlPath, "utf8");
+    const chunkMatches = [...html.matchAll(/\/_next\/static\/chunks\/([^"']+\.js)/g)];
+    for (const m of chunkMatches) {
+      const chunkPath = path.resolve("dist/_next/static/chunks", m[1]);
+      if (fs.existsSync(chunkPath)) {
+        const sizeKb = fs.statSync(chunkPath).size / 1024;
+        assert.ok(
+          sizeKb < 250,
+          `About page referenced oversized JS chunk ${m[1]} (${sizeKb.toFixed(1)} KB)`,
         );
       }
     }

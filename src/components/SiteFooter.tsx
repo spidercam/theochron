@@ -11,6 +11,8 @@ export function SiteFooter() {
           </a>
         </p>
         <nav aria-label="Footer navigation" className="site-footer-links">
+          <Link href="/compare/">Compare</Link>
+          <Link href="/timeline/">Timeline</Link>
           <Link href="/traditions/">Traditions</Link>
           <Link href="/sources/">Primary Sources</Link>
           <Link href="/scripture/">Scripture</Link>

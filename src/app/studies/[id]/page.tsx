@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { fields, studies } from "../../../studies";
+import { glossaryForStudy } from "../../../glossary";
+import { studyScriptures } from "../../../scriptures";
 import { SiteHeader } from "../../../components/SiteHeader";
 import { SiteFooter } from "../../../components/SiteFooter";
 import { StudyGuide } from "../../../components/StudyGuide";
@@ -52,6 +54,8 @@ export default async function StudyPage(props: {
   if (!study) notFound();
   const [areaLabel, discipline] = fields[study.area];
   const url = `${SITE_URL}/studies/${study.id}/`;
+  const terms = glossaryForStudy(study.id);
+  const scriptures = studyScriptures[study.id] ?? [];
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -72,6 +76,17 @@ export default async function StudyPage(props: {
         about: [
           { "@type": "Thing", name: study.title },
           { "@type": "Thing", name: areaLabel },
+        ],
+        mentions: [
+          ...terms.map((t) => ({
+            "@type": "DefinedTerm",
+            name: t.term,
+            url: `${SITE_URL}/glossary/#${t.id}`,
+          })),
+          ...scriptures.slice(0, 6).map((sc) => ({
+            "@type": "CreativeWork",
+            name: sc.ref,
+          })),
         ],
         publisher: PUBLISHER_ORG,
       },
