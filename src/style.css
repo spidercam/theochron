@@ -4,6 +4,10 @@
 body {
   margin: 0;
 }
+/* Flow utility (https://piccalil.li/blog/flow-utility/) */
+.flow > * + * {
+  margin-block-start: var(--flow-space, 1em);
+}
 :root,
 [data-color-scheme="system"] {
   color-scheme: light dark;

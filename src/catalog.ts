@@ -41,9 +41,9 @@ export const doctrines = {
     title: "God’s Work of Creation",
     label: "Creation",
     summary:
-      "The origin of the world, the image of God, and divine providence.",
+      "The six days of creation, God’s continuing care, and the renewal of the world.",
     description:
-      "Trace what Christians have taught about creation out of nothing, the image of God, and God’s continuing care for the world.",
+      "Trace what Christians have taught about creation out of nothing, the six days of Genesis, divine providence, and the future of the created world.",
     topics: [
       "Creator",
       "Out of nothing",
@@ -113,7 +113,7 @@ export const doctrines = {
     title: "Angels, Satan & Demons",
     label: "Angels",
     summary:
-      "The ministry of holy angels, the fall of Satan, and the origin of demons.",
+      "Angelic ministry, guardian angels, the fall of Satan, and the origin of demons.",
     description:
       "Read how Christian creeds and theologians describe created spirits, angelic ministry, and the origin and limits of fallen angels.",
     topics: ["Holy angels", "Fallen angels"],

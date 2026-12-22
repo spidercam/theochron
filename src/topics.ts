@@ -246,6 +246,87 @@ function question(
 
 export const additionalStudies = [
   question(
+    "creation",
+    "creation-days",
+    "Days of Creation",
+    "The Six Days of Creation",
+    "The six days in Genesis describe the time God took to create the world.",
+    "Genesis counts evenings and mornings, and Exodus grounds the rhythm of the working week in God’s own work and rest.",
+    "Genesis counts three days before the sun appears. Could the week give readers a pattern for worship without measuring elapsed time?",
+    "Basil calculates the length of the first day. Calvin asks whether God created everything at once and Moses divided the account for readers. The Catholic catechism focuses on what the sequence teaches about the order of creation.",
+    document(
+      "Early Church",
+      378,
+      "Basil of Caesarea · Hexaemeron",
+      "https://www.newadvent.org/fathers/32012.htm",
+      false,
+    )(
+      "Homily II.8",
+      "For",
+      "Basil counts the evening and morning of Genesis 1:5 as one complete cycle of twenty-four hours.",
+    ),
+    document(
+      "Reformed",
+      1554,
+      "John Calvin · Commentary on Genesis",
+      "https://www.ccel.org/ccel/calvin/calcom01.vii.i.html",
+      false,
+    )(
+      "on Genesis 1:5",
+      "For",
+      "Calvin argues that God spread the work itself over six days so that people could consider each work in turn.",
+    ),
+    catechism("section_two/chapter_one/article_1/paragraph_5_heaven_and_earth")(
+      "§337",
+      "Neutral",
+      "The catechism reads the week as a symbolic presentation of God’s work and rest. It gives no duration for the creative acts.",
+    ),
+  ),
+  question(
+    "creation",
+    "renewal",
+    "New Creation",
+    "The Renewal of Creation",
+    "God will transform the present creation and free it from decay.",
+    "Paul describes the creation that now groans as the very creation that will share in the freedom of God’s children.",
+    "If the first heaven and earth pass away and the elements dissolve in fire, what survives into the world to come?",
+    "Irenaeus asks what passes away when the world changes. Calvin finds a clue in Paul’s image of labor pains. Wesley takes the question into the animal world and imagines what peace would mean for predator and prey.",
+    document(
+      "Early Church",
+      180,
+      "Irenaeus · Against Heresies",
+      "https://www.newadvent.org/fathers/0103536.htm",
+      false,
+    )(
+      "V.36.1",
+      "For",
+      "Irenaeus distinguishes the passing form of the world from the enduring creation that God made.",
+    ),
+    document(
+      "Reformed",
+      1540,
+      "John Calvin · Commentary on Romans",
+      "https://www.ccel.org/ccel/calvin/calcom38.xii.vi.html",
+      false,
+    )(
+      "on Romans 8:19–22",
+      "For",
+      "Calvin interprets creation’s labor pains as a sign that God will restore creatures to a better condition.",
+    ),
+    wesley(1785, "Sermon 64, The New Creation", "sermon-64-the-new-creation")(
+      "",
+      "For",
+      "Wesley pictures a renewed earth where even animals cease to inflict pain on one another.",
+    ),
+    catechism(
+      "section_two/chapter_three/article_12/vi_hope_of_the_new_heaven_and_the_new_earth",
+    )(
+      "§§1047–1048",
+      "For",
+      "The catechism connects the transformation of the visible universe with the glory of the risen saints and leaves the manner of that change open.",
+    ),
+  ),
+  question(
     "scripture",
     "revelation",
     "Revelation",
@@ -1405,6 +1486,54 @@ export const additionalStudies = [
       "For",
       "John of Damascus describes angels as incorporeal spirits created by God as his ministers.",
       "He is Himself the Maker and Creator of the angels: for He brought them out of nothing into being and created them after His own image, an incorporeal race, a sort of spirit or immaterial fire …",
+    ),
+  ),
+  question(
+    "angels",
+    "guardian-angels",
+    "Guardian Angels",
+    "Guardian Angels",
+    "God assigns a particular angel to watch over each believer.",
+    "Jesus warns against despising little ones because their angels have access to the Father. The possessive suggests a personal bond.",
+    "A whole company of angels could guard the same person. How much does the phrase “their angels” tell us about individual assignments?",
+    "Aquinas asks whether every human being has a guardian. Calvin asks a narrower question about believers and declines to settle it. Orthodox prayers show how belief in a guardian shapes daily devotion.",
+    document(
+      "Roman Catholic",
+      1273,
+      "Thomas Aquinas · Summa Theologiae",
+      "https://www.newadvent.org/summa/1113.htm",
+      false,
+    )(
+      "I, q. 113, aa. 2–4",
+      "For",
+      "Aquinas extends personal guardianship to every human being, since each person faces particular dangers on the way to their final end.",
+    ),
+    catechism("section_two/chapter_one/article_1/paragraph_5_heaven_and_earth")(
+      "§336",
+      "For",
+      "The catechism describes an angel accompanying each believer as a shepherd and protector.",
+    ),
+    document(
+      "Reformed",
+      1559,
+      "John Calvin · Institutes of the Christian Religion",
+      "https://www.ccel.org/ccel/calvin/institutes.iii.xv.html",
+      false,
+    )(
+      "I.14.7",
+      "Neutral",
+      "Calvin finds comfort in the protection of the whole heavenly host and leaves open whether each believer has a particular guardian.",
+    ),
+    document(
+      "Eastern Orthodox",
+      2022,
+      "Lawrence Farley · Angels in our Life",
+      "https://www.oca.org/reflections/fr.-lawrence-farley/angels-in-our-life",
+      false,
+    )(
+      "",
+      "For",
+      "Farley explains why Orthodox Christians pray to a guardian angel who accompanies them throughout life.",
     ),
   ),
   question(

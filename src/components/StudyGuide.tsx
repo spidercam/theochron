@@ -596,7 +596,7 @@ export function StudyGuide({
   const collectionCount = entries.filter((e) => e.doctrine === area).length;
 
   return (
-    <main className="guide wrap" id="main-content">
+    <main className="guide wrap flow" id="main-content">
       <nav className="crumbs" aria-label="Breadcrumb">
         <GuideLink path="" go={go}>
           Doctrines
@@ -616,7 +616,7 @@ export function StudyGuide({
       </nav>
       {study ? (
         <>
-          <div className="study-title">
+          <div className="study-title flow">
             <h1>{study.title}</h1>
             <p>{study.claim}</p>
             <div className="study-actions-bar">

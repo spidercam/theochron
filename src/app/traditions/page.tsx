@@ -17,7 +17,7 @@ import {
 const title =
   "Christian Traditions · Systematic & Historical Theology · Theochron";
 const description =
-  "Compare Early Church, Lutheran, Reformed, Anglican, Anabaptist, Baptist, Wesleyan, Pentecostal, Roman Catholic, and Eastern Orthodox theology across 64 doctrinal studies and primary sources.";
+  "Compare Early Church, Lutheran, Reformed, Anglican, Anabaptist, Baptist, Wesleyan, Pentecostal, Roman Catholic, and Eastern Orthodox theology across 67 doctrinal studies and primary sources.";
 
 export const metadata = pageMetadata({
   title,

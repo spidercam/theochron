@@ -5,7 +5,7 @@ import { JsonLd, pageMetadata, SITE_NAME, SITE_URL } from "../../lib/seo";
 
 const title = "Scripture Index · Proof Texts & Contested Passages · Theochron";
 const description =
-  "Browse key Old and New Testament proof texts and contested passages linked across 64 systematic theology studies.";
+  "Browse key Old and New Testament proof texts and contested passages linked across 67 systematic theology studies.";
 
 export const metadata = pageMetadata({
   title,

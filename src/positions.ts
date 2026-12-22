@@ -1299,6 +1299,80 @@ export const studyTaxonomies: Record<string, StudyTaxonomy> = {
       "Roman Catholic": "conditional-perseverance",
     },
   },
+  "creation-days": {
+    positions: [
+      {
+        id: "six-days",
+        label: "Six successive days",
+        summary: "God performed the work over six days in succession.",
+      },
+      {
+        id: "symbolic-week",
+        label: "Symbolic week",
+        summary:
+          "The week expresses the order of God’s work and rest while leaving elapsed time open.",
+      },
+    ],
+    mapping: {
+      "Early Church": "six-days",
+      Reformed: "six-days",
+      "Roman Catholic": "symbolic-week",
+    },
+    authorityNotes: {
+      "Roman Catholic": {
+        authority: "confessional",
+        note: "The catechism describes the sequence as symbolic in §337.",
+      },
+    },
+  },
+  renewal: {
+    positions: [
+      {
+        id: "transformation",
+        label: "Transformation of creation",
+        summary:
+          "God frees the created world from corruption so that it shares in the life of the world to come.",
+      },
+    ],
+    mapping: {
+      "Early Church": "transformation",
+      Reformed: "transformation",
+      Wesleyan: "transformation",
+      "Roman Catholic": "transformation",
+    },
+    authorityNotes: { "Roman Catholic": { authority: "confessional" } },
+  },
+  "guardian-angels": {
+    positions: [
+      {
+        id: "personal-guardian",
+        label: "Personal guardian",
+        summary:
+          "Each believer has a particular angel entrusted with their care.",
+      },
+      {
+        id: "assignment-open",
+        label: "Individual assignment left open",
+        summary:
+          "Angels protect believers, but the evidence leaves the number assigned to each person uncertain.",
+      },
+    ],
+    mapping: {
+      "Roman Catholic": "personal-guardian",
+      "Eastern Orthodox": "personal-guardian",
+      Reformed: "assignment-open",
+    },
+    authorityNotes: {
+      Reformed: {
+        authority: "theologian",
+        note: "Calvin explicitly reserves judgment on individual assignments.",
+      },
+      "Roman Catholic": {
+        authority: "confessional",
+        note: "Catechism §336 speaks of each believer. Aquinas extends guardianship to everyone.",
+      },
+    },
+  },
   ministry: {
     positions: [
       {

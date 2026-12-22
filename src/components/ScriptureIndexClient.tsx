@@ -39,7 +39,7 @@ export function ScriptureIndexClient() {
         <h1>Scripture Index</h1>
         <p>
           Trace {index.length} key biblical proof texts and exegetical tensions
-          across all 64 systematic theology studies.
+          across all {studies.length} systematic theology studies.
         </p>
       </div>
       <div className="ref-controls">

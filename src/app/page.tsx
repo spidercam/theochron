@@ -13,7 +13,7 @@ import {
 
 const title = "Theochron Systematic Theology · Historical Christian Doctrine";
 const description =
-  "Theochron Systematic Theology compares Early Church, Lutheran, Reformed, Baptist, Roman Catholic, and Eastern Orthodox primary witnesses across 13 doctrinal areas and 64 studies.";
+  "Theochron Systematic Theology compares Early Church, Lutheran, Reformed, Baptist, Roman Catholic, and Eastern Orthodox primary witnesses across 13 doctrinal areas and 67 studies.";
 
 export const metadata = pageMetadata({
   title,

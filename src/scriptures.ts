@@ -910,6 +910,57 @@ export const studyScriptures: Record<string, readonly ScriptureRef[]> = {
       "Warning against falling away after tasting the heavenly gift.",
     ),
   ],
+  "creation-days": [
+    s(
+      "Genesis 1:1–2:3",
+      "primary",
+      "Six days of work lead to a seventh day that God blesses and sets apart.",
+    ),
+    s(
+      "Exodus 20:8–11",
+      "supporting",
+      "The Sabbath command draws a parallel between Israel’s week and creation week.",
+    ),
+    s(
+      "Genesis 1:14–19",
+      "tension",
+      "The lights that mark days and years appear on the fourth day. How should readers count the first three?",
+    ),
+  ],
+  renewal: [
+    s(
+      "Romans 8:19–23",
+      "primary",
+      "Creation awaits freedom from decay alongside the redemption of human bodies.",
+    ),
+    s(
+      "Revelation 21:1–5",
+      "primary",
+      "John sees the first earth pass away and hears God promise to make all things new.",
+    ),
+    s(
+      "2 Peter 3:5–13",
+      "tension",
+      "Peter compares the coming fire with the flood. Does the comparison imply that the earth survives judgment?",
+    ),
+  ],
+  "guardian-angels": [
+    s(
+      "Matthew 18:10",
+      "primary",
+      "Jesus warns against despising little ones because their angels see the Father’s face.",
+    ),
+    s(
+      "Acts 12:13–16",
+      "supporting",
+      "When Rhoda recognizes Peter’s voice, the others suggest it is his angel. Luke records their guess before revealing their mistake.",
+    ),
+    s(
+      "Psalms 91:11–12",
+      "tension",
+      "The psalm speaks of several angels guarding one person on the way.",
+    ),
+  ],
   ministry: [
     s(
       "Hebrews 1:14",

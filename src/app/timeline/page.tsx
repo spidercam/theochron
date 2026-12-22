@@ -11,7 +11,7 @@ import {
 
 const title = "Historical Theology Timeline · Theochron Systematic Theology";
 const description =
-  "Explore 2,000 years of Christian theological history across parallel tradition tracks—ecumenical councils, historic confessions, and primary witnesses linked to 64 doctrinal studies.";
+  "Explore 2,000 years of Christian theological history across parallel tradition tracks—ecumenical councils, historic confessions, and primary witnesses linked to 67 doctrinal studies.";
 
 export const metadata = pageMetadata({
   title,

@@ -106,7 +106,7 @@ try {
     "Last Things": 31,
     Salvation: 35,
   };
-  assert.equal(await cards.locator(".volume-link span").count(), 62);
+  assert.equal(await cards.locator(".volume-link span").count(), 65);
   const find = p.getByRole("searchbox", { name: "Find a doctrine" });
   await find.fill("Chalcedon");
   assert.equal(await cards.count(), 1);
@@ -215,7 +215,17 @@ try {
       await p.locator(".study-list a").nth(j).click();
       await positions.first().waitFor();
       const traditionCount = await positions.count();
-      assert.ok(await p.locator(".standards a").count(), p.url());
+      const studyId = new URL(p.url()).searchParams.get("study");
+      const hasStandards = ![
+        "creation-days",
+        "renewal",
+        "guardian-angels",
+      ].includes(studyId);
+      assert.equal(
+        !!(await p.locator(".standards a").count()),
+        hasStandards,
+        p.url(),
+      );
       await checkSummaries();
       for (const position of await positions.all()) await position.click();
       await checkSummaries();
@@ -433,7 +443,7 @@ try {
   );
   assert.deepEqual(blocked, [], "All quotation markers should be clickable");
   const chooser = p.getByLabel("Choose a doctrinal timeline");
-  assert.equal(await chooser.locator("optgroup option").count(), 64);
+  assert.equal(await chooser.locator("optgroup option").count(), 67);
   assert.equal(
     await chooser.evaluate((el) => getComputedStyle(el).opacity),
     "1",
@@ -612,7 +622,7 @@ try {
   await chooseDoctrine("Scripture");
   await p.keyboard.press("Control+k");
   await p.locator("input").fill("Aquinas");
-  assert.equal(await p.locator(".search-results button").count(), 20);
+  assert.equal(await p.locator(".search-results button").count(), 21);
   await p
     .locator(".search-results button")
     .filter({ hasText: "Thomas Aquinas" })
@@ -706,6 +716,17 @@ try {
   assert.ok((await p.locator(".scripture-list li").count()) >= 2);
   await p.locator(".mode-switch").getByText("Side-by-Side").click();
   assert.equal(await p.locator(".diff-col").count(), 2);
+  const comparisonGap = await p
+    .locator(".diff-shell")
+    .evaluate(
+      (el) =>
+        el.getBoundingClientRect().top -
+        el.previousElementSibling.getBoundingClientRect().bottom,
+    );
+  assert.ok(
+    comparisonGap >= 20,
+    "Separate the comparison controls from the preceding section",
+  );
 
   await p.goto(new URL("/doctrines/salvation/", appUrl).href);
   await p.getByRole("heading", { name: "Salvation", exact: true }).waitFor();
@@ -740,7 +761,7 @@ try {
     const searchIndexRes = await fetch(new URL("/search-index.json", appUrl));
     assert.equal(searchIndexRes.status, 200);
     const searchJson = await searchIndexRes.json();
-    assert.equal(searchJson.studies.length, 64);
+    assert.equal(searchJson.studies.length, 67);
   }
 
   assert.deepEqual(pageErrors, [], `Unexpected page errors: ${pageErrors}`);

@@ -15,7 +15,7 @@ import {
 
 const title = "About & Methodology · Theochron Systematic Theology";
 const description =
-  "Learn how Theochron Systematic Theology compares Early Church, Lutheran, Reformed, Baptist, Roman Catholic, and Eastern Orthodox primary witnesses across 13 doctrinal areas and 64 studies.";
+  "Learn how Theochron Systematic Theology compares Early Church, Lutheran, Reformed, Baptist, Roman Catholic, and Eastern Orthodox primary witnesses across 13 doctrinal areas and 67 studies.";
 
 export const metadata = pageMetadata({
   title,
