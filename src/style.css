@@ -2335,7 +2335,8 @@ footer em,
   max-height: 56dvh;
   overscroll-behavior: contain;
 }
-.library-list button {
+.library-list button,
+.search-skeleton-row {
   width: 100%;
   text-align: left;
   padding: 15px 14px;

@@ -121,6 +121,30 @@ function Highlight({ text, tokens }: { text: string; tokens: string[] }) {
   );
 }
 
+function SearchResultsSkeleton({ category }: { category: SearchCategory }) {
+  return (
+    <div
+      className="search-skeleton"
+      data-category={category}
+      aria-hidden="true"
+    >
+      <div className="search-group-label">
+        <span />
+      </div>
+      {[1, 2, 3, 4, 5, 6, 7, 8].map((row) => (
+        <div className="search-skeleton-row" key={row}>
+          <div>
+            <span className="search-skeleton-title" />
+            <span className="search-skeleton-meta" />
+            <div className="excerpt" />
+          </div>
+          <span className="search-skeleton-icon" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function UnifiedSearch({
   open,
   onOpenChange,
@@ -230,6 +254,7 @@ export function UnifiedSearch({
     router.push(href);
   }
 
+  const loading = !index && !loadError;
   const hasQuery =
     parsed.tokens.length > 0 ||
     parsed.phrases.length > 0 ||
@@ -417,7 +442,12 @@ export function UnifiedSearch({
           </div>
         )}
 
-        <div ref={listRef} className="library-list search-results">
+        <div
+          ref={listRef}
+          className="library-list search-results"
+          aria-busy={loading}
+        >
+          {loading && <SearchResultsSkeleton category={category} />}
           {results.studies.length > 0 && (
             <>
               <div className="search-group-label">Doctrinal Studies</div>

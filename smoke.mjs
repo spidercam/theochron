@@ -750,6 +750,49 @@ try {
   assert.ok((await p.locator(".ref-card").count()) >= 35);
   await verifyFilterReset();
 
+  // Hold the index until the loading and loaded layouts can be compared.
+  const indexGate = Promise.withResolvers();
+  await p.route(
+    "**/search-index.json",
+    async (route) => {
+      await indexGate.promise;
+      await route.continue();
+    },
+    { times: 1 },
+  );
+  await p.locator(".search-trigger").click();
+  await p.locator('.search-results[aria-busy="true"]').waitFor();
+  await p.evaluate(() => document.fonts.ready);
+  async function measureSearch(row) {
+    const sizes = [];
+    for (const viewport of [
+      { width: 390, height: 844 },
+      { width: 1280, height: 800 },
+    ]) {
+      await p.setViewportSize(viewport);
+      sizes.push(
+        await p
+          .locator(".search-modal")
+          .evaluate(
+            (modal, selector) =>
+              [
+                modal,
+                modal.querySelector(".search-results"),
+                modal.querySelector(selector),
+              ].map((el) => Math.round(el.getBoundingClientRect().height)),
+            row,
+          ),
+      );
+    }
+    return sizes;
+  }
+  const placeholder = await measureSearch(".search-skeleton-row");
+  indexGate.resolve();
+  await p.locator(".search-results button").first().waitFor();
+  assert.deepEqual(placeholder, await measureSearch(".search-results button"));
+  assert.equal(await p.locator(".search-skeleton").count(), 0);
+  await p.keyboard.press("Escape");
+
   await p.goto(new URL("/saved/", appUrl).href);
   await p.getByRole("heading", { name: "Study Notebook" }).waitFor();
 

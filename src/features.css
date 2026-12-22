@@ -813,6 +813,89 @@ blockquote,
   letter-spacing: 0.06em;
   color: var(--muted);
 }
+/* Mirror the result heading, wrapping metadata and two-line excerpt clamp. */
+.search-results[aria-busy="true"] {
+  overflow: hidden;
+}
+.search-skeleton {
+  container-type: inline-size;
+  --title-width: 117px;
+  --meta-width: 187px;
+}
+.search-skeleton[data-category="quotations"] {
+  --title-width: 102px;
+  --meta-width: 174px;
+}
+.search-skeleton[data-category="scripture"] {
+  --title-width: 93px;
+  --meta-width: 40px;
+}
+.search-skeleton[data-category="glossary"] {
+  --title-width: 213px;
+  --meta-width: 138px;
+}
+.search-skeleton span,
+.search-skeleton .excerpt::before,
+.search-skeleton .excerpt::after {
+  display: block;
+  background: var(--subtle);
+  border-radius: 4px;
+}
+.search-skeleton .search-group-label span {
+  width: 132px;
+  height: 14px;
+}
+.search-skeleton-row {
+  display: flex;
+  align-items: center;
+}
+.search-skeleton-row > div {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 8px;
+}
+.search-skeleton-title,
+.search-skeleton-meta {
+  width: var(--title-width);
+  height: 13px;
+  margin-block: 2px;
+}
+.search-skeleton-meta {
+  width: var(--meta-width);
+  height: 11px;
+  margin-block: 3px;
+}
+.search-skeleton-icon {
+  width: 18px;
+  height: 18px;
+}
+.search-skeleton .excerpt {
+  width: 100%;
+  display: grid;
+  grid-auto-rows: 1lh;
+  align-items: center;
+}
+.search-skeleton .excerpt::before,
+.search-skeleton .excerpt::after {
+  content: "";
+  height: 12px;
+}
+.search-skeleton .excerpt::after {
+  width: 60%;
+}
+@container (min-width: 566px) {
+  .search-skeleton-row:nth-child(-n + 4) .excerpt::before {
+    width: 90%;
+  }
+  .search-skeleton:not([data-category="quotations"], [data-category="glossary"])
+    .search-skeleton-row:nth-child(-n + 4)
+    .excerpt::after {
+    display: none;
+  }
+}
 .search-results mark {
   background: color-mix(in srgb, var(--red) 18%, transparent);
   color: inherit;
