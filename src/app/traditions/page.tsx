@@ -117,14 +117,7 @@ export default function TraditionsIndexPage() {
 
             return (
               <article key={profile.slug} className="ref-card">
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 8,
-                    marginBottom: 4,
-                  }}
-                >
+                <div className="ref-card-meta">
                   <Badge name={profile.name} />
                   <span className="tag">{profile.era}</span>
                 </div>

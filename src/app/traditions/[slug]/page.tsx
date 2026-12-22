@@ -189,14 +189,7 @@ export default async function TraditionHubPage(props: {
             <div className="ref-grid">
               {traditionWorks.map((w) => (
                 <article key={w.slug} className="ref-card">
-                  <div
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 8,
-                      marginBottom: 4,
-                    }}
-                  >
+                  <div className="ref-card-meta">
                     <span className="tag">{displayYear(w)}</span>
                     <span className="tag">
                       {w.entries.length}{" "}
@@ -239,14 +232,7 @@ export default async function TraditionHubPage(props: {
                       key={study.id}
                       className={`ref-card ${traditionClass(profile.name)}`}
                     >
-                      <div
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: 8,
-                          marginBottom: 4,
-                        }}
-                      >
+                      <div className="ref-card-meta">
                         <span className="tag">{study.group}</span>
                         <span className="stance">{view.stance}</span>
                       </div>

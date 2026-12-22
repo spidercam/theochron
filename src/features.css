@@ -930,6 +930,18 @@ blockquote,
   flex-direction: column;
   gap: 8px;
 }
+.ref-card-meta {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.ref-card-meta > * {
+  margin-left: 0;
+  white-space: normal;
+}
 .ref-card h2,
 .ref-card h3 {
   margin: 0;
@@ -1738,6 +1750,7 @@ blockquote,
 .matrix-controls,
 .timeline-controls {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
   margin-bottom: 22px;
   padding: 18px;
@@ -1935,6 +1948,36 @@ blockquote,
   flex-wrap: wrap;
   gap: 10px;
   align-items: center;
+}
+@media (max-width: 480px) {
+  .timeline-controls {
+    padding: 10px;
+  }
+  .timeline-top-row .mode-switch,
+  .timeline-top-row .select-wrap,
+  .timeline-top-row select {
+    width: 100%;
+  }
+  .timeline-top-row .mode-switch button {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+  .timeline-top-row select {
+    padding-left: 10px;
+    font-size: 13px;
+    text-overflow: ellipsis;
+  }
+}
+@media (pointer: coarse) {
+  .matrix-presets .search-chip,
+  .timeline-era-pills .search-chip,
+  .trad-toggle,
+  .timeline-top-row select,
+  .timeline-top-row input,
+  .matrix-filter-row select,
+  .matrix-filter-row input {
+    min-height: 44px;
+  }
 }
 .timeline-era-pills {
   display: flex;
