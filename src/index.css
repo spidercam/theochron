@@ -1121,13 +1121,21 @@ main {
   color: var(--ink-2);
 }
 .study-context::first-letter {
-  float: left;
   font-family: var(--display);
-  font-size: 3.15em;
   font-weight: 500;
-  line-height: 0.8;
-  padding: 0.06em 0.14em 0 0;
   color: var(--red);
+  -webkit-initial-letter: 2;
+  initial-letter: 2;
+  margin-inline-end: calc(5px * var(--reader-scale));
+}
+@supports not ((initial-letter: 2) or (-webkit-initial-letter: 2)) {
+  /* Match two lines of Source Serif without pushing the third line inward. */
+  .study-context::first-letter {
+    float: left;
+    font-size: 3.5em;
+    line-height: 0.8;
+    padding-top: 0.055em;
+  }
 }
 .standards {
   margin-inline: auto;
