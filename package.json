@@ -11,7 +11,8 @@
     "test:unit": "node --import ./tests/ts-loader.mjs --test tests/integrity.test.mjs",
     "test": "node smoke.mjs",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "prepare": "node scripts/install-git-hooks.mjs"
   },
   "repository": {
     "type": "git",

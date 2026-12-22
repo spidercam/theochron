@@ -1,0 +1,21 @@
+#!/bin/sh
+# theochron:pre-commit-format
+# Block commits that would fail CI (`npm run format:check` in pages.yml).
+
+set -e
+
+ROOT=$(git rev-parse --show-toplevel)
+cd "$ROOT"
+
+if [ ! -x "./node_modules/.bin/prettier" ] && [ ! -f "./node_modules/prettier/bin/prettier.cjs" ]; then
+  echo "pre-commit: Prettier is not installed. Run: npm install" >&2
+  exit 1
+fi
+
+if ! npm run format:check; then
+  echo >&2
+  echo "Commit blocked: formatting does not match Prettier (same check as GitHub Pages CI)." >&2
+  echo "Fix with: npm run format" >&2
+  echo "Then stage the formatted files and commit again." >&2
+  exit 1
+fi
