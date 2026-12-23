@@ -30,6 +30,7 @@ import { portraits } from "../portraits";
 import { copyText, formatCitation, slugify } from "../utils";
 import { useNotebook } from "../lib/notebook";
 import { Badge } from "./Badge";
+import { CardPattern } from "./CardPattern";
 import { CiteMenu } from "./CiteMenu";
 
 type Props = {
@@ -102,7 +103,9 @@ export function QuoteModal({
         if (!open) onClose();
       }}
     >
-      <DialogBackdrop />
+      <DialogBackdrop className="brand-accent">
+        {entry && <CardPattern className="position-pattern" radiant />}
+      </DialogBackdrop>
       <DialogContent
         className="quote-dialog"
         aria-label={

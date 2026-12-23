@@ -8,6 +8,7 @@ import {
   DialogContent,
   DialogTitle,
 } from "@ui-sdk/react/dialog";
+import { CardPattern } from "./CardPattern";
 import {
   ArrowUpRight,
   Check,
@@ -56,7 +57,9 @@ function LibraryDialog({
         if (!open) onDismiss();
       }}
     >
-      <DialogBackdrop />
+      <DialogBackdrop className="brand-accent">
+        <CardPattern className="position-pattern" radiant />
+      </DialogBackdrop>
       <DialogContent
         className="library-dialog"
         aria-label={label}

@@ -933,8 +933,10 @@ export function App() {
               {tab === "Timeline" && (!allDoctrines || matches.length > 0) && (
                 <>
                   <div className="study-shortcuts">
-                    <GitBranch />
-                    Doctrinal timelines
+                    <span className="study-shortcuts-label">
+                      <GitBranch aria-hidden="true" />
+                      Doctrinal timelines
+                    </span>
                     {allDoctrines ? (
                       <div className="select-wrap">
                         <select

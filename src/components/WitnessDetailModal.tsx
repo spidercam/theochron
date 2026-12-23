@@ -14,6 +14,7 @@ import { studiesForSource, type ResolvedSource } from "../lib/witnesses";
 import { useNotebook } from "../lib/notebook";
 import { formatStudyCitation } from "../utils";
 import { Badge } from "./Badge";
+import { CardPattern } from "./CardPattern";
 import { CiteMenu } from "./CiteMenu";
 
 type Props = {
@@ -39,7 +40,9 @@ export function WitnessDetailModal({
         if (!open) onClose();
       }}
     >
-      <DialogBackdrop />
+      <DialogBackdrop className="brand-accent">
+        {source && <CardPattern className="position-pattern" radiant />}
+      </DialogBackdrop>
       <DialogContent
         className="quote-dialog"
         aria-label={

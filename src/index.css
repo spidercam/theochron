@@ -926,6 +926,12 @@ main {
   margin: 0 0 14px;
   font-weight: 550;
 }
+.study-shortcuts-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 100%;
+}
 .study-shortcuts a {
   font-size: 12px;
   color: var(--red);

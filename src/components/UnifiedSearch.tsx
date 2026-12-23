@@ -17,6 +17,7 @@ import {
   DialogContent,
   DialogTitle,
 } from "@ui-sdk/react/dialog";
+import { CardPattern } from "./CardPattern";
 import { useNotebook } from "../lib/notebook";
 import {
   parseSearchQuery,
@@ -262,7 +263,9 @@ export function UnifiedSearch({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogBackdrop />
+      <DialogBackdrop className="brand-accent">
+        {open && <CardPattern className="position-pattern" radiant />}
+      </DialogBackdrop>
       <DialogContent
         className="search-modal"
         initialFocus={() => inputRef.current}
