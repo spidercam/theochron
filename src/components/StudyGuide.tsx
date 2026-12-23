@@ -1138,18 +1138,30 @@ export function StudyGuide({
         </div>
       )}
       {!!readings.length && (
-        <section className="lesson-guide">
-          <details>
-            <summary>Guided practice · {readings.length}</summary>
+        <section
+          className="scriptures-panel guided-practice-panel"
+          aria-label="Guided practice"
+        >
+          <div className="scriptures-head">
+            <h2>Guided practice · {readings.length}</h2>
+            <Link href="/learn/#readings">All guided studies →</Link>
+          </div>
+          <div className="guided-practice-grid">
             {readings.map((r) => (
-              <p key={r.id}>
-                <Link href={`/readings/${r.id}/`}>
-                  {r.term} · {r.ref}
-                </Link>{" "}
-                · {r.question}
-              </p>
+              <Link
+                key={r.id}
+                href={`/readings/${r.id}/`}
+                className="guide-reading-row"
+              >
+                <span>
+                  <strong>{r.term}</strong>
+                  <small>{r.ref}</small>
+                  <span className="guide-reading-q">{r.question}</span>
+                </span>
+                <ArrowRight aria-hidden="true" />
+              </Link>
             ))}
-          </details>
+          </div>
         </section>
       )}
       {!study && <DoctrineGuide area={area} />}

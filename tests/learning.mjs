@@ -39,11 +39,23 @@ try {
   await p.waitForFunction(
     () => document.querySelector("#map select")?.value === "christ",
   );
-  await p.locator("#courses summary").first().click();
-  await p.locator("#courses details details summary").first().click();
-  await check();
   await p.locator("#map select").selectOption("salvation");
   await check();
+  await p.getByRole("radio", { name: /Courses/ }).click();
+  await p.locator("#courses .learn-card").first().click();
+  await p.getByRole("dialog").waitFor();
+  await check();
+  await p.locator(".week-pill").nth(1).click();
+  await p.getByRole("button", { name: "Close" }).click();
+  await p.getByRole("radio", { name: /Biblical story/ }).click();
+  await p.locator("#story .story-timeline-card").first().click();
+  await p.getByRole("dialog").waitFor();
+  await p.getByRole("button", { name: "Close" }).click();
+  await p.getByRole("radio", { name: /Controversies/ }).click();
+  await p.locator("#debates .learn-card").first().click();
+  await p.getByRole("dialog").waitFor();
+  await p.getByRole("button", { name: "Close" }).click();
+  await p.getByRole("radio", { name: /Guided studies/ }).click();
   await p.locator("#readings input").fill("common grace");
   await p.locator("#readings a").first().waitFor();
   await go("readings/common-grace/");
@@ -51,6 +63,16 @@ try {
   await p.getByRole("button", { name: /Mark incomplete/ }).waitFor();
   await go("saved/");
   await p.getByText(/1 of 152 guided/).waitFor();
+  await go("doctrines/sin/");
+  await p.locator(".guide-card").first().click();
+  await p.getByRole("dialog").waitFor();
+  await check();
+  await p
+    .getByRole("dialog")
+    .getByRole("button", { name: /Historical development/ })
+    .click();
+  await check();
+  await p.getByRole("button", { name: "Close" }).click();
   for (const u of [
     "theologians/",
     "theologians/herman-bavinck/",
