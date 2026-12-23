@@ -139,7 +139,7 @@ try {
   const checkSummaries = async () => {
     assert.ok(
       await p
-        .locator(".position > h3")
+        .locator(".position > .position-toggle")
         .evaluateAll((headers) =>
           headers.every(
             (header) => header.offsetWidth === header.parentElement.clientWidth,
@@ -173,12 +173,18 @@ try {
     10,
     "Each full card has its own tint",
   );
+  const sourceDialog = p.locator(".position-dialog");
+  await p.keyboard.press("Escape");
+  await sourceDialog.waitFor({ state: "hidden" });
+  assert.ok(
+    await positions.first().evaluate((el) => el === document.activeElement),
+  );
   await positions.nth(5).click();
   assert.match(
     await p.locator(".baptist .evidence:visible").innerText(),
     /1689/,
   );
-  await positions.first().press("Space");
+  await sourceDialog.locator(".close").click();
   await p.locator(".mode-switch").getByText("Timeline").click();
   await p.reload();
   await p.locator(".events").waitFor();
@@ -227,10 +233,18 @@ try {
         p.url(),
       );
       await checkSummaries();
-      for (const position of await positions.all()) await position.click();
+      for (const position of await positions.all()) {
+        await position.press("Space");
+        await sourceDialog.waitFor();
+        assert.ok(
+          await sourceDialog.locator(".evidence a:visible").count(),
+          p.url(),
+        );
+        await p.keyboard.press("Escape");
+        await sourceDialog.waitFor({ state: "hidden" });
+      }
       await checkSummaries();
-      for (const card of await p.locator(".position").all())
-        assert.ok(await card.locator(".evidence a:visible").count());
+
       assert.ok(
         await p.evaluate(
           () => document.documentElement.scrollWidth <= innerWidth,
@@ -303,7 +317,7 @@ try {
   await cards.first().click();
   await p.locator(".open-library").click();
   assert.match(p.url(), /doctrine=scripture/);
-  await p.waitForSelector("article");
+  await p.waitForSelector("article .paper");
   await p.evaluate(() => document.fonts.ready);
 
   // Verify valid HTML5 DOM IDs (no whitespace)
@@ -452,7 +466,7 @@ try {
   await p.locator(".branch-chart").waitFor();
   assert.match(p.url(), /study=filioque\/history/);
   await p.goto(new URL("?doctrine=scripture", appUrl).href);
-  assert.ok(await p.locator(".branch-svg").isVisible());
+  await p.locator(".branch-svg").waitFor();
   assert.equal(await p.locator(".split-divider").count(), 5);
   const schismTab = p.getByRole("tab", { name: /Great Schism/ });
   await schismTab.focus();
@@ -522,6 +536,7 @@ try {
     authorUrl.searchParams.set("scope", "all");
     authorUrl.searchParams.set("author", name);
     await p.goto(authorUrl.href);
+    await p.getByRole("heading", { name: "All doctrines" }).waitFor();
     assert.equal(await p.locator("article").count(), 3, name);
   }
 
@@ -662,7 +677,7 @@ try {
 
   // Request offscreen portraits too. Synchronous scrolling can skip lazy images.
   await p.goto(new URL("?doctrine=scripture", appUrl).href);
-  await p.waitForSelector("article");
+  await p.waitForSelector("article .paper");
   await p.evaluate(async () => {
     await Promise.all(
       [...document.querySelectorAll("img")].map((img) => {
@@ -750,6 +765,23 @@ try {
   assert.ok((await p.locator(".ref-card").count()) >= 35);
   await verifyFilterReset();
 
+  const previousViewport = p.viewportSize();
+  await p.setViewportSize({ width: 375, height: 550 });
+  const trigger = p.locator(".glossary-sources-trigger").first();
+  await trigger.click();
+  const nextTerm = sourceDialog.locator(".modal-nav button").last();
+  const nextName = await nextTerm.innerText();
+  await nextTerm.click();
+  await sourceDialog
+    .getByRole("heading", { name: nextName, exact: true })
+    .waitFor();
+  assert.equal(await sourceDialog.evaluate((el) => el.scrollTop), 0);
+  assert.ok(await sourceDialog.locator("h2:focus").count());
+  await p.keyboard.press("Escape");
+  await sourceDialog.waitFor({ state: "hidden" });
+  assert.ok(await trigger.evaluate((el) => el === document.activeElement));
+  await p.setViewportSize(previousViewport);
+
   // Hold the index until the loading and loaded layouts can be compared.
   const indexGate = Promise.withResolvers();
   await p.route(
@@ -794,7 +826,9 @@ try {
   await p.keyboard.press("Escape");
 
   await p.goto(new URL("/saved/", appUrl).href);
-  await p.getByRole("heading", { name: "Study Notebook" }).waitFor();
+  await p
+    .getByRole("heading", { name: "Study Notebook", exact: true })
+    .waitFor();
 
   if (!development) {
     const sitemapRes = await fetch(new URL("/sitemap.xml", appUrl));
@@ -886,7 +920,9 @@ try {
 
   // Persists across reload and across /support
   await themePage.reload();
-  assert.equal(await toggle.getAttribute("aria-pressed"), "true");
+  await themePage
+    .getByRole("button", { name: "Dark mode", pressed: true })
+    .waitFor();
   assert.equal(
     await themePage.evaluate(
       () => getComputedStyle(document.documentElement).backgroundColor,

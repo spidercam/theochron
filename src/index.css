@@ -712,6 +712,7 @@ main {
   text-wrap: balance;
 }
 .positions {
+  grid-auto-rows: 1fr;
   max-width: none;
   gap: 14px;
   border: 0;

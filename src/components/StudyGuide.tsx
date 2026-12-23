@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { CardPattern } from "./CardPattern";
+import { focusDialogTitle } from "../lib/dialogFocus";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -245,7 +246,7 @@ function Views({
 
   return (
     <>
-      <div className="positions" aria-label="Tradition summaries">
+      <div className="positions" role="group" aria-label="Tradition summaries">
         {available.map((name) => {
           const view = study.views[name];
           if (!view) return null;
@@ -260,6 +261,7 @@ function Views({
               <button
                 type="button"
                 className="position-toggle"
+                aria-haspopup="dialog"
                 onClick={() => setActiveTradition(name)}
               >
                 <TraditionName name={name} stance={stance} />
@@ -323,7 +325,13 @@ function Views({
                 <div className="position-dialog-top">
                   <span className="tradition-line">
                     <span className="tradition-dot" aria-hidden="true" />
-                    <DialogTitle>{activeTradition}</DialogTitle>
+                    <DialogTitle
+                      key={activeTradition}
+                      ref={focusDialogTitle}
+                      tabIndex={-1}
+                    >
+                      {activeTradition}
+                    </DialogTitle>
                   </span>
                   <span className="stance">{activeView.stance}</span>
                   <DialogClose className="close" aria-label="Close">

@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
+import { focusDialogTitle } from "../lib/dialogFocus";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -41,7 +42,7 @@ import { CiteMenu } from "./CiteMenu";
 
 const studyMap = new Map(studies.map((s) => [s.id, s]));
 
-function relatedSourcesForTerm(term: GlossaryTerm): Entry[] {
+function findSources(term: GlossaryTerm): Entry[] {
   const needles = [
     term.term.toLowerCase().split("(")[0].trim(),
     ...(term.original
@@ -64,6 +65,14 @@ function relatedSourcesForTerm(term: GlossaryTerm): Entry[] {
 
   const byArea = entries.filter((e) => e.doctrine === term.area);
   return [...direct, ...byArea.filter((e) => !direct.includes(e))].slice(0, 2);
+}
+
+const sourcesByTerm = new Map(
+  glossaryTerms.map((term) => [term.id, findSources(term)]),
+);
+
+function relatedSourcesForTerm(term: GlossaryTerm) {
+  return sourcesByTerm.get(term.id) ?? [];
 }
 
 function relatedScripturesForTerm(term: GlossaryTerm): string[] {
@@ -240,6 +249,7 @@ export function GlossaryClient() {
                 <button
                   type="button"
                   className="glossary-sources-trigger"
+                  aria-haspopup="dialog"
                   onClick={() => setActiveTerm(item)}
                 >
                   <span>
@@ -278,7 +288,13 @@ export function GlossaryClient() {
                 <div className="position-dialog-top">
                   <span className="tradition-line">
                     <span className="tradition-dot" aria-hidden="true" />
-                    <DialogTitle>{activeTerm.term}</DialogTitle>
+                    <DialogTitle
+                      key={activeTerm.id}
+                      ref={focusDialogTitle}
+                      tabIndex={-1}
+                    >
+                      {activeTerm.term}
+                    </DialogTitle>
                   </span>
                   {activeTerm.language && (
                     <span className="stance">{activeTerm.language}</span>
