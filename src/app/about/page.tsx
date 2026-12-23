@@ -1,7 +1,9 @@
+import { auditLabel } from "../../lib/audit";
+import { readingStudies } from "../../readingStudies";
 import Link from "next/link";
 import { ArrowUpRight, ChevronRight } from "lucide-react";
 import { entries, getCanonicalWorks, traditions } from "../../catalog";
-import { areas, studies } from "../../studies";
+import { areas, divisionKeys, studies } from "../../studies";
 import { SiteHeader } from "../../components/SiteHeader";
 import { SiteFooter } from "../../components/SiteFooter";
 import {
@@ -14,8 +16,7 @@ import {
 } from "../../lib/seo";
 
 const title = "About & Methodology · Theochron Systematic Theology";
-const description =
-  "Learn how Theochron Systematic Theology compares Early Church, Lutheran, Reformed, Baptist, Roman Catholic, and Eastern Orthodox primary witnesses across 13 doctrinal areas and 84 studies.";
+const description = `Learn how Theochron Systematic Theology compares Early Church, Lutheran, Reformed, Baptist, Roman Catholic, and Eastern Orthodox primary witnesses across ${divisionKeys.length} parts, ${areas.length} doctrinal disciplines, and ${studies.length} studies.`;
 
 export const metadata = pageMetadata({
   title,
@@ -88,7 +89,8 @@ export default function AboutPage() {
           <p>
             <strong>Theochron Systematic Theology</strong> is an open historical
             and systematic theology reference that places two thousand years of
-            Christian primary sources side by side.
+            Christian primary sources side by side. We approach this study from
+            a broadly Reformed theological perspective.
           </p>
         </div>
 
@@ -99,13 +101,18 @@ export default function AboutPage() {
               Theological debates are easier to understand when you can read
               what each tradition actually wrote in its own words. Theochron
               organizes {studies.length}&nbsp;doctrinal studies across{" "}
-              {areas.length}&nbsp;classical areas of systematic theology—from
-              Scripture and the Doctrine of God to Salvation, the Church, and
-              Last Things—and pairs them with {entries.length}&nbsp;curated
+              {divisionKeys.length}&nbsp;major parts and {areas.length}
+              &nbsp;disciplines of systematic theology—from Prolegomena and
+              Revelation to the Doctrine of God, Salvation, the Church, and
+              Eschatology—and pairs them with {entries.length}&nbsp;curated
               excerpts drawn from {worksCount}&nbsp;historical&nbsp;works.
             </p>
             <p>
-              Each study compares witnesses across{" "}
+              The collection also includes{" "}
+              <Link href="/learn/#readings">
+                {readingStudies.length} guided studies
+              </Link>
+              . The comparisons draw on{" "}
               <Link href="/traditions/">
                 {traditions.length}&nbsp;Christian traditions
               </Link>
@@ -116,7 +123,51 @@ export default function AboutPage() {
           </section>
 
           <section className="prose-card">
-            <h2>How Primary Sources Are Selected &amp; Cited</h2>
+            <h2>How to Read the Doctrine Summaries</h2>
+            <p>
+              The introductions follow a unified outline drawn from Wayne
+              Grudem, Herman Bavinck, and John Frame. They bring together
+              biblical teaching, the historical development of doctrine, and its
+              application to everyday life. These editorial summaries include
+              competing views. Their inclusion does not imply that all three
+              theologians held them.
+            </p>
+            <p>
+              For a historical companion, see{" "}
+              <Link href="/theologians/gregg-allison/">
+                Gregg Allison’s Historical Theology
+              </Link>
+              . For the development of revelation through the biblical story,
+              see{" "}
+              <Link href="/theologians/geerhardus-vos/">
+                Geerhardus Vos’s Biblical Theology
+              </Link>
+              . Follow “Dig Deeper” to compare how different Christian
+              traditions answer specific questions and read the sources behind
+              each view.
+            </p>
+          </section>
+
+          <section className="prose-card">
+            <h2 id="sources">How Primary Sources Are Selected &amp; Cited</h2>
+            <p>
+              Catalog audit ·{" "}
+              {entries.filter((e) => auditLabel(e) === "Text match").length} of{" "}
+              {entries.length} excerpts matched automatically.{" "}
+              {
+                entries.filter((e) => auditLabel(e) === "Wording needs review")
+                  .length
+              }{" "}
+              need wording review and{" "}
+              {
+                entries.filter((e) => auditLabel(e) === "Source unavailable")
+                  .length
+              }{" "}
+              had inaccessible pages at the last check.{" "}
+              <a href="/source-review.csv" download>
+                Download the citation audit (CSV)
+              </a>
+            </p>
             <p>
               Source selection prioritizes foundational and widely recognized
               texts for each communion: ecumenical creeds, church councils,
@@ -124,16 +175,27 @@ export default function AboutPage() {
               theological&nbsp;treatises.
             </p>
             <p>
-              Every quotation and doctrinal witness links directly to a publicly
-              accessible edition of the primary text (such as CCEL, New Advent,
-              the Book of Concord, Vatican archives, and Orthodox reference
-              editions) so students, pastors, and researchers can verify every
-              passage in its original&nbsp;context.
+              “Text match” means an automated check found the excerpt on the
+              linked page after normalizing case, punctuation, spacing and
+              accents. This check cannot establish authorship, translation
+              quality, section numbers or context. “Wording needs review” may
+              reflect an abridgment, different edition or incorrect attribution.
+              “Source unavailable” means the checker could not read the page.
+              “Unchecked” means no result is on file. Paraphrases summarize a
+              source in editorial language. Before citing an excerpt, confirm
+              the wording and translator in the linked edition.
             </p>
           </section>
 
           <section className="prose-card">
-            <h2>Editorial Neutrality</h2>
+            <h2>Our Reformed Perspective</h2>
+            <p>
+              Scripture is our final standard for doctrine. We read it in
+              conversation with the historic creeds and Reformed confessions,
+              tracing God’s covenant promises to Christ. We aim to explain other
+              traditions in terms their adherents would recognize. A historical
+              witness may challenge our own conclusions.
+            </p>
             <p>
               Theochron does not advocate for a single denomination. Studies
               trace theological positions through Scripture and historical
@@ -141,11 +203,14 @@ export default function AboutPage() {
               for and against the stated claim.
             </p>
             <p>
-              Stance labels (<em>For</em>, <em>Against</em>, <em>Neutral</em>,{" "}
-              <em>None</em>) describe the specific cited witnesses rather than
-              claiming unanimity among all Christians in a given tradition.
-              Where writers within the same tradition disagree, both voices are
-              preserved on the chronological&nbsp;timeline.
+              The comparison matrix distinguishes qualified agreement,
+              alternative formulations and divided witnesses. A missing citation
+              tells us only that this collection lacks evidence. Stance labels (
+              <em>For</em>, <em>Against</em>, <em>Neutral</em>, <em>None</em>)
+              describe the specific cited witnesses rather than claiming
+              unanimity among all Christians in a given tradition. Where writers
+              within the same tradition disagree, both voices are preserved on
+              the chronological&nbsp;timeline.
             </p>
           </section>
 

@@ -1,7 +1,9 @@
+import { profiles } from "../profiles";
 import type { MetadataRoute } from "next";
+import { readingStudies } from "../readingStudies";
 import { getCanonicalWorks } from "../catalog";
 import { isIndexedWork, SITE_MODIFIED, SITE_URL } from "../lib/seo";
-import { areas, studies } from "../studies";
+import { areas, divisionKeys, studies } from "../studies";
 import { traditionProfiles } from "../traditions";
 
 export const dynamic = "force-static";
@@ -66,6 +68,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
   ];
 
+  const divisionPages: MetadataRoute.Sitemap = divisionKeys.map((div) => ({
+    url: `${SITE_URL}/doctrines/${div}/`,
+    lastModified: LAST_MODIFIED,
+    changeFrequency: "monthly",
+    priority: 0.92,
+  }));
+
   const areaPages: MetadataRoute.Sitemap = areas.map((area) => ({
     url: `${SITE_URL}/doctrines/${area}/`,
     lastModified: LAST_MODIFIED,
@@ -98,6 +107,16 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   return [
     ...staticPages,
+    ...[
+      "learn",
+      "theologians",
+      ...profiles.map((a) => "theologians/" + a.slug),
+      ...readingStudies.map((r) => "readings/" + r.id),
+    ].map((path) => ({
+      url: SITE_URL + "/" + path + "/",
+      lastModified: LAST_MODIFIED,
+    })),
+    ...divisionPages,
     ...areaPages,
     ...traditionPages,
     ...studyPages,

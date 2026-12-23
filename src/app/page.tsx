@@ -1,6 +1,6 @@
 import { App } from "../App";
-import { doctrines } from "../catalog";
-import { areas, fields } from "../studies";
+import { divisions, divisionKeys } from "../catalog";
+import { areas, studies } from "../studies";
 import {
   AUTHOR_PERSON,
   JsonLd,
@@ -12,8 +12,7 @@ import {
 } from "../lib/seo";
 
 const title = "Theochron Systematic Theology · Historical Christian Doctrine";
-const description =
-  "Theochron Systematic Theology compares Early Church, Lutheran, Reformed, Baptist, Roman Catholic, and Eastern Orthodox primary witnesses across 13 doctrinal areas and 84 studies.";
+const description = `Theochron Systematic Theology compares Early Church, Lutheran, Reformed, Baptist, Roman Catholic, and Eastern Orthodox primary witnesses across ${divisionKeys.length} parts, ${areas.length} doctrinal disciplines, and ${studies.length} studies.`;
 
 export const metadata = pageMetadata({
   title,
@@ -60,14 +59,14 @@ export default function Home() {
         publisher: PUBLISHER_ORG,
         mainEntity: {
           "@type": "ItemList",
-          name: "Thirteen Areas of Systematic Theology",
-          numberOfItems: areas.length,
-          itemListElement: areas.map((area, index) => ({
+          name: "Nine Parts of Systematic Theology",
+          numberOfItems: divisionKeys.length,
+          itemListElement: divisionKeys.map((divKey, index) => ({
             "@type": "ListItem",
             position: index + 1,
-            name: `${fields[area][0]} (${fields[area][1]})`,
-            description: doctrines[area].description,
-            url: `${SITE_URL}/doctrines/${area}/`,
+            name: `${divisions[divKey].roman}. ${divisions[divKey].title}`,
+            description: divisions[divKey].description,
+            url: `${SITE_URL}/doctrines/${divKey}/`,
           })),
         },
       },

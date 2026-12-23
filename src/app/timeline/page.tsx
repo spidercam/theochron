@@ -1,3 +1,4 @@
+import { studies } from "../../studies";
 import { SiteHeader } from "../../components/SiteHeader";
 import { SiteFooter } from "../../components/SiteFooter";
 import { HistoricalTimelineClient } from "../../components/HistoricalTimelineClient";
@@ -10,8 +11,7 @@ import {
 } from "../../lib/seo";
 
 const title = "Historical Theology Timeline · Theochron Systematic Theology";
-const description =
-  "Explore 2,000 years of Christian theological history across parallel tradition tracks—ecumenical councils, historic confessions, and primary witnesses linked to 84 doctrinal studies.";
+const description = `Explore 2,000 years of Christian theological history across parallel tradition tracks—ecumenical councils, historic confessions, and primary witnesses linked to ${studies.length} doctrinal studies.`;
 
 export const metadata = pageMetadata({
   title,

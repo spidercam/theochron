@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { fields, studies } from "../../../studies";
+import {
+  divisions,
+  divisionForDoctrine,
+  fields,
+  studies,
+} from "../../../studies";
 import { glossaryForStudy } from "../../../glossary";
 import { studyScriptures } from "../../../scriptures";
 import { SiteHeader } from "../../../components/SiteHeader";
@@ -53,6 +58,8 @@ export default async function StudyPage(props: {
   const study = studies.find((s) => s.id === id);
   if (!study) notFound();
   const [areaLabel, discipline] = fields[study.area];
+  const parentDivKey = divisionForDoctrine(study.area);
+  const parentDiv = divisions[parentDivKey];
   const url = `${SITE_URL}/studies/${study.id}/`;
   const terms = glossaryForStudy(study.id);
   const scriptures = studyScriptures[study.id] ?? [];
@@ -102,10 +109,16 @@ export default async function StudyPage(props: {
           {
             "@type": "ListItem",
             position: 2,
+            name: `${parentDiv.roman}. ${parentDiv.title}`,
+            item: `${SITE_URL}/doctrines/${parentDivKey}/`,
+          },
+          {
+            "@type": "ListItem",
+            position: 3,
             name: areaLabel,
             item: `${SITE_URL}/doctrines/${study.area}/`,
           },
-          { "@type": "ListItem", position: 3, name: study.title, item: url },
+          { "@type": "ListItem", position: 4, name: study.title, item: url },
         ],
       },
     ],

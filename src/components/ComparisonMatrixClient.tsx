@@ -13,7 +13,12 @@ import {
 } from "lucide-react";
 import { traditionClass, traditions, type Tradition } from "../catalog";
 import { areas, fields, studies, type Area, type Study } from "../studies";
-import { classifyWitnessAuthority, studyTaxonomies } from "../positions";
+import { auditLabel } from "../lib/audit";
+import {
+  witnessPosition,
+  classifyWitnessAuthority,
+  studyTaxonomies,
+} from "../positions";
 import { useNotebook } from "../lib/notebook";
 import { getCitationId } from "../lib/witnesses";
 import {
@@ -62,7 +67,7 @@ function rowHasDifference(
   for (const t of selected) {
     const view = study.views[t];
     if (!view) continue;
-    stances.add(view.stance);
+    stances.add(witnessPosition(study, t));
     const pid = tax?.mapping[t];
     if (pid) posIds.add(pid);
   }
@@ -172,7 +177,8 @@ export function ComparisonMatrixClient() {
         const view = s.views[t];
         if (!view) return "—";
         const pos = getPositionLabel(s, t);
-        return pos ? `${pos} (${view.stance})` : view.stance;
+        const label = witnessPosition(s, t);
+        return pos ? `${pos} (${label})` : label;
       });
       return `| [${s.title}](https://www.theochron.com/studies/${s.id}/) | ${cells.join(" | ")} |`;
     });
@@ -272,7 +278,7 @@ export function ComparisonMatrixClient() {
               value={area}
               onChange={(e) => setArea(e.currentTarget.value as "all" | Area)}
             >
-              <option value="all">All 13 doctrinal areas</option>
+              <option value="all">All {areas.length} doctrinal areas</option>
               {areas.map((a) => (
                 <option key={a} value={a}>
                   {fields[a][0]}
@@ -382,7 +388,9 @@ export function ComparisonMatrixClient() {
                             }
                           >
                             <span className="matrix-cell-top">
-                              <span className="stance">{view.stance}</span>
+                              <span className="stance">
+                                {witnessPosition(study, t)}
+                              </span>
                               {isCellOpen ? (
                                 <ChevronUp aria-hidden="true" />
                               ) : (
@@ -418,7 +426,7 @@ export function ComparisonMatrixClient() {
                                 {expanded.tradition} on {study.title}
                               </strong>{" "}
                               <span className="stance">
-                                {expandedView.stance}
+                                {witnessPosition(study, expanded.tradition)}
                               </span>
                               <p>{expandedView.summary}</p>
                             </div>
@@ -450,7 +458,8 @@ export function ComparisonMatrixClient() {
                                       target="_blank"
                                       rel="noreferrer"
                                     >
-                                      {src.date} · {src.source}{" "}
+                                      {auditLabel(src)} · {src.date} ·{" "}
+                                      {src.source}{" "}
                                       <ArrowUpRight aria-hidden="true" />
                                     </a>
                                     <div className="evidence-actions">

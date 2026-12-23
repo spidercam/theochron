@@ -3,7 +3,17 @@
 import { useState, type MouseEvent } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Check, Search, X } from "lucide-react";
-import { entries, displayYear, type Entry } from "../catalog";
+import {
+  divisions,
+  divisionKeys,
+  doctrines,
+  entries,
+  displayYear,
+  type Entry,
+} from "../catalog";
+import { auditLabel } from "../lib/audit";
+import { readingStudies } from "../readingStudies";
+import { doctrineOverviews } from "../doctrineOverviews";
 import { areas, fields, studies, witnesses } from "../studies";
 import { traditionProfiles } from "../traditions";
 import { readingPaths } from "../paths";
@@ -37,7 +47,8 @@ function Reading({ onRead }: { onRead: (entry: Entry) => void }) {
           <blockquote>“{entry.quote}”</blockquote>
           <figcaption>
             <button type="button" onClick={() => onRead(entry)}>
-              {entry.author}, <cite>{entry.title}</cite> · {displayYear(entry)}
+              {entry.author}, <cite>{entry.title}</cite> · {displayYear(entry)}{" "}
+              · {auditLabel(entry)}
             </button>
           </figcaption>
         </figure>
@@ -65,6 +76,14 @@ export function DoctrineIndex({
   const completedSet = new Set(data.completedStudies);
   const tokens = tokenizeQuery(query);
 
+  const readingsFound = tokens.length
+    ? readingStudies.filter((r) =>
+        matchesTokens(
+          [r.term, r.definition, r.question, r.ref].join(" "),
+          tokens,
+        ),
+      )
+    : [];
   const matchingStudies = tokens.length
     ? studies.filter((s) =>
         matchesTokens(
@@ -83,25 +102,53 @@ export function DoctrineIndex({
       )
     : [];
 
-  const matches = areas.filter((area) =>
-    matchesTokens(
+  const matchingAreas = tokens.length
+    ? areas.filter((area) =>
+        matchesTokens(
+          [
+            ...fields[area],
+            doctrines[area].title,
+            doctrines[area].summary,
+            doctrineOverviews[area],
+            ...studies
+              .filter((s) => s.area === area)
+              .flatMap((s) => [s.title, s.group]),
+          ].join(" "),
+          tokens,
+        ),
+      )
+    : [];
+
+  const matches = divisionKeys.filter((divKey) => {
+    const div = divisions[divKey];
+    if (readingsFound.some((r) => doctrines[r.area].division === divKey))
+      return true;
+    return matchesTokens(
       [
-        ...fields[area],
-        ...studies
-          .filter((s) => s.area === area)
-          .flatMap((s) => [
-            s.title,
-            s.group,
-            s.claim,
-            s.history,
-            ...witnesses(s)
-              .filter((e) => e.source.standard)
-              .map((e) => e.source.source),
-          ]),
+        div.roman,
+        div.title,
+        div.summary,
+        ...div.doctrines.flatMap((area) => [
+          ...fields[area],
+          doctrines[area].title,
+          doctrines[area].summary,
+          doctrineOverviews[area],
+          ...studies
+            .filter((s) => s.area === area)
+            .flatMap((s) => [
+              s.title,
+              s.group,
+              s.claim,
+              s.history,
+              ...witnesses(s)
+                .filter((e) => e.source.standard)
+                .map((e) => e.source.source),
+            ]),
+        ]),
       ].join(" "),
       tokens,
-    ),
-  );
+    );
+  });
 
   return (
     <main className="index wrap" id="main-content">
@@ -110,10 +157,16 @@ export function DoctrineIndex({
           Systematic <em>Theology</em>
         </h1>
         <p>
-          Explore the questions that unite and divide Christian traditions
-          through two thousand years of writing.
+          Explore Scripture and two thousand years of Christian thought from a
+          broadly Reformed theological perspective.
         </p>
       </div>
+      <nav className="learn-links" aria-label="Study tools">
+        <Link href="/learn/">Courses &amp; study guides</Link>
+        <Link href="/learn/#map">Doctrine map</Link>
+        <Link href="/learn/#debates">Controversies</Link>
+        <Link href="/theologians/">Theologians</Link>
+      </nav>
       <div className="index-tools">
         <h2>
           Doctrines <span aria-live="polite">{matches.length}</span>
@@ -129,6 +182,35 @@ export function DoctrineIndex({
           />
         </label>
       </div>
+      {readingsFound.length > 0 && (
+        <div className="glossary-strip">
+          <span className="glossary-strip-label">Guided studies</span>
+          {readingsFound.slice(0, 8).map((r) => (
+            <Link
+              className="glossary-chip"
+              key={r.id}
+              href={`/readings/${r.id}/`}
+            >
+              {r.term}
+            </Link>
+          ))}
+        </div>
+      )}
+      {tokens.length > 0 && matchingAreas.length > 0 && (
+        <div
+          className="glossary-strip"
+          role="region"
+          aria-label="Matching subcategories"
+          style={{ maxWidth: "none", marginBottom: 12 }}
+        >
+          <span className="glossary-strip-label">Matching disciplines</span>
+          {matchingAreas.slice(0, 8).map((area) => (
+            <GuideLink key={area} path={area} go={go} className="glossary-chip">
+              {doctrines[area].number}. {fields[area][0]}
+            </GuideLink>
+          ))}
+        </div>
+      )}
       {tokens.length > 0 && matchingStudies.length > 0 && (
         <div
           className="glossary-strip"
@@ -156,23 +238,21 @@ export function DoctrineIndex({
           card.style.setProperty("--mouse-y", `${e.clientY - rect.top}px`);
         }}
       >
-        {matches.map((area) => {
-          const [label, discipline] = fields[area];
+        {matches.map((divKey) => {
+          const div = divisions[divKey];
+          const subCount = div.doctrines.length;
           return (
-            <GuideLink key={area} go={go} path={area} className="volume">
+            <GuideLink key={divKey} go={go} path={divKey} className="volume">
               <CardPattern />
-              <span className="volume-number">
-                {String(areas.indexOf(area) + 1).padStart(2, "0")}
+              <span className="volume-number">{div.roman}</span>
+              <span className="field-name">
+                Part {div.roman} · {subCount}{" "}
+                {subCount === 1 ? "discipline" : "disciplines"}
               </span>
-              <span className="field-name">{discipline}</span>
-              <h2>{label}</h2>
+              <h2>{div.title}</h2>
               <span className="volume-link">
-                {[
-                  ...new Set(
-                    studies.filter((s) => s.area === area).map((s) => s.group),
-                  ),
-                ].map((group) => (
-                  <span key={group}>{group}</span>
+                {div.doctrines.map((area) => (
+                  <span key={area}>{doctrines[area].label}</span>
                 ))}
                 <ArrowRight aria-hidden="true" />
               </span>
@@ -251,9 +331,11 @@ export function DoctrineIndex({
           <div className="site-directory-group">
             <h2>Doctrines</h2>
             <ul>
-              {areas.map((area) => (
-                <li key={area}>
-                  <Link href={`/doctrines/${area}/`}>{fields[area][0]}</Link>
+              {divisionKeys.map((divKey) => (
+                <li key={divKey}>
+                  <Link href={`/doctrines/${divKey}/`}>
+                    {divisions[divKey].roman}. {divisions[divKey].title}
+                  </Link>
                 </li>
               ))}
             </ul>

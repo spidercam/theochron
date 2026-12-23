@@ -29,6 +29,8 @@ import {
   type Entry,
 } from "../catalog";
 import { glossaryTerms, type GlossaryTerm } from "../glossary";
+import { auditLabel } from "../lib/audit";
+import { readingStudies } from "../readingStudies";
 import { studyScriptures } from "../scriptures";
 import { areas, fields, studies, type Area } from "../studies";
 import {
@@ -61,10 +63,7 @@ function findSources(term: GlossaryTerm): Entry[] {
       `${e.quote} ${e.topic} ${e.title} ${e.context ?? ""}`.toLowerCase();
     return needles.some((n) => hay.includes(n));
   });
-  if (direct.length >= 2) return direct.slice(0, 3);
-
-  const byArea = entries.filter((e) => e.doctrine === term.area);
-  return [...direct, ...byArea.filter((e) => !direct.includes(e))].slice(0, 2);
+  return direct.slice(0, 3);
 }
 
 const sourcesByTerm = new Map(
@@ -193,6 +192,11 @@ export function GlossaryClient() {
                 {item.language && <span>{item.language}</span>}
               </div>
               <h2>{item.term}</h2>
+              {readingStudies.some((r) => r.id === item.id) && (
+                <Link className="ref-link-pill" href={`/readings/${item.id}/`}>
+                  Guided study →
+                </Link>
+              )}
               {item.original && (
                 <p className="glossary-origin">{item.original}</p>
               )}
@@ -323,6 +327,7 @@ export function GlossaryClient() {
                   return (
                     <div className="evidence flow" key={src.id}>
                       <blockquote>“{src.quote}”</blockquote>
+                      <small className="audit-note">{auditLabel(src)}</small>
                       <div className="evidence-source">
                         <a
                           href={sourceLink(src)}

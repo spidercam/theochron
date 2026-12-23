@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { readingStudies } from "../readingStudies";
 import Link from "next/link";
 import {
   AlertTriangle,
@@ -144,7 +145,12 @@ export function NotebookClient() {
     });
   }, [savedSources, folderItemSet, activeTag, tokens, data.notes, data.tags]);
 
-  const completedCount = data.completedStudies.length;
+  const completedReadings = readingStudies.filter((r) =>
+    data.completedStudies.includes("reading-" + r.id),
+  );
+  const completedCount = studies.filter((s) =>
+    data.completedStudies.includes(s.id),
+  ).length;
   const progressPct = Math.round((completedCount / studies.length) * 100);
 
   function buildMarkdown(): string {
@@ -155,6 +161,15 @@ export function NotebookClient() {
         "",
       );
     }
+    if (completedReadings.length)
+      lines.push(
+        "## Completed guided studies",
+        "",
+        ...completedReadings.map(
+          (r) => `- [${r.term}](https://www.theochron.com/readings/${r.id}/)`,
+        ),
+        "",
+      );
     if (filteredStudies.length) {
       lines.push("## Saved Studies", "");
       for (const s of filteredStudies) {
@@ -308,6 +323,10 @@ export function NotebookClient() {
         )}
 
         <div className="notebook-progress-card">
+          <Link className="ref-link-pill" href="/learn/#readings">
+            {completedReadings.length} of {readingStudies.length} guided studies
+            completed →
+          </Link>
           <div className="notebook-progress-head">
             <span>
               <BookOpenCheck aria-hidden="true" /> Reading progress:{" "}

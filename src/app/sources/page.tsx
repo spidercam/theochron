@@ -90,9 +90,13 @@ export default function SourcesIndexPage() {
         </nav>
         <div className="ref-header">
           <h1>Primary Sources</h1>
+          <Link className="ref-link-pill" href="/theologians/">
+            Browse authors &amp; councils →
+          </Link>
           <p>
             {works.length} historical works, confessions, councils, and
-            theological treatises cited across Theochron’s 13 doctrinal areas.
+            theological treatises cited across Theochron’s 24 doctrinal
+            disciplines.
           </p>
         </div>
         {traditions.map((tradition) => {

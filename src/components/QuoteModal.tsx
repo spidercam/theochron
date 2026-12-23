@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { auditLabel, editionCredit } from "../lib/audit";
 import Link from "next/link";
 import {
   Bookmark,
@@ -151,6 +152,10 @@ export function QuoteModal({
             <div className="detail-source">
               <em>{entry.title}</em>, {entry.section}
             </div>
+            <p className="audit-note">
+              {auditLabel(entry)} · {editionCredit(entry)} ·{" "}
+              <Link href="/about/#sources">Source checks</Link>
+            </p>
             {entry.context && <p className="context">{entry.context}</p>}
             <div className="note-box">
               <label htmlFor={`note-${entry.id}`}>Personal study note</label>

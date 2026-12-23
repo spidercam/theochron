@@ -1,6 +1,10 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { Fragment, useState, type MouseEvent, type ReactNode } from "react";
+import { readingStudies } from "../readingStudies";
+import { DoctrineGuide } from "./DoctrineGuide";
+import { auditLabel, editionCredit } from "../lib/audit";
+import { doctrineOverviews } from "../doctrineOverviews";
 import { CardPattern } from "./CardPattern";
 import { focusDialogTitle } from "../lib/dialogFocus";
 import Link from "next/link";
@@ -38,11 +42,15 @@ import {
   SegmentedControlItem,
 } from "@ui-sdk/react/segmented-control";
 import {
+  divisions,
+  divisionKeys,
+  divisionForDoctrine,
   doctrines,
   entries,
   entriesById,
   traditionClass,
   traditions,
+  type Division,
   type Entry,
   type Tradition,
   type Doctrine,
@@ -60,7 +68,11 @@ import {
 } from "../studies";
 import { glossaryForStudy } from "../glossary";
 import { studyScriptures } from "../scriptures";
-import { classifyWitnessAuthority, studyTaxonomies } from "../positions";
+import {
+  witnessPosition,
+  classifyWitnessAuthority,
+  studyTaxonomies,
+} from "../positions";
 import { useNotebook } from "../lib/notebook";
 import {
   getCitationId,
@@ -77,7 +89,10 @@ export function getStudy(path: string) {
   const [id, mode] = path.split("/");
   const study = studies.find((s) => s.id === id);
   const area = study?.area ?? areas.find((a) => a === id);
-  return { area, study, timeline: mode === "history" };
+  const division = area
+    ? divisionForDoctrine(area)
+    : divisionKeys.find((d) => d === id);
+  return { division, area, study, timeline: mode === "history" };
 }
 
 export function GuideLink({
@@ -95,7 +110,7 @@ export function GuideLink({
     ? "/"
     : go
       ? "?study=" + path
-      : areas.includes(path as Area)
+      : areas.includes(path as Area) || divisionKeys.includes(path as Division)
         ? `/doctrines/${path}/`
         : `/studies/${path.split("/")[0]}/${path.endsWith("/history") ? "#timeline" : ""}`;
 
@@ -152,7 +167,8 @@ function Evidence({
       )}
       <div className="evidence-source">
         <a href={source.url} target="_blank" rel="noreferrer">
-          {source.date} · {source.source} <ArrowUpRight aria-hidden="true" />
+          {auditLabel(source)} · {editionCredit(source)} · {source.date} ·{" "}
+          {source.source} <ArrowUpRight aria-hidden="true" />
         </a>
       </div>
       <div className="evidence-actions">
@@ -198,7 +214,7 @@ function Evidence({
 
 const stances: Stance[] = ["For", "Against", "Neutral", "None"];
 
-function TraditionName({ name, stance }: { name: Tradition; stance: Stance }) {
+function TraditionName({ name, stance }: { name: Tradition; stance: string }) {
   return (
     <span className="tradition-line">
       <span className="tradition-dot" aria-hidden="true" />
@@ -264,7 +280,10 @@ function Views({
                 aria-haspopup="dialog"
                 onClick={() => setActiveTradition(name)}
               >
-                <TraditionName name={name} stance={stance} />
+                <TraditionName
+                  name={name}
+                  stance={witnessPosition(study, name)}
+                />
                 <span className="position-tags">
                   {posLabel && (
                     <span className="diff-position-tag">{posLabel}</span>
@@ -333,7 +352,9 @@ function Views({
                       {activeTradition}
                     </DialogTitle>
                   </span>
-                  <span className="stance">{activeView.stance}</span>
+                  <span className="stance">
+                    {witnessPosition(study, activeTradition)}
+                  </span>
                   <DialogClose className="close" aria-label="Close">
                     <X aria-hidden="true" />
                   </DialogClose>
@@ -497,7 +518,10 @@ function SideBySideCompare({
               className={"diff-col " + traditionClass(name)}
             >
               <div className="diff-col-head">
-                <TraditionName name={name} stance={view.stance} />
+                <TraditionName
+                  name={name}
+                  stance={witnessPosition(study, name)}
+                />
               </div>
               {posLabel && (
                 <span className="diff-position-tag">{posLabel}</span>
@@ -685,6 +709,79 @@ function formatComparisonHeading(study: Study): string {
   return `How ${list} traditions approach ${study.title}`;
 }
 
+export function DivisionGuide({
+  division,
+  go,
+}: {
+  division: Division;
+  go?: Browse;
+}) {
+  const div = divisions[division];
+  const subAreas = div.doctrines;
+
+  return (
+    <main className="guide wrap flow" id="main-content">
+      <nav className="crumbs" aria-label="Breadcrumb">
+        <GuideLink path="" go={go}>
+          Doctrines
+        </GuideLink>
+        <ChevronRight aria-hidden="true" />
+        <span>
+          {div.roman}. {div.title}
+        </span>
+      </nav>
+      <div className="area-title">
+        <div>
+          <span className="field-name">
+            Part {div.roman} · {subAreas.length}{" "}
+            {subAreas.length === 1 ? "discipline" : "disciplines"}
+          </span>
+          <h1>{div.title}</h1>
+          <p>{div.description}</p>
+        </div>
+      </div>
+      <div
+        className="volumes"
+        onMouseMove={(e: MouseEvent<HTMLDivElement>) => {
+          const card = (e.target as HTMLElement | null)?.closest<HTMLElement>(
+            ".volume",
+          );
+          if (!card) return;
+          const rect = card.getBoundingClientRect();
+          card.style.setProperty("--mouse-x", `${e.clientX - rect.left}px`);
+          card.style.setProperty("--mouse-y", `${e.clientY - rect.top}px`);
+        }}
+      >
+        {subAreas.map((area) => {
+          const [label, discipline] = fields[area];
+          const areaStudies = studies.filter((s) => s.area === area);
+          const quoteCount = entries.filter((e) => e.doctrine === area).length;
+          return (
+            <GuideLink key={area} go={go} path={area} className="volume">
+              <CardPattern />
+              <span className="volume-number">
+                {String(doctrines[area].number).padStart(2, "0")}
+              </span>
+              <span className="field-name">
+                {discipline} · {areaStudies.length}{" "}
+                {areaStudies.length === 1 ? "study" : "studies"} · {quoteCount}{" "}
+                quotes
+              </span>
+              <h2>{label}</h2>
+              <span className="volume-link">
+                {[...new Set(areaStudies.map((s) => s.group))].map((group) => (
+                  <span key={group}>{group}</span>
+                ))}
+                <ArrowRight aria-hidden="true" />
+              </span>
+            </GuideLink>
+          );
+        })}
+      </div>
+    </main>
+  );
+}
+
 export function StudyGuide({
   area,
   study,
@@ -701,6 +798,11 @@ export function StudyGuide({
   onInspectEntry?: (entry: Entry) => void;
 }) {
   const [label, discipline] = fields[area];
+  const areaIndex = areas.indexOf(area);
+  const previous = areas[areaIndex - 1];
+  const next = areas[areaIndex + 1];
+  const parentDivision = divisionForDoctrine(area);
+  const parentDiv = divisions[parentDivision];
   const [mode, setMode] = useState<"views" | "diff" | "history">(
     timeline ? "history" : "views",
   );
@@ -721,6 +823,9 @@ export function StudyGuide({
   const standards = study
     ? witnesses(study).filter((e) => e.source.standard)
     : [];
+  const readings = study
+    ? readingStudies.filter((r) => r.study === study.id)
+    : [];
   const related = studies.filter((s) => s.area === area && s !== study);
   const scriptures = study ? (studyScriptures[study.id] ?? []) : [];
   const terms = study ? glossaryForStudy(study.id) : [];
@@ -732,6 +837,10 @@ export function StudyGuide({
       <nav className="crumbs" aria-label="Breadcrumb">
         <GuideLink path="" go={go}>
           Doctrines
+        </GuideLink>
+        <ChevronRight aria-hidden="true" />
+        <GuideLink path={parentDivision} go={go}>
+          {parentDiv.roman}. {parentDiv.title}
         </GuideLink>
         <ChevronRight aria-hidden="true" />
         {study ? (
@@ -896,10 +1005,9 @@ export function StudyGuide({
             </SegmentedControl>
           </div>
           <p className="method">
-            For means the source supports the claim above. Against means it
-            rejects the claim. Neutral means a mixed or qualified reading. None
-            means the cited text leaves the question open. Labels describe the
-            selected witnesses, not every member of a&nbsp;tradition.
+            Position labels describe the cited witnesses. On the timeline, For
+            and Against refer to the claim above. Neutral marks a mixed or
+            qualified reading. None means the text leaves the question open.
           </p>
           {taxonomy && effectiveMode === "views" && (
             <section
@@ -1019,76 +1127,58 @@ export function StudyGuide({
       ) : (
         <div className="area-title">
           <div>
-            <span className="field-name">{discipline}</span>
+            <span className="field-name">
+              {doctrines[area].number}. {discipline}
+            </span>
             <h1>{label}</h1>
-            <p>{doctrines[area].summary}</p>
+            <div className="doctrine-overview">
+              <p>{doctrineOverviews[area]}</p>
+            </div>
           </div>
         </div>
       )}
-      {!study && area === "god" ? (
-        <>
-          {(
-            [
-              {
-                heading: "Incommunicable Attributes",
-                subtitle:
-                  "Perfections unique to God that highlight his transcendence and absolute distinction from creation.",
-                items: related.filter(
-                  (s) => s.group === "Incommunicable Attributes",
-                ),
-              },
-              {
-                heading: "Communicable Attributes",
-                subtitle:
-                  "Perfections God shares analogically with creatures made in his image, though possessed infinitely and perfectly in himself.",
-                items: related.filter(
-                  (s) => s.group === "Communicable Attributes",
-                ),
-              },
-              {
-                heading: "Existence, Trinity & Providence",
-                subtitle:
-                  "Foundational questions on knowing God, his triune being, eternal decrees, and the problem of evil.",
-                items: related.filter(
-                  (s) =>
-                    s.group !== "Incommunicable Attributes" &&
-                    s.group !== "Communicable Attributes",
-                ),
-              },
-            ] as const
-          ).map(({ heading, subtitle, items }) => (
-            <section className="study-list" key={heading}>
-              <div className="study-list-head">
-                <h2>
-                  {heading} <span>({items.length})</span>
-                </h2>
-                <p>{subtitle}</p>
-              </div>
-              {items.map((s) => (
-                <GuideLink key={s.id} path={s.id} go={go}>
-                  <span>
-                    <small>{s.group}</small>
-                    <strong>{s.title}</strong>
-                    <span>{s.claim}</span>
-                  </span>
-                  <ArrowRight aria-hidden="true" />
-                </GuideLink>
-              ))}
-            </section>
-          ))}
-        </>
-      ) : (
+      {!!readings.length && (
+        <section className="lesson-guide">
+          <details>
+            <summary>Guided practice · {readings.length}</summary>
+            {readings.map((r) => (
+              <p key={r.id}>
+                <Link href={`/readings/${r.id}/`}>
+                  {r.term} · {r.ref}
+                </Link>{" "}
+                · {r.question}
+              </p>
+            ))}
+          </details>
+        </section>
+      )}
+      {!study && <DoctrineGuide area={area} />}
+      {related.length > 0 && (
         <section className="study-list">
-          <h2>{study ? "Continue exploring" : "Doctrinal questions"}</h2>
-          {related.map((s) => (
-            <GuideLink key={s.id} path={s.id} go={go}>
-              <span>
-                <small>{s.group}</small>
-                <strong>{s.title}</strong>
-                <span>{s.claim}</span>
-              </span>
-              <ArrowRight aria-hidden="true" />
-            </GuideLink>
+          <h2>{study ? "Continue exploring" : "Dig Deeper"}</h2>
+          {related.map((s, index) => (
+            <Fragment key={s.id}>
+              {!study &&
+                area === "god" &&
+                related[index - 1]?.group !== s.group && (
+                  <div className="study-list-head">
+                    <h3>{s.group}</h3>
+                    <p>
+                      {s.group === "Incommunicable Attributes"
+                        ? "Perfections unique to God that distinguish him from creation."
+                        : "Perfections that creatures reflect in a limited way, such as wisdom and love."}
+                    </p>
+                  </div>
+                )}
+              <GuideLink path={s.id} go={go}>
+                <span>
+                  <small>{s.group}</small>
+                  <strong>{s.title}</strong>
+                  <span>{s.claim}</span>
+                </span>
+                <ArrowRight aria-hidden="true" />
+              </GuideLink>
+            </Fragment>
           ))}
         </section>
       )}
@@ -1108,6 +1198,26 @@ export function StudyGuide({
           Browse all {collectionCount} quotations on {label}
           <ArrowRight aria-hidden="true" />
         </Link>
+      )}
+      {!study && (
+        <nav className="doctrine-sequence" aria-label="Doctrine sequence">
+          {previous && (
+            <GuideLink path={previous} go={go}>
+              <small>
+                <ArrowLeft aria-hidden="true" /> Previous
+              </small>
+              {doctrines[previous].number}. {fields[previous][0]}
+            </GuideLink>
+          )}
+          {next && (
+            <GuideLink path={next} go={go} className="next-doctrine">
+              <small>
+                Next <ArrowRight aria-hidden="true" />
+              </small>
+              {doctrines[next].number}. {fields[next][0]}
+            </GuideLink>
+          )}
+        </nav>
       )}
     </main>
   );

@@ -52,7 +52,7 @@ export function classifyWitnessAuthority(
   const distinctStances = new Set(
     view.sources.map((s) => s.stance ?? view.stance),
   );
-  if (view.stance === "Neutral" || distinctStances.size > 1) {
+  if (distinctStances.size > 1) {
     return {
       authority: "internal-debate",
       label: authorityLabels["internal-debate"],
@@ -558,7 +558,6 @@ export const studyTaxonomies: Record<string, StudyTaxonomy> = {
       "Early Church": "holy-wrath",
       Reformed: "holy-wrath",
       Baptist: "holy-wrath",
-      "Roman Catholic": "holy-wrath",
     },
   },
   blessedness: {
@@ -2054,4 +2053,352 @@ export const studyTaxonomies: Record<string, StudyTaxonomy> = {
       Wesleyan: "pastoral-agnosticism",
     },
   },
+  "theology-method": {
+    positions: [
+      {
+        id: "scripture-principium",
+        label: "Scripture as Sole Normative Principium",
+        summary:
+          "Theology synthesizes revealed truth from Scripture alone by good and necessary consequence, illuminated by the Spirit.",
+      },
+      {
+        id: "sacred-science-tradition",
+        label: "Sacred Science Within Tradition",
+        summary:
+          "Theology proceeds as a reverent science from divine revelation received and guarded within the church’s living tradition.",
+      },
+    ],
+    mapping: {
+      "Early Church": "sacred-science-tradition",
+      "Roman Catholic": "sacred-science-tradition",
+      "Eastern Orthodox": "sacred-science-tradition",
+      Lutheran: "scripture-principium",
+      Reformed: "scripture-principium",
+    },
+  },
+  "creeds-authority": {
+    positions: [
+      {
+        id: "subordinate-standards",
+        label: "Subordinate Standards (Norma Normata)",
+        summary:
+          "Historic creeds and confessions carry real ecclesiastical authority as faithful witnesses, yet remain fallible and subordinate to Scripture.",
+      },
+      {
+        id: "infallible-magisterium",
+        label: "Infallible Ecumenical & Conciliar Authority",
+        summary:
+          "Ecumenical councils and dogmatic definitions of the Church are preserved from error by the Spirit and carry irreformable authority.",
+      },
+    ],
+    mapping: {
+      "Early Church": "infallible-magisterium",
+      Lutheran: "subordinate-standards",
+      Reformed: "subordinate-standards",
+      Anglican: "subordinate-standards",
+      "Roman Catholic": "infallible-magisterium",
+      "Eastern Orthodox": "infallible-magisterium",
+    },
+  },
+  "covenant-grace": {
+    positions: [
+      {
+        id: "one-covenant-administrations",
+        label: "One Covenant of Grace, Varied Administrations",
+        summary:
+          "The Old and New Testaments administer one unified covenant of grace in substance, with Christ as its sole Mediator.",
+      },
+      {
+        id: "new-covenant-distinct",
+        label: "Progressive Promise, Distinct New Covenant",
+        summary:
+          "Promises of grace unfold progressively across the Old Testament, while the New Covenant is newly inaugurated in Christ’s blood for regenerate believers.",
+      },
+    ],
+    mapping: {
+      "Early Church": "one-covenant-administrations",
+      Reformed: "one-covenant-administrations",
+      Anglican: "one-covenant-administrations",
+      Baptist: "new-covenant-distinct",
+      Anabaptist: "new-covenant-distinct",
+    },
+  },
+  "vocation-calling": {
+    positions: [
+      {
+        id: "universal-vocation",
+        label: "Ordinary Work as Divine Calling",
+        summary:
+          "Every lawful earthly calling—family, labor, civic life, and culture—is an arena for glorifying God and serving one’s neighbor.",
+      },
+    ],
+    mapping: {
+      Lutheran: "universal-vocation",
+      Reformed: "universal-vocation",
+      Baptist: "universal-vocation",
+      "Roman Catholic": "universal-vocation",
+    },
+  },
+  "sources-theology": {
+    positions: [
+      {
+        id: "scriptural-sufficiency",
+        label: "Scriptural sufficiency",
+        summary:
+          "A doctrine may be established by inference if the conclusion necessarily follows from Scripture.",
+      },
+      {
+        id: "one-deposit-of-faith",
+        label: "One deposit of faith",
+        summary:
+          "The church draws certainty about revelation from Scripture and apostolic tradition together.",
+      },
+    ],
+    mapping: {
+      Reformed: "scriptural-sufficiency",
+      "Roman Catholic": "one-deposit-of-faith",
+    },
+  },
+  "philosophy-theology": {
+    positions: [
+      {
+        id: "discerning-appropriation",
+        label: "Discerning appropriation",
+        summary:
+          "Weigh a claim on its merits even when its author put it to a different use.",
+      },
+      {
+        id: "clarifying-a-teaching",
+        label: "Clarifying a teaching",
+        summary:
+          "Philosophy serves the explanation of doctrine without furnishing its first principles.",
+      },
+    ],
+    mapping: {
+      "Early Church": "discerning-appropriation",
+      "Roman Catholic": "clarifying-a-teaching",
+    },
+  },
+  "teacher-character": {
+    positions: [
+      {
+        id: "credibility-of-the-teacher",
+        label: "Credibility of the teacher",
+        summary:
+          "Conduct gives hearers a living example of what obedience would look like.",
+      },
+      {
+        id: "reliability-of-the-promise",
+        label: "Reliability of the promise",
+        summary:
+          "A minister’s failure cannot undo what Christ promises to those receiving his ministry.",
+      },
+    ],
+    mapping: {
+      "Early Church": "credibility-of-the-teacher",
+      Lutheran: "reliability-of-the-promise",
+    },
+  },
+  "nicene-language": {
+    positions: [
+      {
+        id: "clarifying-sonship",
+        label: "Clarifying sonship",
+        summary:
+          "The council’s language distinguishes the Son’s eternal relation to the Father from the dependence of creatures on their Maker.",
+      },
+      {
+        id: "receiving-a-common-confession",
+        label: "Receiving a common confession",
+        summary:
+          "A later confession uses an earlier council to identify the faith it shares with the historic church.",
+      },
+    ],
+    mapping: {
+      "Early Church": "clarifying-sonship",
+      Lutheran: "receiving-a-common-confession",
+    },
+  },
+  "development-dogma": {
+    positions: [
+      {
+        id: "continuity-through-growth",
+        label: "Continuity through growth",
+        summary:
+          "Compare a mature formulation with the earlier faith to see whether its meaning has been preserved.",
+      },
+      {
+        id: "reception-in-the-church",
+        label: "Reception in the church",
+        summary:
+          "Study and lived experience contribute to the church’s understanding of what it has received.",
+      },
+    ],
+    mapping: {
+      "Early Church": "continuity-through-growth",
+      "Roman Catholic": "reception-in-the-church",
+    },
+  },
+  "reformation-rites": {
+    positions: [
+      {
+        id: "limits-of-required-agreement",
+        label: "Limits of required agreement",
+        summary:
+          "Locally inherited rites need not be shared everywhere for churches to recognize one another.",
+      },
+      {
+        id: "elements-and-circumstances",
+        label: "Elements and circumstances",
+        summary:
+          "Choosing when to gather differs from establishing a new act of worship.",
+      },
+    ],
+    mapping: {
+      Lutheran: "limits-of-required-agreement",
+      Reformed: "elements-and-circumstances",
+    },
+  },
+  "covenant-works": {
+    positions: [
+      {
+        id: "representative-obedience",
+        label: "Representative obedience",
+        summary:
+          "Adam stands for those who come after him in the first covenant.",
+      },
+      {
+        id: "the-test-in-eden",
+        label: "The test in Eden",
+        summary:
+          "A particular prohibition puts the general duty of obedience to the test.",
+      },
+    ],
+    mapping: {
+      Reformed: "representative-obedience",
+      Baptist: "the-test-in-eden",
+    },
+  },
+  "pactum-salutis": {
+    positions: [
+      {
+        id: "eternal-appointment",
+        label: "Eternal appointment",
+        summary:
+          "The text affirms an eternal purpose and a mission carried out in time, leaving the terminology open.",
+      },
+      {
+        id: "explicit-covenant-language",
+        label: "Explicit covenant language",
+        summary:
+          "The promise made known to sinners rests on an eternal covenant concerning their redemption.",
+      },
+    ],
+    mapping: {
+      Reformed: "eternal-appointment",
+      Baptist: "explicit-covenant-language",
+    },
+    authorityNotes: { Reformed: { authority: "confessional" } },
+  },
+  "covenant-children": {
+    positions: [
+      {
+        id: "household-inclusion",
+        label: "Household inclusion",
+        summary:
+          "Membership in the visible community can precede an individual profession of faith.",
+      },
+      {
+        id: "membership-by-profession",
+        label: "Membership by profession",
+        summary:
+          "The child enters the congregation as a member upon professing faith and receiving baptism.",
+      },
+    ],
+    mapping: {
+      Reformed: "household-inclusion",
+      Baptist: "membership-by-profession",
+    },
+  },
+  "fasting-prayer": {
+    positions: [
+      {
+        id: "a-common-rule-of-practice",
+        label: "A common rule of practice",
+        summary:
+          "A community can teach its members devotion through shared times of fasting and prayer.",
+      },
+      {
+        id: "freedom-of-conscience",
+        label: "Freedom of conscience",
+        summary:
+          "A useful discipline becomes harmful when keeping it is treated as a condition of forgiveness.",
+      },
+    ],
+    mapping: {
+      "Early Church": "a-common-rule-of-practice",
+      Lutheran: "freedom-of-conscience",
+    },
+    authorityNotes: { Lutheran: { authority: "confessional" } },
+  },
+  "love-enemies": {
+    positions: [
+      {
+        id: "prayer-for-persecutors",
+        label: "Prayer for persecutors",
+        summary:
+          "Intercession gives believers a way to seek the good of a person who wishes them harm.",
+      },
+      {
+        id: "common-and-particular-duties",
+        label: "Common and particular duties",
+        summary:
+          "The duty to love everyone leaves room for differences in intimacy and personal service.",
+      },
+    ],
+    mapping: {
+      "Early Church": "prayer-for-persecutors",
+      "Roman Catholic": "common-and-particular-duties",
+    },
+  },
+  "common-good": {
+    positions: [
+      {
+        id: "earthly-peace",
+        label: "Earthly peace",
+        summary:
+          "People with different ultimate hopes can still agree about the necessities of daily life.",
+      },
+      {
+        id: "cooperation-in-reform",
+        label: "Cooperation in reform",
+        summary:
+          "A shared undertaking can serve justice while participants retain distinct religious commitments.",
+      },
+    ],
+    mapping: {
+      "Early Church": "earthly-peace",
+      Baptist: "cooperation-in-reform",
+    },
+  },
 };
+
+// Distinguish what the evidence establishes from the authority of its author.
+export function witnessPosition(study: Study, tradition: Tradition) {
+  const v = study.views[tradition];
+  if (!v) return "No cited witness";
+  const distinct = new Set(v.sources.map((s) => s.stance ?? v.stance));
+  if (distinct.size > 1) return "Divided witnesses";
+  if (v.stance === "None") return "Insufficient evidence";
+  if (v.stance === "For") return "Affirms";
+  if (v.stance === "Against") return "Denies";
+  if (study.id === "inerrancy" && tradition === "Roman Catholic")
+    return "Qualified affirmation";
+  if (study.id === "episcopal" && tradition === "Wesleyan")
+    return "Historical development";
+  if (study.id === "fasting-prayer" && tradition === "Lutheran")
+    return "Qualified affirmation";
+  if (study.id === "pactum-salutis" && tradition === "Reformed")
+    return "No explicit formulation";
+  return "Alternative formulation";
+}

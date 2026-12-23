@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { auditLabel } from "../../../lib/audit";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowUpRight, ChevronRight } from "lucide-react";
@@ -141,6 +142,12 @@ export default async function WorkDossierPage(props: {
             </p>
           )}
           <div className="study-actions-bar">
+            <Link
+              className="pill-btn"
+              href={`/theologians/${work.authorSlug}/`}
+            >
+              About the author
+            </Link>
             <a
               className="pill-btn"
               href={work.url}
@@ -164,6 +171,7 @@ export default async function WorkDossierPage(props: {
                   <span className="tag">{e.topic}</span>
                 </div>
                 <blockquote>“{e.quote}”</blockquote>
+                <small className="audit-note">{auditLabel(e)}</small>
                 <footer>
                   <a href={sourceLink(e)} target="_blank" rel="noreferrer">
                     {e.title}, {e.section} <ArrowUpRight aria-hidden="true" />

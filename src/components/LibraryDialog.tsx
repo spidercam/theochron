@@ -30,8 +30,9 @@ import {
   Library,
 } from "lucide-react";
 import {
+  divisions,
+  divisionKeys,
   doctrines,
-  doctrineKeys,
   displayYear,
   type Doctrine,
   type Entry,
@@ -73,19 +74,30 @@ function LibraryDialog({
 }
 
 const doctrineIcons = {
+  prolegomena: BookOpen,
+  "historical-theology": Library,
+  epistemology: Compass,
+  apologetics: Compass,
+  "divine-revelation": Sunrise,
   scripture: BookOpen,
+  hermeneutics: Search,
   god: Triangle,
+  "trinitarian-theology": Triangle,
+  "decrees-providence": Globe,
   creation: Globe,
+  angels: Sparkles,
   man: Users,
   sin: Apple,
+  "covenant-theology": HandHeart,
   christ: Cross,
+  "redemption-accomplished": Cross,
   "holy-spirit": Bird,
-  church: Church,
-  "last-things": Sunrise,
   salvation: HandHeart,
-  angels: Sparkles,
+  church: Church,
+  "means-of-grace": Church,
   ethics: Scale,
-  apologetics: Compass,
+  "spirituality-vocation": HandHeart,
+  "last-things": Sunrise,
 } satisfies Record<Doctrine, typeof Globe>;
 
 export function DoctrinePicker({
@@ -118,23 +130,35 @@ export function DoctrinePicker({
             <small>{entries.length} quotes</small>
           </button>
         )}
-        {doctrineKeys.map((key) => {
-          const Icon = doctrineIcons[key];
-          const count = entries.filter((e) => e.doctrine === key).length;
+        {divisionKeys.map((divKey) => {
+          const div = divisions[divKey];
           return (
-            <button
-              type="button"
-              key={key}
-              aria-pressed={key === current}
-              onClick={() => onSelect(key)}
-            >
-              <Icon aria-hidden="true" />
-              <strong>{doctrines[key].label}</strong>
-              {key === current && <Check aria-hidden="true" />}
-              <small>
-                {count} {count === 1 ? "quote" : "quotes"}
-              </small>
-            </button>
+            <div key={divKey} className="doctrine-picker-group">
+              <div className="search-group-label">
+                {div.roman}. {div.title}
+              </div>
+              {div.doctrines.map((key) => {
+                const Icon = doctrineIcons[key];
+                const count = entries.filter((e) => e.doctrine === key).length;
+                return (
+                  <button
+                    type="button"
+                    key={key}
+                    aria-pressed={key === current}
+                    onClick={() => onSelect(key)}
+                  >
+                    <Icon aria-hidden="true" />
+                    <strong>
+                      {doctrines[key].number}. {doctrines[key].label}
+                    </strong>
+                    {key === current && <Check aria-hidden="true" />}
+                    <small>
+                      {count} {count === 1 ? "quote" : "quotes"}
+                    </small>
+                  </button>
+                );
+              })}
+            </div>
           );
         })}
       </div>

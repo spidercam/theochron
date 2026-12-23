@@ -12,119 +12,380 @@ export const traditions = [
   "Roman Catholic",
   "Eastern Orthodox",
 ] as const;
-export const doctrines = {
-  scripture: {
-    title: "Scripture",
-    label: "Scripture",
-    summary: "The inspiration, authority, and interpretation of the Bible.",
+export const divisions = {
+  foundations: {
+    roman: "I",
+    number: 1,
+    title: "Foundations of Theology",
+    label: "Foundations",
+    summary:
+      "The nature, method, history, epistemology, and defense of Christian theology.",
     description:
-      "Explore how Christian traditions understand Scripture through the words of the Church Fathers, reformers, and confessions.",
-    topics: [
-      "Authority",
-      "Inspiration",
-      "Canon",
-      "Clarity",
-      "Sufficiency",
-      "Interpretation",
-      "Tradition",
+      "Explore how Christian traditions define theology, trace doctrinal history, ground religious knowledge, and engage worldviews and apologetics.",
+    doctrines: [
+      "prolegomena",
+      "historical-theology",
+      "epistemology",
+      "apologetics",
     ],
   },
-  god: {
+  "doctrine-of-revelation": {
+    roman: "II",
+    number: 2,
+    title: "The Doctrine of Revelation",
+    label: "Revelation",
+    summary:
+      "God’s self-disclosure in creation and history, the inspired Scriptures, and biblical interpretation.",
+    description:
+      "Compare how Christian traditions understand general and special revelation, the canon and authority of Scripture, and the principles of hermeneutics.",
+    doctrines: ["divine-revelation", "scripture", "hermeneutics"],
+  },
+  "doctrine-of-god": {
+    roman: "III",
+    number: 3,
     title: "The Doctrine of God",
     label: "God",
-    summary: "The nature and attributes of God and the mystery of the Trinity.",
-    description:
-      "How can we know God? Read how Christians describe the divine attributes and confess one God in three persons.",
-    topics: ["Knowing God", "Unity", "Attributes", "Simplicity", "Trinity"],
-  },
-  creation: {
-    title: "God’s Work of Creation",
-    label: "Creation",
     summary:
-      "The six days of creation, God’s continuing care, and the renewal of the world.",
+      "The being and attributes of God, the mystery of the Trinity, and divine decrees and providence.",
     description:
-      "Trace what Christians have taught about creation out of nothing, the six days of Genesis, divine providence, and the future of the created world.",
-    topics: [
-      "Creator",
-      "Out of nothing",
-      "Created order",
-      "Image of God",
-      "Providence",
+      "Read classical witnesses on God’s essence and attributes, the triune life of Father, Son, and Holy Spirit, and God’s sovereign rule over history.",
+    doctrines: ["god", "trinitarian-theology", "decrees-providence"],
+  },
+  "creation-humanity-fall": {
+    roman: "IV",
+    number: 4,
+    title: "Creation, Humanity and the Fall",
+    label: "Creation & Humanity",
+    summary:
+      "The created cosmos, angels and demons, human nature in God’s image, and the origin and effects of sin.",
+    description:
+      "Trace Christian teaching on creation out of nothing, spiritual beings, the image of God, and the fall of humanity into sin.",
+    doctrines: ["creation", "angels", "man", "sin"],
+  },
+  "covenant-redemption": {
+    roman: "V",
+    number: 5,
+    title: "Covenant and Redemption",
+    label: "Covenant & Redemption",
+    summary:
+      "Biblical covenants, the person and work of Jesus Christ, and the person and ministry of the Holy Spirit.",
+    description:
+      "Examine how God’s redemptive covenants culminate in the incarnation, atonement, and exaltation of Christ and the outpouring of the Holy Spirit.",
+    doctrines: [
+      "covenant-theology",
+      "christ",
+      "redemption-accomplished",
+      "holy-spirit",
     ],
   },
-  man: {
-    title: "Man",
-    label: "Man",
-    summary: "Human nature, body and soul, and our calling before God.",
-    description:
-      "What does it mean to be human? Read how Christians describe the body, the soul, and the purpose of human life.",
-    topics: ["Body and soul", "Vocation"],
-  },
-  sin: {
-    title: "Sin",
-    label: "Sin",
-    summary: "The fall, the nature of sin, and its consequences.",
-    description:
-      "How did sin enter human life? Explore the fall and its effects on our actions and our relationship with God.",
-    topics: ["The fall", "Transgression"],
-  },
-  christ: {
-    title: "Christ",
-    label: "Christ",
+  "application-of-redemption": {
+    roman: "VI",
+    number: 6,
+    title: "The Application of Redemption",
+    label: "Application of Redemption",
     summary:
-      "The incarnation, the two natures of Christ, and his work as Redeemer.",
+      "Saving grace, union with Christ, regeneration, faith, justification, adoption, sanctification, and perseverance.",
     description:
-      "How can Jesus Christ be both God and man? Read how Christians confess his incarnation and his work of redemption.",
-    topics: ["Incarnation", "Redemption"],
+      "Explore how the redemption accomplished by Christ is applied to believers by the Holy Spirit across the order of salvation.",
+    doctrines: ["salvation"],
   },
-  "holy-spirit": {
-    title: "The Holy Spirit",
-    label: "The Holy Spirit",
-    summary: "The person of the Spirit and his work in the life of faith.",
+  "church-means-of-grace": {
+    roman: "VII",
+    number: 7,
+    title: "The Church and the Means of Grace",
+    label: "Church & Means of Grace",
+    summary:
+      "The nature, marks, and polity of the church alongside the Word, sacraments, worship, and prayer.",
     description:
-      "Who is the Holy Spirit? Compare accounts of his relation to the Father and the Son and his work in believers.",
-    topics: ["Person of the Spirit", "Work of the Spirit"],
+      "Compare historic Christian views of ecclesiology, church government, baptism, the Lord’s Supper, corporate worship, and prayer.",
+    doctrines: ["church", "means-of-grace"],
   },
-  church: {
-    title: "The Church",
-    label: "The Church",
-    summary: "The communion of believers and the headship of Christ.",
+  "christian-life": {
+    roman: "VIII",
+    number: 8,
+    title: "The Christian Life",
+    label: "The Christian Life",
+    summary:
+      "Christian moral theology, biblical law, spiritual formation, virtues, culture, and vocation.",
     description:
-      "What makes the Church one? Consider how Christians describe its members, its reach, and its head.",
-    topics: ["Communion", "Headship"],
+      "Examine Christian teaching on ethics, conscience, civil authority, spiritual disciplines, and faithful engagement with work and culture.",
+    doctrines: ["ethics", "spirituality-vocation"],
   },
-  "last-things": {
-    title: "Last Things",
-    label: "Last Things",
-    summary: "The resurrection of the dead, final judgment, and eternal life.",
+  consummation: {
+    roman: "IX",
+    number: 9,
+    title: "The Consummation of All Things",
+    label: "Consummation",
+    summary:
+      "Death, the intermediate state, the return of Christ, the millennium, resurrection, final judgment, and the new creation.",
     description:
-      "What hope lies beyond death? Explore Christian teaching on the resurrection of the body, judgment, and life everlasting.",
-    topics: ["Resurrection", "Judgment", "Eternal life"],
+      "Trace Christian hope regarding the return of Christ, the resurrection of the dead, final judgment, and the renewal of all things.",
+    doctrines: ["last-things"],
   },
-  salvation: {
-    title: "Salvation",
-    label: "Salvation",
-    summary: "Repentance, grace, and the place of faith in salvation.",
+} as const;
+
+export type Division = keyof typeof divisions;
+export const divisionKeys = Object.keys(divisions) as Division[];
+
+export const doctrines = {
+  prolegomena: {
+    division: "foundations" as Division,
+    number: 1,
+    title: "Prolegomena",
+    label: "Prolegomena",
+    summary:
+      "The nature, purpose, sources, principles, and method of Christian theology.",
     description:
-      "How are sinners reconciled to God? Read how Christians have understood grace, repentance, and saving faith.",
-    topics: ["Grace", "Repentance", "Saving faith"],
+      "Explore how Christian theologians define theology and dogmatics, order its sources and principia, and relate doctrine to life and the church.",
+    topics: ["Nature of theology", "Sources & principia", "Theological method"],
+  },
+  "historical-theology": {
+    division: "foundations" as Division,
+    number: 2,
+    title: "Historical Theology",
+    label: "Historical Theology",
+    summary:
+      "The development of dogma, ecumenical councils, historic traditions, and doctrinal boundaries.",
+    description:
+      "Trace how the church formulated orthodoxy through patristic councils, creeds, confessions, and Reformation and post-Reformation debates.",
+    topics: [
+      "Development of dogma",
+      "Creeds & confessions",
+      "Orthodoxy & heresy",
+    ],
+  },
+  epistemology: {
+    division: "foundations" as Division,
+    number: 3,
+    title: "Theological Epistemology",
+    label: "Epistemology",
+    summary:
+      "The possibility and foundations of religious knowledge, faith and reason, and the noetic effects of sin.",
+    description:
+      "Compare classical accounts of how creatures know God, how faith relates to reason, and how sin and renewal shape human understanding.",
+    topics: ["Natural knowledge", "Faith & reason", "Knowability of God"],
+  },
+  apologetics: {
+    division: "foundations" as Division,
+    number: 4,
+    title: "Religion, Worldview and Apologetics",
+    label: "Apologetics",
+    summary:
+      "Human religiosity, Christian worldview, arguments for God’s existence, and the defense of the faith.",
+    description:
+      "Trace classical arguments from creation and miracles alongside confessional accounts of apologetic method, worldview, and other religions.",
+    topics: [
+      "Theistic arguments",
+      "Apologetic method",
+      "Miracles & evidence",
+      "Other religions",
+    ],
+  },
+  "divine-revelation": {
+    division: "doctrine-of-revelation" as Division,
+    number: 5,
+    title: "Revelation",
+    label: "Revelation",
+    summary:
+      "God’s self-disclosure through creation, conscience, redemptive history, and Jesus Christ.",
+    description:
+      "Explore how Christian traditions distinguish general and special revelation, divine accommodation, and the culmination of revelation in Christ.",
+    topics: [
+      "General revelation",
+      "Special revelation",
+      "Progressive revelation",
+    ],
+  },
+  scripture: {
+    division: "doctrine-of-revelation" as Division,
+    number: 6,
+    title: "Bibliology",
+    label: "Bibliology",
+    summary:
+      "The formation, canon, inspiration, authority, inerrancy, and sufficiency of Holy Scripture.",
+    description:
+      "Explore how Christian traditions understand Scripture’s divine and human authorship, canonicity, authority, and relationship to tradition.",
+    topics: ["Authority", "Inspiration", "Canon", "Sufficiency", "Tradition"],
+  },
+  hermeneutics: {
+    division: "doctrine-of-revelation" as Division,
+    number: 7,
+    title: "Hermeneutics",
+    label: "Hermeneutics",
+    summary:
+      "Biblical interpretation, clarity of Scripture, the analogy of faith, and the Spirit’s illumination.",
+    description:
+      "Compare how Christian traditions interpret biblical texts, relate the Testaments, and understand the Spirit’s illumination in the church.",
+    topics: ["Clarity", "Interpretation", "Illumination"],
+  },
+  god: {
+    division: "doctrine-of-god" as Division,
+    number: 8,
+    title: "Theology Proper",
+    label: "Theology Proper",
+    summary:
+      "The being, names, and incommunicable and communicable attributes of the one true God.",
+    description:
+      "How can we speak truthfully of God? Read how Christians confess God’s unity, simplicity, aseity, holiness, wisdom, and covenant lordship.",
+    topics: ["Knowing God", "Unity", "Attributes", "Simplicity"],
+  },
+  "trinitarian-theology": {
+    division: "doctrine-of-god" as Division,
+    number: 9,
+    title: "Trinitarian Theology",
+    label: "Trinitarian Theology",
+    summary:
+      "One divine essence in three distinct persons—Father, Son, and Holy Spirit—and their eternal relations.",
+    description:
+      "Trace Nicene orthodoxy on the consubstantiality of the persons, eternal generation and procession, the Filioque, and inseparable operations.",
+    topics: ["Trinity", "Eternal relations"],
+  },
+  "decrees-providence": {
+    division: "doctrine-of-god" as Division,
+    number: 10,
+    title: "Divine Decrees, Providence and Sovereignty",
+    label: "Decrees & Providence",
+    summary:
+      "God’s eternal counsel, predestination, providence, human freedom, miracles, and the problem of evil.",
+    description:
+      "Examine classical witnesses on divine sovereignty, preservation and concurrence, election, compatibilism and freedom, and theodicy.",
+    topics: ["Providence", "Divine decrees", "Problem of evil"],
+  },
+  creation: {
+    division: "creation-humanity-fall" as Division,
+    number: 11,
+    title: "Cosmology",
+    label: "Cosmology",
+    summary:
+      "Creation out of nothing, the Genesis days, the created order, and the stewardship and renewal of the cosmos.",
+    description:
+      "Trace what Christians have taught about creation out of nothing, the six days of Genesis, creation ordinances, and the renewal of creation.",
+    topics: ["Creator", "Out of nothing", "Created order"],
   },
   angels: {
-    title: "Angels, Satan & Demons",
-    label: "Angels",
+    division: "creation-humanity-fall" as Division,
+    number: 12,
+    title: "Angelology and Demonology",
+    label: "Angelology",
     summary:
-      "Angelic ministry, guardian angels, the fall of Satan, and the origin of demons.",
+      "Angelic ranks and ministry, guardian angels, the fall of Satan, demons, and spiritual warfare.",
     description:
       "Read how Christian creeds and theologians describe created spirits, angelic ministry, and the origin and limits of fallen angels.",
-    topics: ["Holy angels", "Fallen angels"],
+    topics: ["Holy angels", "Angelic ministry", "Fallen angels"],
+  },
+  man: {
+    division: "creation-humanity-fall" as Division,
+    number: 13,
+    title: "Anthropology",
+    label: "Anthropology",
+    summary:
+      "Human origins, the image of God, body and soul, origin of the soul, and human life as male and female.",
+    description:
+      "What does it mean to be human? Read how Christians describe the image of God, human constitution, freedom, and marriage.",
+    topics: ["Image of God", "Body and soul"],
+  },
+  sin: {
+    division: "creation-humanity-fall" as Division,
+    number: 14,
+    title: "Hamartiology",
+    label: "Hamartiology",
+    summary:
+      "The historical fall, the essence of sin, original sin and imputation, total depravity, and its consequences.",
+    description:
+      "How did sin enter human life? Explore the fall, Adam’s headship, inherited corruption, and the bondage of the will.",
+    topics: ["The fall", "Transgression"],
+  },
+  "covenant-theology": {
+    division: "covenant-redemption" as Division,
+    number: 15,
+    title: "Covenant Theology",
+    label: "Covenant Theology",
+    summary:
+      "The covenants of redemption, works, and grace, the biblical covenants, and continuity between Testaments.",
+    description:
+      "Explore how historic confessions trace God’s covenantal dealings from Adam, Noah, Abraham, Moses, and David to fulfillment in Christ.",
+    topics: [
+      "Covenant of redemption",
+      "Covenant of works",
+      "Covenant of grace",
+      "Biblical covenants",
+    ],
+  },
+  christ: {
+    division: "covenant-redemption" as Division,
+    number: 16,
+    title: "Christology",
+    label: "Christology",
+    summary:
+      "The eternal Sonship, incarnation, two natures, hypostatic union, sinlessness, and Chalcedonian orthodoxy.",
+    description:
+      "How can Jesus Christ be both truly God and truly man? Read how Christians confess his incarnation and unified person.",
+    topics: ["Incarnation"],
+  },
+  "redemption-accomplished": {
+    division: "covenant-redemption" as Division,
+    number: 17,
+    title: "Christ’s Work and Redemption Accomplished",
+    label: "Work of Christ",
+    summary:
+      "Christ’s threefold office, humiliation and exaltation, the nature and extent of the atonement, and resurrection.",
+    description:
+      "Examine classical teaching on Christ as Prophet, Priest, and King, substitutionary atonement, definite and universal extent, and his exaltation.",
+    topics: ["Redemption", "Atonement"],
+  },
+  "holy-spirit": {
+    division: "covenant-redemption" as Division,
+    number: 18,
+    title: "Pneumatology",
+    label: "Pneumatology",
+    summary:
+      "The person and deity of the Holy Spirit, his work in redemptive history and believers, and spiritual gifts.",
+    description:
+      "Who is the Holy Spirit? Compare accounts of his divine personhood, indwelling, fruit, and the exercise of spiritual gifts in the church.",
+    topics: ["Person of the Spirit", "Work of the Spirit"],
+  },
+  salvation: {
+    division: "application-of-redemption" as Division,
+    number: 19,
+    title: "Soteriology",
+    label: "Soteriology",
+    summary:
+      "Saving grace, union with Christ, calling, regeneration, faith, justification, adoption, sanctification, and perseverance.",
+    description:
+      "How are sinners reconciled to God? Read how Christians understand grace, monergism and synergism, justification by faith, and perseverance.",
+    topics: ["Grace", "Repentance", "Saving faith"],
+  },
+  church: {
+    division: "church-means-of-grace" as Division,
+    number: 20,
+    title: "Ecclesiology",
+    label: "Ecclesiology",
+    summary:
+      "The nature, attributes, marks, purposes, membership, government, offices, and mission of the church.",
+    description:
+      "What makes the Church one? Consider how Christians describe its marks, apostolicity, polity, headship of Christ, and mission.",
+    topics: ["Communion", "Headship"],
+  },
+  "means-of-grace": {
+    division: "church-means-of-grace" as Division,
+    number: 21,
+    title: "Means of Grace, Sacraments and Worship",
+    label: "Means of Grace",
+    summary:
+      "Word and sacrament, sacramental theology, baptism, the Lord’s Supper, corporate worship, and prayer.",
+    description:
+      "Compare Christian confessions on how God administers grace through preaching, baptism, the Eucharist, worship, and prayer.",
+    topics: ["Sacraments", "Baptism", "Lord’s Supper", "Worship & prayer"],
   },
   ethics: {
-    title: "Ethics",
-    label: "Ethics",
+    division: "christian-life" as Division,
+    number: 22,
+    title: "Christian Ethics",
+    label: "Christian Ethics",
     summary:
-      "How Christians judge human actions, natural law, conscience, civil authority, and justice in public and private life.",
+      "Moral foundations, biblical law, conscience, civil authority, sanctity of life, marriage, justice, and truth.",
     description:
-      "Examine classical Christian teaching on natural law, conscience, the moral law, civil authority, marriage, and restraint in war.",
+      "Examine classical Christian teaching on natural law, conscience, the uses of the moral law, civil authority, marriage, and restraint in war.",
     topics: [
       "Conscience",
       "Just war",
@@ -134,24 +395,34 @@ export const doctrines = {
       "Marriage & divorce",
     ],
   },
-  apologetics: {
-    title: "Apologetics",
-    label: "Apologetics",
+  "spirituality-vocation": {
+    division: "christian-life" as Division,
+    number: 23,
+    title: "Christian Spirituality, Culture and Vocation",
+    label: "Spirituality & Vocation",
     summary:
-      "What reason, history, and the created order disclose about God, and how faith engages reason and other religions.",
+      "Spiritual formation, Christian virtues, Christ and culture, calling, ordinary work, and public life.",
     description:
-      "Trace classical arguments from creation and miracles alongside confessional accounts of natural knowledge, apologetic method, and religious pluralism.",
-    topics: [
-      "Natural knowledge",
-      "Theistic arguments",
-      "Apologetic method",
-      "Miracles & evidence",
-      "Other religions",
-    ],
+      "Read how historic Christianity connects glorifying God with spiritual disciplines, virtue, cultural engagement, and daily vocation.",
+    topics: ["Vocation", "Spiritual formation", "Culture & public life"],
+  },
+  "last-things": {
+    division: "consummation" as Division,
+    number: 24,
+    title: "Eschatology",
+    label: "Eschatology",
+    summary:
+      "Death, the intermediate state, the return of Christ, the millennium, resurrection, final judgment, and the eternal state.",
+    description:
+      "What hope lies beyond death? Explore Christian teaching on the intermediate state, the return of Christ, resurrection, judgment, and new creation.",
+    topics: ["Resurrection", "Judgment", "Eternal life"],
   },
 } as const;
 export type Doctrine = keyof typeof doctrines;
 export const doctrineKeys = Object.keys(doctrines) as Doctrine[];
+export function divisionForDoctrine(doctrine: Doctrine): Division {
+  return doctrines[doctrine].division;
+}
 export type Tradition = (typeof traditions)[number];
 export type Topic = (typeof doctrines)[Doctrine]["topics"][number];
 
@@ -600,7 +871,7 @@ export const works = {
     author: "Second Vatican Council",
     tradition: "Roman Catholic",
     title: "Dei Verbum",
-    url: "https://www.vatican.va/content/dam/wss/archive/hist_councils/ii_vatican_council/documents/vat-ii_const_19651118_dei-verbum_en.html",
+    url: "https://www.vatican.va/archive/hist_councils/ii_vatican_council/documents/vat-ii_const_19651118_dei-verbum_en.html",
   },
   // Early Church additions (New Advent)
   ignatiusEph: {
@@ -1695,11 +1966,197 @@ export const works = {
     title: "Declaration of Faith",
     url: "https://churchofgod.org/beliefs/declaration-of-faith/",
   },
+  anselmProslogion: {
+    year: 1078,
+    author: "Anselm of Canterbury",
+    tradition: "Roman Catholic",
+    title: "Proslogion",
+    url: "https://www.ccel.org/ccel/anselm/basic_works.iii.ii.html",
+  },
+  summaDoctrine: {
+    year: 1268,
+    author: "Thomas Aquinas",
+    tradition: "Roman Catholic",
+    title: "Summa Theologiae · On Sacred Doctrine",
+    url: "https://www.newadvent.org/summa/1001.htm",
+  },
+  dortCanons: {
+    year: 1619,
+    author: "Synod of Dort",
+    tradition: "Reformed",
+    title: "Canons of Dort",
+    url: "https://www.crcna.org/welcome/beliefs/confessions/canons-dort",
+  },
+  wsc: {
+    year: 1647,
+    author: "Westminster Assembly",
+    tradition: "Reformed",
+    title: "Westminster Shorter Catechism",
+    url: "https://www.opc.org/sc.html",
+  },
+  trentEucharist: {
+    year: 1551,
+    author: "Council of Trent",
+    tradition: "Roman Catholic",
+    title: "Session XIII · Decree on the Most Holy Eucharist",
+    url: "https://www.papalencyclicals.net/councils/trent/thirteenth-session.htm",
+  },
+  trentCanon: {
+    year: 1546,
+    author: "Council of Trent",
+    tradition: "Roman Catholic",
+    title: "Session IV · Decree on the Canonical Scriptures",
+    url: "https://www.papalencyclicals.net/councils/trent/fourth-session.htm",
+  },
+  wesleyMeans: {
+    year: 1746,
+    author: "John Wesley",
+    tradition: "Wesleyan",
+    title: "Sermon 16 · The Means of Grace",
+    url: "https://wesley.nnu.edu/john-wesley/the-sermons-of-john-wesley-1872-edition/sermon-16-the-means-of-grace/",
+  },
+  chalcedonDef: {
+    year: 451,
+    author: "Council of Chalcedon",
+    tradition: "Early Church",
+    title: "Definition of Chalcedon",
+    url: "https://www.newadvent.org/fathers/3811.htm",
+  },
+  summaKnowledge: {
+    ...summa,
+    title: "Summa Theologiae · How God Is Known by Us",
+    url: "https://www.newadvent.org/summa/1012.htm",
+  },
+  summaFaith: {
+    ...summa,
+    title: "Summa Theologiae · Faith",
+    url: "https://www.newadvent.org/summa/3004.htm",
+  },
+  summaEvil: {
+    ...summa,
+    title: "Summa Theologiae · The Cause of Evil",
+    url: "https://www.newadvent.org/summa/1049.htm",
+  },
+  summaGuardians: {
+    ...summa,
+    title: "Summa Theologiae · The Guardianship of the Good Angels",
+    url: "https://www.newadvent.org/summa/1113.htm",
+  },
+  summaAngelicSin: {
+    ...summa,
+    title: "Summa Theologiae · The Malice of the Angels with Regard to Sin",
+    url: "https://www.newadvent.org/summa/1063.htm",
+  },
+  londonLaw: {
+    ...london,
+    title: london.title + " · God’s Law",
+    url: "https://www.the1689confession.com/1689/chapter-19",
+  },
+  londonCovenant: {
+    ...london,
+    title: london.title + " · God’s Covenant",
+    url: "https://www.the1689confession.com/1689/chapter-7",
+  },
+  londonSupper: {
+    ...london,
+    title: london.title + " · The Lord’s Supper",
+    url: "https://www.the1689confession.com/1689/chapter-30",
+  },
+  londonPrayer: {
+    ...london,
+    title: london.title + " · Religious Worship and the Sabbath Day",
+    url: "https://www.the1689confession.com/1689/chapter-22",
+  },
+  augustineTeaching: {
+    year: 426,
+    approximate: true,
+    author: "Augustine of Hippo",
+    tradition: "Early Church",
+    title: "On Christian Doctrine",
+    url: "https://www.newadvent.org/fathers/12024.htm",
+  },
+  augustineReading: {
+    year: 397,
+    author: "Augustine of Hippo",
+    tradition: "Early Church",
+    title: "On Christian Doctrine",
+    url: "https://www.newadvent.org/fathers/12021.htm",
+  },
+  augustinePeace: {
+    year: 426,
+    approximate: true,
+    author: "Augustine of Hippo",
+    tradition: "Early Church",
+    title: "The City of God",
+    url: "https://www.newadvent.org/fathers/120119.htm",
+  },
+  didache: {
+    year: 100,
+    approximate: true,
+    author: "Anonymous",
+    tradition: "Early Church",
+    title: "Didache",
+    url: "https://www.newadvent.org/fathers/0714.htm",
+  },
+  baptistMessage: {
+    year: 2000,
+    author: "Southern Baptist Convention",
+    tradition: "Baptist",
+    title: "Baptist Faith and Message",
+    url: "https://bfm.sbc.net/bfm2000/",
+  },
+  augsburgFasting: {
+    year: 1530,
+    author: "Lutheran Princes",
+    tradition: "Lutheran",
+    title: "Augsburg Confession · Of the Distinction of Meats",
+    url: "https://bookofconcord.org/augsburg-confession/of-the-distinction-of-meats/",
+  },
+  smallBaptism: {
+    year: 1529,
+    author: "Martin Luther",
+    tradition: "Lutheran",
+    title: "Small Catechism · Holy Baptism",
+    url: "https://bookofconcord.org/small-catechism/the-sacrament-of-holy-baptism/",
+  },
+  smallSupper: {
+    year: 1529,
+    author: "Martin Luther",
+    tradition: "Lutheran",
+    title: "Small Catechism · The Sacrament of the Altar",
+    url: "https://bookofconcord.org/small-catechism/the-sacrament-of-the-altar/",
+  },
 } satisfies Record<string, Work>;
 export function displayYear(work: Work) {
   return work.approximate ? `c. ${work.year}` : String(work.year);
 }
-function collection<D extends Doctrine>(doctrine: D) {
+// Older bookmarks include the work key. Resolve chapter links without changing those IDs.
+const sectionUrls: Partial<Record<keyof typeof works, Record<string, string>>> =
+  {
+    augustine: { "I.1": works.augustineReading.url },
+    irenaeus: { "III.11.8": "https://www.newadvent.org/fathers/0103311.htm" },
+    augsburg: {
+      "Art. V":
+        "https://bookofconcord.org/augsburg-confession/of-the-ministry/",
+      "Art. IX": "https://bookofconcord.org/augsburg-confession/of-baptism/",
+      "Art. X":
+        "https://bookofconcord.org/augsburg-confession/of-the-lords-supper/",
+    },
+    london: {
+      "3.3": "https://www.the1689confession.com/1689/chapter-3",
+      "7.3": works.londonCovenant.url,
+      "19.5": works.londonLaw.url,
+      "29.2": "https://www.the1689confession.com/1689/chapter-29",
+    },
+  };
+
+function collection<D extends Doctrine>(doctrine: D, idPrefix?: string) {
+  const prefix =
+    idPrefix !== undefined
+      ? idPrefix
+      : doctrine === "scripture"
+        ? ""
+        : doctrine + "-";
   return (
     work: keyof typeof works,
     section: string,
@@ -1709,30 +2166,48 @@ function collection<D extends Doctrine>(doctrine: D) {
   ) => {
     return {
       ...(works[work] as Work),
+      url: sectionUrls[work]?.[section] ?? works[work].url,
       doctrine,
       ...(context ? { context } : {}),
       work,
-      id:
-        (doctrine === "scripture" ? "" : doctrine + "-") + work + "-" + section,
+      id: prefix + work + "-" + section,
       section,
       topic,
       quote,
     };
   };
 }
-const excerpt = collection("scripture");
-const god = collection("god");
-const creation = collection("creation");
-const man = collection("man");
-const sin = collection("sin");
-const christ = collection("christ");
-const spirit = collection("holy-spirit");
-const church = collection("church");
-const lastThings = collection("last-things");
-const salvation = collection("salvation");
-const angels = collection("angels");
-const ethics = collection("ethics");
+const prolegomena = collection("prolegomena");
+const historicalTheology = collection("historical-theology");
+const epistemology = collection("epistemology");
+const epistemologyFromApologetics = collection("epistemology", "apologetics-");
 const apologetics = collection("apologetics");
+const divineRevelation = collection("divine-revelation");
+const excerpt = collection("scripture");
+const hermeneutics = collection("hermeneutics");
+const hermeneuticsFromScripture = collection("hermeneutics", "");
+const god = collection("god");
+const trinityDoc = collection("trinitarian-theology");
+const trinityFromGod = collection("trinitarian-theology", "god-");
+const decreesProvidence = collection("decrees-providence");
+const providenceFromCreation = collection("decrees-providence", "creation-");
+const creation = collection("creation");
+const angels = collection("angels");
+const man = collection("man");
+const manFromCreation = collection("man", "creation-");
+const sin = collection("sin");
+const covenantTheology = collection("covenant-theology");
+const christ = collection("christ");
+const redemption = collection("redemption-accomplished");
+const redemptionFromChrist = collection("redemption-accomplished", "christ-");
+const spirit = collection("holy-spirit");
+const salvation = collection("salvation");
+const church = collection("church");
+const meansOfGrace = collection("means-of-grace");
+const ethics = collection("ethics");
+const spiritualityVocation = collection("spirituality-vocation");
+const spiritualityFromMan = collection("spirituality-vocation", "man-");
+const lastThings = collection("last-things");
 export const entries = [
   excerpt(
     "clement",
@@ -1770,13 +2245,13 @@ export const entries = [
     "Tradition",
     '… some we possess derived from written teaching; others we have received delivered to us "in a mystery" by the tradition of the apostles; …',
   ),
-  excerpt(
+  hermeneuticsFromScripture(
     "augustine",
     "II.9.14",
     "Clarity",
     "For among the things that are plainly laid down in Scripture are to be found all matters that concern faith and the manner of life …",
   ),
-  excerpt(
+  hermeneuticsFromScripture(
     "vincent",
     "II.5",
     "Interpretation",
@@ -1807,13 +2282,13 @@ export const entries = [
     "Authority",
     "… the Holy Scriptures alone remain the only judge, rule, and standard, according to which, as the only test-stone, all dogmas shall and must be discerned and judged, as to whether they are good or evil, right or wrong.",
   ),
-  excerpt(
+  hermeneuticsFromScripture(
     "westminster",
     "1.7",
     "Clarity",
     "All things in Scripture are not alike plain in themselves, nor alike clear unto all: yet those things which are necessary to be known, believed, and observed for salvation, are so clearly propounded, and opened in some place of Scripture or other, that not only the learned, but the unlearned, in a due use of the ordinary means, may attain unto a sufficient understanding of them.",
   ),
-  excerpt(
+  hermeneuticsFromScripture(
     "jerusalem",
     "Decree II",
     "Interpretation",
@@ -1825,7 +2300,7 @@ export const entries = [
     "Sufficiency",
     "The Holy Scripture is the only sufficient, certain, and infallible rule of all saving knowledge, faith, and obedience, …",
   ),
-  excerpt(
+  hermeneuticsFromScripture(
     "london",
     "1.9",
     "Interpretation",
@@ -1885,7 +2360,7 @@ export const entries = [
     "Sufficiency",
     "The perfection of Scripture asserted by us does not exclude either the ecclesiastical ministry (established by God for the setting forth and application of the word) or the internal power of the Holy Spirit necessary for conversion. It only excludes the necessity of another rule for external direction added to the Scriptures to make them perfect. A rule is not therefore imperfect because it requires the hand of the architect for its application.",
   ),
-  excerpt(
+  hermeneuticsFromScripture(
     "turretin",
     "II.17.13",
     "Clarity",
@@ -1905,7 +2380,7 @@ export const entries = [
     "… He is in all things and around all.",
     "Cyril asks his hearers to consider whether the heavens can contain their maker.",
   ),
-  god(
+  trinityFromGod(
     "cyril",
     "IV.16",
     "Trinity",
@@ -1926,7 +2401,7 @@ export const entries = [
     "If then many gods existed, they would necessarily differ from each other. Something therefore would belong to one which did not belong to another.",
     "Aquinas argues that such a difference would be incompatible with infinite perfection.",
   ),
-  god(
+  trinityFromGod(
     "large",
     "II.7",
     "Trinity",
@@ -1938,7 +2413,7 @@ export const entries = [
     "Simplicity",
     "… there is one Divine Essence which is called and which is God: eternal, without body, without parts, of infinite power, wisdom, and goodness …",
   ),
-  god(
+  trinityFromGod(
     "augsburg",
     "I.3",
     "Trinity",
@@ -1956,7 +2431,7 @@ export const entries = [
     "Attributes",
     "… his knowledge is infinite, infallible, and independent upon the creature …",
   ),
-  god(
+  trinityFromGod(
     "westminster",
     "2.3",
     "Trinity",
@@ -1975,7 +2450,7 @@ export const entries = [
     "Attributes",
     "… He is the alone fountain of all being, of whom, through whom, and to whom are all things …",
   ),
-  god(
+  trinityFromGod(
     "londonGod",
     "2.3",
     "Trinity",
@@ -2002,7 +2477,7 @@ export const entries = [
     "… in the three Persons there is only one Tri-personal God.",
     "Philaret is explaining the equal divine majesty of the three persons.",
   ),
-  god(
+  trinityFromGod(
     "tertullianPrax",
     "Ch. 2",
     "Trinity",
@@ -2033,7 +2508,7 @@ export const entries = [
     "Knowing God",
     "Our wisdom, in so far as it ought to be deemed true and solid Wisdom, consists almost entirely of two parts: the knowledge of God and of ourselves.",
   ),
-  god(
+  trinityFromGod(
     "dositheus",
     "Decree I",
     "Trinity",
@@ -2051,7 +2526,7 @@ export const entries = [
     "Simplicity",
     "The simplicity of God considered not morally, but physically, is his incommunicable attribute by which the divine nature is conceived by us not only as free from all composition and division, but also as incapable of composition and divisibility.",
   ),
-  god(
+  trinityFromGod(
     "berkhofTrinity",
     "Part I, Ch. VIII",
     "Trinity",
@@ -2063,7 +2538,7 @@ export const entries = [
     "Out of nothing",
     "… out of nothing, and without its having any previous existence, God made the universe to exist through His word …",
   ),
-  creation(
+  manFromCreation(
     "incarnation",
     "§3.3",
     "Image of God",
@@ -2096,7 +2571,7 @@ export const entries = [
     "… I am a creature of God; that is, that He has given and constantly preserves to me my body, soul, and life …",
     "Luther explains the opening article of the Apostles’ Creed in the first person.",
   ),
-  creation(
+  providenceFromCreation(
     "large",
     "II.17",
     "Providence",
@@ -2108,13 +2583,13 @@ export const entries = [
     "Out of nothing",
     "… in the beginning, to create, or make of nothing, the world, and all things therein whether visible or invisible …",
   ),
-  creation(
+  manFromCreation(
     "westminster",
     "4.2",
     "Image of God",
     "… endued with knowledge, righteousness, and true holiness, after his own image …",
   ),
-  creation(
+  providenceFromCreation(
     "westminster",
     "5.1",
     "Providence",
@@ -2126,13 +2601,13 @@ export const entries = [
     "Created order",
     "… to create or make the world, and all things therein, whether visible or invisible, in the space of six days, and all very good.",
   ),
-  creation(
+  manFromCreation(
     "londonCreation",
     "4.2",
     "Image of God",
     "… being made after the image of God, in knowledge, righteousness, and true holiness …",
   ),
-  creation(
+  providenceFromCreation(
     "londonProvidence",
     "5.3",
     "Providence",
@@ -2158,7 +2633,7 @@ export const entries = [
     "Out of nothing",
     "In the beginning God created from nothing the heaven and the earth; and the earth was without form and void.",
   ),
-  creation(
+  providenceFromCreation(
     "catechism",
     "Q. 127",
     "Providence",
@@ -2170,13 +2645,13 @@ export const entries = [
     "Created order",
     "I am about to speak of the creation of heaven and earth, which was not spontaneous, as some have imagined, but drew its origin from God.",
   ),
-  creation(
+  providenceFromCreation(
     "summaProvidence",
     "I, q. 22, a. 1",
     "Providence",
     "… it is necessary that the type of the order of things towards their end should pre-exist in the divine mind: and the type of things ordered towards an end is, properly speaking, providence.",
   ),
-  creation(
+  manFromCreation(
     "summaImage",
     "I, q. 93, a. 4",
     "Image of God",
@@ -2188,25 +2663,25 @@ export const entries = [
     "Creator",
     "I believe that God has made me and all creatures; that He has given me my body and soul, eyes, ears, and all my limbs, my reason, and all my senses, and still preserves them …",
   ),
-  creation(
+  providenceFromCreation(
     "augsburgCause",
     "XIX",
     "Providence",
     "… although God does create and preserve nature, yet the cause of sin is the will of the wicked …",
   ),
-  creation(
+  providenceFromCreation(
     "heidelberg",
     "Q. 27",
     "Providence",
     "The almighty and ever present power of God by which God upholds, as with his hand, heaven and earth and all creatures, and so rules them … all things, in fact, come to us not by chance but by his fatherly hand.",
   ),
-  creation(
+  providenceFromCreation(
     "abstract",
     "Art. IV",
     "Providence",
     "God from eternity, decrees or permits all things that come to pass, and perpetually upholds, directs and governs all creatures and all events; yet so as not in any wise to be the author or approver of sin nor to destroy the free will and responsibility of intelligent creatures.",
   ),
-  creation(
+  providenceFromCreation(
     "berkhofProvidence",
     "Part I, Ch. VI",
     "Providence",
@@ -2218,7 +2693,7 @@ export const entries = [
     "Body and soul",
     "… as man you are of a two-fold nature, consisting of soul and body …",
   ),
-  man(
+  spiritualityFromMan(
     "large",
     "II.19",
     "Vocation",
@@ -2230,7 +2705,7 @@ export const entries = [
     "Body and soul",
     "After God had made all other creatures, he created man, male and female, with reasonable and immortal souls, endued with knowledge, righteousness, and true holiness, after his own image …",
   ),
-  man(
+  spiritualityFromMan(
     "londonCreation",
     "4.2",
     "Vocation",
@@ -2255,13 +2730,13 @@ export const entries = [
     "Body and soul",
     "… the perfect man consists in the commingling and the union of the soul receiving the spirit of the Father, and the admixture of that fleshly nature which was moulded after the image of God.",
   ),
-  man(
+  spiritualityFromMan(
     "irenaeus420",
     "IV.20.7",
     "Vocation",
     "For the glory of God is a living man; and the life of man consists in beholding God.",
   ),
-  man(
+  spiritualityFromMan(
     "augustineConf",
     "I.1",
     "Vocation",
@@ -2273,14 +2748,14 @@ export const entries = [
     "Body and soul",
     "It must necessarily be allowed that the principle of intellectual operation which we call the soul, is a principle both incorporeal and subsistent.",
   ),
-  man(
+  spiritualityFromMan(
     "smallCmd",
     "I.1",
     "Vocation",
     "We should fear, love, and trust in God above all things.",
     "Luther’s explanation of the First Commandment in the Small Catechism.",
   ),
-  man(
+  spiritualityFromMan(
     "augsburgFreeWill",
     "XVIII.1–2",
     "Vocation",
@@ -2292,7 +2767,7 @@ export const entries = [
     "Body and soul",
     "Moreover, there can be no question that man consists of a body and a soul; meaning by soul, an immortal though created essence, which is his nobler part.",
   ),
-  man(
+  spiritualityFromMan(
     "heidelberg",
     "Q. 1",
     "Vocation",
@@ -2305,7 +2780,7 @@ export const entries = [
     "Body and soul",
     "We believe, teach, and confess that there is a distinction between man’s nature, not only as he was originally created by God pure and holy and without sin, but also as we have it [that nature] now after the Fall, namely, between the nature [itself], which even after the Fall is and remains a creature of God, and original sin …",
   ),
-  man(
+  spiritualityFromMan(
     "shorter",
     "Q. 1",
     "Vocation",
@@ -2317,32 +2792,32 @@ export const entries = [
     "Body and soul",
     "We believe man in falling by the [original] transgression to have become comparable and similar to the beasts; that is, to have been utterly undone, and to have fallen from his perfection and impassibility, yet not to have lost the nature and power which he had received from the supremely good God. For otherwise he would not be rational, and consequently not a human.",
   ),
-  man(
+  spiritualityFromMan(
     "londonFreeWill",
     "9.1",
     "Vocation",
     "God has endued the will of man with that natural liberty and power of acting upon choice, that it is neither forced, nor by any necessity of nature determined to do good or evil.",
   ),
-  man(
+  spiritualityFromMan(
     "nhbc",
     "Art. III",
     "Vocation",
     "We believe that man was created in holiness, under the law of his Maker …",
   ),
-  man(
+  spiritualityFromMan(
     "catechism",
     "Q. 120",
     "Vocation",
     "With this, that he should know God, love, and glorify him, and so be happy forever.",
     "Philaret answers the question, “With what design did God create man?”",
   ),
-  man(
+  spiritualityFromMan(
     "abstract",
     "Art. II",
     "Vocation",
     "… to Him all creatures owe the highest love, reverence and obedience.",
   ),
-  man(
+  spiritualityFromMan(
     "baltimore",
     "Q. 6",
     "Vocation",
@@ -2355,13 +2830,13 @@ export const entries = [
     "Body and soul",
     "Though made of body and soul, man is one. Through his bodily composition he gathers to himself the elements of the material world; thus they reach their crown through him, and through him raise their voice in free praise of the Creator.",
   ),
-  man(
+  spiritualityFromMan(
     "ocaMan",
     "Vol. I",
     "Vocation",
     "Man is God’s special creature. He is the only one “created in the image and likeness of God” (Gen 1.26). … He is made to breathe “the breath of life” (Gen 2.7), to know God, to have dominion over all that God has made.",
   ),
-  man(
+  spiritualityFromMan(
     "boston",
     "State I · Man’s Original Righteousness",
     "Vocation",
@@ -2525,7 +3000,7 @@ export const entries = [
     "Incarnation",
     "… this Only-begotten Son of God for our sins came down from heaven upon earth, and took upon Him this human nature of like passions with us …",
   ),
-  christ(
+  redemptionFromChrist(
     "large",
     "II.31",
     "Redemption",
@@ -2537,7 +3012,7 @@ export const entries = [
     "Incarnation",
     "So that two whole, perfect, and distinct natures, the Godhead and the manhood, were inseparably joined together in one person, without conversion, composition, or confusion.",
   ),
-  christ(
+  redemptionFromChrist(
     "londonChrist",
     "8.5",
     "Redemption",
@@ -2561,7 +3036,7 @@ export const entries = [
     "Incarnation",
     "There is one Physician who is possessed both of flesh and spirit; both made and not made; God existing in flesh; true life in death; both of Mary and of God; first passible and then impassible — even Jesus Christ our Lord.",
   ),
-  christ(
+  redemptionFromChrist(
     "incarnation",
     "§54.3",
     "Redemption",
@@ -2573,19 +3048,19 @@ export const entries = [
     "Incarnation",
     "For each form does what is proper to it with the co-operation of the other ; that is the Word performing what appertains to the Word, and the flesh carrying out what appertains to the flesh.",
   ),
-  christ(
+  redemptionFromChrist(
     "anselmCdh",
     "II.6",
     "Redemption",
     "If it be necessary, therefore, as it appears, that the heavenly kingdom be made up of men, and this cannot be effected unless the aforesaid satisfaction be made, which none but God can make and none but man ought to make, it is necessary for the God-man to make it.",
   ),
-  christ(
+  redemptionFromChrist(
     "summaPassion",
     "III, q. 48, a. 2",
     "Redemption",
     "But by suffering out of love and obedience, Christ gave more to God than was required to compensate for the offense of the whole human race.",
   ),
-  christ(
+  redemptionFromChrist(
     "smallCreed",
     "II.2",
     "Redemption",
@@ -2597,7 +3072,7 @@ export const entries = [
     "Incarnation",
     "Also they teach that the Word, that is, the Son of God, did assume the human nature in the womb of the blessed Virgin Mary, so that there are two natures, the divine and the human, inseparably enjoined in one Person, one Christ, true God and true man …",
   ),
-  christ(
+  redemptionFromChrist(
     "institutesChrist",
     "II.12.2",
     "Redemption",
@@ -2609,7 +3084,7 @@ export const entries = [
     "Incarnation",
     "We believe that by being thus conceived the person of the Son has been inseparably united and joined together with human nature, in such a way that there are not two Sons of God, nor two persons, but two natures united in a single person, with each nature retaining its own distinct properties.",
   ),
-  christ(
+  redemptionFromChrist(
     "belgic",
     "Art. 21",
     "Redemption",
@@ -2627,7 +3102,7 @@ export const entries = [
     "Incarnation",
     "We believe the Son of God, Jesus Christ, to have emptied Himself, … that is, to have taken into His own Person human flesh, being conceived of the Holy Spirit, in the womb of the ever-virgin Mary …",
   ),
-  christ(
+  redemptionFromChrist(
     "dositheus",
     "Decree VIII",
     "Redemption",
@@ -2639,19 +3114,19 @@ export const entries = [
     "Incarnation",
     "The Son of God, the second person in the Holy Trinity, being very and eternal God, the brightness of the Father's glory, of one substance and equal with Him who made the world, who upholds and governs all things He has made, did, when the fullness of time was complete, take upon Him man's nature, with all the essential properties and common infirmities of it, yet without sin …",
   ),
-  christ(
+  redemptionFromChrist(
     "spurgeonChrist",
     "Sermon No. 7",
     "Redemption",
     "But turn aside and see this great sight!—an incarnate God upon the cross; a substitute atoning for mortal guilt; a sacrifice satisfying the vengeance of Heaven, and delivering the rebellious sinner.",
   ),
-  christ(
+  redemptionFromChrist(
     "abstract",
     "Art. VII",
     "Redemption",
     "Jesus Christ, the only begotten Son of God, is the divinely appointed mediator between God and man. Having taken upon Himself human nature, yet without sin, He perfectly fulfilled the law; suffered and died upon the cross for the salvation of sinners.",
   ),
-  christ(
+  redemptionFromChrist(
     "ocaRedemption",
     "Vol. I",
     "Redemption",
@@ -2663,7 +3138,7 @@ export const entries = [
     "Incarnation",
     'The Word became flesh for us in order to save us by reconciling us with God, who "loved us and sent his Son to be the expiation for our sins" …',
   ),
-  christ(
+  redemptionFromChrist(
     "boston",
     "State III, Head II",
     "Redemption",
@@ -3420,25 +3895,25 @@ export const entries = [
     "Theistic arguments",
     "It is certain, and evident to our senses, that in the world some things are in motion. … Therefore it is necessary to arrive at a first mover, put in motion by no other; and this everyone understands to be God.",
   ),
-  apologetics(
+  epistemologyFromApologetics(
     "wlcGod",
     "Q. 2",
     "Natural knowledge",
     "The very light of nature in man, and the works of God, declare plainly that there is a God; but his Word and Spirit only do sufficiently and effectually reveal him unto men for their salvation.",
   ),
-  apologetics(
+  epistemologyFromApologetics(
     "london",
     "1.1",
     "Natural knowledge",
     "Although the light of nature, and the works of creation and providence do so far manifest the goodness, wisdom, and power of God, as to leave men inexcusable; yet are they not sufficient to give that knowledge of God and his will which is necessary unto salvation.",
   ),
-  apologetics(
+  epistemologyFromApologetics(
     "institutesGod",
     "I.3.1",
     "Natural knowledge",
     "That there exists in the human mind, and indeed by natural instinct, some sense of Deity, we hold to be beyond dispute, since God himself, to prevent any man from pretending ignorance, has endued all men with some idea of his Godhead.",
   ),
-  apologetics(
+  epistemologyFromApologetics(
     "catechism",
     "Q. 47",
     "Natural knowledge",
@@ -3555,7 +4030,7 @@ export const entries = [
     "Attributes",
     "Eternity is the simultaneous and complete possession of infinite life.",
   ),
-  god(
+  trinityFromGod(
     "damascus1",
     "I.8",
     "Trinity",
@@ -3573,7 +4048,7 @@ export const entries = [
     "Unity",
     "We believe and teach that God is one in essence or nature, subsisting by himself, all-sufficient in himself, invisible, without a body, infinite, eternal, the Creator of all things both visible and invisible …",
   ),
-  god(
+  trinityFromGod(
     "articles39",
     "Art. I",
     "Trinity",
@@ -3585,7 +4060,7 @@ export const entries = [
     "Unity",
     "… we confess with the mouth, and believe with the heart, with all the pious, according to the holy Scriptures, in one eternal, almighty, and incomprehensible God, Father, Son, and Holy Ghost, and in none more, nor in any other …",
   ),
-  god(
+  trinityFromGod(
     "methodistArticles",
     "Art. I",
     "Trinity",
@@ -3603,7 +4078,7 @@ export const entries = [
     "Knowing God",
     "God, the source and end of all things, can be known with certainty from the consideration of created things, by the natural power of human reason …",
   ),
-  god(
+  trinityFromGod(
     "iphc",
     "Art. 1",
     "Trinity",
@@ -3628,19 +4103,19 @@ export const entries = [
     "Creator",
     "There is but one living and true God, everlasting, without body, parts, or passions; of infinite power, wisdom, and goodness; the Maker, and Preserver of all things both visible and invisible.",
   ),
-  creation(
+  providenceFromCreation(
     "dordrecht",
     "Art. I",
     "Providence",
     "Of this same one God, who worketh all in all, we believe and confess that He is the Creator of all things visible and invisible; that He, in six days, created, made, and prepared, heaven and earth, and the sea, and all that in them is; and that He still governs and upholds the same and all His works through His wisdom, might, and the word of His power.",
   ),
-  creation(
+  providenceFromCreation(
     "methodistArticles",
     "Art. I",
     "Providence",
     "There is but one living and true God, everlasting, without body or parts, of infinite power, wisdom, and goodness; the Maker and Preserver of all things, visible and invisible.",
   ),
-  creation(
+  providenceFromCreation(
     "freewillBaptist",
     "Ch. III.1",
     "Providence",
@@ -3659,13 +4134,13 @@ export const entries = [
     "We believe there is but one living and true God, everlasting, of infinite power, wisdom and goodness; Maker and Preserver of all things, both visible and invisible.",
   ),
   // Man
-  man(
+  spiritualityFromMan(
     "nyssaMan",
     "Ch. V",
     "Vocation",
     "God is love, and the fount of love … the Fashioner of our nature has made this to be our feature too: for hereby, He says, shall all men know that you are my disciples, if you love one another …",
   ),
-  man(
+  spiritualityFromMan(
     "articles39",
     "Art. X",
     "Vocation",
@@ -3683,13 +4158,13 @@ export const entries = [
     "Body and soul",
     "God did not make him mere matter, a piece of senseless, unintelligent clay; but a spirit, like himself, although clothed with a material vehicle. As such he was endued with understanding; with a will including various affections; and with liberty …",
   ),
-  man(
+  spiritualityFromMan(
     "edwardsWill",
     "I.5",
     "Vocation",
     "… the plain and obvious meaning of the words Freedom and Liberty, in common speech, is power, opportunity, or advantage, that any one has, to do as he pleases. Or in other words, his being free from hindrance or impediment in the way of doing, or conducting in any respect, as he wills.",
   ),
-  man(
+  spiritualityFromMan(
     "cogDecl",
     "§7",
     "Vocation",
@@ -3763,19 +4238,19 @@ export const entries = [
     "Incarnation",
     "… this previously promised Messiah, Redeemer, and Saviour, proceeded from God, was sent, and, according to the prediction of the prophets, and the testimony of the evangelists, came into the world, yea, into the flesh, was made manifest, and the Word Himself became flesh and man …",
   ),
-  christ(
+  redemptionFromChrist(
     "owenDeath",
     "I.1",
     "Redemption",
     "By the end of the death of Christ, we mean in general, both, — first, that which his Father and himself intended in it; and, secondly, that which was effectually fulfilled and accomplished by it.",
   ),
-  christ(
+  redemptionFromChrist(
     "methodistArticles",
     "Art. XX",
     "Redemption",
     "The offering of Christ, once made, is that perfect redemption, propitiation, and satisfaction for all the sins of the whole world, both original and actual; and there is none other satisfaction for sin but that alone.",
   ),
-  christ(
+  redemptionFromChrist(
     "freewillBaptist",
     "Ch. VI.1",
     "Redemption",
@@ -3983,6 +4458,675 @@ export const entries = [
     "Saving faith",
     "We believe, teach and firmly maintain the scriptural doctrine of justification by faith alone …",
   ),
+  // 1. Prolegomena
+  prolegomena(
+    "augustine",
+    "I.1",
+    "Theological method",
+    "There are two things on which all interpretation of Scripture depends: the mode of ascertaining the proper meaning, and the mode of making known the meaning when it is ascertained.",
+  ),
+  prolegomena(
+    "damascus1",
+    "I.2",
+    "Nature of theology",
+    "He, therefore, who would speak or hear about God must understand beyond all doubt that in what concerns theology and the dispensation neither are all things unutterable nor all utterable, neither all unknowable nor all knowable.",
+  ),
+  prolegomena(
+    "summaDoctrine",
+    "I.1.2",
+    "Nature of theology",
+    "Sacred doctrine is a science, because it proceeds from principles established by the light of a higher science, namely, the science of God and the blessed.",
+  ),
+  prolegomena(
+    "institutes",
+    "I.1.1",
+    "Sources & principia",
+    "Nearly all the wisdom we possess, that is to say, true and sound wisdom, consists of two parts: the knowledge of God and of ourselves.",
+  ),
+  prolegomena(
+    "concord",
+    "Summary 1",
+    "Sources & principia",
+    "We believe, teach, and confess that the sole rule and standard according to which all dogmas together with all teachers should be estimated and judged are the prophetic and apostolic Scriptures of the Old and of the New Testament alone.",
+  ),
+  prolegomena(
+    "westminster",
+    "1.6",
+    "Theological method",
+    "The whole counsel of God concerning all things necessary for his own glory, man’s salvation, faith and life, is either expressly set down in Scripture, or by good and necessary consequence may be deduced from Scripture.",
+  ),
+  prolegomena(
+    "bavinck",
+    "Ch. I",
+    "Sources & principia",
+    "Christian theology takes its stand on revelation; it does not invent its object, but receives it from God’s own self-disclosure in nature, history, and Scripture.",
+  ),
+  prolegomena(
+    "kuyper",
+    "I.2",
+    "Nature of theology",
+    "Theology is not merely an academic inquiry into human religious sentiment, but the reverent study of the knowledge of God as he has revealed himself to his church.",
+  ),
+  // 2. Historical Theology
+  historicalTheology(
+    "vincent",
+    "II.6",
+    "Development of dogma",
+    "Moreover, in the Catholic Church itself, all possible care must be taken, that we hold that faith which has been believed everywhere, always, by all.",
+  ),
+  historicalTheology(
+    "chalcedonDef",
+    "§1",
+    "Creeds & confessions",
+    "Following the saintly fathers, we all with one voice teach the confession of one and the same Son, our Lord Jesus Christ: the same perfect in divinity and perfect in humanity.",
+  ),
+  historicalTheology(
+    "concord",
+    "Summary 3",
+    "Creeds & confessions",
+    "Other writings, however, of ancient or modern teachers, whatever name they bear, must not be regarded as equal to the Holy Scriptures, but all of them together be subjected to them, and should not be received otherwise or further than as witnesses, which are to show in what manner after the time of the apostles, and at what places, this pure doctrine of the prophets and apostles was preserved.",
+  ),
+  historicalTheology(
+    "articles39",
+    "Art. VIII",
+    "Creeds & confessions",
+    "The three Creeds, Nicene Creed, Athanasius’s Creed, and that which is commonly called the Apostles’ Creed, ought thoroughly to be received and believed: for they may be proved by most certain warrants of holy Scripture.",
+  ),
+  historicalTheology(
+    "belgic",
+    "Art. 7",
+    "Orthodoxy & heresy",
+    "Therefore we may not consider any writings of men, however holy these men may have been, of equal value with the divine Scriptures; nor ought we to consider custom, or the great multitude, or antiquity, or succession of times and persons, or councils, decrees or statutes, as of equal value with the truth of God.",
+  ),
+  historicalTheology(
+    "westminster",
+    "31.4",
+    "Development of dogma",
+    "All synods or councils, since the Apostles’ times, whether general or particular, may err; and many have erred. Therefore they are not to be made the rule of faith, or practice; but to be used as a help in both.",
+  ),
+  historicalTheology(
+    "jerusalem",
+    "Decree II",
+    "Orthodoxy & heresy",
+    "We believe the Divine Scriptures to be of the Catholic Church, and we are not to interpret them privately, but as the Catholic Church has handed down from the Fathers and Ecumenical Synods.",
+  ),
+  historicalTheology(
+    "vatican1",
+    "Ch. 4",
+    "Development of dogma",
+    "Therefore, let there be growth and abundant progress in understanding, knowledge, and wisdom, in each and all, in individuals and in the whole Church, at all times and in the progress of ages, but only with the proper limits, that is, within the same dogma, the same meaning, the same judgment.",
+  ),
+  // 3. Theological Epistemology
+  epistemology(
+    "anselmProslogion",
+    "Ch. I",
+    "Faith & reason",
+    "For I do not seek to understand that I may believe, but I believe in order to understand. For this also I believe,—that unless I believed, I should not understand.",
+  ),
+  epistemology(
+    "damascus1",
+    "I.1",
+    "Knowability of God",
+    "No one hath seen God at any time; the Only-begotten Son, which is in the bosom of the Father, He hath declared Him. God, therefore, is ineffable and incomprehensible.",
+  ),
+  epistemology(
+    "institutes",
+    "I.3.1",
+    "Knowability of God",
+    "There is within the human mind, and indeed by natural instinct, an awareness of divinity. This we take to be beyond controversy.",
+  ),
+  epistemology(
+    "vatican1Faith",
+    "Ch. 4",
+    "Faith & reason",
+    "Even though faith is above reason, there can never be any real disagreement between faith and reason, since it is the same God who reveals the mysteries and infuses faith, and who has endowed the human mind with the light of reason.",
+  ),
+  epistemology(
+    "bavinck",
+    "Ch. III",
+    "Faith & reason",
+    "Knowledge of God is never autonomous; it rests upon God’s prior self-knowledge and his gracious communication of truth to creatures made in his image.",
+  ),
+  // 4. Apologetics (additional quotes)
+  apologetics(
+    "origenCelsus",
+    "I.9",
+    "Apologetic method",
+    "We indeed also desire that all men should be trained in the word of God, and should examine with careful reason the grounds of the Christian faith.",
+  ),
+  apologetics(
+    "anselmProslogion",
+    "Ch. II",
+    "Theistic arguments",
+    "And indeed, we believe that thou art a being than which nothing greater can be conceived.",
+  ),
+  // 5. Revelation
+  divineRevelation(
+    "damascus1",
+    "I.3",
+    "General revelation",
+    "The knowledge of the existence of God is implanted in us by nature; yet God has not left us in absolute ignorance, for he has made himself known through creation, the law, the prophets, and his Only-begotten Son.",
+  ),
+  divineRevelation(
+    "institutes",
+    "I.6.1",
+    "Special revelation",
+    "Just as old or bleary-eyed men and those with weak vision, if you thrust before them a most beautiful volume, even if they recognize it to be some sort of writing, yet can scarcely construe two words, but with the aid of spectacles will begin to read distinctly; so Scripture, gathering up the otherwise confused knowledge of God in our minds, having dispersed our dullness, clearly shows us the true God.",
+  ),
+  divineRevelation(
+    "belgic",
+    "Art. 2",
+    "General revelation",
+    "We know him by two means: First, by the creation, preservation, and government of the universe; which is before our eyes as a most elegant book, wherein all creatures, great and small, are as so many characters leading us to see clearly the invisible things of God. Second, he makes himself more clearly and fully known to us by his holy and divine Word.",
+  ),
+  divineRevelation(
+    "westminster",
+    "1.1",
+    "Special revelation",
+    "Although the light of nature, and the works of creation and providence do so far manifest the goodness, wisdom, and power of God, as to leave men unexcusable; yet are they not sufficient to give that knowledge of God, and of his will, which is necessary unto salvation.",
+  ),
+  divineRevelation(
+    "london",
+    "1.1",
+    "Special revelation",
+    "Therefore it pleased the Lord at sundry times and in divers manners to reveal Himself, and to declare that His will unto His church; and afterward for the better preserving and propagating of the truth … to commit the same wholly unto writing.",
+  ),
+  divineRevelation(
+    "vatican1",
+    "Ch. 2",
+    "General revelation",
+    "God, the source and end of all things, can be known with certainty from the consideration of created things, by the natural power of human reason … It was, however, pleasing to his wisdom and goodness to reveal himself and the eternal laws of his will to the human race by another, and that a supernatural, way.",
+  ),
+  divineRevelation(
+    "bavinck",
+    "Ch. II",
+    "Progressive revelation",
+    "Special revelation is not an isolated act but an organic, historical progression that reaches its center and culmination in the incarnation of the Son of God.",
+  ),
+  divineRevelation(
+    "vatican",
+    "§4",
+    "Progressive revelation",
+    "Jesus perfected revelation by fulfilling it through his whole work of making himself present and manifesting himself: through his words and deeds, his signs and wonders, but especially through his death and glorious resurrection from the dead and final sending of the Spirit of truth.",
+  ),
+  // 7. Hermeneutics (additional quotes)
+  hermeneutics(
+    "augustine",
+    "II.9",
+    "Interpretation",
+    "Among the things that are plainly laid down in Scripture are to be found all matters that concern faith and the manner of life,—to wit, hope and love.",
+  ),
+  hermeneutics(
+    "secondHelvetic",
+    "Ch. II",
+    "Interpretation",
+    "We hold that interpretation of the Scripture to be orthodox and genuine which is gleaned from the Scriptures themselves, from the nature of the language in which they were written, likewise according to the circumstances in which they were set down, and expounded in the light of like and unlike passages and of many and clearer passages.",
+  ),
+  hermeneutics(
+    "westminster",
+    "1.9",
+    "Interpretation",
+    "The infallible rule of interpretation of Scripture is the Scripture itself: and therefore, when there is a question about the true and full sense of any Scripture (which is not manifold, but one), it must be searched and known by other places that speak more clearly.",
+  ),
+  hermeneutics(
+    "trentCanon",
+    "Session IV",
+    "Interpretation",
+    "No one, relying on his own skill, shall—in matters of faith, and of morals pertaining to the edification of Christian doctrine—wresting the sacred Scripture to his own senses, presume to interpret the said sacred Scripture contrary to that sense which holy mother Church hath held and doth hold.",
+  ),
+  // 9. Trinitarian Theology (additional quotes)
+  trinityDoc(
+    "damascus1",
+    "I.8",
+    "Eternal relations",
+    "For the Father is without cause and unborn: for He is derived from nothing, but derives from Himself His being … The Son is derived from the Father after the manner of generation, and the Holy Spirit likewise is derived from the Father, yet not after the manner of generation, but after that of procession.",
+  ),
+  trinityDoc(
+    "florence",
+    "Laetentur Caeli",
+    "Eternal relations",
+    "We define that this truth of faith be believed and accepted by all Christians, namely, that the Holy Spirit is eternally from the Father and the Son, and has his essence and his subsistent being from the Father together with the Son.",
+  ),
+  // 10. Divine Decrees, Providence and Sovereignty (additional quotes)
+  decreesProvidence(
+    "epitomeElection",
+    "XI.5",
+    "Divine decrees",
+    "The eternal election of God, however, or predestination, that is, God’s ordination to salvation, does not extend at once over the godly and the wicked, but only over the children of God, who were elected and ordained to eternal life before the foundation of the world was laid.",
+  ),
+  decreesProvidence(
+    "dortCanons",
+    "I.7",
+    "Divine decrees",
+    "Election is God’s unchangeable purpose by which he did the following: Before the foundation of the world, by sheer grace, according to the free good pleasure of his will, he chose in Christ to salvation a definite number of particular people out of the entire human race.",
+  ),
+  decreesProvidence(
+    "westminster",
+    "3.1",
+    "Divine decrees",
+    "God from all eternity, did, by the most wise and holy counsel of his own will, freely, and unchangeably ordain whatsoever comes to pass: yet so, as thereby neither is God the author of sin, nor is violence offered to the will of the creatures.",
+  ),
+  decreesProvidence(
+    "augustineEnch",
+    "Ch. 11",
+    "Problem of evil",
+    "For the Almighty God, who, as even the heathen acknowledge, has supreme power over all things, being Himself supremely good, would never permit the existence of anything evil among His works, if He were not so omnipotent and good that He can bring good even out of evil.",
+  ),
+  // 12. Angelology (additional quotes)
+  angels(
+    "catechism",
+    "Q. 121",
+    "Holy angels",
+    "Angels are incorporeal spirits, endowed with reason, will, and power, whom God created before the visible world to serve him and minister to those who shall inherit salvation.",
+  ),
+  angels(
+    "belgic",
+    "Art. 12",
+    "Fallen angels",
+    "He also created the angels good, that they might be his messengers and serve his elect; some of whom have fallen from the excellence in which God created them into eternal perdition, and the others have persisted and remained in their original state, by the grace of God.",
+  ),
+  // 15. Covenant Theology
+  covenantTheology(
+    "irenaeus",
+    "III.11.8",
+    "Biblical covenants",
+    "Four principal covenants were given to the human race: one, prior to the deluge, under Adam; the second, that after the deluge, under Noah; the third, the giving of the law, under Moses; the fourth, that which renovates man, and sums up all things in itself by means of the Gospel.",
+  ),
+  covenantTheology(
+    "institutes",
+    "II.10.2",
+    "Covenant of grace",
+    "The covenant made with all the patriarchs is so much like ours in substance and reality that the two are actually one and the same. Yet they differ in the mode of dispensation.",
+  ),
+  covenantTheology(
+    "heidelberg",
+    "Q. 74",
+    "Covenant of grace",
+    "Infants as well as adults are in God’s covenant and are his people. They, no less than adults, are promised the forgiveness of sin through Christ’s blood and the Holy Spirit who produces faith.",
+  ),
+  covenantTheology(
+    "westminster",
+    "7.2",
+    "Covenant of works",
+    "The first covenant made with man was a covenant of works, wherein life was promised to Adam; and in him to his posterity, upon condition of perfect and personal obedience.",
+  ),
+  covenantTheology(
+    "westminster",
+    "7.3",
+    "Covenant of grace",
+    "Man, by his fall, having made himself incapable of life by that covenant, the Lord was pleased to make a second, commonly called the covenant of grace; wherein he freely offereth unto sinners life and salvation by Jesus Christ.",
+  ),
+  covenantTheology(
+    "london",
+    "7.3",
+    "Covenant of grace",
+    "This covenant is revealed in the gospel; first of all to Adam in the promise of salvation by the seed of the woman, and afterwards by farther steps, until the full discovery thereof was completed in the New Testament.",
+  ),
+  covenantTheology(
+    "articles39",
+    "Art. VII",
+    "Biblical covenants",
+    "The Old Testament is not contrary to the New: for both in the Old and New Testament everlasting life is offered to Mankind by Christ, who is the only Mediator between God and Man.",
+  ),
+  covenantTheology(
+    "dordrecht",
+    "Art. VI",
+    "Biblical covenants",
+    "We believe and confess that as the Lord God formerly revealed his will through the law and the prophets, so in these last days he has established a new and better covenant through his Son Jesus Christ.",
+  ),
+  // 21. Means of Grace, Sacraments and Worship
+  meansOfGrace(
+    "augsburg",
+    "Art. V",
+    "Sacraments",
+    "That we may obtain this faith, the Ministry of Teaching the Gospel and administering the Sacraments was instituted. For through the Word and Sacraments, as through instruments, the Holy Ghost is given.",
+  ),
+  meansOfGrace(
+    "augsburg",
+    "Art. IX",
+    "Baptism",
+    "Of Baptism they teach that it is necessary to salvation, and that through Baptism is offered the grace of God, and that children are to be baptized who, being offered to God through Baptism are received into God’s grace.",
+  ),
+  meansOfGrace(
+    "augsburg",
+    "Art. X",
+    "Lord’s Supper",
+    "Of the Supper of the Lord they teach that the Body and Blood of Christ are truly present, and are distributed to those who eat the Supper of the Lord.",
+  ),
+  meansOfGrace(
+    "trentEucharist",
+    "Ch. 4",
+    "Lord’s Supper",
+    "By the consecration of the bread and wine there takes place a change of the whole substance of the bread into the substance of the body of Christ our Lord and of the whole substance of the wine into the substance of his blood. This change the holy Catholic Church has fittingly and properly called transubstantiation.",
+  ),
+  meansOfGrace(
+    "heidelberg",
+    "Q. 66",
+    "Sacraments",
+    "Sacraments are visible, holy signs and seals. They were instituted by God so that by our use of them he might make us understand more clearly the promise of the gospel, and seal that promise.",
+  ),
+  meansOfGrace(
+    "westminster",
+    "27.1",
+    "Sacraments",
+    "Sacraments are holy signs and seals of the covenant of grace, immediately instituted by God, to represent Christ, and his benefits; and to confirm our interest in him.",
+  ),
+  meansOfGrace(
+    "westminster",
+    "21.1",
+    "Worship & prayer",
+    "The acceptable way of worshipping the true God is instituted by himself, and so limited by his own revealed will, that he may not be worshipped according to the imaginations and devices of men.",
+  ),
+  meansOfGrace(
+    "london",
+    "29.2",
+    "Baptism",
+    "Those who do actually profess repentance towards God, faith in, and obedience to, our Lord Jesus Christ, are the only proper subjects of this ordinance.",
+  ),
+  meansOfGrace(
+    "wesleyMeans",
+    "II.1",
+    "Worship & prayer",
+    "By “means of grace” I understand outward signs, words, or actions, ordained of God, and appointed for this end, to be the ordinary channels whereby he might convey to men, preventing, justifying, or sanctifying grace.",
+  ),
+  meansOfGrace(
+    "catechism",
+    "Q. 283",
+    "Sacraments",
+    "A Mystery or Sacrament is a holy act, through which grace, or, in other words, the saving power of God, works mysteriously upon man.",
+  ),
+  // 23. Christian Spirituality, Culture and Vocation (additional quotes)
+  spiritualityVocation(
+    "wsc",
+    "Q. 1",
+    "Spiritual formation",
+    "Man’s chief end is to glorify God, and to enjoy him forever.",
+  ),
+  spiritualityVocation(
+    "augustineConf",
+    "I.1",
+    "Spiritual formation",
+    "Thou hast made us for thyself, O Lord, and our heart is restless until it finds its rest in thee.",
+  ),
+  spiritualityVocation(
+    "kuyper",
+    "I.1",
+    "Culture & public life",
+    "The Christian calling embraces every sphere of human endeavor, for Christ’s lordship extends over science, art, family, and public life alike.",
+  ),
+  prolegomena(
+    "cyril",
+    "IV.17",
+    "Sources & principia",
+    "… not even a casual statement must be delivered without the Holy Scriptures …",
+    "Cyril asks baptismal candidates to require scriptural evidence even from their own instructor.",
+  ),
+  prolegomena(
+    "augustineTeaching",
+    "IV.27.59",
+    "Theological method",
+    "But whatever may be the majesty of the style, the life of the speaker will count for more in securing the hearer's compliance.",
+    "Augustine weighs the influence of a teacher’s example against the persuasive force of eloquence.",
+  ),
+  prolegomena(
+    "summaDoctrine",
+    "I.1.5, reply 2",
+    "Theological method",
+    "For it accepts its principles not from other sciences, but immediately from God, by revelation.",
+    "Aquinas allows theology to borrow philosophical explanations while distinguishing where its first principles come from.",
+  ),
+  historicalTheology(
+    "vincent",
+    "XXIII.56",
+    "Development of dogma",
+    "… consolidated by years, enlarged by time, refined by age …",
+    "Vincent compares doctrine to a growing body whose identity endures through maturity.",
+  ),
+  historicalTheology(
+    "augsburg",
+    "Art. I.1",
+    "Orthodoxy & heresy",
+    "… the decree of the Council of Nicaea concerning the Unity of the Divine Essence and concerning the Three Persons, is true …",
+    "The confessors open their account of Lutheran teaching by affirming an ancient council.",
+  ),
+  historicalTheology(
+    "augsburgChurch",
+    "VII.3",
+    "Creeds & confessions",
+    "Nor is it necessary that human traditions, that is, rites or ceremonies, instituted by men, should be everywhere alike.",
+    "Augsburg asks how much agreement churches need before they can recognize each other.",
+  ),
+  epistemology(
+    "summaKnowledge",
+    "I.12.7",
+    "Knowability of God",
+    "It is impossible for any created intellect to comprehend God …",
+    "For Aquinas, comprehending God would mean knowing him as fully as he can be known. A finite mind can still know him truly.",
+  ),
+  epistemology(
+    "summaKnowledge",
+    "I.12.12",
+    "Natural knowledge",
+    "Our natural knowledge begins from sense.",
+    "Aquinas asks how far the visible effects of God’s activity can lead a human observer.",
+  ),
+  epistemology(
+    "summaFaith",
+    "II–II.4.1",
+    "Faith & reason",
+    "… faith is a habit of the mind, whereby eternal life is begun in us, making the intellect assent to what is non-apparent.",
+    "Aquinas draws a definition of faith from the opening verse of Hebrews 11.",
+  ),
+  epistemology(
+    "londonFaith",
+    "14.2",
+    "Faith & reason",
+    "By this faith a Christian believes to be true whatsoever is revealed in the Word for the authority of God himself …",
+    "The confession asks why a believer trusts what Scripture says.",
+  ),
+  divineRevelation(
+    "damascus1",
+    "I.1",
+    "General revelation",
+    "This creation, too, and its maintenance, and its government, proclaim the majesty of the Divine nature.",
+    "John points to the continued existence and ordering of the world as testimony to its Maker.",
+  ),
+  divineRevelation(
+    "irenaeus420",
+    "IV.20.4",
+    "Progressive revelation",
+    "Wherefore the prophets, receiving the prophetic gift from the same Word, announced His advent according to the flesh …",
+    "Irenaeus identifies the Word who inspired the prophets with the one whose coming they announced.",
+  ),
+  divineRevelation(
+    "cyrilSpirit",
+    "XVI.3",
+    "Progressive revelation",
+    "He was in the Prophets, He was also in the Apostles in the New Testament.",
+    "Cyril traces the continuity of the two Testaments to the work of one Spirit.",
+  ),
+  divineRevelation(
+    "vatican",
+    "§2",
+    "Special revelation",
+    "This plan of revelation is realized by deeds and words having an inner unity …",
+    "The council describes how the events of salvation and the words that explain them illuminate each other.",
+  ),
+  hermeneutics(
+    "augustine",
+    "II.6.7",
+    "Clarity",
+    "But hasty and careless readers are led astray by many and manifold obscurities and ambiguities, substituting one meaning for another …",
+    "Augustine asks how difficult passages can train readers in patience and humility.",
+  ),
+  hermeneutics(
+    "augustineReading",
+    "I.36.41",
+    "Interpretation",
+    "Whoever takes another meaning out of Scripture than the writer intended, goes astray, but not through any falsehood in Scripture.",
+    "Augustine considers a reader who reaches a loving conclusion by misunderstanding the author.",
+  ),
+  decreesProvidence(
+    "summaEvil",
+    "I.49.2",
+    "Problem of evil",
+    "God is the author of the evil which is penalty, but not of the evil which is fault …",
+    "Aquinas distinguishes the harm of a just penalty from the wrongdoing for which it is imposed.",
+  ),
+  decreesProvidence(
+    "londonProvidence",
+    "5.4",
+    "Problem of evil",
+    "… the sinfulness of their acts proceeds only from the creatures, and not from God …",
+    "The confession affirms providence over sinful actions while locating moral fault in the agents who commit them.",
+  ),
+  angels(
+    "damascusAngels",
+    "II.4",
+    "Fallen angels",
+    "… they have no power or strength against any one except what God in His dispensation has conceded to them …",
+    "John argues that demons have no power over anyone beyond what God allows, citing the trials of Job.",
+  ),
+  angels(
+    "damascusAngels",
+    "II.3, guardianship",
+    "Angelic ministry",
+    "… they are set over nations and regions …",
+    "John describes the care of whole communities as an assignment from God.",
+  ),
+  angels(
+    "summaGuardians",
+    "I.113.2, reply 1",
+    "Angelic ministry",
+    "Hence individual angels are appointed to guard individual men.",
+    "Aquinas distinguishes the protection of a community from the care of an individual.",
+  ),
+  angels(
+    "summaAngelicSin",
+    "I.63.2",
+    "Fallen angels",
+    "Consequently the first sin of the angel can be none other than pride.",
+    "Aquinas places pride before envy in his account of angelic rebellion.",
+  ),
+  angels(
+    "wlcGod",
+    "Q. 16",
+    "Holy angels",
+    "… immortal, holy, excelling in knowledge, mighty in power, to execute his commandments, and to praise his name …",
+    "The catechism connects the gifts of angels with their responsibilities in service and worship.",
+  ),
+  covenantTheology(
+    "shorter",
+    "Q. 12",
+    "Covenant of works",
+    "When God had created man, he entered into a covenant of life with him, upon condition of perfect obedience …",
+    "The catechism names the arrangement in Eden after the life held out to Adam.",
+  ),
+  covenantTheology(
+    "londonLaw",
+    "19.1",
+    "Covenant of works",
+    "… by which he bound him and all his posterity to personal, entire, exact, and perpetual obedience …",
+    "The confession relates the command given to Adam to the obligations of his descendants.",
+  ),
+  covenantTheology(
+    "westminster",
+    "8.1",
+    "Covenant of redemption",
+    "… unto whom he did from all eternity give a people, to be his seed …",
+    "Westminster speaks of the Father’s gift to the Son without naming it a distinct covenant here.",
+  ),
+  covenantTheology(
+    "londonCovenant",
+    "7.3",
+    "Covenant of redemption",
+    "… that eternal covenant transaction that was between the Father and the Son about the redemption of the elect …",
+    "The Baptist confessors explicitly describe the eternal foundation of the covenant of grace.",
+  ),
+  meansOfGrace(
+    "smallBaptism",
+    "1b",
+    "Baptism",
+    "Baptism is not simple water only, but it is the water comprehended in God's command and connected with God's Word.",
+    "Luther begins his explanation of baptism by asking what makes the use of water a sacrament.",
+  ),
+  meansOfGrace(
+    "smallSupper",
+    "1b",
+    "Lord’s Supper",
+    "It is the true body and blood of our Lord Jesus Christ, under the bread and wine …",
+    "Luther introduces the Supper by identifying what Christ gives communicants.",
+  ),
+  meansOfGrace(
+    "londonSupper",
+    "30.7",
+    "Lord’s Supper",
+    "… not carnally and corporally, but spiritually receive, and feed upon Christ crucified, and all the benefits of his death …",
+    "The Baptist confession describes how believers receive Christ through faith as they share the visible elements.",
+  ),
+  meansOfGrace(
+    "londonPrayer",
+    "22.3",
+    "Worship & prayer",
+    "Prayer, with thanksgiving, being one part of natural worship, is by God required of all men.",
+    "The confession begins its discussion of prayer with the universal duty of gratitude.",
+  ),
+  spiritualityVocation(
+    "didache",
+    "1.3",
+    "Spiritual formation",
+    "Bless those who curse you, and pray for your enemies, and fast for those who persecute you.",
+    "The opening lesson on the way of life turns love for enemies into habits of speech, prayer, and fasting.",
+  ),
+  spiritualityVocation(
+    "augsburgFasting",
+    "Art. XXVI",
+    "Spiritual formation",
+    "… we do not condemn fasting in itself, but the traditions which prescribe certain days and certain meats, with peril of conscience …",
+    "The confessors distinguish a helpful discipline from a rule that burdens the conscience.",
+  ),
+  spiritualityVocation(
+    "augustinePeace",
+    "XIX.17",
+    "Culture & public life",
+    "Even the heavenly city, therefore, while in its state of pilgrimage, avails itself of the peace of earth …",
+    "Augustine explains why Christians can share civic goods with neighbors who have different ultimate hopes.",
+  ),
+  spiritualityVocation(
+    "baptistMessage",
+    "Art. XV",
+    "Culture & public life",
+    "Christians should be ready to work with all men of good will in any good cause …",
+    "The statement encourages cooperation in public life while asking Christians to remain faithful to Christ.",
+  ),
+  hermeneutics(
+    "cyrilSpirit",
+    "XVI.12",
+    "Illumination",
+    "… to another He gives to interpret the divine Scriptures.",
+    "Cyril compares the varied gifts of one Spirit to the colors of different flowers nourished by the same rain.",
+  ),
+  hermeneutics(
+    "westminster",
+    "1.6",
+    "Illumination",
+    "… we acknowledge the inward illumination of the Spirit of God to be necessary for the saving understanding …",
+    "Westminster distinguishes the words available to every reader from the Spirit’s work in bringing a reader to faith.",
+  ),
+  redemption(
+    "incarnation",
+    "20.2",
+    "Atonement",
+    "… He next offered up His sacrifice also on behalf of all, yielding His Temple to death in the stead of all …",
+    "Athanasius uses the image of a temple for the human body Christ offers in death.",
+  ),
+  redemption(
+    "summaPassion",
+    "III.48.2",
+    "Atonement",
+    "… Christ's Passion was not only a sufficient but a superabundant atonement for the sins of the human race …",
+    "Aquinas grounds his account of satisfaction in Christ’s love, the dignity of his life, and the extent of his suffering.",
+  ),
 ];
 export type Entry = (typeof entries)[number];
 export const entriesById: ReadonlyMap<string, Entry> = new Map(
@@ -3997,7 +5141,10 @@ export type AuthorityTier =
   | "patristic"
   | "theologian";
 
-function getAuthorityTier(workKey: string, title: string): AuthorityTier {
+export function getAuthorityTier(
+  workKey: string,
+  title: string,
+): AuthorityTier {
   const lower = `${workKey} ${title}`.toLowerCase();
   if (/nicene|chalcedon|creed/.test(lower) && !/dositheos/.test(lower)) {
     return "ecumenical-creed";
@@ -4015,6 +5162,7 @@ function getAuthorityTier(workKey: string, title: string): AuthorityTier {
   ) {
     return "confession";
   }
+  if (workKey === "baptistMessage") return "confession";
   if (/catechism|^ccc|^wlc|^wsc|heidelberg|smallcreed|largecat/.test(lower)) {
     return "catechism";
   }

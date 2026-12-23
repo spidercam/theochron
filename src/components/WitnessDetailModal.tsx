@@ -1,5 +1,6 @@
 "use client";
 
+import { auditLabel, editionCredit } from "../lib/audit";
 import Link from "next/link";
 import { Bookmark, ExternalLink, Landmark, X } from "lucide-react";
 import {
@@ -75,6 +76,9 @@ export function WitnessDetailModal({
                 </span>
               </div>
             </div>
+            <small className="audit-note">
+              {auditLabel(source)} · {editionCredit(source)}
+            </small>
             {source.quote ? (
               <blockquote>“{source.quote}”</blockquote>
             ) : (

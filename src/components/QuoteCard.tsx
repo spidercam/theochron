@@ -1,3 +1,4 @@
+import { auditLabel } from "../lib/audit";
 import { BookOpen, Bookmark, ExternalLink, Landmark, Info } from "lucide-react";
 import {
   doctrines,
@@ -98,6 +99,7 @@ export function QuoteCard({
           </div>
         )}
         <blockquote>“{entry.quote}”</blockquote>
+        <small className="audit-note">{auditLabel(entry)}</small>
         <footer>
           <BookOpen aria-hidden="true" />
           <span className="source-ref">

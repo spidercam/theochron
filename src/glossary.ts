@@ -1,3 +1,5 @@
+import { readingStudies } from "./readingStudies";
+import { languageTerms } from "./languageTerms";
 import type { Area } from "./studies";
 
 export type GlossaryTerm = {
@@ -36,7 +38,7 @@ export const glossaryTerms: readonly GlossaryTerm[] = [
     term: "Perspicuity (Clarity) of Scripture",
     original: "perspicuitas Scripturae",
     language: "Latin",
-    area: "scripture",
+    area: "hermeneutics",
     definition:
       "The doctrine that while not all passages are equally plain, everything necessary for salvation is sufficiently clear in Scripture to be understood through ordinary reading and the illumination of the Spirit.",
     studies: ["interpretation", "illumination", "authority"],
@@ -46,7 +48,7 @@ export const glossaryTerms: readonly GlossaryTerm[] = [
     term: "Analogy of Scripture",
     original: "analogia Scripturae",
     language: "Latin",
-    area: "scripture",
+    area: "hermeneutics",
     definition:
       "The hermeneutical rule that Scripture interprets Scripture: obscure or contested passages are read in the light of clearer, fuller biblical teaching.",
     studies: ["interpretation", "inerrancy"],
@@ -136,7 +138,7 @@ export const glossaryTerms: readonly GlossaryTerm[] = [
     term: "Homoousios",
     original: "ὁμοούσιος",
     language: "Greek",
-    area: "god",
+    area: "trinitarian-theology",
     definition:
       "“Of the same substance / consubstantial.” Adopted at the Council of Nicaea (325) to confess that the Son is fully God, sharing the one divine essence of the Father rather than being a creature.",
     studies: ["trinity", "incarnation", "union"],
@@ -146,7 +148,7 @@ export const glossaryTerms: readonly GlossaryTerm[] = [
     term: "Hypostasis & Ousia",
     original: "ὑπόστασις / οὐσία",
     language: "Greek",
-    area: "god",
+    area: "trinitarian-theology",
     definition:
       "The Cappadocian Fathers’ distinction used in Nicene Trinitarianism: God is one essence (ousia) subsisting eternally in three distinct persons (hypostaseis)—Father, Son, and Holy Spirit.",
     studies: ["trinity", "personhood", "union"],
@@ -156,7 +158,7 @@ export const glossaryTerms: readonly GlossaryTerm[] = [
     term: "Perichoresis",
     original: "περιχώρησις",
     language: "Greek",
-    area: "god",
+    area: "trinitarian-theology",
     definition:
       "Mutual indwelling or coinherence of the three divine persons in the Trinity, such that Father, Son, and Spirit dwell in one another without confusion of persons or division of essence.",
     studies: ["trinity", "filioque"],
@@ -166,7 +168,7 @@ export const glossaryTerms: readonly GlossaryTerm[] = [
     term: "Theodicy",
     original: "θεός + δίκη",
     language: "Greek",
-    area: "god",
+    area: "decrees-providence",
     definition:
       "An account seeking to vindicate God’s goodness, justice, and sovereignty in the face of moral and natural evil.",
     studies: ["evil", "decrees", "providence"],
@@ -186,7 +188,7 @@ export const glossaryTerms: readonly GlossaryTerm[] = [
     term: "Divine Concurrence",
     original: "concursus divinus",
     language: "Latin",
-    area: "creation",
+    area: "decrees-providence",
     definition:
       "The providential teaching that God cooperates with secondary causes so that every creaturely action happens under divine governance without erasing creaturely agency or making God the author of sin.",
     studies: ["providence", "decrees", "evil"],
@@ -276,7 +278,7 @@ export const glossaryTerms: readonly GlossaryTerm[] = [
     term: "Munus Triplex (Threefold Office)",
     original: "munus triplex",
     language: "Latin",
-    area: "christ",
+    area: "redemption-accomplished",
     definition:
       "Christ’s mediatorial work organized into three anointed offices: Prophet (revealing God’s word), Priest (offering himself and interceding), and King (ruling and defending his people).",
     studies: ["offices", "redemption", "states"],
@@ -286,7 +288,7 @@ export const glossaryTerms: readonly GlossaryTerm[] = [
     term: "Penal Substitution & Christus Victor",
     original: "satisfactio vicaria",
     language: "Latin",
-    area: "christ",
+    area: "redemption-accomplished",
     definition:
       "Major atonement motifs: Christus Victor emphasizes Christ’s triumph over sin, death, and Satan; penal substitution emphasizes Christ bearing the righteous penalty of sin in the place of sinners.",
     studies: ["redemption", "extent", "justification"],
@@ -296,7 +298,7 @@ export const glossaryTerms: readonly GlossaryTerm[] = [
     term: "Filioque",
     original: "Filioque (“and the Son”)",
     language: "Latin",
-    area: "holy-spirit",
+    area: "trinitarian-theology",
     definition:
       "The Western addition to the Nicene-Constantinopolitan Creed stating that the Holy Spirit proceeds from the Father “and the Son,” a central theological and conciliar point of division with Eastern Orthodoxy.",
     studies: ["filioque", "trinity", "personhood"],
@@ -366,7 +368,7 @@ export const glossaryTerms: readonly GlossaryTerm[] = [
     term: "Paedobaptism & Credobaptism",
     original: "παῖς / credo + βάπτισμα",
     language: "Greek",
-    area: "church",
+    area: "means-of-grace",
     definition:
       "Paedobaptism baptizes infants of believers (grounded in covenant continuity or baptismal regeneration); credobaptism reserves baptism for those making a personal profession of faith.",
     studies: ["baptism", "marks"],
@@ -376,7 +378,7 @@ export const glossaryTerms: readonly GlossaryTerm[] = [
     term: "Transubstantiation & Real Presence",
     original: "transsubstantiatio",
     language: "Latin",
-    area: "church",
+    area: "means-of-grace",
     definition:
       "Accounts of Christ’s presence in the Eucharist: Catholic transubstantiation (substance becomes body and blood), Lutheran sacramental union (in, with, and under), Reformed spiritual presence, and Baptist/Zwinglian memorial.",
     studies: ["supper", "marks"],
@@ -486,7 +488,7 @@ export const glossaryTerms: readonly GlossaryTerm[] = [
     term: "Natural Theology",
     original: "theologia naturalis",
     language: "Latin",
-    area: "apologetics",
+    area: "epistemology",
     definition:
       "Knowledge of God’s existence and attributes accessible through created order and human reason apart from special revelation—debated across Catholic, Reformed, Lutheran, and Orthodox thinkers.",
     studies: [
@@ -517,6 +519,14 @@ export const glossaryTerms: readonly GlossaryTerm[] = [
       "Justin Martyr’s phrase (“seed-bearing Word”) describing how Christ, the eternal Logos, scattered sparks of truth across all humanity before the incarnation—often cited in debates over general revelation and inclusivism.",
     studies: ["inclusivism", "natural", "apologetic-method"],
   },
+  ...languageTerms,
+  ...readingStudies.map(({ area, id, term, definition, study }) => ({
+    area,
+    id,
+    term,
+    definition,
+    studies: [study],
+  })),
 ];
 
 export function glossaryForStudy(studyId: string): GlossaryTerm[] {

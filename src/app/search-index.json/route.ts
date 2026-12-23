@@ -1,4 +1,5 @@
 import { displayYear, doctrines, entries } from "../../catalog";
+import { readingStudies } from "../../readingStudies";
 import { glossaryTerms } from "../../glossary";
 import { buildScriptureIndex } from "../../scriptures";
 import { fields, studies } from "../../studies";
@@ -7,17 +8,32 @@ export const dynamic = "force-static";
 
 export async function GET() {
   return Response.json({
-    studies: studies.map((s) => ({
-      id: s.id,
-      area: s.area,
-      areaLabel: fields[s.area][0],
-      group: s.group,
-      title: s.title,
-      claim: s.claim,
-      history: s.history,
-      traditions: Object.keys(s.views),
-      url: `/studies/${s.id}/`,
-    })),
+    studies: [
+      ...studies.map((s) => ({
+        id: s.id,
+        area: s.area,
+        areaLabel: fields[s.area][0],
+        group: s.group,
+        title: s.title,
+        claim: s.claim,
+        history: s.history,
+        traditions: Object.keys(s.views),
+        url: `/studies/${s.id}/`,
+      })),
+      ...readingStudies.map((r) => ({
+        id: "reading-" + r.id,
+        area: r.area,
+        areaLabel: fields[r.area][0],
+        group: "Guided study · " + r.ref,
+        title: r.term,
+        claim: r.question,
+        history: r.definition,
+        traditions: Object.keys(
+          studies.find((s) => s.id === r.study)?.views ?? {},
+        ),
+        url: `/readings/${r.id}/`,
+      })),
+    ],
     quotations: entries.map((e) => ({
       id: e.id,
       doctrine: e.doctrine,

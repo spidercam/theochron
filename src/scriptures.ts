@@ -14,12 +14,15 @@ const OT_BOOKS = [
   "Leviticus",
   "Numbers",
   "Deuteronomy",
+  "Judges",
   "1 Samuel",
+  "2 Samuel",
   "1 Kings",
   "Job",
   "Psalm",
   "Psalms",
   "Proverbs",
+  "Ecclesiastes",
   "Isaiah",
   "Jeremiah",
   "Ezekiel",
@@ -71,6 +74,10 @@ function s(ref: string, role: ScriptureRole, note: string): ScriptureRef {
     role,
     note,
   };
+}
+
+export function testamentFor(ref: string) {
+  return s(ref, "primary", "").testament;
 }
 
 export const studyScriptures: Record<string, readonly ScriptureRef[]> = {
@@ -1551,6 +1558,283 @@ export const studyScriptures: Record<string, readonly ScriptureRef[]> = {
       "Acts 10:34–35",
       "tension",
       "In every nation anyone who fears God and does what is right is acceptable to him—cited in inclusivist discussions.",
+    ),
+  ],
+  "theology-method": [
+    s(
+      "2 Timothy 3:16–17",
+      "primary",
+      "All Scripture is breathed out by God and profitable for teaching, reproof, correction, and training in righteousness.",
+    ),
+    s(
+      "Deuteronomy 29:29",
+      "supporting",
+      "The secret things belong to the Lord, but the things revealed belong to us and our children forever.",
+    ),
+    s(
+      "1 Corinthians 2:10–14",
+      "supporting",
+      "Spiritual truth is discerned by the Spirit of God rather than autonomous human wisdom.",
+    ),
+  ],
+  "creeds-authority": [
+    s(
+      "Jude 3",
+      "primary",
+      "Contend for the faith that was once for all delivered to the saints.",
+    ),
+    s(
+      "2 Timothy 1:13–14",
+      "primary",
+      "Follow the pattern of the sound words and guard the good deposit entrusted by the Holy Spirit.",
+    ),
+    s(
+      "Acts 15:28",
+      "tension",
+      "The Jerusalem council declares “it has seemed good to the Holy Spirit and to us”—cited in debates over conciliar authority.",
+    ),
+  ],
+  "covenant-grace": [
+    s(
+      "Genesis 17:7",
+      "primary",
+      "God establishes an everlasting covenant with Abraham and his offspring to be God to them.",
+    ),
+    s(
+      "Jeremiah 31:31–34",
+      "primary",
+      "Promise of a new covenant written on the heart with full forgiveness of sins.",
+    ),
+    s(
+      "Galatians 3:16–18",
+      "supporting",
+      "The promises made to Abraham and his offspring find their fulfillment in Christ.",
+    ),
+    s(
+      "Hebrews 8:6–13",
+      "tension",
+      "Christ mediates a better covenant enacted on better promises, rendering the first obsolete.",
+    ),
+  ],
+  "sources-theology": [
+    s(
+      "2 Timothy 3:14–17",
+      "primary",
+      "Paul recalls Timothy’s teachers and describes how the sacred writings equip him for every good work.",
+    ),
+    s(
+      "2 Thessalonians 2:15",
+      "tension",
+      "Paul gives his teaching by letter and by spoken word the same claim on his hearers.",
+    ),
+    s(
+      "Acts 17:11",
+      "supporting",
+      "The Bereans examine the Scriptures daily to test what Paul says.",
+    ),
+  ],
+  "philosophy-theology": [
+    s(
+      "Acts 17:24–29",
+      "primary",
+      "Paul quotes Greek poets while challenging the Athenians’ understanding of divine images.",
+    ),
+    s(
+      "Colossians 2:8–10",
+      "tension",
+      "Paul warns against a philosophy that takes people captive and draws them away from Christ.",
+    ),
+    s(
+      "1 Corinthians 2:1–5",
+      "supporting",
+      "Paul asks what kind of foundation persuasive speech can give to faith.",
+    ),
+  ],
+  "teacher-character": [
+    s(
+      "1 Timothy 4:12–16",
+      "primary",
+      "Timothy must attend both to his teaching and to his example in speech, love, faith, and purity.",
+    ),
+    s(
+      "Matthew 23:2–4",
+      "tension",
+      "Jesus distinguishes instruction his hearers should follow from conduct they should refuse to imitate.",
+    ),
+    s(
+      "James 3:1",
+      "supporting",
+      "Teachers face a stricter judgment for the responsibility they assume.",
+    ),
+  ],
+  "nicene-language": [
+    s(
+      "John 1:1–3",
+      "primary",
+      "The Word is with God, is God, and stands on the creating side of the distinction between Creator and creature.",
+    ),
+    s(
+      "Hebrews 1:3",
+      "supporting",
+      "The image of radiance helps explain why Athanasius can speak of distinction without separation.",
+    ),
+    s(
+      "Colossians 1:15–17",
+      "tension",
+      "How should the title firstborn of all creation be read alongside the claim that all things were created through the Son?",
+    ),
+  ],
+  "development-dogma": [
+    s(
+      "Jude 3",
+      "tension",
+      "The author describes the faith as already entrusted to the saints once for all.",
+    ),
+    s(
+      "Acts 15:6–21",
+      "primary",
+      "The apostles and elders interpret Scripture together in response to Gentile conversion.",
+    ),
+    s(
+      "John 16:12–15",
+      "supporting",
+      "Jesus promises that the Spirit will guide his disciples into truth by taking what belongs to Christ.",
+    ),
+  ],
+  "reformation-rites": [
+    s(
+      "Romans 14:5–9",
+      "primary",
+      "Paul asks people with different convictions about days to honor the Lord in what they do.",
+    ),
+    s(
+      "1 Corinthians 14:40",
+      "supporting",
+      "The assembly is responsible for arranging its common life in an orderly way.",
+    ),
+    s(
+      "Galatians 2:3–5",
+      "tension",
+      "Paul resists a requirement imposed on Titus when the freedom of the gospel is at stake.",
+    ),
+  ],
+  "covenant-works": [
+    s(
+      "Genesis 2:16–17",
+      "primary",
+      "God permits the fruit of the garden with one exception and announces the consequence of disobedience.",
+    ),
+    s(
+      "Romans 5:15–19",
+      "supporting",
+      "Paul contrasts the far-reaching effects of Adam’s trespass and Christ’s obedience.",
+    ),
+    s(
+      "Genesis 3:22–24",
+      "tension",
+      "Access to the tree of life is barred after the fall. What can we infer about the life offered before it?",
+    ),
+  ],
+  "pactum-salutis": [
+    s(
+      "John 17:1–6",
+      "primary",
+      "Jesus prays about a completed work, a people entrusted to him, and glory shared before creation.",
+    ),
+    s(
+      "Ephesians 1:3–10",
+      "supporting",
+      "Paul places election in Christ before creation and the fulfillment of God’s plan in history.",
+    ),
+    s(
+      "John 10:17–18",
+      "supporting",
+      "Jesus describes laying down his life as both a free act and a charge received from his Father.",
+    ),
+  ],
+  "covenant-children": [
+    s(
+      "Genesis 17:7–12",
+      "supporting",
+      "God extends the covenant sign to boys born into Abraham’s household.",
+    ),
+    s(
+      "Acts 2:38–41",
+      "primary",
+      "Peter addresses the promise to his hearers and their children, and Luke describes the baptism of those who received the word.",
+    ),
+    s(
+      "Jeremiah 31:31–34",
+      "tension",
+      "The promise that all will know the Lord raises the question of what distinguishes new covenant membership.",
+    ),
+  ],
+  "fasting-prayer": [
+    s(
+      "Matthew 6:16–18",
+      "primary",
+      "Jesus tells those who fast to direct their attention to the Father and avoid public display.",
+    ),
+    s(
+      "Acts 13:1–3",
+      "supporting",
+      "The church at Antioch fasts and prays together before sending Barnabas and Saul.",
+    ),
+    s(
+      "Colossians 2:16–23",
+      "tension",
+      "Paul questions the power of regulations about food and days to overcome disordered desires.",
+    ),
+  ],
+  "love-enemies": [
+    s(
+      "Matthew 5:43–48",
+      "primary",
+      "Jesus connects prayer for persecutors with the Father’s provision of rain and sunshine.",
+    ),
+    s(
+      "Romans 12:17–21",
+      "supporting",
+      "Paul replaces personal vengeance with a command to feed a hungry enemy.",
+    ),
+    s(
+      "Luke 6:27–36",
+      "supporting",
+      "Jesus asks what distinguishes mercy from kindness offered in expectation of repayment.",
+    ),
+  ],
+  "common-good": [
+    s(
+      "Jeremiah 29:4–7",
+      "primary",
+      "The exiles must seek the welfare of the city that holds them captive and pray for it.",
+    ),
+    s(
+      "Galatians 6:10",
+      "supporting",
+      "Paul extends the call to do good to everyone while acknowledging special responsibilities within the church.",
+    ),
+    s(
+      "Acts 5:27–29",
+      "tension",
+      "The apostles identify a limit to cooperation when an authority tells them to stop teaching in Jesus’ name.",
+    ),
+  ],
+  "vocation-calling": [
+    s(
+      "Genesis 1:28",
+      "primary",
+      "The cultural mandate to fill the earth, subdue it, and exercise faithful stewardship.",
+    ),
+    s(
+      "1 Corinthians 10:31",
+      "primary",
+      "Whether you eat or drink, or whatever you do, do all to the glory of God.",
+    ),
+    s(
+      "Colossians 3:23–24",
+      "supporting",
+      "Whatever you do, work heartily as for the Lord and not for men.",
     ),
   ],
 };

@@ -2,7 +2,12 @@
 
 import { PrimaryNav } from "./components/PrimaryNav";
 import Link from "next/link";
-import { getStudy, StudyGuide, GuideLink } from "./components/StudyGuide";
+import {
+  DivisionGuide,
+  getStudy,
+  StudyGuide,
+  GuideLink,
+} from "./components/StudyGuide";
 import { studies, fields } from "./studies";
 import { DoctrineIndex } from "./components/DoctrineIndex";
 import { DoctrinePicker, SearchDialog } from "./components/LibraryDialog";
@@ -41,6 +46,7 @@ import {
   domId,
   traditions,
   traditionClass,
+  divisions,
   doctrines,
   doctrineKeys,
   type Doctrine,
@@ -71,7 +77,7 @@ const SIDEBAR_LIMIT = 6;
 
 export function App() {
   const [path, setPath] = useState("");
-  const { area, study, timeline } = getStudy(path);
+  const { division, area, study, timeline } = getStudy(path);
   const [home, setHome] = useState(true);
   const [doctrine, setDoctrine] = useState<Doctrine>("scripture");
   const current = doctrines[doctrine];
@@ -312,7 +318,12 @@ export function App() {
     if (tab === "Saved") setTab("Timeline");
   }
   const heading = home
-    ? (study?.title ?? (area ? fields[area][0] : "Systematic Theology"))
+    ? (study?.title ??
+      (area
+        ? fields[area][0]
+        : division
+          ? divisions[division].title
+          : "Systematic Theology"))
     : tab === "Saved"
       ? "Saved quotations"
       : allDoctrines
@@ -630,6 +641,8 @@ export function App() {
           library={selectDoctrine}
           onInspectEntry={setDetail}
         />
+      ) : home && division ? (
+        <DivisionGuide division={division} go={browse} />
       ) : home ? (
         <DoctrineIndex
           go={browse}

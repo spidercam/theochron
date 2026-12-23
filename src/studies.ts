@@ -1,29 +1,58 @@
 import { additionalStudies, chalcedon, nicene } from "./topics";
 import {
+  divisions,
+  divisionKeys,
+  divisionForDoctrine,
   traditions,
   entriesById,
   displayYear,
   sourceLink,
   isStandardWork,
+  type Division,
   type Doctrine,
   type Tradition,
 } from "./catalog";
 
+export { divisions, divisionKeys, divisionForDoctrine, type Division };
+
 export type Area = Doctrine;
 export const fields: Record<Area, [string, string]> = {
-  scripture: ["Scripture", "Bibliology"],
-  god: ["God", "Theology Proper"],
-  christ: ["Christ", "Christology"],
-  "holy-spirit": ["The Holy Spirit", "Pneumatology"],
-  man: ["Humanity", "Anthropology"],
-  sin: ["Sin", "Hamartiology"],
-  salvation: ["Salvation", "Soteriology"],
-  angels: ["Angels, Satan & Demons", "Angelology"],
-  church: ["The Church", "Ecclesiology"],
-  "last-things": ["End Times", "Eschatology"],
-  creation: ["Creation", "Doctrine of Creation"],
-  ethics: ["Ethics", "Moral Theology"],
-  apologetics: ["Apologetics", "Defense of the Faith"],
+  prolegomena: ["Prolegomena", "Theology & Method"],
+  "historical-theology": ["Historical Theology", "Development of Dogma"],
+  epistemology: ["Theological Epistemology", "Knowledge & Faith"],
+  apologetics: ["Religion, Worldview & Apologetics", "Apologetics"],
+  "divine-revelation": ["Revelation", "General & Special Revelation"],
+  scripture: ["Bibliology", "Doctrine of Scripture"],
+  hermeneutics: ["Hermeneutics", "Biblical Interpretation"],
+  god: ["Theology Proper", "Being & Attributes of God"],
+  "trinitarian-theology": ["Trinitarian Theology", "The Triune God"],
+  "decrees-providence": [
+    "Divine Decrees & Providence",
+    "Sovereignty & Providence",
+  ],
+  creation: ["Cosmology", "Doctrine of Creation"],
+  angels: ["Angelology & Demonology", "Created Spirits"],
+  man: ["Anthropology", "Doctrine of Humanity"],
+  sin: ["Hamartiology", "Doctrine of Sin"],
+  "covenant-theology": ["Covenant Theology", "Biblical Covenants"],
+  christ: ["Christology", "Person of Christ"],
+  "redemption-accomplished": [
+    "Christ’s Work & Redemption",
+    "Redemption Accomplished",
+  ],
+  "holy-spirit": ["Pneumatology", "Doctrine of the Holy Spirit"],
+  salvation: ["Soteriology", "Application of Redemption"],
+  church: ["Ecclesiology", "Doctrine of the Church"],
+  "means-of-grace": [
+    "Means of Grace & Sacraments",
+    "Sacraments, Worship & Prayer",
+  ],
+  ethics: ["Christian Ethics", "Moral Theology"],
+  "spirituality-vocation": [
+    "Spirituality, Culture & Vocation",
+    "Christian Life & Calling",
+  ],
+  "last-things": ["Eschatology", "Last Things"],
 };
 export const areas = Object.keys(fields) as Area[];
 export type Stance = "For" | "Against" | "Neutral" | "None";
@@ -163,6 +192,16 @@ const overviewIds = new Set([
   "demons",
   "marks",
   "missions",
+  "theology-method",
+  "philosophy-theology",
+  "teacher-character",
+  "nicene-language",
+  "development-dogma",
+  "reformation-rites",
+  "covenant-works",
+  "love-enemies",
+  "common-good",
+  "vocation-calling",
 ]);
 
 export function hasDebate(study: Study) {
@@ -463,7 +502,7 @@ export const studies: Study[] = [
     ),
   ),
   study(
-    "god",
+    "trinitarian-theology",
     "trinity",
     "Trinitarianism",
     "One God in Three Persons",
@@ -588,7 +627,7 @@ export const studies: Study[] = [
     ),
   ),
   study(
-    "creation",
+    "decrees-providence",
     "providence",
     "Divine Providence",
     "God’s Continuing Care",
@@ -976,7 +1015,7 @@ export const studies: Study[] = [
     ),
   ),
   study(
-    "christ",
+    "redemption-accomplished",
     "redemption",
     "Atonement Theories",
     "Christ the Mediator",
@@ -1130,7 +1169,7 @@ export const studies: Study[] = [
     ),
   ),
   study(
-    "holy-spirit",
+    "trinitarian-theology",
     "filioque",
     "Filioque Clause",
     "The Filioque",
@@ -1305,7 +1344,7 @@ export const studies: Study[] = [
     ),
   ),
   study(
-    "church",
+    "means-of-grace",
     "baptism",
     "Ordinances / Sacraments",
     "Infant Baptism (Paedobaptism)",
@@ -2005,8 +2044,7 @@ export const studies: Study[] = [
           "1992",
           "Catechism of the Catholic Church §1898",
           "Every human community needs an authority to govern it. The foundation of such authority lies in human nature.",
-          vatican +
-            "part_three/section_one/chapter_two/article_2/i_authority.html",
+          vatican + "part_three/section_one/chapter_two/article_2.html",
           undefined,
           true,
         ),
@@ -2090,8 +2128,7 @@ export const studies: Study[] = [
           "1992",
           "Catechism of the Catholic Church §2068",
           "The Council of Trent teaches that the Ten Commandments are obligatory for Christians and that the justified man is still bound to keep them.",
-          vatican +
-            "part_three/section_two/i_the_ten_commandments_in_sacred_scripture.html",
+          vatican + "part_three/section_two.html",
           undefined,
           true,
         ),
@@ -2162,7 +2199,7 @@ export const studies: Study[] = [
           "1537",
           "Treatise on the Power and Primacy of the Pope §78",
           "Unjust also is the tradition which forbids an innocent person to marry after divorce.",
-          concord + "treatise/",
+          concord + "power-and-primacy/",
           undefined,
           true,
         ),
@@ -2251,7 +2288,7 @@ export const studies: Study[] = [
     ),
   ),
   study(
-    "apologetics",
+    "epistemology",
     "natural",
     "Faith and Reason",
     "Natural Knowledge of God",

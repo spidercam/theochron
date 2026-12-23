@@ -1,8 +1,16 @@
+import { courses, controversies, story } from "../src/curriculum.ts";
+import { readingStudies } from "../src/readingStudies.ts";
+import { guides, connections } from "../src/guides.ts";
+import { profiles } from "../src/profiles.ts";
+import { testamentFor } from "../src/scriptures.ts";
+import { signature } from "../src/lib/signature.ts";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import {
+  divisions,
+  divisionKeys,
   doctrines,
   doctrineKeys,
   domId,
@@ -15,6 +23,7 @@ import {
   traditions,
 } from "../src/catalog.ts";
 import { areas, fields, studies, witnesses } from "../src/studies.ts";
+import { doctrineOverviews } from "../src/doctrineOverviews.ts";
 import { glossaryTerms } from "../src/glossary.ts";
 import { readingPaths } from "../src/paths.ts";
 import { classifyWitnessAuthority, studyTaxonomies } from "../src/positions.ts";
@@ -45,17 +54,67 @@ import {
 import { allTimelineEvents, HISTORICAL_ERAS } from "../src/lib/timelineData.ts";
 
 describe("Catalog & Doctrine integrity", () => {
-  it("aligns all 13 study areas with catalog doctrines", () => {
-    assert.equal(areas.length, 13);
+  it("aligns all 9 divisions and 24 study areas with catalog doctrines", () => {
+    assert.equal(divisionKeys.length, 9);
+    assert.equal(areas.length, 24);
     assert.deepEqual([...areas].sort(), [...doctrineKeys].sort());
+    const divisionDoctrines = divisionKeys.flatMap((k) => [
+      ...divisions[k].doctrines,
+    ]);
+    assert.equal(divisionDoctrines.length, 24);
+    assert.deepEqual([...divisionDoctrines].sort(), [...areas].sort());
     for (const area of areas) {
       assert.ok(doctrines[area], `Missing doctrine metadata for ${area}`);
       assert.ok(fields[area], `Missing field label for ${area}`);
       const count = entries.filter((e) => e.doctrine === area).length;
       assert.ok(
-        count >= 6,
+        count >= 10,
         `Doctrine ${area} has too few catalog quotes: ${count}`,
       );
+      const studyCount = studies.filter((s) => s.area === area).length;
+      assert.ok(studyCount >= 1, `Doctrine ${area} has no studies`);
+    }
+  });
+
+  it("follows the numbered outline and renders each doctrine introduction", () => {
+    assert.deepEqual(
+      areas,
+      divisionKeys.flatMap((key) => divisions[key].doctrines),
+    );
+    const built = fs.existsSync("dist/doctrines");
+    for (const [index, area] of areas.entries()) {
+      assert.equal(doctrines[area].number, index + 1);
+      assert.ok(doctrineOverviews[area].trim(), area);
+      if (!built) continue;
+      const html = fs.readFileSync(`dist/doctrines/${area}/index.html`, "utf8");
+      assert.match(
+        html,
+        /<div class="doctrine-overview"><p>[^<]+<\/p><\/div>/,
+        area,
+      );
+      assert.match(html, /<h2>Dig Deeper<\/h2>/, area);
+      const sequence = html.match(
+        /<nav class="doctrine-sequence"[^>]*>(.*?)<\/nav>/s,
+      );
+      assert.ok(sequence, area);
+      assert.deepEqual(
+        [...sequence[1].matchAll(/href="\/doctrines\/([^/]+)\/"/g)].map(
+          (m) => m[1],
+        ),
+        [areas[index - 1], areas[index + 1]].filter(Boolean),
+        area,
+      );
+    }
+  });
+
+  it("offers at least two distinct excerpts in every catalog topic", () => {
+    for (const area of doctrineKeys) {
+      for (const topic of doctrines[area].topics) {
+        const quotes = entries
+          .filter((e) => e.doctrine === area && e.topic === topic)
+          .map((e) => e.quote);
+        assert.ok(new Set(quotes).size >= 2, `${area} / ${topic}`);
+      }
     }
   });
 
@@ -136,8 +195,8 @@ describe("Catalog & Doctrine integrity", () => {
 describe("Studies, Scriptures, Glossary & Taxonomies integrity", () => {
   const studyIds = new Set(studies.map((s) => s.id));
 
-  it("has 84 unique valid studies with HTTPS witness URLs", () => {
-    assert.equal(studies.length, 84);
+  it("has 100 unique valid studies with HTTPS witness URLs", () => {
+    assert.equal(studies.length, 100);
     assert.equal(studyIds.size, studies.length);
     for (const s of studies) {
       assert.ok(areas.includes(s.area), `Unknown area ${s.area} in ${s.id}`);
@@ -153,6 +212,25 @@ describe("Studies, Scriptures, Glossary & Taxonomies integrity", () => {
           w.source.quote || w.source.paraphrase,
           `Missing quote/paraphrase in ${s.id}: ${w.source.source}`,
         );
+      }
+    }
+  });
+
+  it("covers each expanded discipline with multiple comparative studies", () => {
+    for (const area of [
+      "prolegomena",
+      "historical-theology",
+      "covenant-theology",
+      "spirituality-vocation",
+    ]) {
+      const group = studies.filter((study) => study.area === area);
+      assert.ok(group.length >= 4, area);
+      for (const { id, views } of group) {
+        assert.ok(Object.keys(views).length >= 2, id);
+        assert.ok(studyScriptures[id].length >= 3, id);
+        for (const tradition of Object.keys(views)) {
+          assert.ok(studyTaxonomies[id].mapping[tradition], id);
+        }
       }
     }
   });
@@ -487,5 +565,87 @@ describe("Citation formatting & multi-token search utilities", () => {
     assert.equal(hashState.home, false);
     assert.equal(hashState.doctrine, "scripture");
     assert.equal(hashState.tab, "Timeline");
+  });
+});
+
+describe("Guided study curriculum", () => {
+  it("links guided studies to real Scripture, comparison, and glossary entries", () => {
+    assert.equal(
+      new Set(readingStudies.map((r) => r.id)).size,
+      readingStudies.length,
+    );
+    assert.ok(readingStudies.length >= 150);
+    assert.ok(glossaryTerms.length >= 250);
+    for (const r of readingStudies) {
+      assert.ok(areas.includes(r.area));
+      assert.ok(r.question.endsWith("?"), r.id);
+      assert.match(r.ref, /\d/);
+      assert.ok(glossaryTerms.some((t) => t.id === r.id && t.area === r.area));
+      const parent = studies.find((s) => s.id === r.study);
+      assert.ok(parent, r.id);
+      assert.ok(new Set(witnesses(parent).map((w) => w.name)).size >= 2, r.id);
+    }
+    assert.equal(testamentFor("2 Samuel 7:8–16"), "Old Testament");
+  });
+  it("keeps the doctrine map connected and covers every discipline", () => {
+    const seen = new Set([areas[0]]);
+    for (const a of areas) {
+      assert.ok(guides[a].practice.trim(), a);
+      assert.ok(readingStudies.filter((r) => r.area === a).length >= 6);
+      for (const { from, to } of connections) {
+        assert.ok(areas.includes(from) && areas.includes(to) && from !== to);
+        if (seen.has(from) || seen.has(to)) {
+          seen.add(from);
+          seen.add(to);
+        }
+      }
+    }
+    assert.equal(seen.size, areas.length);
+  });
+  it("resolves course weeks, controversies and biblical story references", () => {
+    assert.deepEqual(
+      courses.map((c) => c.ids.length),
+      [12, 24, 52, 24, 8, 12, 10, 16],
+    );
+    for (const c of courses) assert.equal(new Set(c.ids).size, c.ids.length);
+    const all = [
+      ...courses.flatMap((c) => c.ids),
+      ...[...controversies, ...story].flatMap((row) => row[3].split(" ")),
+    ];
+    for (const id of all)
+      assert.ok(
+        studies.some((s) => s.id === id),
+        id,
+      );
+  });
+  it("keeps profiles unique and suggested reading distinct from catalog excerpts", () => {
+    assert.equal(new Set(profiles.map((a) => a.slug)).size, profiles.length);
+    for (const a of profiles) {
+      assert.ok(a.bio, a.slug);
+      assert.ok(
+        a.entries.length ||
+          (a.reading && studies.some((s) => s.id === a.study)),
+      );
+    }
+    assert.equal(profiles.flatMap((a) => a.entries).length, entries.length);
+  });
+  it("tracks text and URL changes so old audit matches cannot carry over", () => {
+    const audit = JSON.parse(
+      fs.readFileSync("src/lib/sourceAudit.json", "utf8"),
+    );
+    for (const item of [
+      ...entries,
+      ...studies.flatMap((s) => witnesses(s).map((w) => w.source)),
+    ]) {
+      if (item.quote) assert.ok(audit[signature(item)], item.url);
+    }
+    assert.notEqual(
+      signature(entries[0]),
+      signature({ ...entries[0], quote: "changed" }),
+    );
+    assert.notEqual(
+      signature(entries[0]),
+      signature({ ...entries[0], url: "https://example.org" }),
+    );
   });
 });

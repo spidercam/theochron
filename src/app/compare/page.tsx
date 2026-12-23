@@ -1,3 +1,4 @@
+import { studies } from "../../studies";
 import { SiteHeader } from "../../components/SiteHeader";
 import { SiteFooter } from "../../components/SiteFooter";
 import { ComparisonMatrixClient } from "../../components/ComparisonMatrixClient";
@@ -10,8 +11,7 @@ import {
 } from "../../lib/seo";
 
 const title = "Doctrinal Comparison Matrix · Theochron Systematic Theology";
-const description =
-  "Compare two or more Christian traditions side by side across all 84 doctrinal studies. Filter to agreements or divergences and inspect supporting primary sources.";
+const description = `Compare two or more Christian traditions side by side across all ${studies.length} doctrinal studies. Filter to agreements or divergences and inspect supporting primary sources.`;
 
 export const metadata = pageMetadata({
   title,

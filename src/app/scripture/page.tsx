@@ -1,11 +1,11 @@
+import { studies } from "../../studies";
 import { SiteHeader } from "../../components/SiteHeader";
 import { SiteFooter } from "../../components/SiteFooter";
 import { ScriptureIndexClient } from "../../components/ScriptureIndexClient";
 import { JsonLd, pageMetadata, SITE_NAME, SITE_URL } from "../../lib/seo";
 
 const title = "Scripture Index · Proof Texts & Contested Passages · Theochron";
-const description =
-  "Browse key Old and New Testament proof texts and contested passages linked across 84 systematic theology studies.";
+const description = `Browse key Old and New Testament proof texts and contested passages linked across ${studies.length} systematic theology studies.`;
 
 export const metadata = pageMetadata({
   title,
