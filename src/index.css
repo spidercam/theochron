@@ -209,6 +209,10 @@ header {
   font: 500 32px/1.18 var(--display);
   letter-spacing: -0.03em;
 }
+.index-tools h2 span {
+  /* Align the badge with the visual center of the lowercase serif letters. */
+  transform: translateY(0.16em);
+}
 .index-tools h2 span,
 .stance {
   font:

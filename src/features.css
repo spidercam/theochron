@@ -2473,18 +2473,78 @@ html:has([data-slot="dialog-backdrop"]:popover-open) body {
 }
 
 /* Doctrine guides and course reader */
-.learn-links,
 .lesson-guide .ref-links {
   display: flex;
   flex-wrap: wrap;
   gap: 10px 20px;
 }
 .learn-links {
-  justify-content: center;
-  margin: 20px auto 0;
-  font-size: 14px;
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto clamp(32px, 4vw, 56px);
+  padding: 5px;
+  border: var(--edge);
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: var(--soft-shadow);
 }
-.learn-links a,
+.learn-links a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 10px clamp(16px, 2vw, 32px);
+  border-radius: 11px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+  text-align: center;
+  text-wrap: balance;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+.learn-links svg.lucide {
+  color: var(--red);
+  width: 20px;
+  height: 20px;
+}
+.learn-links a:is(:hover, :focus-visible) {
+  background: var(--red-soft);
+  color: var(--red);
+}
+.learn-links a + a::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  height: 20px;
+  border-left: var(--edge);
+}
+@media (max-width: 840px) {
+  .learn-links {
+    grid-template-columns: repeat(2, 1fr);
+    align-items: stretch;
+    width: min(100%, 520px);
+  }
+  .learn-links a {
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 6px;
+    padding: 10px 4px;
+    font-size: 13px;
+  }
+  .learn-links a:nth-child(odd)::before {
+    content: none;
+  }
+  .learn-links a + a::before {
+    top: 20%;
+    height: 60%;
+  }
+}
 .lesson-guide a:not(.ref-link-pill),
 .audit-note a {
   color: var(--red);
@@ -2577,9 +2637,6 @@ html:has([data-slot="dialog-backdrop"]:popover-open) body {
 @media (max-width: 600px) {
   .map-edge {
     grid-template-columns: 1fr;
-  }
-  .learn-links {
-    gap: 10px 14px;
   }
   .lesson-guide summary small {
     display: block;

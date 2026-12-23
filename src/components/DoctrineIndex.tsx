@@ -2,7 +2,17 @@
 
 import { useState, type MouseEvent } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Check, Search, X } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  BookOpen,
+  Check,
+  MessagesSquare,
+  Network,
+  Search,
+  Users,
+  X,
+} from "lucide-react";
 import {
   divisions,
   divisionKeys,
@@ -162,10 +172,22 @@ export function DoctrineIndex({
         </p>
       </div>
       <nav className="learn-links" aria-label="Study tools">
-        <Link href="/learn/">Courses &amp; study guides</Link>
-        <Link href="/learn/#map">Doctrine map</Link>
-        <Link href="/learn/#debates">Controversies</Link>
-        <Link href="/theologians/">Theologians</Link>
+        <Link href="/learn/">
+          <BookOpen aria-hidden="true" />
+          Courses &amp; study guides
+        </Link>
+        <Link href="/learn/#map">
+          <Network aria-hidden="true" />
+          Doctrine map
+        </Link>
+        <Link href="/learn/#debates">
+          <MessagesSquare aria-hidden="true" />
+          Controversies
+        </Link>
+        <Link href="/theologians/">
+          <Users aria-hidden="true" />
+          Theologians
+        </Link>
       </nav>
       <div className="index-tools">
         <h2>
