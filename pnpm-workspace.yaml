@@ -1,0 +1,5 @@
+# Settings-only file for this single package. With no packages list, pnpm
+# includes only the root.
+
+# 24-hour delay before a newly published version can be installed.
+minimumReleaseAge: 1440
