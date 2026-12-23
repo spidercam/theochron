@@ -457,7 +457,7 @@ try {
   );
   assert.deepEqual(blocked, [], "All quotation markers should be clickable");
   const chooser = p.getByLabel("Choose a doctrinal timeline");
-  assert.equal(await chooser.locator("optgroup option").count(), 67);
+  assert.equal(await chooser.locator("optgroup option").count(), 84);
   assert.equal(
     await chooser.evaluate((el) => getComputedStyle(el).opacity),
     "1",
@@ -838,7 +838,7 @@ try {
     const searchIndexRes = await fetch(new URL("/search-index.json", appUrl));
     assert.equal(searchIndexRes.status, 200);
     const searchJson = await searchIndexRes.json();
-    assert.equal(searchJson.studies.length, 67);
+    assert.equal(searchJson.studies.length, 84);
   }
 
   assert.deepEqual(pageErrors, [], `Unexpected page errors: ${pageErrors}`);

@@ -136,8 +136,8 @@ describe("Catalog & Doctrine integrity", () => {
 describe("Studies, Scriptures, Glossary & Taxonomies integrity", () => {
   const studyIds = new Set(studies.map((s) => s.id));
 
-  it("has 67 unique valid studies with HTTPS witness URLs", () => {
-    assert.equal(studies.length, 67);
+  it("has 84 unique valid studies with HTTPS witness URLs", () => {
+    assert.equal(studies.length, 84);
     assert.equal(studyIds.size, studies.length);
     for (const s of studies) {
       assert.ok(areas.includes(s.area), `Unknown area ${s.area} in ${s.id}`);

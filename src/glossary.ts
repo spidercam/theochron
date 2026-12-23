@@ -62,6 +62,46 @@ export const glossaryTerms: readonly GlossaryTerm[] = [
     studies: ["canon", "authority"],
   },
   {
+    id: "incommunicable-attributes",
+    term: "Incommunicable Attributes",
+    original: "attributa incommunicabilia",
+    language: "Latin",
+    area: "god",
+    definition:
+      "Divine perfections that belong uniquely to God and are not shared by creatures in the same way—such as aseity, simplicity, infinity, eternity, immutability, omnipresence, omniscience, and omnipotence—highlighting God’s transcendence.",
+    studies: [
+      "aseity",
+      "simplicity",
+      "infinity",
+      "eternity",
+      "immutability",
+      "omnipresence",
+      "omniscience",
+      "omnipotence",
+    ],
+  },
+  {
+    id: "communicable-attributes",
+    term: "Communicable Attributes",
+    original: "attributa communicabilia",
+    language: "Latin",
+    area: "god",
+    definition:
+      "Divine perfections that God shares analogically with rational creatures made in his image—such as spirituality, wisdom, truthfulness, goodness, love, mercy, holiness, righteousness, and blessedness—though in God they exist infinitely and perfectly.",
+    studies: [
+      "spirituality",
+      "wisdom",
+      "truthfulness",
+      "goodness",
+      "love",
+      "mercy-grace",
+      "holiness",
+      "righteousness",
+      "wrath",
+      "blessedness",
+    ],
+  },
+  {
     id: "aseity",
     term: "Divine Aseity",
     original: "a se",
@@ -69,7 +109,7 @@ export const glossaryTerms: readonly GlossaryTerm[] = [
     area: "god",
     definition:
       "God’s self-existence and complete independence: God has life in himself and depends on nothing outside himself for his being, wisdom, or blessedness.",
-    studies: ["omniscience", "cosmological", "ex-nihilo"],
+    studies: ["aseity", "omniscience", "cosmological", "ex-nihilo"],
   },
   {
     id: "divine-simplicity",
@@ -79,7 +119,17 @@ export const glossaryTerms: readonly GlossaryTerm[] = [
     area: "god",
     definition:
       "The classical theistic doctrine that God is not composed of parts, matter, or separable properties; God’s attributes are identical with his one indivisible essence.",
-    studies: ["trinity", "omniscience"],
+    studies: ["simplicity", "trinity", "omniscience"],
+  },
+  {
+    id: "impassibility",
+    term: "Divine Impassibility",
+    original: "impassibilitas",
+    language: "Latin",
+    area: "god",
+    definition:
+      "The classical doctrine that God cannot be overwhelmed, harmed, or involuntarily altered by external forces or unstable creaturely passions, securing his steadfast love and faithfulness.",
+    studies: ["immutability", "wrath", "love"],
   },
   {
     id: "homoousios",

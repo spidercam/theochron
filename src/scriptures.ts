@@ -11,15 +11,23 @@ export type ScriptureRef = {
 const OT_BOOKS = [
   "Genesis",
   "Exodus",
+  "Leviticus",
+  "Numbers",
   "Deuteronomy",
+  "1 Samuel",
   "1 Kings",
   "Job",
+  "Psalm",
   "Psalms",
   "Proverbs",
   "Isaiah",
+  "Jeremiah",
   "Ezekiel",
   "Daniel",
+  "Nahum",
+  "Habakkuk",
   "Zechariah",
+  "Malachi",
 ] as const;
 
 const NT_BOOKS = [
@@ -215,6 +223,366 @@ export const studyScriptures: Record<string, readonly ScriptureRef[]> = {
       "Genesis 22:12",
       "tension",
       "“Now I know” raises discussions of anthropomorphic language vs. openness.",
+    ),
+  ],
+  aseity: [
+    s(
+      "Exodus 3:14",
+      "primary",
+      "God reveals his covenant name: “I AM WHO I AM,” self-existent and uncaused.",
+    ),
+    s(
+      "Acts 17:24–25",
+      "primary",
+      "God is not served by human hands, as though he needed anything, since he gives life and breath to all.",
+    ),
+    s(
+      "John 5:26",
+      "supporting",
+      "The Father has life in himself, and has granted the Son also to have life in himself.",
+    ),
+    s(
+      "Romans 11:35–36",
+      "supporting",
+      "No one has ever given a gift to God that he might be repaid; from him and through him and to him are all things.",
+    ),
+  ],
+  simplicity: [
+    s(
+      "Deuteronomy 6:4",
+      "primary",
+      "The Shema confesses the absolute unity and indivisibility of the Lord.",
+    ),
+    s(
+      "1 John 1:5",
+      "supporting",
+      "“God is light, and in him is no darkness at all”—identifying God with his perfection rather than a mixture of qualities.",
+    ),
+    s(
+      "1 John 4:8",
+      "supporting",
+      "“God is love”—classical theology reads this as identifying God’s essence with his attributes.",
+    ),
+  ],
+  infinity: [
+    s(
+      "1 Kings 8:27",
+      "primary",
+      "Even the highest heaven cannot contain God, much less any earthly temple.",
+    ),
+    s(
+      "Psalm 145:3",
+      "primary",
+      "Great is the Lord, and greatly to be praised, and his greatness is unsearchable.",
+    ),
+    s(
+      "Romans 11:33",
+      "supporting",
+      "Paul marvels at the unsearchable judgments and inscrutable ways of God’s wisdom and knowledge.",
+    ),
+    s(
+      "Job 11:7–9",
+      "supporting",
+      "Can finite humans find out the deep things of God or the limit of the Almighty?",
+    ),
+  ],
+  eternity: [
+    s(
+      "Psalm 90:2",
+      "primary",
+      "From everlasting to everlasting, you are God—before the mountains were brought forth.",
+    ),
+    s(
+      "Isaiah 57:15",
+      "primary",
+      "The High and Lofty One who inhabits eternity.",
+    ),
+    s(
+      "Revelation 1:8",
+      "supporting",
+      "“I am the Alpha and the Omega,” who is and who was and who is to come.",
+    ),
+    s(
+      "2 Peter 3:8",
+      "supporting",
+      "With the Lord one day is as a thousand years, and a thousand years as one day.",
+    ),
+  ],
+  immutability: [
+    s(
+      "Malachi 3:6",
+      "primary",
+      "“For I the Lord do not change; therefore you, O children of Jacob, are not consumed.”",
+    ),
+    s(
+      "James 1:17",
+      "primary",
+      "With the Father of lights there is no variation or shadow due to change.",
+    ),
+    s(
+      "Psalm 102:25–27",
+      "supporting",
+      "Creation wears out like a garment, but “you are the same, and your years have no end.”",
+    ),
+    s(
+      "Genesis 6:6",
+      "tension",
+      "Scripture speaks of the Lord regretting and being grieved, prompting reflection on divine impassibility and accommodation.",
+    ),
+  ],
+  omnipresence: [
+    s(
+      "Psalm 139:7–10",
+      "primary",
+      "Nowhere in heaven, Sheol, or the farthest sea lies beyond God’s immediate presence.",
+    ),
+    s(
+      "Jeremiah 23:23–24",
+      "primary",
+      "“Do I not fill heaven and earth? declares the Lord.”",
+    ),
+    s(
+      "Acts 17:27–28",
+      "supporting",
+      "He is not far from each one of us, for in him we live and move and have our being.",
+    ),
+  ],
+  omnipotence: [
+    s(
+      "Jeremiah 32:17",
+      "primary",
+      "“Nothing is too hard for you”—grounded in God’s creation of heaven and earth.",
+    ),
+    s(
+      "Job 42:2",
+      "primary",
+      "“I know that you can do all things, and that no purpose of yours can be thwarted.”",
+    ),
+    s("Luke 1:37", "supporting", "Nothing will be impossible with God."),
+    s(
+      "2 Timothy 2:13",
+      "tension",
+      "“He cannot deny himself”—showing omnipotence always operates in harmony with God’s nature.",
+    ),
+  ],
+  spirituality: [
+    s(
+      "John 4:24",
+      "primary",
+      "“God is spirit, and those who worship him must worship in spirit and truth.”",
+    ),
+    s(
+      "1 Timothy 1:17",
+      "primary",
+      "To the King of the ages, immortal, invisible, the only God, be honor and glory forever.",
+    ),
+    s(
+      "Exodus 20:4",
+      "supporting",
+      "The second commandment forbids carving physical images to represent the invisible God.",
+    ),
+    s(
+      "Colossians 1:15",
+      "supporting",
+      "Christ is the visible image of the invisible God.",
+    ),
+  ],
+  wisdom: [
+    s(
+      "Romans 11:33",
+      "primary",
+      "Oh, the depth of the riches and wisdom and knowledge of God!",
+    ),
+    s(
+      "Psalm 104:24",
+      "primary",
+      "In wisdom God has made all his manifold works across creation.",
+    ),
+    s(
+      "1 Corinthians 1:24",
+      "supporting",
+      "Christ crucified is proclaimed as the power of God and the wisdom of God.",
+    ),
+    s(
+      "Proverbs 3:19",
+      "supporting",
+      "The Lord by wisdom founded the earth and by understanding established the heavens.",
+    ),
+  ],
+  truthfulness: [
+    s(
+      "Numbers 23:19",
+      "primary",
+      "God is not man, that he should lie, or change his mind; what he speaks he fulfills.",
+    ),
+    s(
+      "Titus 1:2",
+      "primary",
+      "Eternal life promised before the ages began by God, who never lies.",
+    ),
+    s(
+      "Deuteronomy 7:9",
+      "supporting",
+      "The Lord your God is the faithful God who keeps covenant and steadfast love.",
+    ),
+    s(
+      "John 17:17",
+      "supporting",
+      "God’s word is truth, reflecting his own truthful nature.",
+    ),
+  ],
+  goodness: [
+    s(
+      "Psalm 119:68",
+      "primary",
+      "“You are good and do good”—linking God’s essential goodness with his benevolent works.",
+    ),
+    s(
+      "Mark 10:18",
+      "primary",
+      "Jesus declares that no one is good except God alone.",
+    ),
+    s(
+      "Psalm 145:9",
+      "supporting",
+      "The Lord is good to all, and his mercy is over all that he has made.",
+    ),
+    s(
+      "James 1:17",
+      "supporting",
+      "Every good gift and every perfect gift is from above, coming down from the Father.",
+    ),
+  ],
+  love: [
+    s(
+      "1 John 4:8–10",
+      "primary",
+      "“God is love”—manifested supremely in sending his Son to be the propitiation for our sins.",
+    ),
+    s(
+      "John 3:16",
+      "primary",
+      "God so loved the world that he gave his only Son.",
+    ),
+    s(
+      "John 17:24",
+      "supporting",
+      "The Father loved the Son before the foundation of the world.",
+    ),
+    s(
+      "Romans 5:8",
+      "supporting",
+      "God shows his love for us in that while we were still sinners, Christ died for us.",
+    ),
+  ],
+  "mercy-grace": [
+    s(
+      "Exodus 34:6–7",
+      "primary",
+      "The Lord proclaims his name: merciful and gracious, slow to anger, abounding in steadfast love and faithfulness.",
+    ),
+    s(
+      "Ephesians 2:4–7",
+      "primary",
+      "God, being rich in mercy, makes sinners alive with Christ by grace.",
+    ),
+    s(
+      "2 Peter 3:9",
+      "supporting",
+      "The Lord is patient toward you, not wishing that any should perish, but that all should reach repentance.",
+    ),
+    s(
+      "Psalm 103:8–12",
+      "supporting",
+      "God does not deal with us according to our sins, removing transgressions as far as east is from west.",
+    ),
+  ],
+  holiness: [
+    s(
+      "Isaiah 6:3",
+      "primary",
+      "The seraphim cry “Holy, holy, holy is the Lord of hosts; the whole earth is full of his glory.”",
+    ),
+    s(
+      "1 Peter 1:15–16",
+      "primary",
+      "Echoing Leviticus 11:44: “You shall be holy, for I am holy.”",
+    ),
+    s(
+      "1 Samuel 2:2",
+      "supporting",
+      "There is none holy like the Lord; there is none besides him.",
+    ),
+    s(
+      "Habakkuk 1:13",
+      "supporting",
+      "God is of purer eyes than to see evil and cannot look with approval on wrong.",
+    ),
+  ],
+  righteousness: [
+    s(
+      "Deuteronomy 32:4",
+      "primary",
+      "All his ways are justice; a God of faithfulness and without iniquity, just and upright is he.",
+    ),
+    s(
+      "Romans 3:25–26",
+      "primary",
+      "In the cross God shows his righteousness so that he might be just and the justifier of the one who has faith in Jesus.",
+    ),
+    s(
+      "Genesis 18:25",
+      "supporting",
+      "Abraham’s foundational appeal: “Shall not the Judge of all the earth do what is just?”",
+    ),
+    s(
+      "Psalm 89:14",
+      "supporting",
+      "Righteousness and justice are the foundation of God’s throne.",
+    ),
+  ],
+  wrath: [
+    s(
+      "Romans 1:18",
+      "primary",
+      "The wrath of God is revealed from heaven against all ungodliness and unrighteousness.",
+    ),
+    s(
+      "Exodus 34:14",
+      "primary",
+      "“The Lord, whose name is Jealous, is a jealous God,” demanding exclusive covenant devotion.",
+    ),
+    s(
+      "Nahum 1:2–3",
+      "supporting",
+      "The Lord is jealous and avenging, yet slow to anger and great in power, and will by no means clear the guilty.",
+    ),
+    s(
+      "John 3:36",
+      "supporting",
+      "Whoever believes in the Son has eternal life; whoever does not obey the Son remains under God’s wrath.",
+    ),
+  ],
+  blessedness: [
+    s(
+      "1 Timothy 1:11",
+      "primary",
+      "Paul speaks of the gospel of the glory of the blessed God.",
+    ),
+    s(
+      "1 Timothy 6:15–16",
+      "primary",
+      "The blessed and only Sovereign, dwelling in unapproachable light.",
+    ),
+    s(
+      "Psalm 19:1",
+      "supporting",
+      "The heavens declare the glory of God, radiating his beauty and majesty.",
+    ),
+    s(
+      "Isaiah 48:11",
+      "supporting",
+      "“My glory I will not give to another”—affirming God’s supreme zeal for his own honor.",
     ),
   ],
   trinity: [

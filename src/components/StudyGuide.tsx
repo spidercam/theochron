@@ -1025,19 +1025,73 @@ export function StudyGuide({
           </div>
         </div>
       )}
-      <section className="study-list">
-        <h2>{study ? "Continue exploring" : "Doctrinal questions"}</h2>
-        {related.map((s) => (
-          <GuideLink key={s.id} path={s.id} go={go}>
-            <span>
-              <small>{s.group}</small>
-              <strong>{s.title}</strong>
-              <span>{s.claim}</span>
-            </span>
-            <ArrowRight aria-hidden="true" />
-          </GuideLink>
-        ))}
-      </section>
+      {!study && area === "god" ? (
+        <>
+          {(
+            [
+              {
+                heading: "Incommunicable Attributes",
+                subtitle:
+                  "Perfections unique to God that highlight his transcendence and absolute distinction from creation.",
+                items: related.filter(
+                  (s) => s.group === "Incommunicable Attributes",
+                ),
+              },
+              {
+                heading: "Communicable Attributes",
+                subtitle:
+                  "Perfections God shares analogically with creatures made in his image, though possessed infinitely and perfectly in himself.",
+                items: related.filter(
+                  (s) => s.group === "Communicable Attributes",
+                ),
+              },
+              {
+                heading: "Existence, Trinity & Providence",
+                subtitle:
+                  "Foundational questions on knowing God, his triune being, eternal decrees, and the problem of evil.",
+                items: related.filter(
+                  (s) =>
+                    s.group !== "Incommunicable Attributes" &&
+                    s.group !== "Communicable Attributes",
+                ),
+              },
+            ] as const
+          ).map(({ heading, subtitle, items }) => (
+            <section className="study-list" key={heading}>
+              <div className="study-list-head">
+                <h2>
+                  {heading} <span>({items.length})</span>
+                </h2>
+                <p>{subtitle}</p>
+              </div>
+              {items.map((s) => (
+                <GuideLink key={s.id} path={s.id} go={go}>
+                  <span>
+                    <small>{s.group}</small>
+                    <strong>{s.title}</strong>
+                    <span>{s.claim}</span>
+                  </span>
+                  <ArrowRight aria-hidden="true" />
+                </GuideLink>
+              ))}
+            </section>
+          ))}
+        </>
+      ) : (
+        <section className="study-list">
+          <h2>{study ? "Continue exploring" : "Doctrinal questions"}</h2>
+          {related.map((s) => (
+            <GuideLink key={s.id} path={s.id} go={go}>
+              <span>
+                <small>{s.group}</small>
+                <strong>{s.title}</strong>
+                <span>{s.claim}</span>
+              </span>
+              <ArrowRight aria-hidden="true" />
+            </GuideLink>
+          ))}
+        </section>
+      )}
       {library ? (
         <button
           type="button"

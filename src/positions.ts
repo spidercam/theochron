@@ -264,6 +264,320 @@ export const studyTaxonomies: Record<string, StudyTaxonomy> = {
       "Eastern Orthodox": "classical-omniscience",
     },
   },
+  aseity: {
+    positions: [
+      {
+        id: "classical-aseity",
+        label: "Absolute Self-Existence",
+        summary:
+          "God has all life, glory, and blessedness in himself and depends on nothing outside himself.",
+      },
+    ],
+    mapping: {
+      "Early Church": "classical-aseity",
+      Reformed: "classical-aseity",
+      Baptist: "classical-aseity",
+      "Roman Catholic": "classical-aseity",
+      "Eastern Orthodox": "classical-aseity",
+    },
+  },
+  simplicity: {
+    positions: [
+      {
+        id: "classical-simplicity",
+        label: "Classical Divine Simplicity",
+        summary:
+          "God is utterly non-composite; his attributes are identical with his one indivisible essence.",
+      },
+      {
+        id: "essence-energies",
+        label: "Simplicity with Essence–Energies Distinction",
+        summary:
+          "God’s essence is utterly simple and unknowable, yet he truly communicates himself through his uncreated divine energies.",
+      },
+    ],
+    mapping: {
+      Lutheran: "classical-simplicity",
+      Reformed: "classical-simplicity",
+      Anglican: "classical-simplicity",
+      Baptist: "classical-simplicity",
+      Wesleyan: "classical-simplicity",
+      "Roman Catholic": "classical-simplicity",
+      "Eastern Orthodox": "essence-energies",
+    },
+  },
+  infinity: {
+    positions: [
+      {
+        id: "apprehensible-incomprehensible",
+        label: "Truly Knowable yet Incomprehensible",
+        summary:
+          "God is infinite in perfection; creatures truly apprehend him through revelation without ever exhaustively comprehending his essence.",
+      },
+    ],
+    mapping: {
+      "Early Church": "apprehensible-incomprehensible",
+      Reformed: "apprehensible-incomprehensible",
+      Anabaptist: "apprehensible-incomprehensible",
+      Baptist: "apprehensible-incomprehensible",
+      "Roman Catholic": "apprehensible-incomprehensible",
+      "Eastern Orthodox": "apprehensible-incomprehensible",
+    },
+  },
+  eternity: {
+    positions: [
+      {
+        id: "classical-eternity",
+        label: "Classical Divine Eternity",
+        summary:
+          "God has no beginning, end, or succession of moments, possessing unending life simultaneously while ruling over time.",
+      },
+    ],
+    mapping: {
+      "Early Church": "classical-eternity",
+      Lutheran: "classical-eternity",
+      Reformed: "classical-eternity",
+      Anglican: "classical-eternity",
+      Baptist: "classical-eternity",
+      "Roman Catholic": "classical-eternity",
+      "Eastern Orthodox": "classical-eternity",
+    },
+  },
+  immutability: {
+    positions: [
+      {
+        id: "classical-immutability",
+        label: "Classical Immutability & Impassibility",
+        summary:
+          "God is unchanging in being, perfection, and will, and is free from involuntary creaturely passions.",
+      },
+      {
+        id: "qualified-passibility",
+        label: "Immutable Essence, Qualified Passibility",
+        summary:
+          "God never changes in nature or faithfulness, while some theologians allow voluntary divine sympathy or omit “without passions.”",
+      },
+    ],
+    mapping: {
+      "Early Church": "classical-immutability",
+      Reformed: "classical-immutability",
+      Anglican: "classical-immutability",
+      Baptist: "classical-immutability",
+      Wesleyan: "qualified-passibility",
+      "Roman Catholic": "classical-immutability",
+      "Eastern Orthodox": "classical-immutability",
+    },
+  },
+  omnipresence: {
+    positions: [
+      {
+        id: "classical-omnipresence",
+        label: "Immensity & Universal Presence",
+        summary:
+          "God transcends all space while being wholly present in every place by his essence, knowledge, and power.",
+      },
+    ],
+    mapping: {
+      "Early Church": "classical-omnipresence",
+      Lutheran: "classical-omnipresence",
+      Reformed: "classical-omnipresence",
+      Baptist: "classical-omnipresence",
+      "Roman Catholic": "classical-omnipresence",
+      "Eastern Orthodox": "classical-omnipresence",
+    },
+  },
+  omnipotence: {
+    positions: [
+      {
+        id: "classical-omnipotence",
+        label: "Consistent Almighty Power",
+        summary:
+          "God can accomplish everything consistent with his holy nature and logical coherence.",
+      },
+    ],
+    mapping: {
+      "Early Church": "classical-omnipotence",
+      Lutheran: "classical-omnipotence",
+      Reformed: "classical-omnipotence",
+      Anglican: "classical-omnipotence",
+      Baptist: "classical-omnipotence",
+      Pentecostal: "classical-omnipotence",
+      "Roman Catholic": "classical-omnipotence",
+      "Eastern Orthodox": "classical-omnipotence",
+    },
+  },
+  spirituality: {
+    positions: [
+      {
+        id: "incorporeal-spirit",
+        label: "Pure Incorporeal Spirit",
+        summary:
+          "God is a living, invisible, personal spirit without physical body or material parts.",
+      },
+    ],
+    mapping: {
+      "Early Church": "incorporeal-spirit",
+      Lutheran: "incorporeal-spirit",
+      Reformed: "incorporeal-spirit",
+      Baptist: "incorporeal-spirit",
+      "Roman Catholic": "incorporeal-spirit",
+      "Eastern Orthodox": "incorporeal-spirit",
+    },
+  },
+  wisdom: {
+    positions: [
+      {
+        id: "perfect-wisdom",
+        label: "Unerring Divine Wisdom",
+        summary:
+          "God orders creation, providence, and redemption toward the highest ends by the best means.",
+      },
+    ],
+    mapping: {
+      "Early Church": "perfect-wisdom",
+      Lutheran: "perfect-wisdom",
+      Reformed: "perfect-wisdom",
+      Baptist: "perfect-wisdom",
+      "Roman Catholic": "perfect-wisdom",
+      "Eastern Orthodox": "perfect-wisdom",
+    },
+  },
+  truthfulness: {
+    positions: [
+      {
+        id: "veracity-faithfulness",
+        label: "Unfailing Truth & Covenant Faithfulness",
+        summary:
+          "God is truth itself, cannot deceive, and fulfills every word and covenant promise.",
+      },
+    ],
+    mapping: {
+      "Early Church": "veracity-faithfulness",
+      Reformed: "veracity-faithfulness",
+      Baptist: "veracity-faithfulness",
+      "Roman Catholic": "veracity-faithfulness",
+      "Eastern Orthodox": "veracity-faithfulness",
+    },
+  },
+  goodness: {
+    positions: [
+      {
+        id: "supreme-goodness",
+        label: "Supreme & Overflowing Goodness",
+        summary:
+          "God is the standard of goodness in himself and the fountain of every good gift to creatures.",
+      },
+    ],
+    mapping: {
+      "Early Church": "supreme-goodness",
+      Lutheran: "supreme-goodness",
+      Reformed: "supreme-goodness",
+      Anglican: "supreme-goodness",
+      Wesleyan: "supreme-goodness",
+      "Roman Catholic": "supreme-goodness",
+      "Eastern Orthodox": "supreme-goodness",
+    },
+  },
+  love: {
+    positions: [
+      {
+        id: "triune-love",
+        label: "Eternal Triune & Benevolent Love",
+        summary:
+          "God’s very being is an eternal exchange of love within the Trinity, overflowing in care and redemption toward creation.",
+      },
+    ],
+    mapping: {
+      "Early Church": "triune-love",
+      Reformed: "triune-love",
+      Baptist: "triune-love",
+      Wesleyan: "triune-love",
+      "Roman Catholic": "triune-love",
+      "Eastern Orthodox": "triune-love",
+    },
+  },
+  "mercy-grace": {
+    positions: [
+      {
+        id: "abundant-mercy-grace",
+        label: "Abundant Mercy, Grace & Patience",
+        summary:
+          "God freely shows compassion to the suffering, unmerited favor to the guilty, and patient forbearance toward sinners.",
+      },
+    ],
+    mapping: {
+      "Early Church": "abundant-mercy-grace",
+      Reformed: "abundant-mercy-grace",
+      Baptist: "abundant-mercy-grace",
+      "Roman Catholic": "abundant-mercy-grace",
+    },
+  },
+  holiness: {
+    positions: [
+      {
+        id: "transcendent-holiness",
+        label: "Transcendent Majesty & Moral Purity",
+        summary:
+          "God is uniquely set apart above creation and spotless in moral perfection, calling his people to share his holiness.",
+      },
+    ],
+    mapping: {
+      "Early Church": "transcendent-holiness",
+      Reformed: "transcendent-holiness",
+      Baptist: "transcendent-holiness",
+      "Roman Catholic": "transcendent-holiness",
+    },
+  },
+  righteousness: {
+    positions: [
+      {
+        id: "perfect-justice",
+        label: "Perfect Moral Righteousness & Justice",
+        summary:
+          "God’s character and rule are wholly upright, rewarding obedience and judging sin in harmony with his mercy.",
+      },
+    ],
+    mapping: {
+      "Early Church": "perfect-justice",
+      Reformed: "perfect-justice",
+      Baptist: "perfect-justice",
+      "Roman Catholic": "perfect-justice",
+      "Eastern Orthodox": "perfect-justice",
+    },
+  },
+  wrath: {
+    positions: [
+      {
+        id: "holy-wrath",
+        label: "Settled Holy Opposition to Sin",
+        summary:
+          "God’s wrath is not capricious passion but his righteous, covenantal opposition to evil and idolatry.",
+      },
+    ],
+    mapping: {
+      "Early Church": "holy-wrath",
+      Reformed: "holy-wrath",
+      Baptist: "holy-wrath",
+      "Roman Catholic": "holy-wrath",
+    },
+  },
+  blessedness: {
+    positions: [
+      {
+        id: "self-sufficient-glory",
+        label: "Self-Sufficient Blessedness & Glory",
+        summary:
+          "God possesses complete joy and radiant perfection in himself, inviting creatures to glorify and enjoy him forever.",
+      },
+    ],
+    mapping: {
+      "Early Church": "self-sufficient-glory",
+      Reformed: "self-sufficient-glory",
+      Baptist: "self-sufficient-glory",
+      "Roman Catholic": "self-sufficient-glory",
+      "Eastern Orthodox": "self-sufficient-glory",
+    },
+  },
   trinity: {
     positions: [
       {

@@ -611,6 +611,24 @@ main {
 .study-list h2 {
   margin-bottom: 4px;
 }
+.study-list-head {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+.study-list-head h2 {
+  margin-bottom: 0;
+}
+.study-list-head h2 span {
+  font-weight: 400;
+  color: var(--muted);
+}
+.study-list-head p {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--muted);
+  text-wrap: pretty;
+}
 .study-list a {
   padding: 22px 26px;
   justify-content: space-between;
