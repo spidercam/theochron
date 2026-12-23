@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import {
+  ArrowLeft,
   ArrowRight,
   ArrowUpRight,
   Bookmark,
@@ -15,14 +16,15 @@ import {
   Plus,
   Minus,
   Layers,
+  X,
 } from "lucide-react";
 import {
-  Accordion,
-  AccordionHeader,
-  AccordionItem,
-  AccordionPanel,
-  AccordionTrigger,
-} from "@ui-sdk/react/accordion";
+  Dialog,
+  DialogBackdrop,
+  DialogClose,
+  DialogContent,
+  DialogTitle,
+} from "@ui-sdk/react/dialog";
 import {
   Popover,
   PopoverContent,
@@ -140,53 +142,53 @@ function Evidence({
     ? entriesById.get(source.entryId)
     : undefined;
   return (
-    <div className="evidence">
+    <div className="evidence flow">
       {source.quote ? (
         <blockquote>“{source.quote}”</blockquote>
       ) : (
         source.paraphrase && <p>{source.paraphrase}</p>
       )}
-      <div className="evidence-foot">
+      <div className="evidence-source">
         <a href={source.url} target="_blank" rel="noreferrer">
           {source.date} · {source.source} <ArrowUpRight aria-hidden="true" />
         </a>
-        <div className="evidence-actions">
-          {onToggleSave && (
-            <button
-              type="button"
-              className="mini-action"
-              aria-pressed={saved}
-              aria-label={saved ? "Remove bookmark" : "Save quotation"}
-              onClick={() => onToggleSave(citationId)}
-            >
-              <Bookmark
-                aria-hidden="true"
-                fill={saved ? "currentColor" : "none"}
-              />
-              {saved ? "Saved" : "Save"}
-            </button>
-          )}
-          {(catalogEntry || onInspectWitness) && (
-            <button
-              type="button"
-              className="mini-action"
-              onClick={() => {
-                if (catalogEntry && onInspect) {
-                  onInspect(catalogEntry);
-                } else if (onInspectWitness) {
-                  const resolved = resolveSourceById(citationId);
-                  if (resolved) onInspectWitness(resolved);
-                }
-              }}
-            >
-              Context
-            </button>
-          )}
-          <CiteMenu
-            compact
-            getCitation={(fmt) => formatStudyCitation(source, fmt)}
-          />
-        </div>
+      </div>
+      <div className="evidence-actions">
+        {onToggleSave && (
+          <button
+            type="button"
+            className="mini-action"
+            aria-pressed={saved}
+            aria-label={saved ? "Remove bookmark" : "Save quotation"}
+            onClick={() => onToggleSave(citationId)}
+          >
+            <Bookmark
+              aria-hidden="true"
+              fill={saved ? "currentColor" : "none"}
+            />
+            {saved ? "Saved" : "Save"}
+          </button>
+        )}
+        {(catalogEntry || onInspectWitness) && (
+          <button
+            type="button"
+            className="mini-action"
+            onClick={() => {
+              if (catalogEntry && onInspect) {
+                onInspect(catalogEntry);
+              } else if (onInspectWitness) {
+                const resolved = resolveSourceById(citationId);
+                if (resolved) onInspectWitness(resolved);
+              }
+            }}
+          >
+            Context
+          </button>
+        )}
+        <CiteMenu
+          compact
+          getCitation={(fmt) => formatStudyCitation(source, fmt)}
+        />
       </div>
     </div>
   );
@@ -217,23 +219,48 @@ function Views({
   onInspectWitness?: (resolved: ResolvedSource) => void;
 }) {
   const taxonomy = studyTaxonomies[study.id];
+  const available = traditions.filter((t) => Boolean(study.views[t]));
+  const [activeTradition, setActiveTradition] = useState<
+    Tradition | undefined
+  >();
+
+  const activeView = activeTradition ? study.views[activeTradition] : undefined;
+  const activePosId = activeTradition
+    ? taxonomy?.mapping[activeTradition]
+    : undefined;
+  const activePosLabel = taxonomy?.positions.find(
+    (p) => p.id === activePosId,
+  )?.label;
+  const activeAuthority = activeTradition
+    ? classifyWitnessAuthority(study, activeTradition)
+    : undefined;
+  const activeIndex = activeTradition ? available.indexOf(activeTradition) : -1;
+  const prevTradition =
+    activeIndex > 0 ? available[activeIndex - 1] : undefined;
+  const nextTradition =
+    activeIndex >= 0 && activeIndex < available.length - 1
+      ? available[activeIndex + 1]
+      : undefined;
+
   return (
-    <Accordion multiple aria-label="Tradition summaries" className="positions">
-      {traditions.map((name) => {
-        const view = study.views[name];
-        if (!view) return null;
-        const { stance, summary, sources } = view;
-        const posId = taxonomy?.mapping[name];
-        const posLabel = taxonomy?.positions.find((p) => p.id === posId)?.label;
-        const authority = classifyWitnessAuthority(study, name);
-        return (
-          <AccordionItem
-            className={"position " + traditionClass(name)}
-            value={name}
-            key={name}
-          >
-            <AccordionHeader>
-              <AccordionTrigger className="position-toggle">
+    <>
+      <div className="positions" aria-label="Tradition summaries">
+        {available.map((name) => {
+          const view = study.views[name];
+          if (!view) return null;
+          const { stance, summary, sources } = view;
+          const posId = taxonomy?.mapping[name];
+          const posLabel = taxonomy?.positions.find(
+            (p) => p.id === posId,
+          )?.label;
+          const authority = classifyWitnessAuthority(study, name);
+          return (
+            <div className={"position " + traditionClass(name)} key={name}>
+              <button
+                type="button"
+                className="position-toggle"
+                onClick={() => setActiveTradition(name)}
+              >
                 <TraditionName name={name} stance={stance} />
                 <span className="position-tags">
                   {posLabel && (
@@ -256,31 +283,119 @@ function Views({
                     : sources.length === 1
                       ? "quotation"
                       : "quotations"}
-                  <ChevronDown aria-hidden="true" />
+                  <ChevronRight aria-hidden="true" />
                 </span>
-              </AccordionTrigger>
-            </AccordionHeader>
-            <AccordionPanel className="position-sources">
-              {sources.map((source) => {
-                const cid = getCitationId(study.id, name, source);
-                return (
-                  <Evidence
-                    key={cid}
-                    studyId={study.id}
-                    tradition={name}
-                    source={source}
-                    saved={savedSet.has(cid)}
-                    onToggleSave={onToggleSave}
-                    onInspect={onInspect}
-                    onInspectWitness={onInspectWitness}
-                  />
-                );
-              })}
-            </AccordionPanel>
-          </AccordionItem>
-        );
-      })}
-    </Accordion>
+              </button>
+            </div>
+          );
+        })}
+      </div>
+      <Dialog
+        open={Boolean(activeTradition && activeView)}
+        onOpenChange={(open) => {
+          if (!open) setActiveTradition(undefined);
+        }}
+      >
+        <DialogBackdrop />
+        <DialogContent
+          className={
+            "position-dialog " +
+            (activeTradition ? traditionClass(activeTradition) : "")
+          }
+          aria-label={
+            activeTradition
+              ? `${activeTradition} quotations for ${study.title}`
+              : "Tradition quotations"
+          }
+        >
+          {activeTradition && activeView && activeAuthority && (
+            <>
+              <div className="position-dialog-head flow">
+                <div className="position-dialog-top">
+                  <span className="tradition-line">
+                    <span className="tradition-dot" aria-hidden="true" />
+                    <DialogTitle>{activeTradition}</DialogTitle>
+                  </span>
+                  <span className="stance">{activeView.stance}</span>
+                  <DialogClose className="close" aria-label="Close">
+                    <X aria-hidden="true" />
+                  </DialogClose>
+                </div>
+                <div className="position-tags">
+                  {activePosLabel && (
+                    <span className="diff-position-tag">{activePosLabel}</span>
+                  )}
+                  <span
+                    className={`authority-tag authority-${activeAuthority.authority}`}
+                    title={activeAuthority.note ?? activeAuthority.label}
+                  >
+                    {activeAuthority.label}
+                  </span>
+                </div>
+                <p className="position-dialog-summary">{activeView.summary}</p>
+              </div>
+              <div className="position-dialog-body">
+                {activeView.sources.map((source) => {
+                  const cid = getCitationId(study.id, activeTradition, source);
+                  return (
+                    <Evidence
+                      key={cid}
+                      studyId={study.id}
+                      tradition={activeTradition}
+                      source={source}
+                      saved={savedSet.has(cid)}
+                      onToggleSave={onToggleSave}
+                      onInspect={
+                        onInspect
+                          ? (entry) => {
+                              setActiveTradition(undefined);
+                              onInspect(entry);
+                            }
+                          : undefined
+                      }
+                      onInspectWitness={
+                        onInspectWitness
+                          ? (resolved) => {
+                              setActiveTradition(undefined);
+                              onInspectWitness(resolved);
+                            }
+                          : undefined
+                      }
+                    />
+                  );
+                })}
+                {(prevTradition || nextTradition) && (
+                  <div className="modal-nav">
+                    {prevTradition ? (
+                      <button
+                        type="button"
+                        onClick={() => setActiveTradition(prevTradition)}
+                      >
+                        <ArrowLeft aria-hidden="true" />
+                        {prevTradition}
+                      </button>
+                    ) : (
+                      <span />
+                    )}
+                    {nextTradition ? (
+                      <button
+                        type="button"
+                        onClick={() => setActiveTradition(nextTradition)}
+                      >
+                        {nextTradition}
+                        <ArrowRight aria-hidden="true" />
+                      </button>
+                    ) : (
+                      <span />
+                    )}
+                  </div>
+                )}
+              </div>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }
 
@@ -699,7 +814,7 @@ export function StudyGuide({
                   <PopoverTrigger className="glossary-chip">
                     {t.term}
                   </PopoverTrigger>
-                  <PopoverContent sideOffset={6}>
+                  <PopoverContent className="flow" sideOffset={6}>
                     <PopoverTitle>{t.term}</PopoverTitle>
                     {t.original && (
                       <p className="glossary-origin">

@@ -713,25 +713,13 @@ main {
 }
 .positions {
   max-width: none;
-  grid-auto-rows: 1fr auto;
-  column-gap: 14px;
+  gap: 14px;
   border: 0;
   width: 100%;
   overflow: visible;
 }
 .position {
-  display: grid;
-  grid-row: span 2;
-  grid-template-rows: subgrid;
-}
-/* Each card spans two tracks. Only separate rows of cards. */
-.position:not(:last-child) {
-  margin-block-end: 14px;
-}
-@media (width > 720px) {
-  .position:nth-last-child(2):nth-child(odd) {
-    margin-block-end: 0;
-  }
+  display: flex;
 }
 .position,
 .events li > div {
@@ -739,17 +727,8 @@ main {
   border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--card));
   border-radius: 15px;
 }
-.position [data-slot="accordion-header"] {
-  max-width: none;
-  margin: 0;
-}
-.position [data-slot="accordion-header"]:has([aria-expanded="true"]),
-.position [data-slot="accordion-header"]:has([data-open]) {
-  border-radius: 15px 15px 0 0;
-  border-bottom-color: transparent;
-}
 @media (hover: hover) and (pointer: fine) {
-  .position:has(.position-toggle:hover[aria-expanded="false"]) {
+  .position:has(.position-toggle:hover) {
     border-color: var(--accent);
   }
 }
@@ -805,6 +784,8 @@ main {
   font-size: 13px;
   font-weight: 600;
   margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
 }
 .position-toggle[aria-expanded="true"] svg,
 .position-toggle[data-open] svg {
@@ -818,11 +799,12 @@ main {
 }
 .evidence {
   border-top: 1px solid var(--evidence-border);
-  padding: 16px 0 20px;
+  padding-block: 22px;
+  --flow-space: 16px;
 }
 .evidence blockquote {
   font: 400 17px/1.52 var(--serif);
-  margin: 0 0 10px;
+  margin: 0;
 }
 .evidence a {
   display: inline;
