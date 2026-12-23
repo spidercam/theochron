@@ -106,7 +106,7 @@ try {
     "Last Things": 31,
     Salvation: 35,
   };
-  assert.equal(await cards.locator(".volume-link span").count(), 65);
+  assert.equal(await cards.locator(".volume-link span").count(), 66);
   const find = p.getByRole("searchbox", { name: "Find a doctrine" });
   await find.fill("Chalcedon");
   assert.equal(await cards.count(), 1);
