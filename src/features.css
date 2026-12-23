@@ -22,6 +22,46 @@ blockquote,
   border: 0;
 }
 
+/* The root gutter clips even top-layer backdrops. Reserve that space on
+   the page instead while ui-sdk locks scrolling. */
+html:has([data-slot="dialog-backdrop"]:popover-open) {
+  scrollbar-gutter: auto !important;
+}
+html:has([data-slot="dialog-backdrop"]:popover-open) body {
+  padding-right: var(--scrollbar-width, 0px);
+}
+
+/* Keep fixed overlays outside the page's flow spacing. */
+[data-slot="dialog-backdrop"][popover],
+[data-slot="dialog-content"][popover] {
+  margin: 0;
+}
+.position-pattern {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse closest-side,
+    hsl(from var(--accent) h 80% 24%),
+    transparent 150%
+  );
+  mask-image: radial-gradient(
+    ellipse farthest-corner,
+    black 30%,
+    transparent 98%
+  );
+}
+.position-pattern .volume-pattern-base {
+  mask-image: none;
+  opacity: 0.3;
+}
+.position-pattern .volume-pattern-svg {
+  stroke: rgb(255 255 255 / 20%);
+}
+.position-pattern .volume-pattern-squares {
+  fill: rgb(255 255 255 / 12%);
+}
+
 /* ui-sdk Dialog & Popover */
 [data-slot="dialog-backdrop"] {
   position: fixed;
@@ -29,6 +69,10 @@ blockquote,
   background: rgba(30, 20, 14, 0.56);
   backdrop-filter: blur(5px);
   z-index: 80;
+}
+[data-slot="dialog-backdrop"]:has(> .position-pattern) {
+  background: hsl(from var(--accent) h 88% 9% / 96%);
+  backdrop-filter: blur(12px);
 }
 [data-slot="dialog-content"] {
   position: fixed;

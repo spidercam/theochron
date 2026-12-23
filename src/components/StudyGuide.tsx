@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import { CardPattern } from "./CardPattern";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -296,7 +297,15 @@ function Views({
           if (!open) setActiveTradition(undefined);
         }}
       >
-        <DialogBackdrop />
+        <DialogBackdrop
+          className={
+            activeTradition ? traditionClass(activeTradition) : undefined
+          }
+        >
+          {activeTradition && (
+            <CardPattern className="position-pattern" radiant />
+          )}
+        </DialogBackdrop>
         <DialogContent
           className={
             "position-dialog " +
