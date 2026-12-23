@@ -244,10 +244,14 @@ export function DoctrineIndex({
           return (
             <GuideLink key={divKey} go={go} path={divKey} className="volume">
               <CardPattern />
-              <span className="volume-number">{div.roman}</span>
-              <span className="field-name">
-                Part {div.roman} · {subCount}{" "}
-                {subCount === 1 ? "discipline" : "disciplines"}
+              <span className="volume-heading">
+                <span className="volume-roman">
+                  <span className="sr-only">Part </span>
+                  {div.roman}
+                </span>
+                <span className="field-name">
+                  {subCount} {subCount === 1 ? "discipline" : "disciplines"}
+                </span>
               </span>
               <h2>{div.title}</h2>
               <span className="volume-link">

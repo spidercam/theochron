@@ -360,6 +360,26 @@ header {
 .volume-pattern-highlight .volume-pattern-squares {
   fill: color-mix(in srgb, var(--red) 14%, transparent);
 }
+.volume-heading {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 14px;
+  margin-bottom: 14px;
+  color: var(--red);
+}
+.volume-roman {
+  order: -1;
+  font: 500 52px/1 var(--display);
+  letter-spacing: 0;
+}
+.volume-heading::before {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.32;
+}
 .volume-number {
   display: inline-flex;
   align-items: center;
@@ -1068,6 +1088,9 @@ main {
   }
   .volume-number {
     margin-bottom: 24px;
+  }
+  .volume-roman {
+    font-size: 44px;
   }
   .volume {
     padding: 20px;
