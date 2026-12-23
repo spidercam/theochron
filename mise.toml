@@ -14,7 +14,7 @@ outputs = ["node_modules/.pnpm/lock.yaml"]
 [tasks.dev]
 description = "Start the Next.js development server"
 depends = ["install"]
-run = "pnpm run dev -- --hostname 127.0.0.1"
+run = "pnpm run dev --hostname 127.0.0.1"
 raw = true
 
 [tasks.build]
