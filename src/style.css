@@ -60,6 +60,9 @@ body {
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --backdrop: light-dark(#14201c78, #0a08069e);
   --library-backdrop: light-dark(#39251888, #0a0806a8);
+  --scrollbar-thumb: color-mix(in srgb, var(--rule) 85%, transparent);
+  --scrollbar-thumb-hover: color-mix(in srgb, var(--muted) 72%, transparent);
+  --scrollbar-thumb-active: color-mix(in srgb, var(--muted) 92%, transparent);
   background: var(--paper);
   color: var(--ink);
   font:
@@ -90,6 +93,39 @@ body {
 }
 :root[data-scale="lg"] {
   --reader-scale: 1.12;
+}
+/* Subtle editorial scrollbars blended with the paper/surface theme */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+  }
+}
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  background-clip: content-box;
+  border: 3px solid transparent;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+  background-clip: content-box;
+  border: 2px solid transparent;
+}
+::-webkit-scrollbar-thumb:active {
+  background: var(--scrollbar-thumb-active);
+  background-clip: content-box;
+  border: 2px solid transparent;
+}
+::-webkit-scrollbar-corner {
+  background: transparent;
 }
 .skip-link {
   position: fixed;

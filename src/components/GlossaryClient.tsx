@@ -2,17 +2,42 @@
 
 import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { BookOpen, ChevronDown, Columns2, ScrollText } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpRight,
+  BookOpen,
+  ChevronDown,
+  ChevronRight,
+  Columns2,
+  ScrollText,
+  X,
+} from "lucide-react";
+import {
+  Dialog,
+  DialogBackdrop,
+  DialogClose,
+  DialogContent,
+  DialogTitle,
+} from "@ui-sdk/react/dialog";
 import {
   canonicalWorkTitle,
   displayYear,
   entries,
+  sourceLink,
   type Entry,
 } from "../catalog";
 import { glossaryTerms, type GlossaryTerm } from "../glossary";
 import { studyScriptures } from "../scriptures";
 import { areas, fields, studies, type Area } from "../studies";
-import { matchesTokens, slugify, tokenizeQuery } from "../utils";
+import {
+  formatCitation,
+  matchesTokens,
+  slugify,
+  tokenizeQuery,
+} from "../utils";
+import { CardPattern } from "./CardPattern";
+import { CiteMenu } from "./CiteMenu";
 
 const studyMap = new Map(studies.map((s) => [s.id, s]));
 
@@ -56,6 +81,7 @@ export function GlossaryClient() {
   const search = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
   const [area, setArea] = useState<"all" | Area>("all");
+  const [activeTerm, setActiveTerm] = useState<GlossaryTerm | undefined>();
   const tokens = useMemo(() => tokenizeQuery(query), [query]);
 
   const filtered = useMemo(() => {
@@ -68,8 +94,26 @@ export function GlossaryClient() {
     });
   }, [area, tokens]);
 
+  const activeSources = useMemo(
+    () => (activeTerm ? relatedSourcesForTerm(activeTerm) : []),
+    [activeTerm],
+  );
+  const navigableTerms = useMemo(
+    () => filtered.filter((item) => relatedSourcesForTerm(item).length > 0),
+    [filtered],
+  );
+  const activeIndex = activeTerm
+    ? navigableTerms.findIndex((item) => item.id === activeTerm.id)
+    : -1;
+  const prevTerm =
+    activeIndex > 0 ? navigableTerms[activeIndex - 1] : undefined;
+  const nextTerm =
+    activeIndex >= 0 && activeIndex < navigableTerms.length - 1
+      ? navigableTerms[activeIndex + 1]
+      : undefined;
+
   return (
-    <main className="wrap ref-page" id="main-content">
+    <main className="wrap ref-page flow" id="main-content">
       <div className="ref-header">
         <h1>Theological Glossary &amp; Encyclopedia</h1>
         <p>
@@ -130,7 +174,11 @@ export function GlossaryClient() {
           const sources = relatedSourcesForTerm(item);
           const scRefs = relatedScripturesForTerm(item);
           return (
-            <article className="ref-card" id={item.id} key={item.id}>
+            <article
+              className="ref-card glossary-card flow"
+              id={item.id}
+              key={item.id}
+            >
               <div className="path-meta">
                 <span>{fields[item.area][0]}</span>
                 {item.language && <span>{item.language}</span>}
@@ -187,36 +235,136 @@ export function GlossaryClient() {
                     </div>
                   </div>
                 )}
-
-                {sources.length > 0 && (
-                  <details className="glossary-sources-details">
-                    <summary>Primary sources ({sources.length})</summary>
-                    <ul className="glossary-sources-list">
-                      {sources.map((src) => {
-                        const workSlug = slugify(
-                          `${canonicalWorkTitle(src.title)}-${src.tradition}`,
-                        );
-                        return (
-                          <li key={src.id}>
-                            <strong>
-                              {src.author} ({displayYear(src)})
-                            </strong>{" "}
-                            ·{" "}
-                            <Link href={`/sources/${workSlug}/`}>
-                              {src.title}
-                            </Link>
-                            <p>“{src.quote.slice(0, 150)}…”</p>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  </details>
-                )}
               </div>
+              {sources.length > 0 && (
+                <button
+                  type="button"
+                  className="glossary-sources-trigger"
+                  onClick={() => setActiveTerm(item)}
+                >
+                  <span>
+                    {sources.length}{" "}
+                    {sources.length === 1
+                      ? "primary source"
+                      : "primary sources"}
+                  </span>
+                  <ChevronRight aria-hidden="true" />
+                </button>
+              )}
             </article>
           );
         })}
       </div>
+      <Dialog
+        open={Boolean(activeTerm)}
+        onOpenChange={(open) => {
+          if (!open) setActiveTerm(undefined);
+        }}
+      >
+        <DialogBackdrop className="brand-accent">
+          {activeTerm && <CardPattern className="position-pattern" radiant />}
+        </DialogBackdrop>
+        <DialogContent
+          className="position-dialog brand-accent"
+          aria-label={
+            activeTerm
+              ? `Primary sources for ${activeTerm.term}`
+              : "Primary sources"
+          }
+        >
+          {activeTerm && (
+            <>
+              <div className="position-dialog-head flow">
+                <div className="position-dialog-top">
+                  <span className="tradition-line">
+                    <span className="tradition-dot" aria-hidden="true" />
+                    <DialogTitle>{activeTerm.term}</DialogTitle>
+                  </span>
+                  {activeTerm.language && (
+                    <span className="stance">{activeTerm.language}</span>
+                  )}
+                  <DialogClose className="close" aria-label="Close">
+                    <X aria-hidden="true" />
+                  </DialogClose>
+                </div>
+                <div className="position-tags">
+                  <span className="diff-position-tag">
+                    {fields[activeTerm.area][0]}
+                  </span>
+                  {activeTerm.original && (
+                    <span className="authority-tag">{activeTerm.original}</span>
+                  )}
+                </div>
+                <p className="position-dialog-summary">
+                  {activeTerm.definition}
+                </p>
+              </div>
+              <div className="position-dialog-body">
+                {activeSources.map((src) => {
+                  const workSlug = slugify(
+                    `${canonicalWorkTitle(src.title)}-${src.tradition}`,
+                  );
+                  return (
+                    <div className="evidence flow" key={src.id}>
+                      <blockquote>“{src.quote}”</blockquote>
+                      <div className="evidence-source">
+                        <a
+                          href={sourceLink(src)}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          {displayYear(src)} · {src.author}, {src.title}
+                          {src.section ? `, ${src.section}` : ""}{" "}
+                          <ArrowUpRight aria-hidden="true" />
+                        </a>
+                      </div>
+                      <div className="evidence-actions">
+                        <Link
+                          href={`/sources/${workSlug}/`}
+                          className="mini-action"
+                          onClick={() => setActiveTerm(undefined)}
+                        >
+                          Work archive
+                        </Link>
+                        <CiteMenu
+                          compact
+                          getCitation={(fmt) => formatCitation(src, fmt)}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+                {(prevTerm || nextTerm) && (
+                  <div className="modal-nav">
+                    {prevTerm ? (
+                      <button
+                        type="button"
+                        onClick={() => setActiveTerm(prevTerm)}
+                      >
+                        <ArrowLeft aria-hidden="true" />
+                        {prevTerm.term}
+                      </button>
+                    ) : (
+                      <span />
+                    )}
+                    {nextTerm ? (
+                      <button
+                        type="button"
+                        onClick={() => setActiveTerm(nextTerm)}
+                      >
+                        {nextTerm.term}
+                        <ArrowRight aria-hidden="true" />
+                      </button>
+                    ) : (
+                      <span />
+                    )}
+                  </div>
+                )}
+              </div>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
     </main>
   );
 }

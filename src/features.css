@@ -36,6 +36,10 @@ html:has([data-slot="dialog-backdrop"]:popover-open) body {
 [data-slot="dialog-content"][popover] {
   margin: 0;
 }
+.brand-accent {
+  --accent: var(--red);
+  --dark: var(--red);
+}
 .position-pattern {
   position: absolute;
   inset: 0;
@@ -100,6 +104,9 @@ html:has([data-slot="dialog-backdrop"]:popover-open) body {
   padding: 0;
   border-color: color-mix(in srgb, var(--accent) 32%, var(--surface));
   border-radius: 16px;
+  --scrollbar-thumb: color-mix(in srgb, var(--accent) 38%, var(--rule));
+  --scrollbar-thumb-hover: color-mix(in srgb, var(--accent) 62%, var(--rule));
+  --scrollbar-thumb-active: color-mix(in srgb, var(--accent) 80%, var(--rule));
 }
 .position-dialog-head {
   background: color-mix(in srgb, var(--accent) 11%, var(--surface));
@@ -123,10 +130,11 @@ html:has([data-slot="dialog-backdrop"]:popover-open) body {
   color: var(--ink);
 }
 .position-dialog-top .stance {
-  margin-left: auto;
+  margin-left: 0;
 }
 .position-dialog-top .close {
   flex: none;
+  margin-left: auto;
 }
 .position-dialog-summary {
   margin: 0;
@@ -598,6 +606,7 @@ html:has([data-slot="dialog-backdrop"]:popover-open) body {
   color: var(--muted);
   font-size: 12px;
   font-weight: 550;
+  text-decoration: none;
   transition:
     border-color 150ms ease,
     color 150ms ease;
@@ -1037,6 +1046,20 @@ html:has([data-slot="dialog-backdrop"]:popover-open) body {
 .ref-page {
   padding: 28px 0 80px;
 }
+.ref-page.flow {
+  --flow-space: clamp(24px, 2.8vw, 32px);
+}
+.ref-page.flow > .ref-header,
+.ref-page.flow > .ref-controls {
+  margin-block-end: 0;
+}
+.ref-page.flow > .method,
+.ref-page.flow > .method + .ref-grid {
+  --flow-space: clamp(18px, 2vw, 24px);
+}
+.ref-page.flow > .pill-btn {
+  margin-inline: auto;
+}
 .ref-header {
   max-width: 720px;
   margin: 0 auto 32px;
@@ -1159,6 +1182,65 @@ html:has([data-slot="dialog-backdrop"]:popover-open) body {
 .ref-card h3 {
   margin: 0;
   font: 600 20px/1.25 var(--display);
+}
+.scripture-card {
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+}
+.scripture-role-bar {
+  width: 100%;
+  padding: 6px 16px;
+  text-align: center;
+  font-size: 11.5px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: capitalize;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+}
+.scripture-role-bar.primary {
+  background: light-dark(#e5f1e9, #1d3a2a);
+  color: light-dark(#1e5b3a, #8ee0b0);
+}
+.scripture-role-bar.supporting {
+  background: var(--paper);
+  color: var(--muted);
+  border-bottom-color: var(--line);
+}
+.scripture-role-bar.tension {
+  background: var(--red-soft);
+  color: var(--red);
+}
+.scripture-card-body {
+  padding: 16px 20px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+.scripture-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.scripture-testament {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--red);
+  white-space: nowrap;
+}
+.scripture-study-entry {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+.scripture-note {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--ink);
 }
 .ref-links {
   display: flex;
@@ -1634,6 +1716,23 @@ html:has([data-slot="dialog-backdrop"]:popover-open) body {
 }
 
 /* Connected Glossary Encyclopedia */
+.glossary-card.flow {
+  gap: 0;
+  --flow-space: 12px;
+}
+.glossary-card.flow > * {
+  margin-block: 0;
+}
+.glossary-card.flow > * + * {
+  margin-block-start: var(--flow-space, 1em);
+}
+.glossary-card.flow > .glossary-connections {
+  --flow-space: 16px;
+  padding-block: 14px;
+}
+.glossary-card.flow > .glossary-sources-trigger {
+  margin-block-start: auto;
+}
 .glossary-connections {
   display: grid;
   gap: 10px;
@@ -1659,6 +1758,20 @@ html:has([data-slot="dialog-backdrop"]:popover-open) body {
 .ref-link-pill svg {
   width: 12px;
   height: 12px;
+}
+.glossary-sources-trigger {
+  width: 100%;
+  justify-content: space-between;
+  color: var(--red);
+  font-size: 13px;
+  font-weight: 600;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid color-mix(in srgb, var(--red) 20%, transparent);
+}
+.glossary-sources-trigger svg.lucide {
+  width: 16px;
+  height: 16px;
 }
 .glossary-sources-details summary {
   cursor: pointer;

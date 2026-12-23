@@ -34,7 +34,7 @@ export function ScriptureIndexClient() {
   }, [testament, role, tokens]);
 
   return (
-    <main className="wrap ref-page" id="main-content">
+    <main className="wrap ref-page flow" id="main-content">
       <div className="ref-header">
         <h1>Scripture Index</h1>
         <p>
@@ -109,36 +109,42 @@ export function ScriptureIndexClient() {
         </button>
       )}
       <div className="ref-grid">
-        {filtered.map((item) => (
-          <article className="ref-card" key={item.ref}>
-            <div className="path-meta">
-              <span>{item.book}</span>
-              <span>{item.testament}</span>
-            </div>
-            <h2>{item.ref}</h2>
-            {item.studies.map((st) => {
-              const study = studyMap.get(st.studyId);
-              if (!study) return null;
-              return (
-                <div
-                  key={st.studyId}
-                  style={{ fontSize: 13.5, lineHeight: 1.5 }}
-                >
-                  <span className={`role-pill ${st.role}`}>{st.role}</span>
-                  {st.note}
-                  <div className="ref-links" style={{ paddingTop: 6 }}>
-                    <Link
-                      className="ref-link-pill"
-                      href={`/studies/${study.id}/`}
-                    >
-                      {study.title} · {fields[study.area][0]}
-                    </Link>
-                  </div>
+        {filtered.map((item) => {
+          const uniqueRoles = [...new Set(item.studies.map((st) => st.role))];
+          const cardRole: ScriptureRole =
+            role !== "all" ? role : (uniqueRoles[0] ?? "supporting");
+          const roleLabel = role !== "all" ? role : uniqueRoles.join(" · ");
+          return (
+            <article className="ref-card scripture-card" key={item.ref}>
+              <div className={`scripture-role-bar ${cardRole}`}>
+                {roleLabel}
+              </div>
+              <div className="scripture-card-body">
+                <div className="scripture-card-head">
+                  <h2>{item.ref}</h2>
+                  <span className="scripture-testament">{item.testament}</span>
                 </div>
-              );
-            })}
-          </article>
-        ))}
+                {item.studies.map((st) => {
+                  const study = studyMap.get(st.studyId);
+                  if (!study) return null;
+                  return (
+                    <div className="scripture-study-entry" key={st.studyId}>
+                      <p className="scripture-note">{st.note}</p>
+                      <div className="ref-links">
+                        <Link
+                          className="ref-link-pill"
+                          href={`/studies/${study.id}/`}
+                        >
+                          {study.title} · {fields[study.area][0]}
+                        </Link>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </article>
+          );
+        })}
       </div>
     </main>
   );
