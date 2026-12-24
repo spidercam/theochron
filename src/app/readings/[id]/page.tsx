@@ -59,7 +59,7 @@ export default async function Page(props: Props) {
             <p>{r.question}</p>
             <Link
               className="ref-link-pill"
-              href={`/scripture/?q=${encodeURIComponent(r.ref.split(":")[0])}`}
+              href={`/scripture/#q=${encodeURIComponent(r.ref.split(":")[0])}`}
             >
               Explore the chapter →
             </Link>

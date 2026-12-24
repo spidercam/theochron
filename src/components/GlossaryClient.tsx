@@ -223,7 +223,7 @@ export function GlossaryClient() {
                     })}
                     <Link
                       className="ref-link-pill"
-                      href={`/compare/?area=${item.area}`}
+                      href={`/compare/#area=${item.area}`}
                     >
                       <Columns2 aria-hidden="true" /> Compare
                     </Link>
@@ -240,7 +240,7 @@ export function GlossaryClient() {
                         <Link
                           key={ref}
                           className="ref-link-pill"
-                          href={`/scripture/?q=${encodeURIComponent(ref)}`}
+                          href={`/scripture/#q=${encodeURIComponent(ref)}`}
                         >
                           {ref}
                         </Link>

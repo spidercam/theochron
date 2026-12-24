@@ -5,7 +5,7 @@ export const SITE_URL = "https://www.theochron.com";
 export const SITE_NAME = "Theochron";
 export const SITE_FULL_NAME = "Theochron Systematic Theology";
 export const SITE_PUBLISHED = "2026-12-13";
-export const SITE_MODIFIED = "2026-12-19";
+export const SITE_MODIFIED = "2026-12-23";
 
 export const AUTHOR_PERSON = {
   "@type": "Person",

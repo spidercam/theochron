@@ -508,7 +508,7 @@ export function UnifiedSearch({
                   key={`sc-${sc.ref}`}
                   onClick={() =>
                     recordAndNavigate(
-                      `/scripture/?q=${encodeURIComponent(sc.ref)}`,
+                      `/scripture/#q=${encodeURIComponent(sc.ref)}`,
                     )
                   }
                 >
@@ -538,7 +538,7 @@ export function UnifiedSearch({
                   key={`quote-${entry.id}`}
                   onClick={() =>
                     recordAndNavigate(
-                      `/?doctrine=${entry.doctrine}&quote=${encodeURIComponent(entry.id)}`,
+                      `/#doctrine=${entry.doctrine}&quote=${encodeURIComponent(entry.id)}`,
                     )
                   }
                 >

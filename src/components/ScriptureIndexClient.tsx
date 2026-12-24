@@ -24,7 +24,17 @@ export function ScriptureIndexClient() {
   const [role, setRole] = useState<"all" | ScriptureRole>("all");
 
   useEffect(() => {
-    setQuery(new URLSearchParams(location.search).get("q") ?? "");
+    const syncFromUrl = () => {
+      const hashRaw = window.location.hash.replace(/^#/, "");
+      const hashQ = hashRaw.includes("=")
+        ? new URLSearchParams(hashRaw).get("q")
+        : null;
+      const searchQ = new URLSearchParams(window.location.search).get("q");
+      setQuery(hashQ ?? searchQ ?? "");
+    };
+    syncFromUrl();
+    window.addEventListener("hashchange", syncFromUrl);
+    return () => window.removeEventListener("hashchange", syncFromUrl);
   }, []);
   const tokens = useMemo(() => tokenizeQuery(query), [query]);
 

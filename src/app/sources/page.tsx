@@ -9,7 +9,7 @@ import {
 import { SiteHeader } from "../../components/SiteHeader";
 import { SiteFooter } from "../../components/SiteFooter";
 import { Badge } from "../../components/Badge";
-import { JsonLd, pageMetadata, SITE_URL } from "../../lib/seo";
+import { isIndexedWork, JsonLd, pageMetadata, SITE_URL } from "../../lib/seo";
 
 const title =
   "Primary Theological Sources · Creeds, Confessions & Fathers · Theochron";
@@ -33,6 +33,7 @@ export const metadata = pageMetadata({
 
 export default function SourcesIndexPage() {
   const works = getCanonicalWorks();
+  const indexedWorks = works.filter(isIndexedWork);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -49,8 +50,8 @@ export default function SourcesIndexPage() {
         },
         mainEntity: {
           "@type": "ItemList",
-          numberOfItems: works.length,
-          itemListElement: works.map((w, index) => ({
+          numberOfItems: indexedWorks.length,
+          itemListElement: indexedWorks.map((w, index) => ({
             "@type": "ListItem",
             position: index + 1,
             name: `${w.title} — ${w.author}`,

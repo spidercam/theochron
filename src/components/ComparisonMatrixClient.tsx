@@ -74,16 +74,25 @@ function rowHasDifference(
   return stances.size > 1 || posIds.size > 1;
 }
 
+const DEFAULT_TRADITIONS: Tradition[] = [
+  "Lutheran",
+  "Reformed",
+  "Roman Catholic",
+  "Eastern Orthodox",
+];
+
+function isDefaultTraditions(list: Tradition[]): boolean {
+  return (
+    list.length === DEFAULT_TRADITIONS.length &&
+    list.every((t, i) => t === DEFAULT_TRADITIONS[i])
+  );
+}
+
 export function ComparisonMatrixClient() {
   const { data, toggleQuote } = useNotebook();
   const savedSet = useMemo(() => new Set(data.savedQuotes), [data.savedQuotes]);
 
-  const [selected, setSelected] = useState<Tradition[]>([
-    "Lutheran",
-    "Reformed",
-    "Roman Catholic",
-    "Eastern Orthodox",
-  ]);
+  const [selected, setSelected] = useState<Tradition[]>(DEFAULT_TRADITIONS);
   const [area, setArea] = useState<"all" | Area>("all");
   const [diffOnly, setDiffOnly] = useState(false);
   const [query, setQuery] = useState("");
@@ -93,39 +102,60 @@ export function ComparisonMatrixClient() {
   } | null>(null);
   const [copiedLink, setCopiedLink] = useState(false);
   const [copiedMd, setCopiedMd] = useState(false);
+  const [hydrated, setHydrated] = useState(false);
 
-  // Hydrate from URL query params on mount
+  // Hydrate from URL hash (preferred) or legacy query params on mount
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const rawTrads = params.get("traditions");
-    if (rawTrads) {
-      const parsed = rawTrads
-        .split(",")
-        .map((s) => s.trim())
-        .filter((s): s is Tradition =>
-          (traditions as readonly string[]).includes(s),
-        );
-      if (parsed.length >= 2) setSelected(parsed);
-    }
-    const rawArea = params.get("area");
-    if (rawArea && (areas as readonly string[]).includes(rawArea)) {
-      setArea(rawArea as Area);
-    }
-    if (params.get("diff") === "1") setDiffOnly(true);
-    const rawQ = params.get("q");
-    if (rawQ) setQuery(rawQ);
+    const syncFromUrl = () => {
+      const hashRaw = window.location.hash.replace(/^#/, "");
+      const params = new URLSearchParams(
+        hashRaw || window.location.search.replace(/^\?/, ""),
+      );
+      const rawTrads = params.get("traditions");
+      if (rawTrads) {
+        const parsed = rawTrads
+          .split(",")
+          .map((s) => s.trim())
+          .filter((s): s is Tradition =>
+            (traditions as readonly string[]).includes(s),
+          );
+        if (parsed.length >= 2) setSelected(parsed);
+      }
+      const rawArea = params.get("area");
+      if (rawArea && (areas as readonly string[]).includes(rawArea)) {
+        setArea(rawArea as Area);
+      }
+      if (params.get("diff") === "1") setDiffOnly(true);
+      const rawQ = params.get("q");
+      if (rawQ) setQuery(rawQ);
+    };
+    syncFromUrl();
+    setHydrated(true);
+    window.addEventListener("hashchange", syncFromUrl);
+    return () => window.removeEventListener("hashchange", syncFromUrl);
   }, []);
 
-  // Sync URL state cleanly
+  // Sync non-default URL state to hash so canonical /compare/ stays clean
   useEffect(() => {
+    if (!hydrated) return;
     const params = new URLSearchParams();
-    params.set("traditions", selected.join(","));
+    if (!isDefaultTraditions(selected)) {
+      params.set("traditions", selected.join(","));
+    }
     if (area !== "all") params.set("area", area);
     if (diffOnly) params.set("diff", "1");
     if (query.trim()) params.set("q", query.trim());
-    const nextUrl = `${window.location.pathname}?${params.toString()}`;
-    window.history.replaceState(null, "", nextUrl);
-  }, [selected, area, diffOnly, query]);
+    const qs = params.toString();
+    const nextUrl = qs
+      ? `${window.location.pathname}#${qs}`
+      : window.location.pathname;
+    if (
+      `${window.location.pathname}${window.location.search}${window.location.hash}` !==
+      nextUrl
+    ) {
+      window.history.replaceState(null, "", nextUrl);
+    }
+  }, [hydrated, selected, area, diffOnly, query]);
 
   const tokens = useMemo(() => tokenizeQuery(query), [query]);
 

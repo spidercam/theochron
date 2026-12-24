@@ -285,7 +285,7 @@ export function DoctrineGuide({ area }: { area: Area }) {
                     <div className="ref-links">
                       <Link
                         className="ref-link-pill"
-                        href={`/timeline/?area=${area}`}
+                        href={`/timeline/#area=${area}`}
                         onClick={() => setActiveLens(undefined)}
                       >
                         Historical timeline →
@@ -307,7 +307,7 @@ export function DoctrineGuide({ area }: { area: Area }) {
                     <div className="ref-links">
                       <Link
                         className="ref-link-pill"
-                        href={`/compare/?area=${area}`}
+                        href={`/compare/#area=${area}`}
                         onClick={() => setActiveLens(undefined)}
                       >
                         Compare the witnesses →
@@ -338,7 +338,7 @@ export function DoctrineGuide({ area }: { area: Area }) {
                     <div className="ref-links">
                       <Link
                         className="ref-link-pill"
-                        href={`/learn/?area=${area}#map`}
+                        href={`/learn/#map&area=${area}`}
                         onClick={() => setActiveLens(undefined)}
                       >
                         Explore the doctrine map →

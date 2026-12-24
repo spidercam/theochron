@@ -48,36 +48,51 @@ export function HistoricalTimelineClient() {
   );
   const [query, setQuery] = useState("");
   const [inspected, setInspected] = useState<ResolvedSource | undefined>();
+  const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const s = params.get("study");
-    if (s && studyMap.has(s)) setSelectedStudy(s);
-    const a = params.get("area");
-    if (a && (areas as readonly string[]).includes(a)) {
-      setSelectedArea(a as Area);
-    }
-    const v = params.get("view");
-    if (v === "tracks" || v === "stream") setView(v);
-    const era = params.get("era");
-    if (era && HISTORICAL_ERAS.some((e) => e.id === era)) {
-      setSelectedEra(era as HistoricalEraId);
-    }
+    const syncFromUrl = () => {
+      const hashRaw = window.location.hash.replace(/^#/, "");
+      const params = new URLSearchParams(
+        hashRaw || window.location.search.replace(/^\?/, ""),
+      );
+      const s = params.get("study");
+      if (s && studyMap.has(s)) setSelectedStudy(s);
+      const a = params.get("area");
+      if (a && (areas as readonly string[]).includes(a)) {
+        setSelectedArea(a as Area);
+      }
+      const v = params.get("view");
+      if (v === "tracks" || v === "stream") setView(v);
+      const era = params.get("era");
+      if (era && HISTORICAL_ERAS.some((e) => e.id === era)) {
+        setSelectedEra(era as HistoricalEraId);
+      }
+    };
+    syncFromUrl();
+    setHydrated(true);
+    window.addEventListener("hashchange", syncFromUrl);
+    return () => window.removeEventListener("hashchange", syncFromUrl);
   }, []);
 
   useEffect(() => {
+    if (!hydrated) return;
     const params = new URLSearchParams();
     if (selectedStudy !== "all") params.set("study", selectedStudy);
     if (selectedArea !== "all") params.set("area", selectedArea);
     if (view !== "stream") params.set("view", view);
     if (selectedEra !== "all") params.set("era", selectedEra);
     const qs = params.toString();
-    window.history.replaceState(
-      null,
-      "",
-      qs ? `${window.location.pathname}?${qs}` : window.location.pathname,
-    );
-  }, [selectedStudy, selectedArea, view, selectedEra]);
+    const nextUrl = qs
+      ? `${window.location.pathname}#${qs}`
+      : window.location.pathname;
+    if (
+      `${window.location.pathname}${window.location.search}${window.location.hash}` !==
+      nextUrl
+    ) {
+      window.history.replaceState(null, "", nextUrl);
+    }
+  }, [hydrated, selectedStudy, selectedArea, view, selectedEra]);
 
   const tokens = useMemo(() => tokenizeQuery(query), [query]);
 

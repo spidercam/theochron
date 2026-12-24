@@ -114,14 +114,20 @@ export function Learning() {
 
   useEffect(() => {
     const syncFromUrl = () => {
-      const params = new URLSearchParams(window.location.search);
-      const areaParam = params.get("area") as Area | null;
+      const rawHash = window.location.hash.replace(/^#/, "");
+      const hashParts = rawHash.split("&");
+      const hashTab = hashParts[0] as LearnTab;
+      const hashParams = new URLSearchParams(
+        rawHash.includes("=") ? rawHash : "",
+      );
+      const searchParams = new URLSearchParams(window.location.search);
+      const areaParam = (hashParams.get("area") ??
+        searchParams.get("area")) as Area | null;
       if (areaParam && areas.includes(areaParam)) {
         setArea(areaParam);
       }
-      const rawHash = window.location.hash.replace(/^#/, "") as LearnTab;
-      if (VALID_TABS.includes(rawHash)) {
-        setTab(rawHash);
+      if (VALID_TABS.includes(hashTab)) {
+        setTab(hashTab);
       } else if (areaParam && areas.includes(areaParam)) {
         setTab("map");
       }
@@ -133,12 +139,12 @@ export function Learning() {
 
   const selectTab = (next: LearnTab) => {
     setTab(next);
-    const search = next === "map" ? `?area=${area}` : "";
+    const hash = next === "map" ? `#map&area=${area}` : `#${next}`;
     try {
       window.history.replaceState(
         window.history.state,
         "",
-        `${window.location.pathname}${search}#${next}`,
+        `${window.location.pathname}${hash}`,
       );
     } catch {
       // Ignore restricted history environments
@@ -151,7 +157,7 @@ export function Learning() {
       window.history.replaceState(
         window.history.state,
         "",
-        `${window.location.pathname}?area=${value}#map`,
+        `${window.location.pathname}#map&area=${value}`,
       );
     } catch {
       // Ignore restricted history environments

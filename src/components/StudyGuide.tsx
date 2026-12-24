@@ -108,11 +108,9 @@ export function GuideLink({
 }) {
   const href = !path
     ? "/"
-    : go
-      ? "?study=" + path
-      : areas.includes(path as Area) || divisionKeys.includes(path as Division)
-        ? `/doctrines/${path}/`
-        : `/studies/${path.split("/")[0]}/${path.endsWith("/history") ? "#timeline" : ""}`;
+    : areas.includes(path as Area) || divisionKeys.includes(path as Division)
+      ? `/doctrines/${path}/`
+      : `/studies/${path.split("/")[0]}/${path.endsWith("/history") ? "#timeline" : ""}`;
 
   if (!go) {
     return (
@@ -123,7 +121,7 @@ export function GuideLink({
   }
   return (
     <a
-      href={path ? "?study=" + path : "./"}
+      href={href}
       className={className}
       onClick={(e) => {
         if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
@@ -897,11 +895,11 @@ export function StudyGuide({
                 }
               />
               <PrintButton />
-              <Link className="pill-btn" href={`/compare/?area=${study.area}`}>
+              <Link className="pill-btn" href={`/compare/#area=${study.area}`}>
                 <Columns2 aria-hidden="true" />
                 Compare matrix
               </Link>
-              <Link className="pill-btn" href={`/timeline/?study=${study.id}`}>
+              <Link className="pill-btn" href={`/timeline/#study=${study.id}`}>
                 <GitFork aria-hidden="true" />
                 Historical timeline
               </Link>
