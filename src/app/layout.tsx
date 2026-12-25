@@ -93,7 +93,7 @@ export default function RootLayout({
         <AppPreferences>{children}</AppPreferences>
         <OfflineRegistrar />
         <script
-          type="module"
+          defer
           src="https://static.cloudflareinsights.com/beacon.min.js"
           data-cf-beacon={CF_BEACON}
         />
