@@ -21,3 +21,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Pages domain verification
+
+For a quick check, inspect the HTTPS redirect from `https://theochron.com/` to `https://www.theochron.com/` and verify the homepage. If the domain is still propagating and monitoring is requested, run `gh workflow run pages-domain.yml --ref master` once and share the Actions run link. The manual workflow retries for roughly 30–45 minutes from one GitHub runner. It checks TLS, the redirect and homepage content without changing DNS or Pages settings. A successful run only confirms that runner's view. If the user needs confirmation through completion, check the final result.
