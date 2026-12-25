@@ -34,12 +34,7 @@ jobs:
       - run: pnpm run test:unit
       - run: pnpm run build
       - name: Test production build in Chrome
-        run: |
-          pnpm run preview &
-          server=$!
-          trap 'kill "$server"' EXIT
-          curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:5173/ -o /dev/null
-          pnpm test
+        run: pnpm run test:preview
       - if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v5
         with:
