@@ -7,6 +7,9 @@ import { SiteHeader } from "../../../components/SiteHeader";
 import { SiteFooter } from "../../../components/SiteFooter";
 import { pageMetadata } from "../../../lib/seo";
 import { auditLabel } from "../../../lib/audit";
+
+const canonicalWorks = getCanonicalWorks();
+
 type Props = { params: Promise<{ slug: string }> };
 export function generateStaticParams() {
   return profiles.map(({ slug }) => ({ slug }));
@@ -25,7 +28,7 @@ export async function generateMetadata(p: Props) {
 }
 export default async function Page(p: Props) {
   const a = await lookup(p);
-  const works = getCanonicalWorks().filter((w) =>
+  const works = canonicalWorks.filter((w) =>
     w.entries.some((e) => e.author === a.name),
   );
   const areas = [...new Set(a.entries.map((e) => e.doctrine))];

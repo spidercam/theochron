@@ -97,14 +97,19 @@ export function getCitationId(
 }
 
 const canonicalWorkSlugs = (() => {
-  const byTitleAndTradition = new Map<string, string>();
+  const byTradition = new Map<Tradition, Map<string, string>>();
   const byTitle = new Map<string, string>();
   for (const w of getCanonicalWorks()) {
     const normTitle = canonicalWorkTitle(w.title).toLowerCase();
-    byTitleAndTradition.set(`${normTitle}::${w.tradition}`, w.slug);
+    let titles = byTradition.get(w.tradition);
+    if (!titles) {
+      titles = new Map();
+      byTradition.set(w.tradition, titles);
+    }
+    titles.set(normTitle, w.slug);
     if (!byTitle.has(normTitle)) byTitle.set(normTitle, w.slug);
   }
-  return { byTitleAndTradition, byTitle };
+  return { byTradition, byTitle };
 })();
 
 function matchWorkSlug(
@@ -116,9 +121,9 @@ function matchWorkSlug(
     return slugify(`${canonicalWorkTitle(entry.title)}-${entry.tradition}`);
   }
   const lower = sourceLabel.toLowerCase();
-  for (const [key, slug] of canonicalWorkSlugs.byTitleAndTradition) {
-    const [title, trad] = key.split("::");
-    if (trad === tradition && title.length >= 6 && lower.includes(title)) {
+  const titles = canonicalWorkSlugs.byTradition.get(tradition);
+  for (const [title, slug] of titles ?? []) {
+    if (title.length >= 6 && lower.includes(title)) {
       return slug;
     }
   }
