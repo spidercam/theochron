@@ -1,0 +1,35 @@
+name: Check Pages domain
+
+on: workflow_dispatch
+
+permissions: {}
+
+concurrency:
+  group: pages-domain-check
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Wait for HTTPS and the canonical redirect
+        shell: bash
+        run: |
+          apex=https://theochron.com/
+          canonical=https://www.theochron.com/
+          for attempt in {1..40}; do
+            echo "Checking Pages domain (attempt $attempt of 40)"
+            if redirect=$(curl -sS --max-time 10 -o /dev/null -w '%{http_code} %{redirect_url}' "$apex") &&
+              [[ "${redirect%% *}" == 30[1278] ]] &&
+              [[ "${redirect#* }" == "$canonical" ]] &&
+              status=$(curl -sS --max-time 10 -o homepage.html -w '%{http_code}' "$canonical") &&
+              [[ "$status" == 200 ]] && grep -qi Theochron homepage.html; then
+              echo "HTTPS, apex redirect and homepage verified."
+              exit 0
+            fi
+            echo "Domain not ready (apex response ${redirect%% *})."
+            if (( attempt < 40 )); then sleep 45; fi
+          done
+          echo "::error::Pages domain did not become ready"
+          exit 1
