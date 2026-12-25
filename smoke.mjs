@@ -16,6 +16,21 @@ const appUrl = process.env.APP_URL || "http://127.0.0.1:5173/";
 const entriesFor = (doctrine) => entries.filter((e) => e.doctrine === doctrine);
 const doctrineCount = (doctrine) => entriesFor(doctrine).length;
 
+const suites = {
+  reader,
+  support: supportChecks,
+  theme: themeChecks,
+  accessibility: accessibilityChecks,
+};
+const requested = process.argv.slice(2);
+for (const name of requested) {
+  if (!Object.hasOwn(suites, name)) {
+    throw new Error(
+      `Unknown smoke suite "${name}". Choose ${Object.keys(suites).join(", ")}`,
+    );
+  }
+}
+
 // Verify pre-rendered HTML when running against a production preview build
 const rawHtml = await fetch(appUrl).then((r) => r.text());
 const development =
@@ -62,7 +77,7 @@ async function newTestPage(options) {
   return page;
 }
 
-try {
+async function reader() {
   const p = await newTestPage({ viewport: { width: 1350, height: 940 } });
   p.setDefaultTimeout(5000);
 
@@ -552,7 +567,9 @@ try {
     [],
     `Failed network requests: ${failedRequests}`,
   );
+}
 
+async function supportChecks() {
   // Verify the Support page renders cleanly with both giving buttons
   const support = await newTestPage({
     viewport: { width: 320, height: 740 },
@@ -591,7 +608,9 @@ try {
   await support.getByRole("link", { name: "Back to the library" }).click();
   await support.waitForURL(appUrl);
   assert.equal(new URL(support.url()).pathname, "/");
+}
 
+async function themeChecks() {
   // Dark mode toggle, persistence, keyboard activation, system preference, and /support sync.
   const themePage = await newTestPage({
     viewport: { width: 1350, height: 940 },
@@ -708,7 +727,9 @@ try {
     ),
     "lg",
   );
+}
 
+async function accessibilityChecks() {
   // Automated WCAG 2.1 AA accessibility checks on key routes
   const a11yContext = await browser.newContext({
     viewport: { width: 1350, height: 940 },
@@ -736,8 +757,13 @@ try {
   } finally {
     await a11yContext.close();
   }
+}
 
-  console.log("Smoke checks passed");
+try {
+  for (const name of requested.length ? requested : Object.keys(suites)) {
+    await suites[name]();
+    console.log(`Smoke checks passed (${name})`);
+  }
 } finally {
   await browser.close();
 }

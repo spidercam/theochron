@@ -6,6 +6,8 @@
 
 With [mise](https://mise.jdx.dev/) installed, run `mise run dev` (or `npm ci` and `npm run dev -- --hostname 127.0.0.1`) to start the server at `http://127.0.0.1:5173`. With that server running and Google Chrome installed, run `mise run test` (or `npm test`) in another terminal for the Playwright smoke test. Set `APP_URL` if using a different port. Run `mise run build` (or `npm run build`) for a type-checked static site in `dist/`.
 
+For a focused rerun against that server, use `pnpm run test:smoke theme`. Choose one or more of `reader`, `support`, `theme`, and `accessibility`. Each run also checks the homepage HTML on production previews. With no arguments all four suites run. Use `pnpm test` for the full check including the learning tests, which read the built `dist/` directory.
+
 `npm ci` and `npm install` run the `prepare` script, which installs the tracked [`.githooks/pre-commit`](.githooks/pre-commit) hook as `.git/hooks/pre-commit`. The hook runs `npm run format:check`, the same Prettier check as the GitHub Pages workflow. If a commit is blocked, run `npm run format`, stage the formatted files, and commit again. After pulling this setup, run `npm install` or `npm run prepare` once so Git uses the local hook. The installer does not set `core.hooksPath`, so a global hooks directory can still run first and then invoke `.git/hooks/pre-commit`.
 
 React 19 and TypeScript power the interface. Next.js pre-renders the initial HTML at build time, links a cacheable stylesheet, and bundles the catalog, subsetted Latin fonts (EB Garamond, Inter, and Source Serif 4, SIL OFL 1.1), and interface. Saved quotations use browser local storage, and view/filter state syncs with URL query parameters for deep linking.

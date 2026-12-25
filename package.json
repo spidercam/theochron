@@ -13,6 +13,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "lint": "biome lint --diagnostic-level=warn src tests",
     "test:unit": "node --import ./tests/ts-loader.mjs --test tests/integrity.test.mjs",
+    "test:smoke": "node --import ./tests/ts-loader.mjs smoke.mjs",
     "test": "node --import ./tests/ts-loader.mjs smoke.mjs && node tests/learning.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check . --cache --cache-strategy content",
