@@ -77,9 +77,9 @@ const DivisionGuide = dynamic(
   () => import("./components/StudyGuide").then((m) => m.DivisionGuide),
   { loading: LoadingView },
 );
-const SearchDialog = dynamic(
-  () => import("./components/LibraryDialog").then((m) => m.SearchDialog),
-  { loading: LoadingView },
+const UnifiedSearch = dynamic(
+  () => import("./components/UnifiedSearch").then((m) => m.UnifiedSearch),
+  { ssr: false },
 );
 const DoctrinePicker = dynamic(
   () => import("./components/LibraryDialog").then((m) => m.DoctrinePicker),
@@ -145,6 +145,11 @@ export function App({
   const saved = notebook.savedQuotes;
 
   const [overlay, setOverlay] = useState<"search" | "doctrines">();
+  const [searchMounted, setSearchMounted] = useState(false);
+  const openSearch = useCallback(() => {
+    setSearchMounted(true);
+    setOverlay("search");
+  }, []);
   const highlightTimer = useRef<number | undefined>(undefined);
   const [hydrated, setHydrated] = useState(false);
   const lastHistoryKey = useRef("");
@@ -253,7 +258,7 @@ export function App({
       if (dialogOpen) return;
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        setOverlay("search");
+        openSearch();
         return;
       }
       if (
@@ -266,12 +271,12 @@ export function App({
         !(e.target instanceof HTMLSelectElement)
       ) {
         e.preventDefault();
-        setOverlay("search");
+        openSearch();
       }
     }
     window.addEventListener("keydown", shortcut);
     return () => window.removeEventListener("keydown", shortcut);
-  }, []);
+  }, [openSearch]);
 
   useEffect(() => {
     if (!copiedAll) return;
@@ -635,7 +640,7 @@ export function App({
                   mac ? "Search quotations (⌘K)" : "Search quotations (Ctrl+K)"
                 }
                 aria-haspopup="dialog"
-                onClick={() => setOverlay("search")}
+                onClick={openSearch}
               >
                 <Search aria-hidden="true" />
                 <span>{query || "Search"}</span>
@@ -1262,17 +1267,14 @@ export function App({
           onDismiss={() => setOverlay(undefined)}
         />
       )}
-      {overlay === "search" && (
-        <SearchDialog
-          query={query}
-          entries={[...entries].sort(
-            (a, b) => (a.year - b.year) * (reverse ? -1 : 1),
-          )}
-          onSelectStudy={(s) => {
-            setOverlay(undefined);
-            browse(s.id);
+      {searchMounted && (
+        <UnifiedSearch
+          open={overlay === "search"}
+          onOpenChange={(open) => {
+            if (!open) setOverlay(undefined);
           }}
-          onApply={(value, entry) => {
+          initialQuery={query}
+          onApplyQuery={(value) => {
             setHome(false);
             setOverlay(undefined);
             setTopic(undefined);
@@ -1281,14 +1283,12 @@ export function App({
             setFilters(false);
             setShowAllTopics(false);
             setShowAllAuthors(false);
-            setAllDoctrines(!entry);
-            if (entry) setDoctrine(entry.doctrine);
-            if (tab === "Saved" || entry) setTab("Timeline");
+            setAllDoctrines(true);
+            if (tab === "Saved") setTab("Timeline");
             window.scrollTo(0, 0);
-            setQuery(entry ? "" : value);
-            setDetail(entry);
+            setQuery(value);
+            setDetail(undefined);
           }}
-          onDismiss={() => setOverlay(undefined)}
         />
       )}
       {detail && (

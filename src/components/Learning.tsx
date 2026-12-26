@@ -442,7 +442,8 @@ export function Learning() {
               <p>
                 Trace ten stages of redemptive history from creation to new
                 creation. Open any stage to read its synthesis and linked
-                studies.
+                studies, or view the{" "}
+                <Link href="/biblical-story/">full reference page</Link>.
               </p>
             </div>
           </div>
@@ -488,7 +489,8 @@ export function Learning() {
               <h2>Historical controversies</h2>
               <p>
                 Jump to a period or open a controversy to explore the question
-                and compare primary sources.
+                and compare primary sources, or view the{" "}
+                <Link href="/controversies/">full reference page</Link>.
               </p>
             </div>
           </div>

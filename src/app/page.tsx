@@ -48,6 +48,14 @@ export default function Home() {
         author: AUTHOR_PERSON,
         creator: AUTHOR_PERSON,
         publisher: PUBLISHER_ORG,
+        potentialAction: {
+          "@type": "SearchAction",
+          target: {
+            "@type": "EntryPoint",
+            urlTemplate: `${SITE_URL}/?scope=all&q={search_term_string}`,
+          },
+          "query-input": "required name=search_term_string",
+        },
       },
       {
         "@type": "CollectionPage",

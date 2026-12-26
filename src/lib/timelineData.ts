@@ -67,7 +67,7 @@ export type TimelineEvent = {
   standard?: boolean;
 };
 
-const LANDMARK_COUNCILS: readonly TimelineEvent[] = [
+export const LANDMARK_COUNCILS: readonly TimelineEvent[] = [
   {
     id: "council-nicaea-325",
     year: 325,

@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from "react";
 import { useRouter } from "next/navigation";
 import {
   ArrowUpRight,
@@ -45,10 +51,20 @@ const SUGGESTED_QUERIES = [
   "Lord's Supper",
   "Sola Fide",
   "Filioque",
-  "Rom 3:28",
-  "Homoousios",
+  "Romans 3:28",
+  "Karl Barth",
   '"real presence"',
 ];
+
+const QUICK_JUMP_LABELS: Record<SearchCategory, string> = {
+  all: "Quick jump · Studies & Primary Quotations",
+  studies: "Quick jump · Doctrinal Studies",
+  quotations: "Quick jump · Primary Quotations",
+  theologians: "Quick jump · Theologians & Councils",
+  controversies: "Quick jump · Historical Controversies",
+  glossary: "Quick jump · Glossary Terms",
+  scripture: "Quick jump · Most-Cited Scripture Passages",
+};
 
 let cachedIndex: SearchIndexPayload | null = null;
 let inflightIndex: Promise<SearchIndexPayload> | null = null;
@@ -104,7 +120,7 @@ function saveRecentSearch(query: string): string[] {
 }
 
 function Highlight({ text, tokens }: { text: string; tokens: string[] }) {
-  if (!tokens.length) return <>{text}</>;
+  if (!tokens.length || !text) return <>{text}</>;
   const escaped = tokens
     .map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
     .join("|");
@@ -173,6 +189,7 @@ export function UnifiedSearch({
 
   useEffect(() => {
     if (!open) return;
+    setDraft(initialQuery);
     setRecent(readRecentSearches());
     if (cachedIndex) {
       setIndex(cachedIndex);
@@ -190,13 +207,21 @@ export function UnifiedSearch({
     return () => {
       active = false;
     };
-  }, [open]);
+  }, [open, initialQuery]);
 
   const parsed = useMemo(() => parseSearchQuery(draft), [draft]);
-  const highlightTokens = useMemo(
-    () => [...parsed.phrases, ...parsed.tokens],
-    [parsed],
-  );
+  const highlightTokens = useMemo(() => {
+    const raw = [...parsed.phrases, ...parsed.tokens];
+    if (parsed.scriptureNormalized) {
+      const norm = parsed.scriptureNormalized.toLowerCase();
+      raw.push(norm);
+      const bookOnly = norm.replace(/\s+\d+(?::\d+(?:[-–]\d+)?)?$/, "").trim();
+      if (bookOnly) raw.push(bookOnly);
+    }
+    return [...new Set(raw.filter(Boolean))].sort(
+      (a, b) => b.length - a.length,
+    );
+  }, [parsed]);
 
   const savedStudyIds = useMemo(
     () => new Set(notebook.savedStudies),
@@ -214,6 +239,12 @@ export function UnifiedSearch({
         glossary: [],
         scriptures: [],
         quotations: [],
+        theologians: [],
+        controversies: [],
+        traditions: [],
+        works: [],
+        councils: [],
+        curriculum: [],
         usedSynonyms: [],
         normalizedScripture: parsed.scriptureNormalized,
       };
@@ -240,6 +271,12 @@ export function UnifiedSearch({
 
   const totalHits =
     results.studies.length +
+    results.theologians.length +
+    results.controversies.length +
+    results.traditions.length +
+    results.works.length +
+    results.councils.length +
+    results.curriculum.length +
     results.glossary.length +
     results.scriptures.length +
     results.quotations.length;
@@ -247,6 +284,32 @@ export function UnifiedSearch({
   function move(idx: number) {
     if (idx < 0) inputRef.current?.focus();
     else listRef.current?.querySelectorAll("button")[idx]?.focus();
+  }
+
+  function handleResultKeyDown(e: KeyboardEvent<HTMLButtonElement>) {
+    const buttons = listRef.current
+      ? Array.from(
+          listRef.current.querySelectorAll<HTMLButtonElement>("button"),
+        )
+      : [];
+    const idx = buttons.indexOf(e.currentTarget);
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      if (idx >= 0 && idx + 1 < buttons.length) buttons[idx + 1].focus();
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      if (idx <= 0) inputRef.current?.focus();
+      else buttons[idx - 1].focus();
+    } else if (e.key === "Home") {
+      e.preventDefault();
+      buttons[0]?.focus();
+    } else if (e.key === "End") {
+      e.preventDefault();
+      buttons[buttons.length - 1]?.focus();
+    } else if (e.key === "Escape") {
+      e.preventDefault();
+      onOpenChange(false);
+    }
   }
 
   function recordAndNavigate(href: string) {
@@ -271,7 +334,8 @@ export function UnifiedSearch({
         initialFocus={() => inputRef.current}
       >
         <DialogTitle className="sr-only">
-          Search studies, quotations, scripture, and glossary
+          Search studies, quotations, theologians, controversies, scripture, and
+          glossary
         </DialogTitle>
         <form
           className="library-heading"
@@ -295,8 +359,8 @@ export function UnifiedSearch({
           <input
             ref={inputRef}
             type="search"
-            aria-label="Search studies, quotes, scripture, and glossary"
-            placeholder='Search studies, quotes, authors, Scripture (e.g. Rom 3:28), or "exact phrase"…'
+            aria-label="Search studies, quotes, theologians, controversies, scripture, and glossary"
+            placeholder='Search studies, authors, controversies, Scripture (e.g. Romans 3:28), or "phrase"…'
             value={draft}
             onChange={(e) => {
               setDraft(e.currentTarget.value);
@@ -323,6 +387,8 @@ export function UnifiedSearch({
                 ["all", "All"],
                 ["studies", "Studies"],
                 ["quotations", "Quotes"],
+                ["theologians", "People"],
+                ["controversies", "Controversies"],
                 ["glossary", "Glossary"],
                 ["scripture", "Scripture"],
               ] as const
@@ -404,7 +470,7 @@ export function UnifiedSearch({
           ) : savedOnly ? (
             `Showing ${totalHits} saved items from your notebook`
           ) : (
-            "Quick jump · Studies & Primary Quotations"
+            QUICK_JUMP_LABELS[category]
           )}
         </div>
 
@@ -458,6 +524,7 @@ export function UnifiedSearch({
                 <button
                   type="button"
                   key={`study-${s.id}`}
+                  onKeyDown={handleResultKeyDown}
                   onClick={() => recordAndNavigate(s.url)}
                 >
                   <span>
@@ -476,6 +543,176 @@ export function UnifiedSearch({
               ))}
             </>
           )}
+          {results.theologians.length > 0 && (
+            <>
+              <div className="search-group-label">
+                Theologians &amp; Councils
+              </div>
+              {results.theologians.map((t) => (
+                <button
+                  type="button"
+                  key={`theologian-${t.slug}`}
+                  onKeyDown={handleResultKeyDown}
+                  onClick={() => recordAndNavigate(t.url)}
+                >
+                  <span>
+                    <strong>
+                      <Highlight text={t.name} tokens={highlightTokens} />
+                    </strong>{" "}
+                    <small>
+                      {t.tradition}
+                      {t.yearRange
+                        ? ` · ${t.yearRange} · ${t.excerptCount} excerpts`
+                        : t.reading
+                          ? ` · ${t.reading}`
+                          : ""}
+                    </small>
+                    {t.bio && (
+                      <span className="excerpt">
+                        <Highlight text={t.bio} tokens={highlightTokens} />
+                      </span>
+                    )}
+                  </span>
+                  <ArrowUpRight aria-hidden="true" />
+                </button>
+              ))}
+            </>
+          )}
+          {results.controversies.length > 0 && (
+            <>
+              <div className="search-group-label">Historical Controversies</div>
+              {results.controversies.map((c) => (
+                <button
+                  type="button"
+                  key={`controversy-${c.id}`}
+                  onKeyDown={handleResultKeyDown}
+                  onClick={() => recordAndNavigate(c.url)}
+                >
+                  <span>
+                    <strong>
+                      <Highlight text={c.title} tokens={highlightTokens} />
+                    </strong>{" "}
+                    <small>
+                      {c.date} · {c.period}
+                    </small>
+                    <span className="excerpt">
+                      <Highlight text={c.context} tokens={highlightTokens} />
+                    </span>
+                  </span>
+                  <ArrowUpRight aria-hidden="true" />
+                </button>
+              ))}
+            </>
+          )}
+          {results.councils.length > 0 && (
+            <>
+              <div className="search-group-label">
+                Landmark Councils &amp; Confessions
+              </div>
+              {results.councils.map((co) => (
+                <button
+                  type="button"
+                  key={`council-${co.id}`}
+                  onKeyDown={handleResultKeyDown}
+                  onClick={() => recordAndNavigate(co.url)}
+                >
+                  <span>
+                    <strong>
+                      <Highlight text={co.title} tokens={highlightTokens} />
+                    </strong>{" "}
+                    <small>
+                      {co.tradition} · {co.date}
+                    </small>
+                    <span className="excerpt">
+                      <Highlight text={co.excerpt} tokens={highlightTokens} />
+                    </span>
+                  </span>
+                  <ArrowUpRight aria-hidden="true" />
+                </button>
+              ))}
+            </>
+          )}
+          {results.traditions.length > 0 && (
+            <>
+              <div className="search-group-label">Christian Traditions</div>
+              {results.traditions.map((tr) => (
+                <button
+                  type="button"
+                  key={`tradition-${tr.slug}`}
+                  onKeyDown={handleResultKeyDown}
+                  onClick={() => recordAndNavigate(tr.url)}
+                >
+                  <span>
+                    <strong>
+                      <Highlight text={tr.name} tokens={highlightTokens} />
+                    </strong>{" "}
+                    <small>{tr.era}</small>
+                    <span className="excerpt">
+                      <Highlight text={tr.summary} tokens={highlightTokens} />
+                    </span>
+                  </span>
+                  <ArrowUpRight aria-hidden="true" />
+                </button>
+              ))}
+            </>
+          )}
+          {results.works.length > 0 && (
+            <>
+              <div className="search-group-label">Primary Works</div>
+              {results.works.map((w) => (
+                <button
+                  type="button"
+                  key={`work-${w.slug}`}
+                  onKeyDown={handleResultKeyDown}
+                  onClick={() => recordAndNavigate(w.url)}
+                >
+                  <span>
+                    <strong>
+                      <Highlight text={w.title} tokens={highlightTokens} />
+                    </strong>{" "}
+                    <small>
+                      {w.author} · {w.tradition} · {w.year}
+                    </small>
+                    <span className="excerpt">
+                      {w.excerptCount}{" "}
+                      {w.excerptCount === 1 ? "excerpt" : "excerpts"} in
+                      collection
+                    </span>
+                  </span>
+                  <ArrowUpRight aria-hidden="true" />
+                </button>
+              ))}
+            </>
+          )}
+          {results.curriculum.length > 0 && (
+            <>
+              <div className="search-group-label">
+                Courses &amp; Biblical Story
+              </div>
+              {results.curriculum.map((cu) => (
+                <button
+                  type="button"
+                  key={`curriculum-${cu.id}`}
+                  onKeyDown={handleResultKeyDown}
+                  onClick={() => recordAndNavigate(cu.url)}
+                >
+                  <span>
+                    <strong>
+                      <Highlight text={cu.title} tokens={highlightTokens} />
+                    </strong>{" "}
+                    <small>{cu.subtitle}</small>
+                    <span className="excerpt">
+                      <Highlight
+                        text={cu.description}
+                        tokens={highlightTokens}
+                      />
+                    </span>
+                  </span>
+                  <ArrowUpRight aria-hidden="true" />
+                </button>
+              ))}
+            </>
+          )}
           {results.glossary.length > 0 && (
             <>
               <div className="search-group-label">Glossary Terms</div>
@@ -483,6 +720,7 @@ export function UnifiedSearch({
                 <button
                   type="button"
                   key={`term-${g.id}`}
+                  onKeyDown={handleResultKeyDown}
                   onClick={() => recordAndNavigate(g.url)}
                 >
                   <span>
@@ -506,6 +744,7 @@ export function UnifiedSearch({
                 <button
                   type="button"
                   key={`sc-${sc.ref}`}
+                  onKeyDown={handleResultKeyDown}
                   onClick={() =>
                     recordAndNavigate(
                       `/scripture/#q=${encodeURIComponent(sc.ref)}`,
@@ -536,6 +775,7 @@ export function UnifiedSearch({
                 <button
                   type="button"
                   key={`quote-${entry.id}`}
+                  onKeyDown={handleResultKeyDown}
                   onClick={() =>
                     recordAndNavigate(
                       `/#doctrine=${entry.doctrine}&quote=${encodeURIComponent(entry.id)}`,

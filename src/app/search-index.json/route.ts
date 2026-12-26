@@ -1,8 +1,17 @@
-import { displayYear, doctrines, entries } from "../../catalog";
-import { readingStudies } from "../../readingStudies";
+import {
+  displayYear,
+  doctrines,
+  entries,
+  getCanonicalWorks,
+} from "../../catalog";
+import { courses, controversies, story } from "../../curriculum";
 import { glossaryTerms } from "../../glossary";
+import { LANDMARK_COUNCILS } from "../../lib/timelineData";
+import { profiles } from "../../profiles";
+import { readingStudies } from "../../readingStudies";
 import { buildScriptureIndex } from "../../scriptures";
 import { fields, studies } from "../../studies";
+import { traditionProfiles } from "../../traditions";
 
 export const dynamic = "force-static";
 
@@ -64,5 +73,71 @@ export async function GET() {
       studyIds: sc.studies.map((s) => s.studyId),
       notes: sc.studies.map((s) => s.note).join(" "),
     })),
+    theologians: profiles.map((p) => ({
+      slug: p.slug,
+      name: p.name,
+      tradition: p.tradition,
+      yearRange: p.yearRange,
+      bio: p.bio ?? "",
+      reading: p.reading,
+      excerptCount: p.entries.length,
+      url: `/theologians/${p.slug}/`,
+    })),
+    controversies: controversies.map(
+      ([title, date, context, ids, period], idx) => ({
+        id: `debate-${idx}`,
+        title,
+        date,
+        period,
+        context,
+        studyIds: ids.split(" "),
+        url: `/controversies/#debate-${idx}`,
+      }),
+    ),
+    traditions: traditionProfiles.map((t) => ({
+      slug: t.slug,
+      name: t.name,
+      era: t.era,
+      summary: t.summary,
+      url: `/traditions/${t.slug}/`,
+    })),
+    works: getCanonicalWorks().map((w) => ({
+      slug: w.slug,
+      title: w.title,
+      author: w.author,
+      tradition: w.tradition,
+      year: displayYear(w),
+      yearNum: w.year,
+      excerptCount: w.entries.length,
+      url: `/sources/${w.slug}/`,
+    })),
+    councils: LANDMARK_COUNCILS.map((c) => ({
+      id: c.id,
+      title: c.title,
+      author: c.author,
+      date: c.date,
+      yearNum: c.year,
+      tradition: c.tradition,
+      excerpt: c.excerpt,
+      url: `/timeline/#${c.id}`,
+    })),
+    curriculum: [
+      ...courses.map((c, idx) => ({
+        id: `course-${idx}`,
+        kind: "course" as const,
+        title: c.title,
+        subtitle: `${c.ids.length}-week course`,
+        description: c.goal,
+        url: `/learn/#courses`,
+      })),
+      ...story.map(([title, ref, note], idx) => ({
+        id: `story-${idx + 1}`,
+        kind: "story" as const,
+        title,
+        subtitle: `Stage ${idx + 1} · ${ref}`,
+        description: note,
+        url: `/biblical-story/#stage-${idx + 1}`,
+      })),
+    ],
   });
 }

@@ -8,7 +8,15 @@ import { SiteHeader } from "../../../components/SiteHeader";
 import { SiteFooter } from "../../../components/SiteFooter";
 import { CompleteReading } from "../../../components/CompleteReading";
 import { auditLabel } from "../../../lib/audit";
-import { pageMetadata } from "../../../lib/seo";
+import {
+  AUTHOR_PERSON,
+  JsonLd,
+  pageMetadata,
+  PUBLISHER_ORG,
+  SITE_MODIFIED,
+  SITE_PUBLISHED,
+  SITE_URL,
+} from "../../../lib/seo";
 type Props = { params: Promise<{ id: string }> };
 export function generateStaticParams() {
   return readingStudies.map(({ id }) => ({ id }));
@@ -20,9 +28,10 @@ async function lookup({ params }: Props) {
 export async function generateMetadata(props: Props) {
   const r = await lookup(props);
   return pageMetadata({
-    title: r.term + " · Guided study",
+    title: `${r.term} · Guided Study · Theochron`,
     description: r.question,
     path: `/readings/${r.id}/`,
+    type: "article",
   });
 }
 export default async function Page(props: Props) {
@@ -38,8 +47,67 @@ export default async function Page(props: Props) {
     ws.findLast((w) => w.name !== first.name) ??
     ws[ws.length - 1];
   const passage = studyScriptures[s.id].find((p) => p.ref !== r.ref);
+  const url = `${SITE_URL}/readings/${r.id}/`;
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": ["Article", "LearningResource"],
+        headline: r.term,
+        name: `${r.term} · Guided Study`,
+        description: r.question,
+        abstract: r.definition,
+        url,
+        inLanguage: "en",
+        datePublished: SITE_PUBLISHED,
+        dateModified: SITE_MODIFIED,
+        author: AUTHOR_PERSON,
+        publisher: PUBLISHER_ORG,
+        isPartOf: { "@id": `${SITE_URL}/#website` },
+        learningResourceType: "Guided study",
+        about: {
+          "@type": "Thing",
+          name: fields[r.area][0],
+        },
+        mainEntityOfPage: {
+          "@type": "WebPage",
+          "@id": url,
+        },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: "Home",
+            item: `${SITE_URL}/`,
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: "Learn",
+            item: `${SITE_URL}/learn/`,
+          },
+          {
+            "@type": "ListItem",
+            position: 3,
+            name: fields[r.area][0],
+            item: `${SITE_URL}/doctrines/${r.area}/`,
+          },
+          {
+            "@type": "ListItem",
+            position: 4,
+            name: r.term,
+            item: url,
+          },
+        ],
+      },
+    ],
+  };
   return (
     <>
+      <JsonLd data={jsonLd} />
       <SiteHeader />
       <main id="main-content" className="wrap ref-page guide flow">
         <nav className="crumbs">

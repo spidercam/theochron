@@ -111,6 +111,8 @@ try {
   await check();
   await p.getByRole("button", { name: "Close" }).click();
   for (const u of [
+    "controversies/",
+    "biblical-story/",
     "theologians/",
     "theologians/herman-bavinck/",
     "theologians/john-frame/",

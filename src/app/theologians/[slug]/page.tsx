@@ -5,10 +5,20 @@ import { getCanonicalWorks, displayYear, sourceLink } from "../../../catalog";
 import { fields, studies } from "../../../studies";
 import { SiteHeader } from "../../../components/SiteHeader";
 import { SiteFooter } from "../../../components/SiteFooter";
-import { pageMetadata } from "../../../lib/seo";
+import {
+  AUTHOR_PERSON,
+  JsonLd,
+  pageMetadata,
+  PUBLISHER_ORG,
+  SITE_MODIFIED,
+  SITE_URL,
+} from "../../../lib/seo";
 import { auditLabel } from "../../../lib/audit";
 
 const canonicalWorks = getCanonicalWorks();
+
+const ORG_PATTERN =
+  /\b(council|synod|assembly|church|convention|seminary|baptists|mennonites|brethren|princes|formula of concord|authors of)\b/i;
 
 type Props = { params: Promise<{ slug: string }> };
 export function generateStaticParams() {
@@ -43,8 +53,59 @@ export default async function Page(p: Props) {
         ),
       ),
   );
+  const url = `${SITE_URL}/theologians/${a.slug}/`;
+  const description =
+    a.bio ?? `Read works and theological excerpts from ${a.name}.`;
+  const entityType = ORG_PATTERN.test(a.name) ? "Organization" : "Person";
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "ProfilePage",
+        name: `${a.name} · Theochron`,
+        description,
+        url,
+        inLanguage: "en",
+        dateModified: SITE_MODIFIED,
+        isPartOf: { "@id": `${SITE_URL}/#website` },
+        author: AUTHOR_PERSON,
+        publisher: PUBLISHER_ORG,
+        mainEntity: {
+          "@type": entityType,
+          name: a.name,
+          description,
+          url,
+          ...(a.tradition ? { knowsAbout: a.tradition } : {}),
+        },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: "Home",
+            item: `${SITE_URL}/`,
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: "Theologians & councils",
+            item: `${SITE_URL}/theologians/`,
+          },
+          {
+            "@type": "ListItem",
+            position: 3,
+            name: a.name,
+            item: url,
+          },
+        ],
+      },
+    ],
+  };
   return (
     <>
+      <JsonLd data={jsonLd} />
       <SiteHeader />
       <main id="main-content" className="wrap ref-page flow">
         <nav className="crumbs">

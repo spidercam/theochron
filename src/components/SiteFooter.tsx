@@ -14,6 +14,12 @@ export function SiteFooter() {
           <Link prefetch={false} href="/learn/">
             Learn
           </Link>
+          <Link prefetch={false} href="/controversies/">
+            Controversies
+          </Link>
+          <Link prefetch={false} href="/biblical-story/">
+            Biblical Story
+          </Link>
           <Link prefetch={false} href="/theologians/">
             Theologians
           </Link>

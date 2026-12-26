@@ -1,5 +1,11 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteHeader } from "../components/SiteHeader";
+
+export const metadata: Metadata = {
+  title: "Page not found · Theochron",
+  robots: { index: false, follow: true },
+};
 
 export default function NotFound() {
   return (

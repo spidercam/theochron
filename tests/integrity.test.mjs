@@ -216,9 +216,76 @@ test("homepage search includes standards and readings and clears between queries
 
 test("search normalizes Scripture references and theological synonyms", () => {
   assert.equal(normalizeScriptureQuery("rom 3:28"), "Romans 3:28");
+  assert.equal(normalizeScriptureQuery("Romans 3:28"), "Romans 3:28");
+  assert.equal(normalizeScriptureQuery("John 3:16"), "John 3:16");
+  assert.equal(normalizeScriptureQuery("Genesis 1:1"), "Genesis 1:1");
+  assert.equal(normalizeScriptureQuery("Matthew 28:19"), "Matthew 28:19");
+  assert.equal(normalizeScriptureQuery("Hebrews 11:1"), "Hebrews 11:1");
+  assert.equal(normalizeScriptureQuery("Acts 2:38"), "Acts 2:38");
+  assert.equal(normalizeScriptureQuery("Jude 3"), "Jude 3");
+  assert.equal(normalizeScriptureQuery("Habakkuk 2:4"), "Habakkuk 2:4");
+  assert.equal(
+    normalizeScriptureQuery("Song of Solomon 2:1"),
+    "Song of Solomon 2:1",
+  );
+  assert.equal(normalizeScriptureQuery("Philemon 6"), "Philemon 6");
   assert.equal(normalizeScriptureQuery("1 cor 11:24"), "1 Corinthians 11:24");
   assert.ok(
     parseSearchQuery("Lord's Supper").expandedTerms.includes("eucharist"),
+  );
+});
+
+test("search index includes controversies, theologians, traditions, works, councils, curriculum, and empty-tab quick jumps", async () => {
+  const { GET } = await import("../src/app/search-index.json/route.ts");
+  const index = await (await GET()).json();
+
+  assert.equal(index.controversies.length, controversies.length);
+  assert.equal(index.theologians.length, profiles.length);
+  assert.equal(index.traditions.length, traditionProfiles.length);
+  assert.ok(index.works.length > 0);
+  assert.ok(index.councils.length > 0);
+  assert.equal(index.curriculum.length, courses.length + story.length);
+
+  const barth = runIntelligentSearch(index, "Karl Barth");
+  assert.ok(
+    barth.theologians.some((t) => t.slug === "karl-barth"),
+    "Karl Barth profile should be indexed",
+  );
+  const vos = runIntelligentSearch(index, "Geerhardus Vos");
+  assert.ok(
+    vos.theologians.some((t) => t.slug === "geerhardus-vos"),
+    "Geerhardus Vos profile should be indexed",
+  );
+  const marrow = runIntelligentSearch(index, "Marrow controversy");
+  assert.ok(
+    marrow.controversies.some((c) => c.title.includes("Marrow")),
+    "Marrow controversy should be indexed",
+  );
+  const openTheism = runIntelligentSearch(index, "Open theism");
+  assert.ok(
+    openTheism.controversies.some((c) => c.title === "Open theism"),
+    "Open theism controversy should be indexed",
+  );
+
+  assert.ok(
+    runIntelligentSearch(index, "", { category: "glossary" }).glossary.length >
+      0,
+    "Glossary tab should show quick-jump terms when empty",
+  );
+  assert.ok(
+    runIntelligentSearch(index, "", { category: "scripture" }).scriptures
+      .length > 0,
+    "Scripture tab should show quick-jump passages when empty",
+  );
+  assert.ok(
+    runIntelligentSearch(index, "", { category: "theologians" }).theologians
+      .length > 0,
+    "Theologians tab should show quick-jump profiles when empty",
+  );
+  assert.ok(
+    runIntelligentSearch(index, "", { category: "controversies" }).controversies
+      .length > 0,
+    "Controversies tab should show quick-jump debates when empty",
   );
 });
 

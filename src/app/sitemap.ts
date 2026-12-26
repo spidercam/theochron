@@ -55,6 +55,30 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.8,
     },
     {
+      url: `${SITE_URL}/learn/`,
+      lastModified: LAST_MODIFIED,
+      changeFrequency: "monthly",
+      priority: 0.9,
+    },
+    {
+      url: `${SITE_URL}/controversies/`,
+      lastModified: LAST_MODIFIED,
+      changeFrequency: "monthly",
+      priority: 0.85,
+    },
+    {
+      url: `${SITE_URL}/biblical-story/`,
+      lastModified: LAST_MODIFIED,
+      changeFrequency: "monthly",
+      priority: 0.85,
+    },
+    {
+      url: `${SITE_URL}/theologians/`,
+      lastModified: LAST_MODIFIED,
+      changeFrequency: "monthly",
+      priority: 0.85,
+    },
+    {
       url: `${SITE_URL}/about/`,
       lastModified: LAST_MODIFIED,
       changeFrequency: "yearly",
@@ -96,6 +120,20 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.85,
   }));
 
+  const theologianPages: MetadataRoute.Sitemap = profiles.map((a) => ({
+    url: `${SITE_URL}/theologians/${a.slug}/`,
+    lastModified: LAST_MODIFIED,
+    changeFrequency: "monthly",
+    priority: 0.75,
+  }));
+
+  const readingPages: MetadataRoute.Sitemap = readingStudies.map((r) => ({
+    url: `${SITE_URL}/readings/${r.id}/`,
+    lastModified: LAST_MODIFIED,
+    changeFrequency: "monthly",
+    priority: 0.75,
+  }));
+
   const workPages: MetadataRoute.Sitemap = getCanonicalWorks()
     .filter(isIndexedWork)
     .map((w) => ({
@@ -107,19 +145,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   return [
     ...staticPages,
-    ...[
-      "learn",
-      "theologians",
-      ...profiles.map((a) => "theologians/" + a.slug),
-      ...readingStudies.map((r) => "readings/" + r.id),
-    ].map((path) => ({
-      url: SITE_URL + "/" + path + "/",
-      lastModified: LAST_MODIFIED,
-    })),
     ...divisionPages,
     ...areaPages,
     ...traditionPages,
     ...studyPages,
+    ...theologianPages,
+    ...readingPages,
     ...workPages,
   ];
 }
