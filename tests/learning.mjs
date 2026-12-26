@@ -52,8 +52,45 @@ try {
   await p.getByRole("dialog").waitFor();
   await p.getByRole("button", { name: "Close" }).click();
   await p.getByRole("radio", { name: /Controversies/ }).click();
-  await p.locator("#debates .learn-card").first().click();
-  await p.getByRole("dialog").waitFor();
+  const timeline = p.locator("#debates .events");
+  await timeline.waitFor();
+  for (const width of [320, 390, 494, 768, 821, 1280]) {
+    await p.setViewportSize({ width, height: 740 });
+    await check();
+    assert.ok(
+      await p
+        .locator(".learn-tabs [role=radio]")
+        .evaluateAll(
+          (items) =>
+            items.length === 5 &&
+            new Set(items.map((item) => item.offsetTop)).size === 1 &&
+            items.every((item) => item.scrollWidth <= item.clientWidth),
+        ),
+      "Learning views at " + width,
+    );
+  }
+  await p.setViewportSize({ width: 320, height: 740 });
+  await p
+    .locator(".debate-periods")
+    .getByRole("button", { name: "Reformation" })
+    .click();
+  assert.match(
+    await timeline.locator("button:focus").innerText(),
+    /Eucharistic controversies/,
+  );
+  await timeline.getByRole("button", { name: /Marcion/ }).click();
+  const debate = p.getByRole("dialog");
+  await debate.waitFor();
+  assert.ok(
+    await debate.evaluate((el) => {
+      const links = el.querySelector(".ref-links").getBoundingClientRect();
+      const nav = el.querySelector(".modal-nav").getBoundingClientRect();
+      return nav.top - links.bottom >= 16 && el.scrollWidth <= el.clientWidth;
+    }),
+    "Study links clear the divider on mobile",
+  );
+  await debate.getByRole("button", { name: /Arius and Nicaea/ }).click();
+  await debate.getByRole("heading", { name: "Arius and Nicaea" }).waitFor();
   await p.getByRole("button", { name: "Close" }).click();
   await p.getByRole("radio", { name: /Guided studies/ }).click();
   await p.locator("#readings input").fill("common grace");

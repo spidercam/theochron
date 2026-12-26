@@ -58,6 +58,8 @@ const VALID_TABS: readonly LearnTab[] = [
   "readings",
 ];
 
+const periods = [...new Set(controversies.map((row) => row[4]))];
+
 const byId = new Map(studies.map((s) => [s.id, s]));
 
 function previewText(text: string, max = 124): string {
@@ -242,17 +244,28 @@ export function Learning() {
           <SegmentedControlItem value="courses">
             <GraduationCap aria-hidden="true" /> Courses
           </SegmentedControlItem>
-          <SegmentedControlItem value="map">
-            <Network aria-hidden="true" /> Doctrine map
+          <SegmentedControlItem value="map" aria-label="Doctrine map">
+            <Network aria-hidden="true" />{" "}
+            <span className="learn-long-label">Doctrine map</span>
+            <span className="learn-short-label">Map</span>
           </SegmentedControlItem>
-          <SegmentedControlItem value="story">
-            <BookOpen aria-hidden="true" /> Biblical story
+          <SegmentedControlItem value="story" aria-label="Biblical story">
+            <BookOpen aria-hidden="true" />{" "}
+            <span className="learn-long-label">Biblical story</span>
+            <span className="learn-short-label">Story</span>
           </SegmentedControlItem>
-          <SegmentedControlItem value="debates">
-            <History aria-hidden="true" /> Controversies
+          <SegmentedControlItem
+            value="debates"
+            aria-label="Controversies and debates"
+          >
+            <History aria-hidden="true" />{" "}
+            <span className="learn-long-label">Controversies</span>
+            <span className="learn-short-label">Debates</span>
           </SegmentedControlItem>
-          <SegmentedControlItem value="readings">
-            <Compass aria-hidden="true" /> Guided studies
+          <SegmentedControlItem value="readings" aria-label="Guided studies">
+            <Compass aria-hidden="true" />{" "}
+            <span className="learn-long-label">Guided studies</span>
+            <span className="learn-short-label">Studies</span>
           </SegmentedControlItem>
         </SegmentedControl>
         <Link
@@ -474,37 +487,66 @@ export function Learning() {
             <div>
               <h2>Historical controversies</h2>
               <p>
-                Start with the question at issue. Open any controversy to review
-                its historical context and jump into primary-source comparisons.
+                Jump to a period or open a controversy to explore the question
+                and compare primary sources.
               </p>
             </div>
           </div>
-          <div className="learn-card-grid">
-            {controversies.map(([title, date, context, ids], idx) => {
+          <div
+            className="branch-chart debate-periods brand-accent"
+            role="group"
+            aria-label="Jump to a historical period"
+          >
+            <div>
+              {periods.map((period) => {
+                const index = controversies.findIndex(
+                  (row) => row[4] === period,
+                );
+                return (
+                  <button
+                    key={period}
+                    type="button"
+                    onClick={() => {
+                      const card = document.getElementById(`debate-${index}`);
+                      card?.focus({ preventScroll: true });
+                      card?.closest("li")?.scrollIntoView({ block: "start" });
+                    }}
+                  >
+                    <span aria-hidden="true" className="tradition-dot" />
+                    {period}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          <ol className="events story-timeline debate-timeline brand-accent">
+            {controversies.map(([title, date, context, ids, period], idx) => {
               const count = ids.split(" ").length;
               return (
-                <button
-                  type="button"
-                  key={title}
-                  className="learn-card"
-                  aria-haspopup="dialog"
-                  onClick={() => setActiveControversyIndex(idx)}
-                >
-                  <span className="learn-card-meta">
-                    <span>{date}</span>
-                    <span>
-                      {count} {count === 1 ? "study" : "studies"}
+                <li key={title}>
+                  <span className="debate-date">{date}</span>
+                  <button
+                    type="button"
+                    id={`debate-${idx}`}
+                    className="story-timeline-card"
+                    aria-haspopup="dialog"
+                    onClick={() => setActiveControversyIndex(idx)}
+                  >
+                    <span className="story-timeline-top">
+                      <strong>{title}</strong>
+                      <span className="stance">{period}</span>
                     </span>
-                  </span>
-                  <h3>{title}</h3>
-                  <p>{previewText(context)}</p>
-                  <span className="guide-card-cta">
-                    Inspect controversy <ArrowRight aria-hidden="true" />
-                  </span>
-                </button>
+                    <span className="story-timeline-note">{context}</span>
+                    <span className="guide-card-cta">
+                      Explore controversy · {count}{" "}
+                      {count === 1 ? "study" : "studies"}{" "}
+                      <ArrowRight aria-hidden="true" />
+                    </span>
+                  </button>
+                </li>
               );
             })}
-          </div>
+          </ol>
         </section>
       )}
 

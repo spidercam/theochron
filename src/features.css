@@ -158,6 +158,9 @@ html:has([data-slot="dialog-backdrop"]:popover-open) body {
 .position-dialog-body .modal-nav {
   margin-top: 0;
 }
+.guide-modal-stack + .modal-nav {
+  margin-top: 20px;
+}
 @media (max-width: 640px) {
   .position-dialog-head {
     padding: 18px 18px 16px;
@@ -3452,13 +3455,103 @@ a.pill-btn {
   .story-timeline li:before {
     width: 22px;
   }
+}
+.learn-short-label {
+  display: none;
+}
+.debate-periods,
+.events.debate-timeline {
+  max-width: 880px;
+  margin-inline: auto;
+}
+.debate-periods > div {
+  position: relative;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.debate-periods > div::before {
+  content: "";
+  position: absolute;
+  inset-inline: 5%;
+  border-top: var(--edge);
+}
+.debate-periods button {
+  min-height: 44px;
+  padding-inline: 14px;
+  font-weight: 550;
+}
+.debate-periods .tradition-dot {
+  background: var(--red);
+}
+.debate-date {
+  display: block;
+  font: 500 20px/1.15 var(--display);
+  text-wrap: balance;
+  color: var(--red);
+}
+@media (min-width: 721px) {
+  .debate-timeline li {
+    margin-left: 158px;
+  }
+  .debate-date {
+    position: absolute;
+    top: 16px;
+    right: calc(100% + 20px);
+    width: 138px;
+    text-align: right;
+  }
+}
+@media (max-width: 720px) {
+  .debate-date {
+    margin: 0 0 8px 6px;
+    font-size: 18px;
+  }
+  .debate-timeline .story-timeline-card {
+    padding: 16px;
+  }
+}
+@media (max-width: 820px) {
   .learn-tabs {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     width: 100%;
+    gap: 2px;
   }
   .learn-tabs [data-slot="segmented-control-item"] {
-    flex: 1 1 auto;
+    flex-direction: column;
     justify-content: center;
-    padding: 8px 10px;
-    font-size: 13px;
+    gap: 5px;
+    min-height: 56px;
+    padding: 6px 0;
+    font-size: clamp(11px, 3vw, 13px);
+  }
+  .learn-tabs [data-slot="segmented-control-item"] svg {
+    width: 18px;
+    height: 18px;
+  }
+  .learn-long-label {
+    display: none;
+  }
+  .learn-short-label {
+    display: inline;
+  }
+}
+@media (max-width: 520px) {
+  .debate-periods {
+    padding: 8px;
+  }
+  .debate-periods > div {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .debate-periods > div::before {
+    display: none;
+  }
+  .debate-periods button {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    padding-inline: 3px;
   }
 }
