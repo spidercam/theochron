@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { memo, useMemo, useState } from "react";
 import { readingStudies } from "../readingStudies";
 import Link from "next/link";
 import {
@@ -298,12 +298,26 @@ export function NotebookClient() {
     setNewFolderName("");
   }
 
-  function handleAddTag(itemId: string) {
-    const val = tagDrafts[itemId] ?? "";
-    if (!val.trim()) return;
-    addTag(itemId, val);
-    setTagDrafts((prev) => ({ ...prev, [itemId]: "" }));
-  }
+  const actions = useMemo(
+    () => ({
+      toggleCompleted,
+      toggleStudy,
+      toggleQuote,
+      toggleFolderItem,
+      addTag,
+      removeTag,
+      setNote,
+    }),
+    [
+      toggleCompleted,
+      toggleStudy,
+      toggleQuote,
+      toggleFolderItem,
+      addTag,
+      removeTag,
+      setNote,
+    ],
+  );
 
   return (
     <main className="wrap ref-page" id="main-content">
@@ -585,104 +599,19 @@ export function NotebookClient() {
               <div className="ref-grid">
                 {filteredStudies.map((s) => {
                   const key = `study:${s.id}`;
-                  const completed = data.completedStudies.includes(s.id);
-                  const itemTags = data.tags[key] ?? [];
                   return (
-                    <article className="ref-card" key={s.id}>
-                      <div className="path-meta">
-                        <span>{fields[s.area][0]}</span>
-                        <div className="notebook-card-actions">
-                          <button
-                            type="button"
-                            className="mini-action"
-                            aria-pressed={completed}
-                            onClick={() => toggleCompleted(s.id)}
-                          >
-                            <Check aria-hidden="true" />
-                            {completed ? "Completed" : "Mark read"}
-                          </button>
-                          <button
-                            type="button"
-                            className="mini-action"
-                            aria-label={`Remove ${s.title}`}
-                            onClick={() => toggleStudy(s.id)}
-                          >
-                            <Trash2 aria-hidden="true" /> Remove
-                          </button>
-                        </div>
-                      </div>
-                      <h3>
-                        <Link href={`/studies/${s.id}/`}>{s.title}</Link>
-                      </h3>
-                      <p className="notebook-claim">{s.claim}</p>
-
-                      {folderNames.length > 0 && (
-                        <div className="notebook-assign-row">
-                          {folderNames.map((fname) => {
-                            const inFolder = (
-                              data.folders[fname] ?? []
-                            ).includes(key);
-                            return (
-                              <button
-                                key={fname}
-                                type="button"
-                                className="mini-folder-pill"
-                                aria-pressed={inFolder}
-                                onClick={() => toggleFolderItem(fname, key)}
-                              >
-                                <Folder aria-hidden="true" /> {fname}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      )}
-
-                      <div className="notebook-tags-row">
-                        {itemTags.map((t) => (
-                          <span key={t} className="notebook-tag">
-                            #{t}
-                            <button
-                              type="button"
-                              aria-label={`Remove tag ${t}`}
-                              onClick={() => removeTag(key, t)}
-                            >
-                              <X aria-hidden="true" />
-                            </button>
-                          </span>
-                        ))}
-                        <form
-                          className="notebook-tag-form"
-                          onSubmit={(ev) => {
-                            ev.preventDefault();
-                            handleAddTag(key);
-                          }}
-                        >
-                          <Tag aria-hidden="true" />
-                          <input
-                            type="text"
-                            aria-label={`Add tag to ${s.title}`}
-                            placeholder="Add tag…"
-                            value={tagDrafts[key] ?? ""}
-                            onChange={(ev) =>
-                              setTagDrafts((prev) => ({
-                                ...prev,
-                                [key]: ev.currentTarget.value,
-                              }))
-                            }
-                          />
-                        </form>
-                      </div>
-
-                      <div className="note-box">
-                        <label htmlFor={`study-note-${s.id}`}>Study note</label>
-                        <textarea
-                          id={`study-note-${s.id}`}
-                          placeholder="Add personal study notes…"
-                          value={data.notes[key] ?? ""}
-                          onChange={(e) => setNote(key, e.currentTarget.value)}
-                        />
-                      </div>
-                    </article>
+                    <NotebookCard
+                      key={key}
+                      study={s}
+                      completed={data.completedStudies.includes(s.id)}
+                      actions={actions}
+                      folders={data.folders}
+                      folderNames={folderNames}
+                      itemTags={data.tags[key]}
+                      draft={tagDrafts[key] ?? ""}
+                      setTagDrafts={setTagDrafts}
+                      note={data.notes[key] ?? ""}
+                    />
                   );
                 })}
               </div>
@@ -695,126 +624,19 @@ export function NotebookClient() {
                 Saved quotations &amp; witnesses ({filteredSources.length})
               </h2>
               <div className="ref-grid">
-                {filteredSources.map((src) => {
-                  const itemTags = data.tags[src.id] ?? [];
-                  return (
-                    <article className="ref-card" key={src.id}>
-                      <div className="path-meta">
-                        <span>
-                          {src.catalogEntry
-                            ? doctrines[src.catalogEntry.doctrine].label
-                            : src.tradition}{" "}
-                          · {src.date}
-                        </span>
-                        <button
-                          type="button"
-                          className="mini-action"
-                          aria-label={`Remove ${src.author} quotation`}
-                          onClick={() => toggleQuote(src.id)}
-                        >
-                          <Trash2 aria-hidden="true" /> Remove
-                        </button>
-                      </div>
-                      <h3>{src.author}</h3>
-                      {src.quote ? (
-                        <blockquote style={{ margin: "4px 0", fontSize: 16 }}>
-                          “{src.quote}”
-                        </blockquote>
-                      ) : (
-                        src.paraphrase && (
-                          <p className="notebook-claim">{src.paraphrase}</p>
-                        )
-                      )}
-                      <p className="notebook-source-meta">
-                        <em>{src.title}</em>
-                        {src.section ? `, ${src.section}` : ""} ·{" "}
-                        <a href={src.url} target="_blank" rel="noreferrer">
-                          Primary text
-                        </a>
-                        {src.workSlug && (
-                          <>
-                            {" "}
-                            ·{" "}
-                            <Link href={`/sources/${src.workSlug}/`}>
-                              Work archive
-                            </Link>
-                          </>
-                        )}
-                      </p>
-
-                      {folderNames.length > 0 && (
-                        <div className="notebook-assign-row">
-                          {folderNames.map((fname) => {
-                            const inFolder = (
-                              data.folders[fname] ?? []
-                            ).includes(src.id);
-                            return (
-                              <button
-                                key={fname}
-                                type="button"
-                                className="mini-folder-pill"
-                                aria-pressed={inFolder}
-                                onClick={() => toggleFolderItem(fname, src.id)}
-                              >
-                                <Folder aria-hidden="true" /> {fname}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      )}
-
-                      <div className="notebook-tags-row">
-                        {itemTags.map((t) => (
-                          <span key={t} className="notebook-tag">
-                            #{t}
-                            <button
-                              type="button"
-                              aria-label={`Remove tag ${t}`}
-                              onClick={() => removeTag(src.id, t)}
-                            >
-                              <X aria-hidden="true" />
-                            </button>
-                          </span>
-                        ))}
-                        <form
-                          className="notebook-tag-form"
-                          onSubmit={(ev) => {
-                            ev.preventDefault();
-                            handleAddTag(src.id);
-                          }}
-                        >
-                          <Tag aria-hidden="true" />
-                          <input
-                            type="text"
-                            aria-label={`Add tag to ${src.author}`}
-                            placeholder="Add tag…"
-                            value={tagDrafts[src.id] ?? ""}
-                            onChange={(ev) =>
-                              setTagDrafts((prev) => ({
-                                ...prev,
-                                [src.id]: ev.currentTarget.value,
-                              }))
-                            }
-                          />
-                        </form>
-                      </div>
-
-                      <div className="note-box">
-                        <label htmlFor={`quote-note-${src.id}`}>
-                          Margin note
-                        </label>
-                        <textarea
-                          id={`quote-note-${src.id}`}
-                          placeholder="Write a margin note…"
-                          value={data.notes[src.id] ?? ""}
-                          onChange={(ev) =>
-                            setNote(src.id, ev.currentTarget.value)
-                          }
-                        />
-                      </div>
-                    </article>
-                  );
-                })}
+                {filteredSources.map((src) => (
+                  <NotebookCard
+                    key={src.id}
+                    source={src}
+                    actions={actions}
+                    folders={data.folders}
+                    folderNames={folderNames}
+                    itemTags={data.tags[src.id]}
+                    draft={tagDrafts[src.id] ?? ""}
+                    setTagDrafts={setTagDrafts}
+                    note={data.notes[src.id] ?? ""}
+                  />
+                ))}
               </div>
             </section>
           )}
@@ -870,3 +692,193 @@ export function NotebookClient() {
     </main>
   );
 }
+
+type CardActions = Pick<
+  ReturnType<typeof useNotebook>,
+  | "toggleCompleted"
+  | "toggleStudy"
+  | "toggleQuote"
+  | "toggleFolderItem"
+  | "addTag"
+  | "removeTag"
+  | "setNote"
+>;
+
+type CardProps = {
+  actions: CardActions;
+  folderNames: string[];
+  folders: NotebookData["folders"];
+  itemTags?: string[];
+  draft: string;
+  setTagDrafts: React.Dispatch<React.SetStateAction<Record<string, string>>>;
+  note: string;
+} & (
+  | { study: (typeof studies)[number]; source?: never; completed: boolean }
+  | { source: ResolvedSource; study?: never; completed?: never }
+);
+
+const NotebookCard = memo(function NotebookCard({
+  study: s,
+  source: src,
+  completed,
+  actions,
+  folders,
+  folderNames,
+  itemTags = [],
+  draft,
+  setTagDrafts,
+  note,
+}: CardProps) {
+  const {
+    toggleCompleted,
+    toggleStudy,
+    toggleQuote,
+    toggleFolderItem,
+    addTag,
+    removeTag,
+    setNote,
+  } = actions;
+  const key = s ? `study:${s.id}` : src.id;
+  const noteId = s ? `study-note-${s.id}` : `quote-note-${src.id}`;
+  return (
+    <article className="ref-card">
+      {s ? (
+        <>
+          <div className="path-meta">
+            <span>{fields[s.area][0]}</span>
+            <div className="notebook-card-actions">
+              <button
+                type="button"
+                className="mini-action"
+                aria-pressed={completed}
+                onClick={() => toggleCompleted(s.id)}
+              >
+                <Check aria-hidden="true" />
+                {completed ? "Completed" : "Mark read"}
+              </button>
+              <button
+                type="button"
+                className="mini-action"
+                aria-label={`Remove ${s.title}`}
+                onClick={() => toggleStudy(s.id)}
+              >
+                <Trash2 aria-hidden="true" /> Remove
+              </button>
+            </div>
+          </div>
+          <h3>
+            <Link href={`/studies/${s.id}/`}>{s.title}</Link>
+          </h3>
+          <p className="notebook-claim">{s.claim}</p>
+        </>
+      ) : (
+        <>
+          <div className="path-meta">
+            <span>
+              {src.catalogEntry
+                ? doctrines[src.catalogEntry.doctrine].label
+                : src.tradition}{" "}
+              · {src.date}
+            </span>
+            <button
+              type="button"
+              className="mini-action"
+              aria-label={`Remove ${src.author} quotation`}
+              onClick={() => toggleQuote(src.id)}
+            >
+              <Trash2 aria-hidden="true" /> Remove
+            </button>
+          </div>
+          <h3>{src.author}</h3>
+          {src.quote ? (
+            <blockquote style={{ margin: "4px 0", fontSize: 16 }}>
+              “{src.quote}”
+            </blockquote>
+          ) : (
+            src.paraphrase && <p className="notebook-claim">{src.paraphrase}</p>
+          )}
+          <p className="notebook-source-meta">
+            <em>{src.title}</em>
+            {src.section ? `, ${src.section}` : ""} ·{" "}
+            <a href={src.url} target="_blank" rel="noreferrer">
+              Primary text
+            </a>
+            {src.workSlug && (
+              <>
+                {" "}
+                · <Link href={`/sources/${src.workSlug}/`}>Work archive</Link>
+              </>
+            )}
+          </p>
+        </>
+      )}
+      {folderNames.length > 0 && (
+        <div className="notebook-assign-row">
+          {folderNames.map((fname) => {
+            const inFolder = (folders[fname] ?? []).includes(key);
+            return (
+              <button
+                key={fname}
+                type="button"
+                className="mini-folder-pill"
+                aria-pressed={inFolder}
+                onClick={() => toggleFolderItem(fname, key)}
+              >
+                <Folder aria-hidden="true" /> {fname}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      <div className="notebook-tags-row">
+        {itemTags.map((t) => (
+          <span key={t} className="notebook-tag">
+            #{t}
+            <button
+              type="button"
+              aria-label={`Remove tag ${t}`}
+              onClick={() => removeTag(key, t)}
+            >
+              <X aria-hidden="true" />
+            </button>
+          </span>
+        ))}
+        <form
+          className="notebook-tag-form"
+          onSubmit={(ev) => {
+            ev.preventDefault();
+            if (!draft.trim()) return;
+            addTag(key, draft);
+            setTagDrafts((prev) => ({ ...prev, [key]: "" }));
+          }}
+        >
+          <Tag aria-hidden="true" />
+          <input
+            type="text"
+            aria-label={`Add tag to ${s ? s.title : src.author}`}
+            placeholder="Add tag…"
+            value={draft}
+            onChange={(ev) => {
+              const value = ev.currentTarget.value;
+              setTagDrafts((prev) => ({
+                ...prev,
+                [key]: value,
+              }));
+            }}
+          />
+        </form>
+      </div>
+
+      <div className="note-box">
+        <label htmlFor={noteId}>{s ? "Study note" : "Margin note"}</label>
+        <textarea
+          id={noteId}
+          placeholder={s ? "Add personal study notes…" : "Write a margin note…"}
+          value={note}
+          onChange={(e) => setNote(key, e.currentTarget.value)}
+        />
+      </div>
+    </article>
+  );
+});

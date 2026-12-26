@@ -18,6 +18,7 @@ const doctrineCount = (doctrine) => entriesFor(doctrine).length;
 
 const suites = {
   reader,
+  notebook: notebookChecks,
   support: supportChecks,
   theme: themeChecks,
   accessibility: accessibilityChecks,
@@ -567,6 +568,111 @@ async function reader() {
     [],
     `Failed network requests: ${failedRequests}`,
   );
+}
+
+async function notebookChecks() {
+  const context = await browser.newContext({ serviceWorkers: "block" });
+  await context.route(beaconUrl, (route) =>
+    route.fulfill({ contentType: "application/javascript", body: "" }),
+  );
+  context.setDefaultTimeout(5000);
+  const page = await context.newPage();
+  const url = new URL("/saved/", appUrl).href;
+  const id = studies[0].id;
+  const key = `study:${id}`;
+  const quote = entries[0].id;
+  await page.addInitScript(
+    (data) => {
+      localStorage.setItem("theochron.notebook", JSON.stringify(data));
+    },
+    { savedStudies: [id], savedQuotes: [quote], folders: { Reading: [] } },
+  );
+  await page.goto(url);
+  const study = page.getByLabel("Study note", { exact: true });
+  const margin = page.getByLabel("Margin note", { exact: true });
+  await study.waitFor();
+  const other = await context.newPage();
+  await other.goto(url);
+  await other.getByLabel("Margin note", { exact: true }).fill("second tab");
+  await page.waitForFunction(
+    () =>
+      document.querySelector('textarea[id^="quote-note-"]')?.value ===
+      "second tab",
+  );
+
+  // Check at dispatch return, before any timer or animation frame can save.
+  const result = await study.evaluate((el) => {
+    const parse = JSON.parse;
+    let parses = 0;
+    JSON.parse = (raw, ...args) => {
+      if (typeof raw === "string" && raw.includes('"savedStudies"')) parses++;
+      return parse(raw, ...args);
+    };
+    try {
+      const { set } = Object.getOwnPropertyDescriptor(
+        HTMLTextAreaElement.prototype,
+        "value",
+      );
+      set.call(el, "uniqueneedle");
+      el.dispatchEvent(
+        new InputEvent("input", { bubbles: true, inputType: "insertText" }),
+      );
+      return {
+        parses,
+        notes: parse(localStorage.getItem("theochron.notebook")).notes,
+      };
+    } finally {
+      JSON.parse = parse;
+    }
+  });
+  assert.deepEqual(result, {
+    parses: 0,
+    notes: { [key]: "uniqueneedle", [quote]: "second tab" },
+  });
+  const search = page.getByRole("searchbox", { name: /Search saved/ });
+  await search.fill("uniqueneedle");
+  await margin.waitFor({ state: "hidden" });
+  await study.fill("");
+  await page.getByText("No saved items match your current filter").waitFor();
+  await search.fill("");
+  const card = page.locator("article").filter({ has: margin });
+  await card.getByRole("button", { name: "Reading", exact: true }).click();
+  const tag = card.getByPlaceholder("Add tag…");
+  await tag.fill("Reading");
+  await tag.press("Enter");
+  await page.getByLabel("Filter by tag").selectOption("reading");
+  await study.waitFor({ state: "hidden" });
+  await margin.fill("updated");
+  assert.equal(
+    await card
+      .getByRole("button", { name: "Reading", exact: true })
+      .getAttribute("aria-pressed"),
+    "true",
+  );
+
+  await page.evaluate(() => {
+    const write = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === "theochron.notebook") {
+        Storage.prototype.setItem = write;
+        throw new DOMException("full", "QuotaExceededError");
+      }
+      return write.call(this, key, value);
+    };
+  });
+  await margin.fill("unsaved");
+  await page.getByText(/Browser storage is full/).waitFor();
+  assert.equal(await margin.inputValue(), "unsaved");
+  await margin.fill("retry");
+  await page.getByText(/Browser storage is full/).waitFor({ state: "hidden" });
+  await page.locator('input[type="file"]').setInputFiles({
+    name: "backup.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify({ notes: { [quote]: "imported" } })),
+  });
+  await page.getByText("Merge (prefer imported notes)").click();
+  assert.equal(await margin.inputValue(), "imported");
+  await context.close();
 }
 
 async function supportChecks() {

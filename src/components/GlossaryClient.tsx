@@ -193,7 +193,11 @@ export function GlossaryClient() {
               </div>
               <h2>{item.term}</h2>
               {readingStudies.some((r) => r.id === item.id) && (
-                <Link className="ref-link-pill" href={`/readings/${item.id}/`}>
+                <Link
+                  prefetch={false}
+                  className="ref-link-pill"
+                  href={`/readings/${item.id}/`}
+                >
                   Guided study →
                 </Link>
               )}
@@ -213,6 +217,7 @@ export function GlossaryClient() {
                       if (!s) return null;
                       return (
                         <Link
+                          prefetch={false}
                           key={id}
                           className="ref-link-pill"
                           href={`/studies/${s.id}/`}
@@ -222,6 +227,7 @@ export function GlossaryClient() {
                       );
                     })}
                     <Link
+                      prefetch={false}
                       className="ref-link-pill"
                       href={`/compare/#area=${item.area}`}
                     >
@@ -238,6 +244,7 @@ export function GlossaryClient() {
                     <div className="ref-links">
                       {scRefs.map((ref) => (
                         <Link
+                          prefetch={false}
                           key={ref}
                           className="ref-link-pill"
                           href={`/scripture/#q=${encodeURIComponent(ref)}`}

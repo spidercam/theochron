@@ -26,21 +26,31 @@ const NOTEBOOK_KEY = "theochron.notebook";
 const CHANGE_EVENT = "theochron:notebook-change";
 const ERROR_EVENT = "theochron:notebook-error";
 
+// Keep unchanged collections referentially stable across same-tab saves.
+// Check both storage keys on every read so external writes still win.
+let snapshot:
+  | {
+      raw: string | null;
+      legacyRaw: string | null;
+      data: NotebookData;
+    }
+  | undefined;
+
 function readNotebook(): NotebookData {
   if (typeof window === "undefined") return EMPTY_NOTEBOOK;
   try {
     const legacyRaw = localStorage.getItem(SAVED_KEY);
-    const legacy = legacyRaw ? JSON.parse(legacyRaw) : [];
-    const legacyQuotes = Array.isArray(legacy)
-      ? legacy.filter((x): x is string => typeof x === "string")
-      : [];
-
     const raw = localStorage.getItem(NOTEBOOK_KEY);
-    if (!raw) {
-      return normalizeNotebookData(null, legacyQuotes);
+    if (snapshot && snapshot.raw === raw && snapshot.legacyRaw === legacyRaw) {
+      return snapshot.data;
     }
-    const parsed = JSON.parse(raw) as Partial<NotebookData>;
-    return normalizeNotebookData(parsed, legacyQuotes);
+    const legacy = legacyRaw ? JSON.parse(legacyRaw) : [];
+    const data = normalizeNotebookData(
+      raw ? JSON.parse(raw) : null,
+      Array.isArray(legacy) ? legacy : [],
+    );
+    snapshot = { raw, legacyRaw, data };
+    return data;
   } catch {
     return EMPTY_NOTEBOOK;
   }
@@ -54,8 +64,11 @@ function writeNotebook(next: NotebookData): {
     return { ok: false, error: "Browser storage is unavailable." };
   }
   try {
-    localStorage.setItem(SAVED_KEY, JSON.stringify(next.savedQuotes));
-    localStorage.setItem(NOTEBOOK_KEY, JSON.stringify(next));
+    const legacyRaw = JSON.stringify(next.savedQuotes);
+    const raw = JSON.stringify(next);
+    localStorage.setItem(SAVED_KEY, legacyRaw);
+    localStorage.setItem(NOTEBOOK_KEY, raw);
+    snapshot = { raw, legacyRaw, data: next };
     window.dispatchEvent(new Event(CHANGE_EVENT));
     window.dispatchEvent(new CustomEvent(ERROR_EVENT, { detail: null }));
     return { ok: true };
