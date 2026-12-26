@@ -24,6 +24,7 @@ import { studyScriptures } from "../src/scriptures.ts";
 import { areas, studies, witnesses } from "../src/studies.ts";
 import { traditionProfiles } from "../src/traditions.ts";
 import { formatCitation } from "../src/utils.ts";
+import { searchDoctrines } from "../src/lib/doctrineSearch.ts";
 import { signature } from "../src/lib/signature.ts";
 import {
   buildUrlSearch,
@@ -200,6 +201,17 @@ test("tracks text and URL changes so old audit matches cannot carry over", () =>
     signature(entries[0]),
     signature({ ...entries[0], url: "https://example.org" }),
   );
+});
+
+test("homepage search includes standards and readings and clears between queries", () => {
+  const standards = searchDoctrines(["westminster"]);
+  assert.ok(standards.matchingStudies.some((s) => s.id === "inerrancy"));
+  const result = searchDoctrines(["romans", "5"]);
+  assert.ok(result.readingsFound.length > 0);
+  for (const reading of result.readingsFound)
+    assert.ok(result.matches.includes(doctrines[reading.area].division));
+  assert.deepEqual(searchDoctrines(["no-such-study"]).matches, []);
+  assert.deepEqual(searchDoctrines([]).matches, divisionKeys);
 });
 
 test("search normalizes Scripture references and theological synonyms", () => {

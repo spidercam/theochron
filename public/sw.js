@@ -13,7 +13,11 @@ async function pruneCache(cache) {
   const keys = await cache.keys();
   if (keys.length <= MAX_CACHE_ENTRIES) return;
   const excess = keys.length - MAX_CACHE_ENTRIES;
-  await Promise.all(keys.slice(0, excess).map((key) => cache.delete(key)));
+  const removable = keys.filter((key) => {
+    const url = new URL(key.url);
+    return url.search || !PRECACHE_URLS.includes(url.pathname);
+  });
+  await Promise.all(removable.slice(0, excess).map((key) => cache.delete(key)));
 }
 
 self.addEventListener("install", (event) => {
@@ -31,7 +35,11 @@ self.addEventListener("activate", (event) => {
       .keys()
       .then((keys) =>
         Promise.all(
-          keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)),
+          keys
+            .filter(
+              (k) => k.startsWith("theochron-offline-") && k !== CACHE_NAME,
+            )
+            .map((k) => caches.delete(k)),
         ),
       )
       .then(() => self.clients.claim()),
@@ -44,22 +52,25 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  event.respondWith(
-    caches.open(CACHE_NAME).then(async (cache) => {
-      const cached = await cache.match(req);
-      const networkFetch = fetch(req)
-        .then((res) => {
-          if (res.ok && res.type === "basic") {
-            cache
-              .put(req, res.clone())
-              .then(() => pruneCache(cache))
-              .catch(() => undefined);
-          }
-          return res;
-        })
-        .catch(() => cached);
+  const lookup = caches.open(CACHE_NAME).then(async (cache) => ({
+    cache,
+    cached: await cache.match(req),
+  }));
+  const network = lookup.then(({ cached }) => {
+    // Next fingerprints production chunks and media in the export.
+    if (cached && url.pathname.startsWith("/_next/static/")) return cached;
+    return fetch(req);
+  });
 
-      return cached || networkFetch;
-    }),
+  event.respondWith(lookup.then(({ cached }) => cached || network));
+  // Keep background refreshes alive even after returning a cached response.
+  event.waitUntil(
+    Promise.all([lookup, network])
+      .then(async ([{ cache, cached }, res]) => {
+        if (res === cached || !res.ok || res.type !== "basic") return;
+        await cache.put(req, res.clone());
+        if (!cached) await pruneCache(cache);
+      })
+      .catch(() => undefined),
   );
 });

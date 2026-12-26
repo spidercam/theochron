@@ -379,6 +379,7 @@ export function ComparisonMatrixClient() {
                         </span>
                       </span>
                       <Link
+                        prefetch={false}
                         href={`/studies/${study.id}/`}
                         className="matrix-study-link"
                       >
@@ -461,6 +462,7 @@ export function ComparisonMatrixClient() {
                               <p>{expandedView.summary}</p>
                             </div>
                             <Link
+                              prefetch={false}
                               href={`/studies/${study.id}/`}
                               className="mini-action"
                             >

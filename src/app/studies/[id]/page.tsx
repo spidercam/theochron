@@ -128,7 +128,7 @@ export default async function StudyPage(props: {
     <>
       <JsonLd data={jsonLd} />
       <SiteHeader active="doctrines" />
-      <StudyGuide area={study.area} study={study} timeline={false} />
+      <StudyGuide area={study.area} studyId={study.id} timeline={false} />
       <SiteFooter />
     </>
   );

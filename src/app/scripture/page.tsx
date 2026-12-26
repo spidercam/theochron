@@ -1,4 +1,4 @@
-import { studies } from "../../studies";
+import { fields, studies } from "../../studies";
 import { SiteHeader } from "../../components/SiteHeader";
 import { SiteFooter } from "../../components/SiteFooter";
 import { ScriptureIndexClient } from "../../components/ScriptureIndexClient";
@@ -55,7 +55,15 @@ export default function ScripturePage() {
     <>
       <JsonLd data={jsonLd} />
       <SiteHeader active="scripture" />
-      <ScriptureIndexClient />
+      <ScriptureIndexClient
+        studies={studies.map(({ id, title, area, history, objection }) => ({
+          id,
+          title,
+          discipline: fields[area][0],
+          history,
+          objection,
+        }))}
+      />
       <SiteFooter />
     </>
   );

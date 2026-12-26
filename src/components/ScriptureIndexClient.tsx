@@ -1,21 +1,30 @@
 "use client";
 
 import { readingStudies } from "../readingStudies";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useProgressiveList } from "../lib/useProgressiveList";
 import Link from "next/link";
 import {
   studyScriptures,
   testamentFor,
   buildScriptureIndex,
   type ScriptureRole,
+  type ScriptureIndexEntry,
 } from "../scriptures";
-import { studies, fields } from "../studies";
-import { matchesTokens, tokenizeQuery } from "../utils";
+import type { Study } from "../studies";
+import { matchesTokens, tokenizeQuery } from "../lib/textFilter";
 
+type PassageStudy = Pick<Study, "id" | "title" | "history" | "objection"> & {
+  discipline: string;
+};
 const index = buildScriptureIndex();
-const studyMap = new Map(studies.map((s) => [s.id, s]));
 
-export function ScriptureIndexClient() {
+export function ScriptureIndexClient({ studies }: { studies: PassageStudy[] }) {
+  const [readingsOpen, setReadingsOpen] = useState(false);
+  const studyMap = useMemo(
+    () => new Map(studies.map((s) => [s.id, s])),
+    [studies],
+  );
   const search = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
   const [testament, setTestament] = useState<
@@ -38,6 +47,12 @@ export function ScriptureIndexClient() {
   }, []);
   const tokens = useMemo(() => tokenizeQuery(query), [query]);
 
+  const selectPassage = useCallback((ref: string) => {
+    setRole("all");
+    setTestament("all");
+    setQuery(ref);
+    search.current?.focus();
+  }, []);
   const guided = readingStudies.filter(
     (r) =>
       matchesTokens([r.ref, r.term, r.question].join(" "), tokens) &&
@@ -56,7 +71,12 @@ export function ScriptureIndexClient() {
         tokens,
       );
     });
-  }, [testament, role, tokens]);
+  }, [testament, role, tokens, studyMap]);
+
+  const { visible, hasMore, sentinel, showAll, showMore } = useProgressiveList(
+    filtered,
+    18,
+  );
 
   return (
     <main className="wrap ref-page flow" id="main-content">
@@ -68,7 +88,7 @@ export function ScriptureIndexClient() {
         </p>
       </div>
       <nav className="ref-links">
-        <Link className="ref-link-pill" href="/learn/#story">
+        <Link prefetch={false} className="ref-link-pill" href="/learn/#story">
           Trace the biblical story →
         </Link>
         <button
@@ -128,13 +148,20 @@ export function ScriptureIndexClient() {
       <p className="method" aria-live="polite">
         {filtered.length ? (
           <>
-            Showing {filtered.length} of {index.length} passages in canonical
-            order.
+            {filtered.length} of {index.length} passages in canonical order.
           </>
         ) : guided.length ? (
           "See matching guided readings below."
         ) : (
           "No passages match your filters."
+        )}
+        {hasMore && (
+          <>
+            {" "}
+            <button className="mini-action" type="button" onClick={showAll}>
+              Show all {filtered.length} passages
+            </button>
+          </>
         )}
       </p>
       {query.toLowerCase().startsWith("romans 5") &&
@@ -163,6 +190,7 @@ export function ScriptureIndexClient() {
                 "extent",
               ].map((id) => (
                 <Link
+                  prefetch={false}
                   key={id}
                   className="ref-link-pill"
                   href={`/studies/${id}/`}
@@ -174,16 +202,20 @@ export function ScriptureIndexClient() {
           </section>
         )}
       {!!guided.length && (
-        <details className="lesson-guide">
+        <details
+          className="lesson-guide"
+          onToggle={(e) => setReadingsOpen(e.currentTarget.open)}
+        >
           <summary>Guided readings · {guided.length}</summary>
-          {guided.map((r) => (
-            <p key={r.id}>
-              <Link href={`/readings/${r.id}/`}>
-                {r.ref} · {r.term}
-              </Link>{" "}
-              · {r.question}
-            </p>
-          ))}
+          {readingsOpen &&
+            guided.map((r) => (
+              <p key={r.id}>
+                <Link prefetch={false} href={`/readings/${r.id}/`}>
+                  {r.ref} · {r.term}
+                </Link>{" "}
+                · {r.question}
+              </p>
+            ))}
         </details>
       )}
       {filtered.length === 0 && (
@@ -201,71 +233,95 @@ export function ScriptureIndexClient() {
         </button>
       )}
       <div className="ref-grid">
-        {filtered.map((item) => {
-          const uniqueRoles = [...new Set(item.studies.map((st) => st.role))];
-          const cardRole: ScriptureRole =
-            role !== "all" ? role : (uniqueRoles[0] ?? "supporting");
-          const roleLabel = role !== "all" ? role : uniqueRoles.join(" · ");
-          return (
-            <article className="ref-card scripture-card" key={item.ref}>
-              <div className={`scripture-role-bar ${cardRole}`}>
-                {roleLabel}
-              </div>
-              <div className="scripture-card-body">
-                <div className="scripture-card-head">
-                  <h2>{item.ref}</h2>
-                  <span className="scripture-testament">{item.testament}</span>
-                </div>
-                {item.studies.map((st) => {
-                  const study = studyMap.get(st.studyId);
-                  if (!study) return null;
-                  return (
-                    <div className="scripture-study-entry" key={st.studyId}>
-                      <p className="scripture-note">{st.note}</p>
-                      <details className="passage-context">
-                        <summary>Interpretation &amp; related passages</summary>
-                        <p>
-                          <strong>Historical question</strong> · {study.history}
-                        </p>
-                        <p>
-                          <strong>Consider</strong> · {study.objection}
-                        </p>
-                        <div className="ref-links">
-                          {studyScriptures[study.id]
-                            .filter((p) => p.ref !== item.ref)
-                            .map((p) => (
-                              <button
-                                type="button"
-                                className="pill-btn"
-                                key={p.ref}
-                                onClick={() => {
-                                  setRole("all");
-                                  setTestament("all");
-                                  setQuery(p.ref);
-                                  search.current?.focus();
-                                }}
-                              >
-                                {p.ref}
-                              </button>
-                            ))}
-                        </div>
-                      </details>
-                      <div className="ref-links">
-                        <Link
-                          className="ref-link-pill"
-                          href={`/studies/${study.id}/`}
-                        >
-                          {study.title} · {fields[study.area][0]}
-                        </Link>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </article>
-          );
-        })}
+        {visible.map((item) => (
+          <ScriptureCard
+            item={item}
+            studyMap={studyMap}
+            key={item.ref}
+            role={role}
+            onSelect={selectPassage}
+          />
+        ))}
       </div>
+      {hasMore && (
+        <button
+          ref={sentinel}
+          type="button"
+          className="pill-btn"
+          onClick={showMore}
+        >
+          Show more passages ({visible.length} of {filtered.length})
+        </button>
+      )}
     </main>
   );
 }
+
+const ScriptureCard = memo(function ScriptureCard({
+  item,
+  studyMap,
+  role,
+  onSelect,
+}: {
+  item: ScriptureIndexEntry;
+  studyMap: ReadonlyMap<string, PassageStudy>;
+  role: "all" | ScriptureRole;
+  onSelect: (ref: string) => void;
+}) {
+  const uniqueRoles = [...new Set(item.studies.map((st) => st.role))];
+  const cardRole: ScriptureRole =
+    role !== "all" ? role : (uniqueRoles[0] ?? "supporting");
+  const roleLabel = role !== "all" ? role : uniqueRoles.join(" · ");
+  return (
+    <article className="ref-card scripture-card">
+      <div className={`scripture-role-bar ${cardRole}`}>{roleLabel}</div>
+      <div className="scripture-card-body">
+        <div className="scripture-card-head">
+          <h2>{item.ref}</h2>
+          <span className="scripture-testament">{item.testament}</span>
+        </div>
+        {item.studies.map((st) => {
+          const study = studyMap.get(st.studyId);
+          if (!study) return null;
+          return (
+            <div className="scripture-study-entry" key={st.studyId}>
+              <p className="scripture-note">{st.note}</p>
+              <details className="passage-context">
+                <summary>Interpretation &amp; related passages</summary>
+                <p>
+                  <strong>Historical question</strong> · {study.history}
+                </p>
+                <p>
+                  <strong>Consider</strong> · {study.objection}
+                </p>
+                <div className="ref-links">
+                  {studyScriptures[study.id]
+                    .filter((p) => p.ref !== item.ref)
+                    .map((p) => (
+                      <button
+                        type="button"
+                        className="pill-btn"
+                        key={p.ref}
+                        onClick={() => onSelect(p.ref)}
+                      >
+                        {p.ref}
+                      </button>
+                    ))}
+                </div>
+              </details>
+              <div className="ref-links">
+                <Link
+                  prefetch={false}
+                  className="ref-link-pill"
+                  href={`/studies/${study.id}/`}
+                >
+                  {study.title} · {study.discipline}
+                </Link>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </article>
+  );
+});

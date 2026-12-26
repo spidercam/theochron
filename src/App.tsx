@@ -2,15 +2,9 @@
 
 import { PrimaryNav } from "./components/PrimaryNav";
 import Link from "next/link";
-import {
-  DivisionGuide,
-  getStudy,
-  StudyGuide,
-  GuideLink,
-} from "./components/StudyGuide";
-import { studies, fields } from "./studies";
+import dynamic from "next/dynamic";
+import { GuideLink, getStudy, type StudySummary } from "./components/GuideLink";
 import { DoctrineIndex } from "./components/DoctrineIndex";
-import { DoctrinePicker, SearchDialog } from "./components/LibraryDialog";
 import { CardPattern } from "./components/CardPattern";
 import { ReaderPrefs } from "./components/ReaderPrefs";
 import { useNotebook } from "./lib/notebook";
@@ -55,12 +49,6 @@ import {
   type Topic,
 } from "./catalog";
 import { copyText, formatCitation, matchesQuery } from "./utils";
-import { TraditionTree } from "./components/TraditionTree";
-import { QuoteCard } from "./components/QuoteCard";
-import { QuoteModal } from "./components/QuoteModal";
-import { BranchTimelineFeed } from "./components/BranchTimelineFeed";
-import { CompareView } from "./components/CompareView";
-import { SourcesView } from "./components/SourcesView";
 import { ThemeToggle } from "./components/ThemeToggle";
 import { topicIcons } from "./lib/topicIcons";
 import {
@@ -73,11 +61,67 @@ import {
   type TimelineMode,
 } from "./lib/urlState";
 
+function LoadingView() {
+  return (
+    <p className="wrap method" role="status">
+      Loading…
+    </p>
+  );
+}
+
+const StudyGuide = dynamic(
+  () => import("./components/StudyGuide").then((m) => m.StudyGuide),
+  { loading: LoadingView },
+);
+const DivisionGuide = dynamic(
+  () => import("./components/StudyGuide").then((m) => m.DivisionGuide),
+  { loading: LoadingView },
+);
+const SearchDialog = dynamic(
+  () => import("./components/LibraryDialog").then((m) => m.SearchDialog),
+  { loading: LoadingView },
+);
+const DoctrinePicker = dynamic(
+  () => import("./components/LibraryDialog").then((m) => m.DoctrinePicker),
+  { loading: LoadingView },
+);
+const QuoteModal = dynamic(
+  () => import("./components/QuoteModal").then((m) => m.QuoteModal),
+  { loading: LoadingView },
+);
+const CompareView = dynamic(
+  () => import("./components/CompareView").then((m) => m.CompareView),
+  { loading: LoadingView },
+);
+const SourcesView = dynamic(
+  () => import("./components/SourcesView").then((m) => m.SourcesView),
+  { loading: LoadingView },
+);
+const TraditionTree = dynamic(
+  () => import("./components/TraditionTree").then((m) => m.TraditionTree),
+  { loading: LoadingView },
+);
+const BranchTimelineFeed = dynamic(
+  () =>
+    import("./components/BranchTimelineFeed").then((m) => m.BranchTimelineFeed),
+  { loading: LoadingView },
+);
+const QuoteCard = dynamic(
+  () => import("./components/QuoteCard").then((m) => m.QuoteCard),
+  { loading: LoadingView },
+);
+
 const SIDEBAR_LIMIT = 6;
 
-export function App() {
+export function App({
+  studies,
+  fields,
+}: {
+  studies: readonly StudySummary[];
+  fields: typeof import("./studies").fields;
+}) {
   const [path, setPath] = useState("");
-  const { division, area, study, timeline } = getStudy(path);
+  const { division, area, study, timeline } = getStudy(path, studies);
   const [home, setHome] = useState(true);
   const [doctrine, setDoctrine] = useState<Doctrine>("scripture");
   const current = doctrines[doctrine];
@@ -475,7 +519,7 @@ export function App() {
         items: doctrines[key].topics.filter((t) => available.has(t)),
       }))
       .filter((g) => g.items.length > 0);
-  }, [topics]);
+  }, [topics, fields]);
   const visibleTopics =
     showAllTopics || topicItems.length <= SIDEBAR_LIMIT
       ? topicItems
@@ -571,9 +615,15 @@ export function App() {
                 </button>
               );
             })}
-            <Link href="/scripture/">Scripture</Link>
-            <Link href="/glossary/">Glossary</Link>
-            <Link href="/support/">Support</Link>
+            <Link prefetch={false} href="/scripture/">
+              Scripture
+            </Link>
+            <Link prefetch={false} href="/glossary/">
+              Glossary
+            </Link>
+            <Link prefetch={false} href="/support/">
+              Support
+            </Link>
           </PrimaryNav>
           <div className="header-utils">
             <div className="search">
@@ -635,7 +685,7 @@ export function App() {
       {home && area ? (
         <StudyGuide
           area={area}
-          study={study}
+          studyId={study?.id}
           timeline={timeline}
           go={browse}
           library={selectDoctrine}
@@ -645,6 +695,8 @@ export function App() {
         <DivisionGuide division={division} go={browse} />
       ) : home ? (
         <DoctrineIndex
+          studies={studies}
+          fields={fields}
           go={browse}
           onRead={(entry) => {
             reset();

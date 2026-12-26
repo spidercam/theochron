@@ -22,15 +22,13 @@ import {
   type Entry,
 } from "../catalog";
 import { auditLabel } from "../lib/audit";
-import { readingStudies } from "../readingStudies";
-import { doctrineOverviews } from "../doctrineOverviews";
-import { areas, fields, studies, witnesses } from "../studies";
+import type { searchDoctrines } from "../lib/doctrineSearch";
 import { traditionProfiles } from "../traditions";
 import { readingPaths } from "../paths";
 import { useNotebook } from "../lib/notebook";
-import { matchesTokens, tokenizeQuery } from "../utils";
+import { tokenizeQuery } from "../utils";
 import { CardPattern } from "./CardPattern";
-import { GuideLink, type Browse } from "./StudyGuide";
+import { GuideLink, type Browse, type StudySummary } from "./GuideLink";
 
 const readings = ["clement", "simplicity", "creating", "smalcald", "institutes"]
   .map((work) => entries.find((entry) => entry.work === work))
@@ -76,9 +74,13 @@ function Reading({ onRead }: { onRead: (entry: Entry) => void }) {
 
 export function DoctrineIndex({
   go,
+  studies,
+  fields,
   onRead,
 }: {
   go: Browse;
+  studies: readonly StudySummary[];
+  fields: typeof import("../studies").fields;
   onRead: (entry: Entry) => void;
 }) {
   const [query, setQuery] = useState("");
@@ -86,79 +88,27 @@ export function DoctrineIndex({
   const completedSet = new Set(data.completedStudies);
   const tokens = tokenizeQuery(query);
 
-  const readingsFound = tokens.length
-    ? readingStudies.filter((r) =>
-        matchesTokens(
-          [r.term, r.definition, r.question, r.ref].join(" "),
-          tokens,
-        ),
-      )
-    : [];
-  const matchingStudies = tokens.length
-    ? studies.filter((s) =>
-        matchesTokens(
-          [
-            ...fields[s.area],
-            s.title,
-            s.group,
-            s.claim,
-            s.history,
-            ...witnesses(s)
-              .filter((e) => e.source.standard)
-              .map((e) => e.source.source),
-          ].join(" "),
-          tokens,
-        ),
-      )
-    : [];
-
-  const matchingAreas = tokens.length
-    ? areas.filter((area) =>
-        matchesTokens(
-          [
-            ...fields[area],
-            doctrines[area].title,
-            doctrines[area].summary,
-            doctrineOverviews[area],
-            ...studies
-              .filter((s) => s.area === area)
-              .flatMap((s) => [s.title, s.group]),
-          ].join(" "),
-          tokens,
-        ),
-      )
-    : [];
-
-  const matches = divisionKeys.filter((divKey) => {
-    const div = divisions[divKey];
-    if (readingsFound.some((r) => doctrines[r.area].division === divKey))
-      return true;
-    return matchesTokens(
-      [
-        div.roman,
-        div.title,
-        div.summary,
-        ...div.doctrines.flatMap((area) => [
-          ...fields[area],
-          doctrines[area].title,
-          doctrines[area].summary,
-          doctrineOverviews[area],
-          ...studies
-            .filter((s) => s.area === area)
-            .flatMap((s) => [
-              s.title,
-              s.group,
-              s.claim,
-              s.history,
-              ...witnesses(s)
-                .filter((e) => e.source.standard)
-                .map((e) => e.source.source),
-            ]),
-        ]),
-      ].join(" "),
-      tokens,
+  const [search, setSearch] = useState<typeof searchDoctrines>();
+  const [status, setStatus] = useState<"idle" | "loading" | "failed">("idle");
+  function loadSearch() {
+    if (search || status === "loading") return;
+    setStatus("loading");
+    import("../lib/doctrineSearch").then(
+      (module) => {
+        setSearch(() => module.searchDoctrines);
+        setStatus("idle");
+      },
+      () => setStatus("failed"),
     );
-  });
+  }
+  const { readingsFound, matchingStudies, matchingAreas, matches } = search?.(
+    tokens,
+  ) ?? {
+    readingsFound: [],
+    matchingStudies: [],
+    matchingAreas: [],
+    matches: divisionKeys,
+  };
 
   return (
     <main className="index wrap" id="main-content">
@@ -172,19 +122,19 @@ export function DoctrineIndex({
         </p>
       </div>
       <nav className="learn-links" aria-label="Study tools">
-        <Link href="/learn/">
+        <Link prefetch={false} href="/learn/">
           <BookOpen aria-hidden="true" />
           Courses &amp; study guides
         </Link>
-        <Link href="/learn/#map">
+        <Link prefetch={false} href="/learn/#map">
           <Network aria-hidden="true" />
           Doctrine map
         </Link>
-        <Link href="/learn/#debates">
+        <Link prefetch={false} href="/learn/#debates">
           <MessagesSquare aria-hidden="true" />
           Controversies
         </Link>
-        <Link href="/theologians/">
+        <Link prefetch={false} href="/theologians/">
           <Users aria-hidden="true" />
           Theologians
         </Link>
@@ -200,15 +150,29 @@ export function DoctrineIndex({
             aria-label="Find a doctrine"
             placeholder="Find a doctrine or topic…"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onFocus={loadSearch}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              loadSearch();
+            }}
           />
         </label>
       </div>
+      {tokens.length > 0 &&
+        !search &&
+        (status === "failed" ? (
+          <button className="pill-btn" type="button" onClick={loadSearch}>
+            Search unavailable · Retry
+          </button>
+        ) : (
+          <p role="status">Loading search…</p>
+        ))}
       {readingsFound.length > 0 && (
         <div className="glossary-strip">
           <span className="glossary-strip-label">Guided studies</span>
           {readingsFound.slice(0, 8).map((r) => (
             <Link
+              prefetch={false}
               className="glossary-chip"
               key={r.id}
               href={`/readings/${r.id}/`}
@@ -304,10 +268,18 @@ export function DoctrineIndex({
               <p>Choose a theme and follow the studies in order.</p>
             </div>
             <nav aria-label="Study resources" className="path-resources">
-              <Link href="/traditions/">Traditions</Link>
-              <Link href="/sources/">Primary Sources</Link>
-              <Link href="/scripture/">Scripture Index</Link>
-              <Link href="/glossary/">Glossary</Link>
+              <Link prefetch={false} href="/traditions/">
+                Traditions
+              </Link>
+              <Link prefetch={false} href="/sources/">
+                Primary Sources
+              </Link>
+              <Link prefetch={false} href="/scripture/">
+                Scripture Index
+              </Link>
+              <Link prefetch={false} href="/glossary/">
+                Glossary
+              </Link>
             </nav>
           </div>
           <div className="paths-grid">
@@ -359,7 +331,7 @@ export function DoctrineIndex({
             <ul>
               {divisionKeys.map((divKey) => (
                 <li key={divKey}>
-                  <Link href={`/doctrines/${divKey}/`}>
+                  <Link prefetch={false} href={`/doctrines/${divKey}/`}>
                     {divisions[divKey].roman}. {divisions[divKey].title}
                   </Link>
                 </li>
@@ -370,11 +342,15 @@ export function DoctrineIndex({
             <h2>Traditions</h2>
             <ul>
               <li>
-                <Link href="/traditions/">All Traditions</Link>
+                <Link prefetch={false} href="/traditions/">
+                  All Traditions
+                </Link>
               </li>
               {traditionProfiles.map((t) => (
                 <li key={t.slug}>
-                  <Link href={`/traditions/${t.slug}/`}>{t.name}</Link>
+                  <Link prefetch={false} href={`/traditions/${t.slug}/`}>
+                    {t.name}
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -383,19 +359,29 @@ export function DoctrineIndex({
             <h2>Reference</h2>
             <ul>
               <li>
-                <Link href="/sources/">Primary Sources</Link>
+                <Link prefetch={false} href="/sources/">
+                  Primary Sources
+                </Link>
               </li>
               <li>
-                <Link href="/scripture/">Scripture Index</Link>
+                <Link prefetch={false} href="/scripture/">
+                  Scripture Index
+                </Link>
               </li>
               <li>
-                <Link href="/glossary/">Theological Glossary</Link>
+                <Link prefetch={false} href="/glossary/">
+                  Theological Glossary
+                </Link>
               </li>
               <li>
-                <Link href="/about/">About &amp; Methodology</Link>
+                <Link prefetch={false} href="/about/">
+                  About &amp; Methodology
+                </Link>
               </li>
               <li>
-                <Link href="/support/">Support Theochron</Link>
+                <Link prefetch={false} href="/support/">
+                  Support Theochron
+                </Link>
               </li>
             </ul>
           </div>

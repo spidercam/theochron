@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useProgressiveList } from "../lib/useProgressiveList";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowUpRight,
@@ -22,6 +23,7 @@ import {
   getEraForYear,
   HISTORICAL_ERAS,
   type HistoricalEraId,
+  type TimelineEvent,
 } from "../lib/timelineData";
 import { useNotebook } from "../lib/notebook";
 import { resolveSourceById, type ResolvedSource } from "../lib/witnesses";
@@ -29,6 +31,101 @@ import { matchesTokens, tokenizeQuery } from "../utils";
 import { WitnessDetailModal } from "./WitnessDetailModal";
 
 const studyMap = new Map(studies.map((s) => [s.id, s]));
+
+const TimelineCard = memo(function TimelineCard({
+  ev,
+  saved,
+  toggleQuote,
+  setInspected,
+}: {
+  ev: TimelineEvent;
+  saved: boolean;
+  toggleQuote: (id: string) => void;
+  setInspected: (source: ResolvedSource) => void;
+}) {
+  return (
+    <li
+      className={`timeline-card ${traditionClass(ev.tradition)} ${ev.kind === "council" ? "timeline-card-council" : ""}`}
+    >
+      <div className="timeline-card-meta">
+        <time>{ev.date}</time>
+        <span className="tradition-line">
+          <span className="tradition-dot" aria-hidden="true" />
+          {ev.tradition}
+        </span>
+        <span className="timeline-kind-pill">
+          {ev.kind === "council" ? (
+            <>
+              <Landmark aria-hidden="true" /> Council
+            </>
+          ) : ev.kind === "confession" ? (
+            <>
+              <ScrollText aria-hidden="true" /> Confession
+            </>
+          ) : (
+            "Witness"
+          )}
+        </span>
+      </div>
+      <h3>{ev.title}</h3>
+      {ev.excerpt && <p className="timeline-excerpt">“{ev.excerpt}”</p>}
+      <div className="timeline-card-foot">
+        <div className="ref-links">
+          {ev.studyIds.slice(0, 3).map((sid) => {
+            const st = studyMap.get(sid);
+            if (!st) return null;
+            return (
+              <Link
+                prefetch={false}
+                key={sid}
+                href={`/studies/${sid}/`}
+                className="ref-link-pill"
+              >
+                {st.title}
+              </Link>
+            );
+          })}
+        </div>
+        <div className="evidence-actions">
+          {ev.sourceId && (
+            <>
+              <button
+                type="button"
+                className="mini-action"
+                aria-pressed={saved}
+                onClick={() => toggleQuote(ev.sourceId!)}
+              >
+                <Bookmark
+                  aria-hidden="true"
+                  fill={saved ? "currentColor" : "none"}
+                />
+                {saved ? "Saved" : "Save"}
+              </button>
+              <button
+                type="button"
+                className="mini-action"
+                onClick={() => {
+                  const res = resolveSourceById(ev.sourceId!);
+                  if (res) setInspected(res);
+                }}
+              >
+                Context
+              </button>
+            </>
+          )}
+          <a
+            href={ev.url}
+            target="_blank"
+            rel="noreferrer"
+            className="mini-action"
+          >
+            Source <ArrowUpRight aria-hidden="true" />
+          </a>
+        </div>
+      </div>
+    </li>
+  );
+});
 
 export function HistoricalTimelineClient() {
   const { data, toggleQuote } = useNotebook();
@@ -46,6 +143,7 @@ export function HistoricalTimelineClient() {
   const [activeTraditions, setActiveTraditions] = useState<Set<Tradition>>(
     () => new Set(traditions),
   );
+  const search = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
   const [inspected, setInspected] = useState<ResolvedSource | undefined>();
   const [hydrated, setHydrated] = useState(false);
@@ -53,21 +151,17 @@ export function HistoricalTimelineClient() {
   useEffect(() => {
     const syncFromUrl = () => {
       const hashRaw = window.location.hash.replace(/^#/, "");
+      if (hashRaw && !hashRaw.includes("=")) return;
       const params = new URLSearchParams(
         hashRaw || window.location.search.replace(/^\?/, ""),
       );
       const s = params.get("study");
-      if (s && studyMap.has(s)) setSelectedStudy(s);
-      const a = params.get("area");
-      if (a && (areas as readonly string[]).includes(a)) {
-        setSelectedArea(a as Area);
-      }
-      const v = params.get("view");
-      if (v === "tracks" || v === "stream") setView(v);
-      const era = params.get("era");
-      if (era && HISTORICAL_ERAS.some((e) => e.id === era)) {
-        setSelectedEra(era as HistoricalEraId);
-      }
+      setSelectedStudy(s && studyMap.has(s) ? s : "all");
+      const area = areas.find((a) => a === params.get("area"));
+      setSelectedArea(area ?? "all");
+      setView(params.get("view") === "tracks" ? "tracks" : "stream");
+      const era = HISTORICAL_ERAS.find((e) => e.id === params.get("era"));
+      setSelectedEra(era?.id ?? "all");
     };
     syncFromUrl();
     setHydrated(true);
@@ -125,6 +219,12 @@ export function HistoricalTimelineClient() {
     tokens,
   ]);
 
+  const { visible, sentinel, hasMore, showAll, showMore } = useProgressiveList(
+    filtered,
+    20,
+    view === "stream",
+  );
+
   const activeTradList = useMemo(
     () =>
       traditions.filter(
@@ -163,6 +263,7 @@ export function HistoricalTimelineClient() {
             </div>
             <div className="study-actions-bar">
               <Link
+                prefetch={false}
                 href={`/studies/${activeStudyObj.id}/`}
                 className="pill-btn"
               >
@@ -258,6 +359,7 @@ export function HistoricalTimelineClient() {
           </div>
 
           <input
+            ref={search}
             type="search"
             aria-label="Search historical timeline"
             placeholder="Search councils, authors, texts…"
@@ -311,37 +413,54 @@ export function HistoricalTimelineClient() {
           ))}
         </div>
 
-        <p className="method" aria-live="polite">
-          Showing <strong>{filtered.length}</strong> historical events across{" "}
-          <strong>{activeTradList.length}</strong> traditions.
-        </p>
+        <div className="timeline-summary">
+          <p className="method" aria-live="polite">
+            <strong>{filtered.length}</strong> historical{" "}
+            {filtered.length === 1 ? "event" : "events"} across{" "}
+            <strong>{activeTradList.length}</strong>{" "}
+            {activeTradList.length === 1 ? "tradition" : "traditions"}.
+          </p>
+          {hasMore && (
+            <button className="pill-btn" type="button" onClick={showAll}>
+              Show all {filtered.length} events
+            </button>
+          )}
+          {(selectedStudy !== "all" ||
+            selectedArea !== "all" ||
+            selectedEra !== "all" ||
+            kindFilter !== "all" ||
+            query ||
+            activeTraditions.size !== traditions.length) && (
+            <button
+              type="button"
+              className="pill-btn"
+              onClick={() => {
+                setSelectedStudy("all");
+                setSelectedArea("all");
+                setSelectedEra("all");
+                setKindFilter("all");
+                setQuery("");
+                setActiveTraditions(new Set(traditions));
+                search.current?.focus();
+              }}
+            >
+              Reset timeline filters
+            </button>
+          )}
+        </div>
       </section>
 
       {filtered.length === 0 ? (
         <div className="empty">
-          <h3>No timeline events match those filters</h3>
+          <h2>No timeline events match those filters</h2>
           <p>
             Broaden the era, tradition, or doctrine filter to see more history.
           </p>
-          <button
-            type="button"
-            className="pill-btn"
-            onClick={() => {
-              setSelectedStudy("all");
-              setSelectedArea("all");
-              setSelectedEra("all");
-              setKindFilter("all");
-              setQuery("");
-              setActiveTraditions(new Set(traditions));
-            }}
-          >
-            Reset timeline filters
-          </button>
         </div>
       ) : view === "stream" ? (
         <div className="timeline-eras">
           {HISTORICAL_ERAS.map((era) => {
-            const eraEvents = filtered.filter(
+            const eraEvents = visible.filter(
               (ev) => getEraForYear(ev.year) === era.id,
             );
             if (!eraEvents.length) return null;
@@ -350,7 +469,12 @@ export function HistoricalTimelineClient() {
                 <div className="timeline-era-head">
                   <h2>{era.label}</h2>
                   <span>
-                    {era.span} · {eraEvents.length} events
+                    {era.span} ·{" "}
+                    {
+                      filtered.filter((ev) => getEraForYear(ev.year) === era.id)
+                        .length
+                    }{" "}
+                    events
                   </span>
                 </div>
                 <ol className="timeline-stream-list">
@@ -359,97 +483,29 @@ export function HistoricalTimelineClient() {
                       ev.sourceId && savedSet.has(ev.sourceId),
                     );
                     return (
-                      <li
+                      <TimelineCard
                         key={ev.id}
-                        className={`timeline-card ${traditionClass(ev.tradition)} ${ev.kind === "council" ? "timeline-card-council" : ""}`}
-                      >
-                        <div className="timeline-card-meta">
-                          <time>{ev.date}</time>
-                          <span className="tradition-line">
-                            <span
-                              className="tradition-dot"
-                              aria-hidden="true"
-                            />
-                            {ev.tradition}
-                          </span>
-                          <span className="timeline-kind-pill">
-                            {ev.kind === "council" ? (
-                              <>
-                                <Landmark aria-hidden="true" /> Council
-                              </>
-                            ) : ev.kind === "confession" ? (
-                              <>
-                                <ScrollText aria-hidden="true" /> Confession
-                              </>
-                            ) : (
-                              "Witness"
-                            )}
-                          </span>
-                        </div>
-                        <h3>{ev.title}</h3>
-                        {ev.excerpt && (
-                          <p className="timeline-excerpt">“{ev.excerpt}”</p>
-                        )}
-                        <div className="timeline-card-foot">
-                          <div className="ref-links">
-                            {ev.studyIds.slice(0, 3).map((sid) => {
-                              const st = studyMap.get(sid);
-                              if (!st) return null;
-                              return (
-                                <Link
-                                  key={sid}
-                                  href={`/studies/${sid}/`}
-                                  className="ref-link-pill"
-                                >
-                                  {st.title}
-                                </Link>
-                              );
-                            })}
-                          </div>
-                          <div className="evidence-actions">
-                            {ev.sourceId && (
-                              <>
-                                <button
-                                  type="button"
-                                  className="mini-action"
-                                  aria-pressed={saved}
-                                  onClick={() => toggleQuote(ev.sourceId!)}
-                                >
-                                  <Bookmark
-                                    aria-hidden="true"
-                                    fill={saved ? "currentColor" : "none"}
-                                  />
-                                  {saved ? "Saved" : "Save"}
-                                </button>
-                                <button
-                                  type="button"
-                                  className="mini-action"
-                                  onClick={() => {
-                                    const res = resolveSourceById(ev.sourceId!);
-                                    if (res) setInspected(res);
-                                  }}
-                                >
-                                  Context
-                                </button>
-                              </>
-                            )}
-                            <a
-                              href={ev.url}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="mini-action"
-                            >
-                              Source <ArrowUpRight aria-hidden="true" />
-                            </a>
-                          </div>
-                        </div>
-                      </li>
+                        ev={ev}
+                        saved={saved}
+                        toggleQuote={toggleQuote}
+                        setInspected={setInspected}
+                      />
                     );
                   })}
                 </ol>
               </section>
             );
           })}
+          {hasMore && (
+            <button
+              ref={sentinel}
+              type="button"
+              className="pill-btn"
+              onClick={showMore}
+            >
+              Show more events ({visible.length} of {filtered.length})
+            </button>
+          )}
         </div>
       ) : (
         <div className="timeline-tracks-scroll">
@@ -506,6 +562,7 @@ export function HistoricalTimelineClient() {
                           )}
                           {ev.studyIds[0] && (
                             <Link
+                              prefetch={false}
                               href={`/studies/${ev.studyIds[0]}/`}
                               className="mini-action"
                             >

@@ -1,12 +1,13 @@
 "use client";
 
-import { Fragment, useState, type MouseEvent, type ReactNode } from "react";
+import { Fragment, useState, type MouseEvent } from "react";
 import { readingStudies } from "../readingStudies";
 import { DoctrineGuide } from "./DoctrineGuide";
 import { auditLabel, editionCredit } from "../lib/audit";
 import { doctrineOverviews } from "../doctrineOverviews";
 import { CardPattern } from "./CardPattern";
 import { focusDialogTitle } from "../lib/dialogFocus";
+import { GuideLink, type Browse } from "./GuideLink";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -43,7 +44,6 @@ import {
 } from "@ui-sdk/react/segmented-control";
 import {
   divisions,
-  divisionKeys,
   divisionForDoctrine,
   doctrines,
   entries,
@@ -83,57 +83,6 @@ import { formatStudyCitation } from "../utils";
 import { CiteMenu } from "./CiteMenu";
 import { PrintButton } from "./ReaderPrefs";
 import { WitnessDetailModal } from "./WitnessDetailModal";
-
-export type Browse = (path: string) => void;
-export function getStudy(path: string) {
-  const [id, mode] = path.split("/");
-  const study = studies.find((s) => s.id === id);
-  const area = study?.area ?? areas.find((a) => a === id);
-  const division = area
-    ? divisionForDoctrine(area)
-    : divisionKeys.find((d) => d === id);
-  return { division, area, study, timeline: mode === "history" };
-}
-
-export function GuideLink({
-  path,
-  go,
-  className,
-  children,
-}: {
-  path: string;
-  go?: Browse;
-  className?: string;
-  children: ReactNode;
-}) {
-  const href = !path
-    ? "/"
-    : areas.includes(path as Area) || divisionKeys.includes(path as Division)
-      ? `/doctrines/${path}/`
-      : `/studies/${path.split("/")[0]}/${path.endsWith("/history") ? "#timeline" : ""}`;
-
-  if (!go) {
-    return (
-      <Link href={href} className={className}>
-        {children}
-      </Link>
-    );
-  }
-  return (
-    <a
-      href={href}
-      className={className}
-      onClick={(e) => {
-        if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
-          return;
-        e.preventDefault();
-        go(path);
-      }}
-    >
-      {children}
-    </a>
-  );
-}
 
 function Evidence({
   studyId,
@@ -782,19 +731,20 @@ export function DivisionGuide({
 
 export function StudyGuide({
   area,
-  study,
+  studyId,
   timeline,
   go,
   library,
   onInspectEntry,
 }: {
   area: Area;
-  study?: Study;
+  studyId?: string;
   timeline: boolean;
   go?: Browse;
   library?: (key: Doctrine) => void;
   onInspectEntry?: (entry: Entry) => void;
 }) {
+  const study = studies.find((s) => s.id === studyId);
   const [label, discipline] = fields[area];
   const areaIndex = areas.indexOf(area);
   const previous = areas[areaIndex - 1];

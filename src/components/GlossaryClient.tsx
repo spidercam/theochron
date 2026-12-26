@@ -1,7 +1,8 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { focusDialogTitle } from "../lib/dialogFocus";
+import { useProgressiveList } from "../lib/useProgressiveList";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -32,7 +33,7 @@ import { glossaryTerms, type GlossaryTerm } from "../glossary";
 import { auditLabel } from "../lib/audit";
 import { readingStudies } from "../readingStudies";
 import { studyScriptures } from "../scriptures";
-import { areas, fields, studies, type Area } from "../studies";
+import type { Area, Study } from "../studies";
 import {
   formatCitation,
   matchesTokens,
@@ -41,8 +42,6 @@ import {
 } from "../utils";
 import { CardPattern } from "./CardPattern";
 import { CiteMenu } from "./CiteMenu";
-
-const studyMap = new Map(studies.map((s) => [s.id, s]));
 
 function findSources(term: GlossaryTerm): Entry[] {
   const needles = [
@@ -66,12 +65,15 @@ function findSources(term: GlossaryTerm): Entry[] {
   return direct.slice(0, 3);
 }
 
-const sourcesByTerm = new Map(
-  glossaryTerms.map((term) => [term.id, findSources(term)]),
-);
+const sourcesByTerm = new Map<string, Entry[]>();
+const readingIds = new Set(readingStudies.map((r) => r.id));
 
 function relatedSourcesForTerm(term: GlossaryTerm) {
-  return sourcesByTerm.get(term.id) ?? [];
+  const cached = sourcesByTerm.get(term.id);
+  if (cached) return cached;
+  const sources = findSources(term);
+  sourcesByTerm.set(term.id, sources);
+  return sources;
 }
 
 function relatedScripturesForTerm(term: GlossaryTerm): string[] {
@@ -85,7 +87,18 @@ function relatedScripturesForTerm(term: GlossaryTerm): string[] {
   return Array.from(refs);
 }
 
-export function GlossaryClient() {
+export function GlossaryClient({
+  studies,
+  fields,
+}: {
+  studies: Pick<Study, "id" | "title">[];
+  fields: typeof import("../studies").fields;
+}) {
+  const areas = Object.keys(fields) as Area[];
+  const studyMap = useMemo(
+    () => new Map(studies.map((s) => [s.id, s])),
+    [studies],
+  );
   const search = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
   const [area, setArea] = useState<"all" | Area>("all");
@@ -100,15 +113,46 @@ export function GlossaryClient() {
         tokens,
       );
     });
-  }, [area, tokens]);
+  }, [area, tokens, fields]);
+
+  const { visible, hasMore, sentinel, showAll, showMore, reveal } =
+    useProgressiveList(filtered, 12);
+
+  // A term linked from a study or search may be beyond the first batch.
+  const [target, setTarget] = useState<string>();
+  useEffect(() => {
+    function followHash() {
+      const id = window.location.hash.slice(1);
+      if (!glossaryTerms.some((term) => term.id === id)) return;
+      setArea("all");
+      setQuery("");
+      setTarget(id);
+    }
+    followHash();
+    window.addEventListener("hashchange", followHash);
+    return () => window.removeEventListener("hashchange", followHash);
+  }, []);
+  useEffect(() => {
+    if (!target) return;
+    const index = filtered.findIndex((term) => term.id === target);
+    if (index >= visible.length) {
+      reveal(index);
+      return;
+    }
+    document.getElementById(target)?.scrollIntoView();
+    setTarget(undefined);
+  }, [target, filtered, visible.length, reveal]);
 
   const activeSources = useMemo(
     () => (activeTerm ? relatedSourcesForTerm(activeTerm) : []),
     [activeTerm],
   );
   const navigableTerms = useMemo(
-    () => filtered.filter((item) => relatedSourcesForTerm(item).length > 0),
-    [filtered],
+    () =>
+      activeTerm
+        ? filtered.filter((item) => relatedSourcesForTerm(item).length > 0)
+        : [],
+    [filtered, activeTerm],
   );
   const activeIndex = activeTerm
     ? navigableTerms.findIndex((item) => item.id === activeTerm.id)
@@ -158,10 +202,18 @@ export function GlossaryClient() {
       <p className="method" aria-live="polite">
         {filtered.length ? (
           <>
-            Showing {filtered.length} of {glossaryTerms.length} terms.
+            {filtered.length} of {glossaryTerms.length} terms.
           </>
         ) : (
           "No glossary terms match your filters."
+        )}
+        {hasMore && (
+          <>
+            {" "}
+            <button className="mini-action" type="button" onClick={showAll}>
+              Show all {filtered.length} terms
+            </button>
+          </>
         )}
       </p>
       {filtered.length === 0 && (
@@ -178,104 +230,26 @@ export function GlossaryClient() {
         </button>
       )}
       <div className="ref-grid">
-        {filtered.map((item) => {
-          const sources = relatedSourcesForTerm(item);
-          const scRefs = relatedScripturesForTerm(item);
-          return (
-            <article
-              className="ref-card glossary-card flow"
-              id={item.id}
-              key={item.id}
-            >
-              <div className="path-meta">
-                <span>{fields[item.area][0]}</span>
-                {item.language && <span>{item.language}</span>}
-              </div>
-              <h2>{item.term}</h2>
-              {readingStudies.some((r) => r.id === item.id) && (
-                <Link
-                  prefetch={false}
-                  className="ref-link-pill"
-                  href={`/readings/${item.id}/`}
-                >
-                  Guided study →
-                </Link>
-              )}
-              {item.original && (
-                <p className="glossary-origin">{item.original}</p>
-              )}
-              <p className="glossary-def">{item.definition}</p>
-
-              <div className="glossary-connections">
-                <div className="glossary-conn-group">
-                  <span className="glossary-conn-label">
-                    <BookOpen aria-hidden="true" /> Related studies
-                  </span>
-                  <div className="ref-links">
-                    {item.studies.map((id) => {
-                      const s = studyMap.get(id);
-                      if (!s) return null;
-                      return (
-                        <Link
-                          prefetch={false}
-                          key={id}
-                          className="ref-link-pill"
-                          href={`/studies/${s.id}/`}
-                        >
-                          {s.title}
-                        </Link>
-                      );
-                    })}
-                    <Link
-                      prefetch={false}
-                      className="ref-link-pill"
-                      href={`/compare/#area=${item.area}`}
-                    >
-                      <Columns2 aria-hidden="true" /> Compare
-                    </Link>
-                  </div>
-                </div>
-
-                {scRefs.length > 0 && (
-                  <div className="glossary-conn-group">
-                    <span className="glossary-conn-label">
-                      <ScrollText aria-hidden="true" /> Scripture
-                    </span>
-                    <div className="ref-links">
-                      {scRefs.map((ref) => (
-                        <Link
-                          prefetch={false}
-                          key={ref}
-                          className="ref-link-pill"
-                          href={`/scripture/#q=${encodeURIComponent(ref)}`}
-                        >
-                          {ref}
-                        </Link>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-              {sources.length > 0 && (
-                <button
-                  type="button"
-                  className="glossary-sources-trigger"
-                  aria-haspopup="dialog"
-                  onClick={() => setActiveTerm(item)}
-                >
-                  <span>
-                    {sources.length}{" "}
-                    {sources.length === 1
-                      ? "primary source"
-                      : "primary sources"}
-                  </span>
-                  <ChevronRight aria-hidden="true" />
-                </button>
-              )}
-            </article>
-          );
-        })}
+        {visible.map((item) => (
+          <GlossaryCard
+            item={item}
+            studyMap={studyMap}
+            key={item.id}
+            fields={fields}
+            onOpen={setActiveTerm}
+          />
+        ))}
       </div>
+      {hasMore && (
+        <button
+          ref={sentinel}
+          type="button"
+          className="pill-btn"
+          onClick={showMore}
+        >
+          Show more terms ({visible.length} of {filtered.length})
+        </button>
+      )}
       <Dialog
         open={Boolean(activeTerm)}
         onOpenChange={(open) => {
@@ -396,3 +370,103 @@ export function GlossaryClient() {
     </main>
   );
 }
+
+const GlossaryCard = memo(function GlossaryCard({
+  item,
+  studyMap,
+  fields,
+  onOpen,
+}: {
+  item: GlossaryTerm;
+  studyMap: ReadonlyMap<string, Pick<Study, "id" | "title">>;
+  fields: typeof import("../studies").fields;
+  onOpen: (term: GlossaryTerm) => void;
+}) {
+  const sources = relatedSourcesForTerm(item);
+  const scRefs = relatedScripturesForTerm(item);
+  return (
+    <article className="ref-card glossary-card flow" id={item.id}>
+      <div className="path-meta">
+        <span>{fields[item.area][0]}</span>
+        {item.language && <span>{item.language}</span>}
+      </div>
+      <h2>{item.term}</h2>
+      {readingIds.has(item.id) && (
+        <Link
+          prefetch={false}
+          className="ref-link-pill"
+          href={`/readings/${item.id}/`}
+        >
+          Guided study →
+        </Link>
+      )}
+      {item.original && <p className="glossary-origin">{item.original}</p>}
+      <p className="glossary-def">{item.definition}</p>
+
+      <div className="glossary-connections">
+        <div className="glossary-conn-group">
+          <span className="glossary-conn-label">
+            <BookOpen aria-hidden="true" /> Related studies
+          </span>
+          <div className="ref-links">
+            {item.studies.map((id) => {
+              const s = studyMap.get(id);
+              if (!s) return null;
+              return (
+                <Link
+                  prefetch={false}
+                  key={id}
+                  className="ref-link-pill"
+                  href={`/studies/${s.id}/`}
+                >
+                  {s.title}
+                </Link>
+              );
+            })}
+            <Link
+              prefetch={false}
+              className="ref-link-pill"
+              href={`/compare/#area=${item.area}`}
+            >
+              <Columns2 aria-hidden="true" /> Compare
+            </Link>
+          </div>
+        </div>
+
+        {scRefs.length > 0 && (
+          <div className="glossary-conn-group">
+            <span className="glossary-conn-label">
+              <ScrollText aria-hidden="true" /> Scripture
+            </span>
+            <div className="ref-links">
+              {scRefs.map((ref) => (
+                <Link
+                  prefetch={false}
+                  key={ref}
+                  className="ref-link-pill"
+                  href={`/scripture/#q=${encodeURIComponent(ref)}`}
+                >
+                  {ref}
+                </Link>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+      {sources.length > 0 && (
+        <button
+          type="button"
+          className="glossary-sources-trigger"
+          aria-haspopup="dialog"
+          onClick={() => onOpen(item)}
+        >
+          <span>
+            {sources.length}{" "}
+            {sources.length === 1 ? "primary source" : "primary sources"}
+          </span>
+          <ChevronRight aria-hidden="true" />
+        </button>
+      )}
+    </article>
+  );
+});

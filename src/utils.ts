@@ -1,3 +1,5 @@
+import { matchesTokens, tokenizeQuery } from "./lib/textFilter";
+export { matchesTokens, tokenizeQuery };
 import { displayYear, doctrines, sourceLink, type Entry } from "./catalog";
 
 export type CitationFormat =
@@ -115,19 +117,6 @@ export async function copyText(text: string): Promise<boolean> {
   } catch {
     return false;
   }
-}
-
-export function tokenizeQuery(raw: string): string[] {
-  return raw.trim().toLowerCase().split(/\s+/).filter(Boolean);
-}
-
-export function matchesTokens(
-  haystack: string,
-  tokens: readonly string[],
-): boolean {
-  if (!tokens.length) return true;
-  const lower = haystack.toLowerCase();
-  return tokens.every((tok) => lower.includes(tok));
 }
 
 export function matchesQuery(e: Entry, normalized: string) {

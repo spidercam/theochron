@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import {
+  doctrineKeys,
   displayYear,
   getCanonicalWorks,
   traditionClass,
@@ -96,8 +97,8 @@ export default function SourcesIndexPage() {
           </Link>
           <p>
             {works.length} historical works, confessions, councils, and
-            theological treatises cited across Theochron’s 24 doctrinal
-            disciplines.
+            theological treatises cited across Theochron’s {doctrineKeys.length}{" "}
+            doctrinal disciplines.
           </p>
         </div>
         {traditions.map((tradition) => {
@@ -121,7 +122,10 @@ export default function SourcesIndexPage() {
                   id={`sources-${tradition.toLowerCase().replace(/\s+/g, "-")}`}
                   style={{ margin: 0 }}
                 >
-                  <Link href={`/traditions/${traditionClass(tradition)}/`}>
+                  <Link
+                    prefetch={false}
+                    href={`/traditions/${traditionClass(tradition)}/`}
+                  >
                     {tradition}
                   </Link>
                 </h2>
@@ -142,7 +146,9 @@ export default function SourcesIndexPage() {
                       <span className="tag">{displayYear(w)}</span>
                     </div>
                     <h3>
-                      <Link href={`/sources/${w.slug}/`}>{w.title}</Link>
+                      <Link prefetch={false} href={`/sources/${w.slug}/`}>
+                        {w.title}
+                      </Link>
                     </h3>
                     <p>
                       {w.author} · {w.entries.length}{" "}

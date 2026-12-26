@@ -9,6 +9,8 @@ import {
   entries,
 } from "./src/catalog.ts";
 import { fields, studies } from "./src/studies.ts";
+import { glossaryTerms } from "./src/glossary.ts";
+import { buildScriptureIndex } from "./src/scriptures.ts";
 import { readingStudies } from "./src/readingStudies.ts";
 
 const appUrl = process.env.APP_URL || "http://127.0.0.1:5173/";
@@ -125,6 +127,7 @@ async function reader() {
   // Drill down: Home -> Division -> Subcategory -> Study (baptism)
   await p.locator(".brand").click();
   await find.fill("paedobaptism");
+  await p.locator(".glossary-strip").first().waitFor();
   assert.equal(await cards.count(), 1);
   await cards.first().click();
   await p
@@ -226,6 +229,13 @@ async function reader() {
   for (let i = 0; i < divisionKeys.length; i++) {
     const divKey = divisionKeys[i];
     await p.locator(".volume").nth(i).click();
+    await p
+      .getByRole("heading", {
+        name: divisions[divKey].title,
+        level: 1,
+        exact: true,
+      })
+      .waitFor();
     assert.equal(
       await p.locator(".volume").count(),
       divisions[divKey].doctrines.length,
@@ -243,6 +253,7 @@ async function reader() {
   // Library view: Bibliology (scripture) quotes, SVG timeline, portraits, filters
   await p.goto(new URL("?doctrine=scripture", appUrl).href);
   await p.waitForSelector("article .paper");
+  await p.locator(".branch-svg").waitFor();
   await p.evaluate(() => document.fonts.ready);
   const scriptureCount = doctrineCount("scripture");
   assert.equal(await p.locator("article").count(), scriptureCount);
@@ -331,11 +342,14 @@ async function reader() {
   await click(".save");
   await p.reload();
   await click(".saved");
+  await p.locator("article").first().waitFor();
   assert.equal(await p.locator("article").count(), 1);
   await click("nav button");
   await p.getByText("Compare", { exact: true }).first().click();
+  await p.locator(".compare section").first().waitFor();
   assert.ok((await p.locator(".compare section").count()) >= 1);
   await p.getByText("Sources", { exact: true }).first().click();
+  await p.locator("a.source").first().waitFor();
   assert.ok((await p.locator("a.source").count()) >= 1);
   await click("nav button");
 
@@ -385,7 +399,7 @@ async function reader() {
   await p.getByRole("button", { name: "Stream" }).click();
   await p.locator(".svg-node").first().click();
   await p.getByRole("button", { name: /Read full note/ }).click();
-  assert.ok(await p.locator('[role="dialog"]').isVisible());
+  await p.locator('[role="dialog"]').waitFor();
   assert.equal(
     await p.locator(".modal-pos").innerText(),
     `1 / ${scriptureCount}`,
@@ -459,9 +473,38 @@ async function reader() {
     .getByRole("heading", { name: fields.salvation[0], exact: true })
     .waitFor();
 
-  async function verifyFilterReset() {
+  await p.goto(new URL("/timeline/#study=baptism&view=tracks", appUrl).href);
+  await p.locator(".timeline-study-banner").waitFor();
+  await p.locator(".timeline-track").first().waitFor();
+  await p.evaluate(() => {
+    window.location.hash = "era=patristic";
+  });
+  await p.locator(".timeline-card").first().waitFor();
+  assert.equal(await p.locator(".timeline-study-banner").count(), 0);
+  assert.equal(await p.locator(".timeline-era-section").count(), 1);
+  await p.getByRole("button", { name: "Reset timeline filters" }).click();
+  await p
+    .locator(".timeline-summary button", { hasText: "Reset timeline filters" })
+    .waitFor({ state: "hidden" });
+  assert.ok(
+    await p
+      .getByRole("searchbox", { name: "Search historical timeline" })
+      .evaluate((el) => el === document.activeElement),
+  );
+
+  const initialCards = await p.locator(".timeline-card").count();
+  await p.getByRole("button", { name: /Show all \d+ events/ }).click();
+  await p.locator(".timeline-era-section").nth(1).waitFor();
+  assert.ok((await p.locator(".timeline-card").count()) > initialCards);
+
+  async function verifyFilterReset(total) {
     const search = p.locator(".ref-controls input");
     const count = await p.locator(".ref-card").count();
+    assert.ok(count > 0 && count < total);
+    await p
+      .getByRole("button", { name: new RegExp("Show all " + total + " ") })
+      .click();
+    assert.equal(await p.locator(".ref-card").count(), total);
     await search.fill("no-such-result-xyz");
     await p.getByRole("button", { name: "Clear filters", exact: true }).click();
     assert.equal(await p.locator(".ref-card").count(), count);
@@ -470,16 +513,34 @@ async function reader() {
 
   await p.goto(new URL("/scripture/", appUrl).href);
   await p.getByRole("heading", { name: "Scripture Index" }).waitFor();
-  assert.ok((await p.locator(".ref-card").count()) >= 50);
-  await verifyFilterReset();
+  const passages = buildScriptureIndex();
+  await verifyFilterReset(passages.length);
+  await p.locator(".lesson-guide summary").click();
+  await p.locator(".lesson-guide a").first().waitFor();
+  assert.equal(
+    await p.locator(".lesson-guide a").count(),
+    readingStudies.length,
+  );
+  const lastRef = passages.at(-1).ref;
+  await p.goto(
+    new URL("/scripture/#q=" + encodeURIComponent(lastRef), appUrl).href,
+  );
+  await p.getByRole("heading", { name: lastRef, exact: true }).waitFor();
+
+  const lastTerm = glossaryTerms.at(-1);
+  await p.goto(new URL("/glossary/#" + lastTerm.id, appUrl).href);
+  await p.waitForFunction((id) => {
+    const rect = document.getElementById(id)?.getBoundingClientRect();
+    return rect && rect.top < innerHeight && rect.bottom > 0;
+  }, lastTerm.id);
 
   await p.goto(new URL("/glossary/", appUrl).href);
   await p.getByRole("heading", { name: "Theological Glossary" }).waitFor();
-  assert.ok((await p.locator(".ref-card").count()) >= 35);
-  await verifyFilterReset();
+  await verifyFilterReset(glossaryTerms.length);
 
   const previousViewport = p.viewportSize();
   await p.setViewportSize({ width: 375, height: 550 });
+  await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   const trigger = p.locator(".glossary-sources-trigger").first();
   await trigger.click();
   const nextTerm = sourceDialog.locator(".modal-nav button").last();

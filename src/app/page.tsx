@@ -1,6 +1,6 @@
 import { App } from "../App";
-import { divisions, divisionKeys } from "../catalog";
-import { areas, studies } from "../studies";
+import { divisions, divisionKeys, traditions } from "../catalog";
+import { areas, fields, studies } from "../studies";
 import {
   AUTHOR_PERSON,
   JsonLd,
@@ -12,7 +12,7 @@ import {
 } from "../lib/seo";
 
 const title = "Theochron Systematic Theology · Historical Christian Doctrine";
-const description = `Theochron Systematic Theology compares Early Church, Lutheran, Reformed, Baptist, Roman Catholic, and Eastern Orthodox primary witnesses across ${divisionKeys.length} parts, ${areas.length} doctrinal disciplines, and ${studies.length} studies.`;
+const description = `Theochron Systematic Theology compares primary sources from ${traditions.length} Christian traditions across ${divisionKeys.length} parts, ${areas.length} doctrinal disciplines, and ${studies.length} studies.`;
 
 export const metadata = pageMetadata({
   title,
@@ -76,7 +76,10 @@ export default function Home() {
   return (
     <>
       <JsonLd data={jsonLd} />
-      <App />
+      <App
+        fields={fields}
+        studies={studies.map(({ id, title, area }) => ({ id, title, area }))}
+      />
     </>
   );
 }

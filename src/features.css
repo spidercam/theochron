@@ -2359,6 +2359,23 @@ html:has([data-slot="dialog-backdrop"]:popover-open) body {
   font-size: 13px;
   color: var(--muted);
 }
+.timeline-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 38px;
+}
+.timeline-summary .method {
+  margin: 0;
+}
+@media screen {
+  .timeline-card {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 170px;
+  }
+}
 .timeline-stream-list {
   list-style: none;
   margin: 0;

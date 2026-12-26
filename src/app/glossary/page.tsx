@@ -1,3 +1,4 @@
+import { fields, studies } from "../../studies";
 import { SiteHeader } from "../../components/SiteHeader";
 import { SiteFooter } from "../../components/SiteFooter";
 import { GlossaryClient } from "../../components/GlossaryClient";
@@ -59,7 +60,10 @@ export default function GlossaryPage() {
     <>
       <JsonLd data={jsonLd} />
       <SiteHeader active="glossary" />
-      <GlossaryClient />
+      <GlossaryClient
+        fields={fields}
+        studies={studies.map(({ id, title }) => ({ id, title }))}
+      />
       <SiteFooter />
     </>
   );
