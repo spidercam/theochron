@@ -484,3 +484,85 @@ test("exported fuzzy index preserves ranking across content types", async () => 
       query,
     );
 });
+
+// KJV numbering, copied from Seisho Study's generated src/data/verse-counts.json.
+// Keep this fixture local so editorial checks work offline and outside the app bundle.
+const verseCounts = JSON.parse(
+  readFileSync("tests/fixtures/verse-counts.json", "utf8"),
+);
+function checkReference(book, ref) {
+  const counts = verseCounts[book === "Psalm" ? "Psalms" : book];
+  assert(Array.isArray(counts) && ref.startsWith(book + " "), ref);
+  const address = ref.slice(book.length + 1);
+  const match =
+    /^(?:([1-9]\d*):)?([1-9]\d*)(?:[–-](?:([1-9]\d*):)?([1-9]\d*))?$/.exec(
+      address,
+    );
+  assert(match && (match[1] || counts.length === 1), ref);
+  const firstChapter = Number(match[1] ?? 1);
+  const lastChapter = Number(match[3] ?? firstChapter);
+  const firstVerse = Number(match[2]);
+  const lastVerse = Number(match[4] ?? firstVerse);
+  assert(
+    firstVerse <= counts[firstChapter - 1] &&
+      lastVerse <= counts[lastChapter - 1],
+    ref,
+  );
+  assert(
+    lastChapter > firstChapter ||
+      (lastChapter === firstChapter && lastVerse >= firstVerse),
+    ref,
+  );
+}
+
+test("Scripture ranges have valid endpoints in canonical order", () => {
+  assert.equal(Object.keys(verseCounts).length, 66);
+  assert.equal(
+    Object.values(verseCounts)
+      .flat()
+      .reduce((n, v) => n + v, 0),
+    31102,
+  );
+  for (const [id, refs] of Object.entries(studyScriptures))
+    for (const { book, ref } of refs)
+      assert.doesNotThrow(() => checkReference(book, ref), `${id}: ${ref}`);
+  for (const ref of [
+    "John 0:1",
+    "John 3:37",
+    "John 3:16–15",
+    "John 3:16–2:1",
+    "John 21:25–22:1",
+    "John 3",
+  ])
+    assert.throws(() => checkReference("John", ref), {
+      name: "AssertionError",
+    });
+  assert.throws(() => checkReference("Jude", "Jude 26"));
+});
+
+test("reading path lengths, course names and timeline anchors are unambiguous", () => {
+  for (const keys of [
+    readingPaths.map((p) => p.id),
+    courses.map((c) => c.title.trim().toLowerCase()),
+    allTimelineEvents.map((e) => e.id),
+  ]) {
+    assert(keys.every(Boolean));
+    assert.equal(
+      new Set(keys).size,
+      keys.length,
+      `Duplicate keys: ${keys.filter((k, i) => keys.indexOf(k) !== i)}`,
+    );
+  }
+  for (const path of readingPaths) {
+    assert(
+      path.title.trim() && path.description.trim() && path.studies.length,
+      path.id,
+    );
+    assert.equal(
+      path.duration,
+      `${path.studies.length} ${path.studies.length === 1 ? "study" : "studies"}`,
+      path.id,
+    );
+    assert.equal(new Set(path.studies).size, path.studies.length, path.id);
+  }
+});

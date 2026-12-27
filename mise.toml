@@ -67,3 +67,7 @@ run = [
 [tasks."test:site"]
 description = "Check the existing export against performance and accessibility budgets"
 run = "node .github/scripts/site-check.mjs"
+
+[tasks."check:content"]
+description = "Validate Scripture references, reading paths, studies and source records"
+run = "pnpm run test:unit"

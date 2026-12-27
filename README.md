@@ -65,3 +65,7 @@ Check formatting, lint, run unit tests, build and test the production preview wi
 Run `mise run test:site` after building to check the current export at 390 and 1440 pixels. Playwright checks rendering, keyboard focus on interactive pages, horizontal overflow, images and axe WCAG A/AA rules. Automated checks cover the configured routes only.
 
 [Site budgets](.github/site-budget.json) limit the export size and each route's initial local assets. Sizes use KiB, with gzip estimates for text, combined JavaScript and CSS totals, and the largest individual image and font. The load timer measures local navigation through font and content readiness. CI also times the production build and saves measurements in the run summary. Review the failing route and asset changes before adjusting a limit.
+
+### Editorial checks
+
+Run `mise run check:content` after changing studies, sources, reading paths or Scripture references. It runs the integrity suite without a site build. Scripture endpoints use KJV numbering, including single-chapter references and ranges that cross chapters. The [verse counts](tests/fixtures/verse-counts.json) are an offline snapshot of [Seisho Study's counts](https://github.com/spidercam/seisho-study/blob/8f793062623082f5579d6e61f668e86478d4f380/src/data/verse-counts.json). Review changes to that table against the KJV source before updating the snapshot. These checks validate addresses and attribution records, not textual interpretation.
