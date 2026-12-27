@@ -678,7 +678,7 @@ export function App({
               >
                 <Search aria-hidden="true" />
                 <span>{query || "Search"}</span>
-                {!query && <kbd>{mac ? "⌘ K" : "Ctrl K"}</kbd>}
+                {!query && <kbd>{mac ? " ⌘ K" : " Ctrl K"}</kbd>}
               </button>
               {query && (
                 <button

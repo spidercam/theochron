@@ -156,7 +156,7 @@ export function SiteHeader({
             >
               <Search aria-hidden="true" />
               <span>Search</span>
-              <kbd>{mac ? "⌘ K" : "Ctrl K"}</kbd>
+              <kbd>{mac ? " ⌘ K" : " Ctrl K"}</kbd>
             </button>
             <Link
               prefetch={false}
