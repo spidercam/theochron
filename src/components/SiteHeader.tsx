@@ -149,7 +149,7 @@ export function SiteHeader({
             <button
               type="button"
               className="search-trigger"
-              aria-label="Search studies, quotes, scripture, and glossary"
+              aria-label={`Search ${mac ? "⌘ K" : "Ctrl K"} — studies, quotes, scripture, and glossary`}
               title={mac ? "Search (⌘K)" : "Search (Ctrl+K)"}
               aria-haspopup="dialog"
               onClick={openSearch}

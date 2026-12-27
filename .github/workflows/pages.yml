@@ -32,9 +32,15 @@ jobs:
       - run: pnpm run lint
       # The production build checks TypeScript and generates the static site.
       - run: pnpm run test:unit
-      - run: pnpm run build
+      - run: |
+          SECONDS=0
+          pnpm run build
+          echo "SITE_BUILD_SECONDS=$SECONDS" >> "$GITHUB_ENV"
       - name: Test production build in Chrome
         run: pnpm run test:preview
+
+      - name: Check page budgets and accessibility
+        run: node .github/scripts/site-check.mjs
       - if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:

@@ -59,3 +59,9 @@ GitHub Pages manages the custom domain and TLS certificate. Cloudflare provides 
 ## Local verification
 
 Check formatting, lint, run unit tests, build and test the production preview with `mise run verify`. Install dependencies first with `pnpm install --frozen-lockfile`. Browser tests require Google Chrome.
+
+### Performance and accessibility
+
+Run `mise run test:site` after building to check the current export at 390 and 1440 pixels. Playwright checks rendering, keyboard focus on interactive pages, horizontal overflow, images and axe WCAG A/AA rules. Automated checks cover the configured routes only.
+
+[Site budgets](.github/site-budget.json) limit the export size and each route's initial local assets. Sizes use KiB, with gzip estimates for text, combined JavaScript and CSS totals, and the largest individual image and font. The load timer measures local navigation through font and content readiness. CI also times the production build and saves measurements in the run summary. Review the failing route and asset changes before adjusting a limit.

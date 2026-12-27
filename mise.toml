@@ -61,4 +61,9 @@ run = [
   "pnpm run test:unit",
   "pnpm run build",
   "pnpm run test:preview",
+  "node .github/scripts/site-check.mjs",
 ]
+
+[tasks."test:site"]
+description = "Check the existing export against performance and accessibility budgets"
+run = "node .github/scripts/site-check.mjs"

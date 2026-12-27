@@ -1,0 +1,28 @@
+{
+  "exportKiB": 16776,
+  "loadMs": 5000,
+  "routes": {
+    "/": {
+      "jsKiB": 218,
+      "cssKiB": 32,
+      "imageKiB": 11,
+      "fontKiB": 63,
+      "totalKiB": 436
+    },
+    "/glossary/": {
+      "jsKiB": 312,
+      "cssKiB": 32,
+      "imageKiB": 0,
+      "fontKiB": 59,
+      "totalKiB": 484
+    }
+  },
+  "search": {
+    "input": "input[aria-label=\"Find a doctrine\"]",
+    "query": "paedobaptism",
+    "result": ".glossary-strip",
+    "limitMs": 2000
+  },
+  "channel": "chrome",
+  "buildSeconds": 90
+}

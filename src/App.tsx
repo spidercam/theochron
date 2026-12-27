@@ -665,7 +665,11 @@ export function App({
               <button
                 type="button"
                 className="search-trigger"
-                aria-label="Search quotations"
+                aria-label={
+                  query
+                    ? `${query} — Search quotations`
+                    : `Search ${mac ? "⌘ K" : "Ctrl K"} — quotations`
+                }
                 title={
                   mac ? "Search quotations (⌘K)" : "Search quotations (Ctrl+K)"
                 }
