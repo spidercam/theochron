@@ -4,13 +4,13 @@
 
 ## Local development
 
-With [mise](https://mise.jdx.dev/) installed, run `mise run dev` (or `npm ci` and `npm run dev -- --hostname 127.0.0.1`) to start the server at `http://127.0.0.1:5173`. With that server running and Google Chrome installed, run `mise run test` (or `npm test`) in another terminal for the Playwright smoke test. Set `APP_URL` if using a different port. Run `mise run build` (or `npm run build`) for a type-checked static site in `dist/`.
+With [mise](https://mise.jdx.dev/) installed, run `mise run dev` (or `pnpm install --frozen-lockfile` and `pnpm run dev`) to start the server at `http://127.0.0.1:5173`. With that server running and Google Chrome installed, run `mise run test` (or `pnpm test`) in another terminal after building `dist/` for the smoke and learning tests. Set `APP_URL` if using a different port. Run `mise run build` (or `pnpm run build`) for a type-checked static site in `dist/`.
 
 For a focused rerun against that server, use `pnpm run test:smoke theme`. Choose one or more of `reader`, `support`, `theme`, and `accessibility`. Each run also checks the homepage HTML on production previews. With no arguments all four suites run. Use `pnpm test` for the full check including the learning tests, which read the built `dist/` directory.
 
-`npm ci` and `npm install` run the `prepare` script, which installs the tracked [`.githooks/pre-commit`](.githooks/pre-commit) hook as `.git/hooks/pre-commit`. The hook runs `npm run format:check`, the same Prettier check as the GitHub Pages workflow. If a commit is blocked, run `npm run format`, stage the formatted files, and commit again. After pulling this setup, run `npm install` or `npm run prepare` once so Git uses the local hook. The installer does not set `core.hooksPath`, so a global hooks directory can still run first and then invoke `.git/hooks/pre-commit`.
+`pnpm install --frozen-lockfile` runs the `prepare` script, which installs the tracked [`.githooks/pre-commit`](.githooks/pre-commit) hook as `.git/hooks/pre-commit`. The hook runs `pnpm run format:check`, the same Prettier check as the GitHub Pages workflow. If a commit is blocked, run `pnpm run format`, stage the formatted files, and commit again. After pulling this setup, run `pnpm install` or `pnpm run prepare` once so Git uses the local hook. The installer does not set `core.hooksPath`, so a global hooks directory can still run first and then invoke `.git/hooks/pre-commit`.
 
-React 19 and TypeScript power the interface. Next.js pre-renders the initial HTML at build time, links a cacheable stylesheet, and bundles the catalog, subsetted Latin fonts (EB Garamond, Inter, and Source Serif 4, SIL OFL 1.1), and interface. Saved quotations use browser local storage, and view/filter state syncs with URL query parameters for deep linking.
+React 19 and TypeScript power the interface. The static generator uses esbuild and React to render the initial HTML at build time, link a cacheable stylesheet, and bundle the catalog, subsetted Latin fonts (EB Garamond, Inter, and Source Serif 4, SIL OFL 1.1), and interface. Saved quotations use browser local storage, and view/filter state syncs with URL query parameters for deep linking.
 
 After a build, run `pnpm run test:preview` for the Chrome smoke and learning tests against `dist/`. The command starts its own loopback server on a free port, ignores `APP_URL` and closes the server after the smoke checks. No separate preview process is needed.
 
@@ -55,3 +55,7 @@ The MIT license covers the project code. Source texts, portraits, and bundled fo
 Push to `master` to publish [theochron.com](https://www.theochron.com) through [GitHub Actions](https://github.com/spidercam/theochron/actions/workflows/pages.yml). The workflow type-checks and builds the app, tests the production output in Chrome, and deploys `dist/` to GitHub Pages only after those checks pass. To redeploy the same revision, run the workflow manually on `master`.
 
 GitHub Pages manages the custom domain and TLS certificate. Cloudflare provides DNS only. The apex points to GitHub Pages, and `www` aliases `spidercam.github.io`. The workflow needs no Cloudflare credentials.
+
+## Local verification
+
+Check formatting, lint, run unit tests, build and test the production preview with `mise run verify`. Install dependencies first with `pnpm install --frozen-lockfile`. Browser tests require Google Chrome.
