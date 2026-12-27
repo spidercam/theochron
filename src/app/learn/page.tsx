@@ -8,7 +8,7 @@ import {
   SITE_URL,
 } from "../../lib/seo";
 import { Learning } from "../../components/Learning";
-import { courses } from "../../curriculum";
+import { courses } from "../../content/curriculum";
 
 const title = "Courses & study guides · Theochron";
 const description =

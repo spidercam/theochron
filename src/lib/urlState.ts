@@ -1,14 +1,12 @@
 import {
   doctrines,
   doctrineKeys,
-  entries,
-  entriesById,
   traditions,
   type Doctrine,
-  type Entry,
   type Topic,
   type Tradition,
-} from "../catalog";
+} from "../content/outline";
+import type { Entry } from "../catalog";
 
 export const tabNames = ["Timeline", "Compare", "Sources", "Saved"] as const;
 export type Tab = (typeof tabNames)[number];
@@ -57,7 +55,10 @@ export function isUrlStateHash(hash: string): boolean {
   ].some((key) => params.has(key));
 }
 
-export function readUrlState(search?: string): UrlState {
+export function readUrlState(
+  search: string | undefined,
+  entries: readonly Entry[],
+): UrlState {
   if (search === undefined && typeof window === "undefined") {
     return {
       home: true,
@@ -112,7 +113,10 @@ export function readUrlState(search?: string): UrlState {
   }
 
   const allDoctrines = tab !== "Saved" && params.get("scope") === "all";
-  const detail = entriesById.get(params.get("quote") ?? "");
+  const quote = params.get("quote");
+  const detail = quote
+    ? entries.find((entry) => entry.id === quote)
+    : undefined;
   const rawTopic = params.get("topic");
   const topicDoctrine = doctrineKeys.find((key) =>
     doctrines[key].topics.some((t) => t === rawTopic),

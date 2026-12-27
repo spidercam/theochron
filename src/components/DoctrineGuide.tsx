@@ -24,8 +24,8 @@ import {
 import { entries, sourceLink, displayYear } from "../catalog";
 import { auditLabel } from "../lib/audit";
 import { focusDialogTitle } from "../lib/dialogFocus";
-import { guides, connections } from "../guides";
-import { readingStudies } from "../readingStudies";
+import { guides, connections } from "../content/guides";
+import { readingStudies } from "../content/readingStudies";
 import { fields, studies, type Area } from "../studies";
 import { studyScriptures } from "../scriptures";
 import { CardPattern } from "./CardPattern";

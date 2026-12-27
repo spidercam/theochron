@@ -1,4 +1,4 @@
-import type { Area } from "./studies";
+import type { Area } from "../studies";
 export const guides = {
   prolegomena: {
     history:

@@ -1,4 +1,5 @@
-const CACHE_NAME = "theochron-offline-v2";
+const CACHE_NAME = "theochron-offline-v3";
+const ASSETS = "theochron-assets-v1";
 const MAX_CACHE_ENTRIES = 120;
 const PRECACHE_URLS = [
   "/",
@@ -7,12 +8,15 @@ const PRECACHE_URLS = [
   "/glossary/",
   "/saved/",
   "/search-index.json",
+  "/doctrine-index.json",
+  "/mark.svg",
+  "/paper.webp",
 ];
 
 async function pruneCache(cache) {
   const keys = await cache.keys();
-  if (keys.length <= MAX_CACHE_ENTRIES) return;
   const excess = keys.length - MAX_CACHE_ENTRIES;
+  if (excess <= 0) return;
   const removable = keys.filter((key) => {
     const url = new URL(key.url);
     return url.search || !PRECACHE_URLS.includes(url.pathname);
@@ -22,55 +26,92 @@ async function pruneCache(cache) {
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches
-      .open(CACHE_NAME)
-      .then((cache) => cache.addAll(PRECACHE_URLS).catch(() => undefined))
-      .then(() => self.skipWaiting()),
+    (async () => {
+      const cache = await caches.open(CACHE_NAME);
+      await cache.add("/");
+      await Promise.allSettled(
+        PRECACHE_URLS.slice(1).map((path) => cache.add(path)),
+      );
+      await self.skipWaiting();
+    })(),
   );
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches
-      .keys()
-      .then((keys) =>
-        Promise.all(
-          keys
-            .filter(
-              (k) => k.startsWith("theochron-offline-") && k !== CACHE_NAME,
-            )
-            .map((k) => caches.delete(k)),
-        ),
-      )
-      .then(() => self.clients.claim()),
+    (async () => {
+      const keys = await caches.keys();
+      await Promise.all(
+        keys
+          .filter(
+            (key) => key.startsWith("theochron-offline-") && key !== CACHE_NAME,
+          )
+          .map((key) => caches.delete(key)),
+      );
+      await self.clients.claim();
+    })(),
   );
 });
 
+async function remember(path, cacheName) {
+  const cache = await caches.open(cacheName);
+  if (await cache.match(path)) return;
+  await cache.add(new Request(path, { cache: "force-cache" }));
+  await pruneCache(cache);
+}
+
+self.addEventListener("message", (event) => {
+  if (event.data?.type !== "remember-page") return;
+  const { pathname, assets } = event.data;
+  const tasks = [];
+  if (/^\/[a-z0-9/-]*\/$/.test(pathname) && !pathname.includes("//"))
+    tasks.push(remember(pathname, CACHE_NAME));
+  for (const path of new Set(assets)) {
+    if (path.startsWith("/_next/static/") && !path.includes(".."))
+      tasks.push(remember(path, ASSETS));
+  }
+  event.waitUntil(Promise.allSettled(tasks));
+});
+
+function offlineNotice() {
+  return new Response(
+    `<!doctype html><html lang="en"><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Offline · Theochron</title>
+    <main style="max-width:36rem;margin:12vh auto;padding:1rem;font:1.2rem/1.6 Georgia,serif">
+    <h1>You’re offline</h1><p>This page isn’t stored on this device. Reconnect to open it, or return to the <a href="/">reader</a> or <a href="/glossary/">glossary</a>.</p></main></html>`,
+    { status: 503, headers: { "Content-Type": "text/html; charset=utf-8" } },
+  );
+}
+
 self.addEventListener("fetch", (event) => {
   const req = event.request;
-  if (req.method !== "GET") return;
   const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;
-
-  const lookup = caches.open(CACHE_NAME).then(async (cache) => ({
-    cache,
-    cached: await cache.match(req),
-  }));
-  const network = lookup.then(({ cached }) => {
-    // Next fingerprints production chunks and media in the export.
-    if (cached && url.pathname.startsWith("/_next/static/")) return cached;
-    return fetch(req);
-  });
-
-  event.respondWith(lookup.then(({ cached }) => cached || network));
-  // Keep background refreshes alive even after returning a cached response.
-  event.waitUntil(
-    Promise.all([lookup, network])
-      .then(async ([{ cache, cached }, res]) => {
-        if (res === cached || !res.ok || res.type !== "basic") return;
-        await cache.put(req, res.clone());
-        if (!cached) await pruneCache(cache);
-      })
-      .catch(() => undefined),
-  );
+  if (req.method !== "GET" || url.origin !== self.location.origin) return;
+  const asset = url.pathname.startsWith("/_next/static/");
+  const navigation = req.mode === "navigate";
+  // The export serves identical HTML for each query on a page. Keep the
+  // browser URL intact for the reader and never serve HTML for RSC requests.
+  const key = navigation ? url.pathname : req;
+  const result = (async () => {
+    const cache = await caches.open(asset ? ASSETS : CACHE_NAME);
+    const cached = await cache.match(key);
+    if (asset && cached) return { response: cached };
+    let response;
+    try {
+      response = await fetch(req);
+    } catch (error) {
+      if (cached) return { response: cached };
+      if (navigation) return { response: offlineNotice() };
+      throw error;
+    }
+    if (!response.ok || response.type !== "basic" || response.status === 206)
+      return { response };
+    const saved = cache
+      .put(key, response.clone())
+      .then(() => !cached && pruneCache(cache));
+    return { response, saved };
+  })();
+  event.respondWith(result.then(({ response }) => response));
+  event.waitUntil(result.then(({ saved }) => saved).catch(() => undefined));
 });

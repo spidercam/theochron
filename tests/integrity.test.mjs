@@ -12,18 +12,20 @@ import {
   isStandardWork,
   traditions,
 } from "../src/catalog.ts";
-import { courses, controversies, story } from "../src/curriculum.ts";
-import { doctrineOverviews } from "../src/doctrineOverviews.ts";
-import { glossaryTerms } from "../src/glossary.ts";
-import { connections } from "../src/guides.ts";
-import { readingPaths } from "../src/paths.ts";
+import { courses, controversies, story } from "../src/content/curriculum.ts";
+import { doctrineOverviews } from "../src/content/doctrineOverviews.ts";
+import { glossaryTerms } from "../src/content/glossary.ts";
+import { connections } from "../src/content/guides.ts";
+import { readingPaths } from "../src/content/paths.ts";
 import { studyTaxonomies } from "../src/positions.ts";
 import { profiles } from "../src/profiles.ts";
-import { readingStudies } from "../src/readingStudies.ts";
+import { readingStudies } from "../src/content/readingStudies.ts";
 import { studyScriptures } from "../src/scriptures.ts";
 import { areas, studies, witnesses } from "../src/studies.ts";
-import { traditionProfiles } from "../src/traditions.ts";
+import { traditionProfiles } from "../src/content/traditions.ts";
 import { formatCitation } from "../src/utils.ts";
+import { CANON_ORDER } from "../src/lib/scriptureRef.ts";
+import { buildDoctrineIndex } from "../src/lib/buildDoctrineIndex.ts";
 import { searchDoctrines } from "../src/lib/doctrineSearch.ts";
 import { signature } from "../src/lib/signature.ts";
 import {
@@ -204,14 +206,15 @@ test("tracks text and URL changes so old audit matches cannot carry over", () =>
 });
 
 test("homepage search includes standards and readings and clears between queries", () => {
-  const standards = searchDoctrines(["westminster"]);
+  const index = JSON.parse(JSON.stringify(buildDoctrineIndex()));
+  const standards = searchDoctrines(index, ["westminster"]);
   assert.ok(standards.matchingStudies.some((s) => s.id === "inerrancy"));
-  const result = searchDoctrines(["romans", "5"]);
+  const result = searchDoctrines(index, ["romans", "5"]);
   assert.ok(result.readingsFound.length > 0);
   for (const reading of result.readingsFound)
     assert.ok(result.matches.includes(doctrines[reading.area].division));
-  assert.deepEqual(searchDoctrines(["no-such-study"]).matches, []);
-  assert.deepEqual(searchDoctrines([]).matches, divisionKeys);
+  assert.deepEqual(searchDoctrines(index, ["no-such-study"]).matches, []);
+  assert.deepEqual(searchDoctrines(index, []).matches, divisionKeys);
 });
 
 test("search normalizes Scripture references and theological synonyms", () => {
@@ -364,13 +367,23 @@ test("citation exports retain the source link", () => {
 });
 
 test("round-trips library and study URL state cleanly", () => {
-  const studyState = readUrlState("?study=baptism/history");
+  const studyState = readUrlState("?study=baptism/history", entries);
   assert.equal(studyState.home, true);
   assert.equal(studyState.path, "baptism/history");
   assert.equal(buildUrlSearch(studyState), "?study=baptism/history");
 
+  const entry = entries.at(-1);
+  const deepLink = readUrlState(
+    "?" + new URLSearchParams({ quote: entry.id, author: entry.author }),
+    entries,
+  );
+  assert.equal(deepLink.detail, entry);
+  assert.equal(deepLink.author, entry.author);
+  assert.equal(deepLink.doctrine, entry.doctrine);
+
   const libraryState = readUrlState(
     "?scope=all&tab=Timeline&view=branches&q=grace&sort=newest",
+    entries,
   );
   assert.equal(libraryState.home, false);
   assert.equal(libraryState.allDoctrines, true);
@@ -384,8 +397,90 @@ test("round-trips library and study URL state cleanly", () => {
 
   assert.equal(isUrlStateHash("#scope=all&tab=Timeline"), true);
   assert.equal(isUrlStateHash("#timeline"), false);
-  const hashState = readUrlState("#doctrine=scripture&tab=Timeline");
+  const hashState = readUrlState("#doctrine=scripture&tab=Timeline", entries);
   assert.equal(hashState.home, false);
   assert.equal(hashState.doctrine, "scripture");
   assert.equal(hashState.tab, "Timeline");
+});
+
+test("source metadata and section overrides resolve to published excerpts", async () => {
+  const { works, sectionUrls } = await import("../src/content/works.ts");
+  assert.deepEqual(
+    new Set(entries.map((e) => e.work)),
+    new Set(Object.keys(works)),
+  );
+  for (const [key, work] of Object.entries(works)) {
+    assert.ok(work.title.trim() && work.author.trim(), key);
+    assert.ok(
+      Number.isInteger(work.year) &&
+        work.year > 0 &&
+        work.year <= new Date().getUTCFullYear(),
+      key,
+    );
+    assert.ok(traditions.includes(work.tradition), key);
+    assert.equal(new URL(work.url).protocol, "https:", key);
+  }
+  for (const [key, sections] of Object.entries(sectionUrls)) {
+    for (const [section, url] of Object.entries(sections))
+      assert.ok(
+        entries.some(
+          (e) => e.work === key && e.section === section && e.url === url,
+        ),
+        key + " " + section,
+      );
+  }
+  for (const e of entries) {
+    assert.ok(
+      e.section.trim() && doctrines[e.doctrine].topics.includes(e.topic),
+      e.id,
+    );
+    assert.equal(new URL(e.url).protocol, "https:", e.id);
+  }
+});
+
+test("Scripture and position records cover precisely the published studies", () => {
+  for (const records of [studyScriptures, studyTaxonomies])
+    assert.deepEqual(new Set(Object.keys(records)), studyIds);
+  for (const { id } of studies) {
+    const refs = studyScriptures[id];
+    assert.ok(
+      refs.some((r) => r.role === "primary"),
+      id,
+    );
+    assert.equal(new Set(refs.map((r) => r.ref)).size, refs.length, id);
+    for (const r of refs) {
+      assert.ok(CANON_ORDER.includes(r.book), r.ref);
+      assert.ok(
+        r.note.trim() && r.ref.startsWith(r.book + " "),
+        id + " " + r.ref,
+      );
+    }
+    const positions = studyTaxonomies[id].positions;
+    assert.equal(
+      new Set(positions.map((p) => p.id)).size,
+      positions.length,
+      id,
+    );
+  }
+});
+
+test("exported fuzzy index preserves ranking across content types", async () => {
+  const { GET } = await import("../src/app/search-index.json/route.ts");
+  const index = await (await GET()).json();
+  const { vocabulary, ...raw } = index;
+  assert.ok(vocabulary.length > 0);
+  for (const query of [
+    "justificaton",
+    "baptizm",
+    "auguštine",
+    "trinty",
+    "filioqe",
+    "Rom 3:28",
+    '"faith alone"',
+  ])
+    assert.deepEqual(
+      runIntelligentSearch(index, query),
+      runIntelligentSearch(raw, query),
+      query,
+    );
 });

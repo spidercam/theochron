@@ -13,28 +13,25 @@ import {
   Users,
   X,
 } from "lucide-react";
-import {
-  divisions,
-  divisionKeys,
-  doctrines,
-  entries,
-  displayYear,
-  type Entry,
-} from "../catalog";
+import { divisions, divisionKeys, doctrines } from "../content/outline";
+import { displayYear } from "../lib/source";
+import type { Entry } from "../catalog";
 import { auditLabel } from "../lib/audit";
-import type { searchDoctrines } from "../lib/doctrineSearch";
-import { traditionProfiles } from "../traditions";
-import { readingPaths } from "../paths";
+import { searchDoctrines, type DoctrineIndexData } from "../lib/doctrineSearch";
+import { traditionProfiles } from "../content/traditions";
+import { readingPaths } from "../content/paths";
 import { useNotebook } from "../lib/notebook";
 import { tokenizeQuery } from "../utils";
 import { CardPattern } from "./CardPattern";
 import { GuideLink, type Browse, type StudySummary } from "./GuideLink";
 
-const readings = ["clement", "simplicity", "creating", "smalcald", "institutes"]
-  .map((work) => entries.find((entry) => entry.work === work))
-  .filter((e): e is Entry => Boolean(e));
-
-function Reading({ onRead }: { onRead: (entry: Entry) => void }) {
+function Reading({
+  readings,
+  onRead,
+}: {
+  readings: readonly Entry[];
+  onRead: (entry: Entry) => void;
+}) {
   const [index, setIndex] = useState(0);
   const entry = readings[index];
   if (!entry) return null;
@@ -74,11 +71,13 @@ function Reading({ onRead }: { onRead: (entry: Entry) => void }) {
 
 export function DoctrineIndex({
   go,
+  readings,
   studies,
   fields,
   onRead,
 }: {
   go: Browse;
+  readings: readonly Entry[];
   studies: readonly StudySummary[];
   fields: typeof import("../studies").fields;
   onRead: (entry: Entry) => void;
@@ -88,27 +87,32 @@ export function DoctrineIndex({
   const completedSet = new Set(data.completedStudies);
   const tokens = tokenizeQuery(query);
 
-  const [search, setSearch] = useState<typeof searchDoctrines>();
+  const [search, setSearch] = useState<DoctrineIndexData>();
   const [status, setStatus] = useState<"idle" | "loading" | "failed">("idle");
   function loadSearch() {
     if (search || status === "loading") return;
     setStatus("loading");
-    import("../lib/doctrineSearch").then(
-      (module) => {
-        setSearch(() => module.searchDoctrines);
-        setStatus("idle");
-      },
-      () => setStatus("failed"),
-    );
+    fetch("/doctrine-index.json")
+      .then((response) => {
+        if (!response.ok) throw new Error("Search index unavailable");
+        return response.json();
+      })
+      .then(
+        (index) => {
+          setSearch(index);
+          setStatus("idle");
+        },
+        () => setStatus("failed"),
+      );
   }
-  const { readingsFound, matchingStudies, matchingAreas, matches } = search?.(
-    tokens,
-  ) ?? {
-    readingsFound: [],
-    matchingStudies: [],
-    matchingAreas: [],
-    matches: divisionKeys,
-  };
+  const { readingsFound, matchingStudies, matchingAreas, matches } = search
+    ? searchDoctrines(search, tokens)
+    : {
+        readingsFound: [],
+        matchingStudies: [],
+        matchingAreas: [],
+        matches: divisionKeys,
+      };
 
   return (
     <main className="index wrap" id="main-content">
@@ -323,7 +327,7 @@ export function DoctrineIndex({
           </div>
         </section>
       )}
-      <Reading onRead={onRead} />
+      <Reading readings={readings} onRead={onRead} />
       <footer className="site-directory">
         <nav aria-label="Doctrine and reference directory">
           <div className="site-directory-group">

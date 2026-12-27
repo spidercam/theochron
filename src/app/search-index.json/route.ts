@@ -1,22 +1,26 @@
 import {
+  buildSearchVocabulary,
+  type SearchIndexPayload,
+} from "../../lib/search";
+import {
   displayYear,
   doctrines,
   entries,
   getCanonicalWorks,
 } from "../../catalog";
-import { courses, controversies, story } from "../../curriculum";
-import { glossaryTerms } from "../../glossary";
+import { courses, controversies, story } from "../../content/curriculum";
+import { glossaryTerms } from "../../content/glossary";
 import { LANDMARK_COUNCILS } from "../../lib/timelineData";
 import { profiles } from "../../profiles";
-import { readingStudies } from "../../readingStudies";
+import { readingStudies } from "../../content/readingStudies";
 import { buildScriptureIndex } from "../../scriptures";
 import { fields, studies } from "../../studies";
-import { traditionProfiles } from "../../traditions";
+import { traditionProfiles } from "../../content/traditions";
 
 export const dynamic = "force-static";
 
 export async function GET() {
-  return Response.json({
+  const index: SearchIndexPayload = {
     studies: [
       ...studies.map((s) => ({
         id: s.id,
@@ -63,7 +67,7 @@ export async function GET() {
       original: g.original,
       area: g.area,
       definition: g.definition,
-      studies: g.studies,
+      studies: [...g.studies],
       url: `/glossary/#${g.id}`,
     })),
     scriptures: buildScriptureIndex().map((sc) => ({
@@ -139,5 +143,6 @@ export async function GET() {
         url: `/biblical-story/#stage-${idx + 1}`,
       })),
     ],
-  });
+  };
+  return Response.json({ ...index, vocabulary: buildSearchVocabulary(index) });
 }

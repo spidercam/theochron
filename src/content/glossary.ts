@@ -1,6 +1,6 @@
 import { readingStudies } from "./readingStudies";
 import { languageTerms } from "./languageTerms";
-import type { Area } from "./studies";
+import type { Area } from "../studies";
 
 export type GlossaryTerm = {
   id: string;

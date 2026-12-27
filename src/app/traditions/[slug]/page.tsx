@@ -9,7 +9,10 @@ import {
   traditionClass,
 } from "../../../catalog";
 import { areas, fields, studies } from "../../../studies";
-import { getTraditionBySlug, traditionProfiles } from "../../../traditions";
+import {
+  getTraditionBySlug,
+  traditionProfiles,
+} from "../../../content/traditions";
 import { SiteHeader } from "../../../components/SiteHeader";
 import { SiteFooter } from "../../../components/SiteFooter";
 import { Badge } from "../../../components/Badge";

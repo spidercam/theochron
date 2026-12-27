@@ -2,7 +2,7 @@ import { fields, studies } from "../../studies";
 import { SiteHeader } from "../../components/SiteHeader";
 import { SiteFooter } from "../../components/SiteFooter";
 import { GlossaryClient } from "../../components/GlossaryClient";
-import { glossaryTerms } from "../../glossary";
+import { glossaryTerms } from "../../content/glossary";
 import { JsonLd, pageMetadata, SITE_URL } from "../../lib/seo";
 
 const title =

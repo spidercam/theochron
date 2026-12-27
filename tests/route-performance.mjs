@@ -44,7 +44,7 @@ try {
     }));
     if (route === "/") {
       assert.ok(
-        initial.scriptBytes < 1_100_000,
+        initial.scriptBytes < 850_000,
         "Homepage loaded reader bundles at startup",
       );
     }

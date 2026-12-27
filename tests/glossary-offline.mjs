@@ -14,25 +14,45 @@ const server = createServer((request, response) => {
   if (request.url.startsWith("/_next/static/")) staticRequests++;
   return serve(request, response, { public: "dist" });
 });
-const browser = await chromium.launch();
+const browser = await chromium.launch({ channel: "chrome" });
 try {
   server.listen(0, "127.0.0.1");
   await once(server, "listening");
   const page = await browser.newPage({
     viewport: { width: 1440, height: 960 },
   });
+  await page.route("https://static.cloudflareinsights.com/**", (route) =>
+    route.fulfill({ body: "", contentType: "application/javascript" }),
+  );
   await page.goto(`http://127.0.0.1:${server.address().port}/glossary/`);
-  // Loopback is a secure context. The app only auto-registers on HTTPS.
+  // Production registration should cover the very first visit on loopback.
   await page.evaluate(async () => {
-    await navigator.serviceWorker.register("/sw.js");
     await navigator.serviceWorker.ready;
   });
   await page.waitForFunction(() => !!navigator.serviceWorker.controller);
-  await page.reload({ waitUntil: "networkidle" });
+  await page.waitForFunction(async () => {
+    const scripts = [...document.scripts]
+      .map((s) => s.src)
+      .filter((url) => url.includes("/_next/static/"));
+    return (
+      scripts.length &&
+      (await Promise.all(scripts.map((url) => caches.match(url)))).every(
+        Boolean,
+      )
+    );
+  });
   const original = await page.locator(".glossary-card").count();
   assert.ok(original > 0);
   assert.ok(staticRequests > 0);
   staticRequests = 0;
+  connected = false;
+  await page.reload({ waitUntil: "networkidle" });
+  assert.equal(await page.locator(".glossary-card").count(), original);
+  await page
+    .getByRole("button", { name: /Show all \d+ terms/ })
+    .click({ timeout: 5000 });
+  assert.ok((await page.locator(".glossary-card").count()) > original);
+  connected = true;
   await page.reload({ waitUntil: "networkidle" });
   assert.equal(staticRequests, 0, "Reuse cached fingerprinted assets");
   requests = 0;
@@ -54,6 +74,7 @@ try {
     "/glossary/",
     "/saved/",
     "/search-index.json",
+    "/doctrine-index.json",
   ];
   const missing = await page.evaluate(async (routes) => {
     const hits = await Promise.all(routes.map((route) => caches.match(route)));
@@ -75,6 +96,38 @@ try {
     fullCount,
     "Expand cached glossary offline",
   );
+
+  connected = true;
+  const origin = new URL(page.url()).origin;
+  await page.goto(origin + "/?doctrine=scripture", {
+    waitUntil: "networkidle",
+  });
+  await page.locator("#main-content .hero").waitFor();
+  await page.locator(".search-trigger").click();
+  await page.locator(".search-results button").first().waitFor();
+  await page.keyboard.press("Escape");
+  await page.waitForLoadState("networkidle");
+  connected = false;
+  await page.goto(origin + "/?doctrine=god", { timeout: 10000 });
+  await page.locator("#main-content .hero").waitFor({ timeout: 5000 });
+  assert.ok(page.url().includes("doctrine=god"));
+  await page.goto(origin + "/", { timeout: 10000 });
+  await page
+    .getByRole("searchbox", { name: "Find a doctrine" })
+    .fill("westminster");
+  await page
+    .getByRole("region", { name: "Matching doctrinal studies" })
+    .waitFor({ timeout: 5000 });
+  await page.locator(".search-trigger").click();
+  await page.locator(".search-modal input").first().fill("Karl Barth");
+  await page
+    .locator(".search-results button")
+    .filter({ hasText: "Karl Barth" })
+    .first()
+    .waitFor({ timeout: 5000 });
+  const miss = await page.goto(origin + "/uncached/", { timeout: 10000 });
+  assert.equal(miss.status(), 503);
+  assert.ok(await page.getByText("You’re offline").isVisible());
 
   // Fill the runtime cache past its limit and wait for a real fetch to prune it.
   connected = true;

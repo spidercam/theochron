@@ -1,5 +1,11 @@
 import { App } from "../App";
-import { divisions, divisionKeys, traditions } from "../catalog";
+import {
+  entries,
+  type Entry,
+  divisions,
+  divisionKeys,
+  traditions,
+} from "../catalog";
 import { areas, fields, studies } from "../studies";
 import {
   AUTHOR_PERSON,
@@ -85,6 +91,15 @@ export default function Home() {
     <>
       <JsonLd data={jsonLd} />
       <App
+        readings={[
+          "clement",
+          "simplicity",
+          "creating",
+          "smalcald",
+          "institutes",
+        ]
+          .map((work) => entries.find((entry) => entry.work === work))
+          .filter((e): e is Entry => Boolean(e))}
         fields={fields}
         studies={studies.map(({ id, title, area }) => ({ id, title, area }))}
       />

@@ -29,9 +29,9 @@ import {
   sourceLink,
   type Entry,
 } from "../catalog";
-import { glossaryTerms, type GlossaryTerm } from "../glossary";
+import { glossaryTerms, type GlossaryTerm } from "../content/glossary";
 import { auditLabel } from "../lib/audit";
-import { readingStudies } from "../readingStudies";
+import { readingStudies } from "../content/readingStudies";
 import { studyScriptures } from "../scriptures";
 import type { Area, Study } from "../studies";
 import {

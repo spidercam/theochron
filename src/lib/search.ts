@@ -104,6 +104,7 @@ export type SearchCurriculumItem = {
 };
 
 export type SearchIndexPayload = {
+  vocabulary?: [string, number[]][];
   studies: SearchStudyItem[];
   quotations: SearchQuoteItem[];
   glossary: SearchGlossaryItem[];
@@ -600,7 +601,7 @@ function editDistanceWithin(a: string, b: string, maxDist: number): boolean {
 }
 
 type Field = { pLower: string; sLower: string };
-type Vocabulary = Map<string, [string, string[]][]>;
+type Vocabulary = Map<string, [string, number[]][]>;
 
 // The dialog reuses one immutable JSON payload across keystrokes.
 const prepared = new WeakMap<
@@ -608,7 +609,7 @@ const prepared = new WeakMap<
   ReturnType<typeof prepareSearch>
 >();
 
-function prepareSearch(index: SearchIndexPayload) {
+function searchFields(index: SearchIndexPayload) {
   const fields = new Map<object, Field>();
   function add(item: object, primary: string, secondary: string) {
     fields.set(item, {
@@ -644,17 +645,33 @@ function prepareSearch(index: SearchIndexPayload) {
   for (const cu of index.curriculum ?? [])
     add(cu, `${cu.title} ${cu.subtitle}`, cu.description);
 
+  return fields;
+}
+
+// Even and odd positions identify the primary and secondary text of each row.
+// Keep this order shared between the static export and the browser.
+function fieldTexts(index: SearchIndexPayload) {
+  const fields = searchFields(index);
+  const texts = Array.from(fields.values()).flatMap((f) => [
+    f.pLower,
+    f.sLower,
+  ]);
+  return { fields, texts };
+}
+
+function prepareSearch(index: SearchIndexPayload) {
+  const { fields, texts } = fieldTexts(index);
   let vocabulary: Vocabulary | undefined;
   function fuzzyFields(token: string) {
     const hits = new Set<string>();
     if (token.length < 4) return hits;
-    vocabulary ??= buildVocabulary(fields.values());
+    vocabulary ??= bucketVocabulary(index.vocabulary ?? wordPositions(texts));
     const candidates = vocabulary.get(token[0]);
     if (!candidates) return hits;
     const maxDist = token.length >= 7 ? 2 : 1;
-    for (const [word, texts] of candidates) {
+    for (const [word, positions] of candidates) {
       if (editDistanceWithin(token, word, maxDist)) {
-        for (const text of texts) hits.add(text);
+        for (const position of positions) hits.add(texts[position]);
       }
     }
     return hits;
@@ -662,17 +679,23 @@ function prepareSearch(index: SearchIndexPayload) {
   return { fields, fuzzyFields };
 }
 
-function buildVocabulary(fields: Iterable<Field>): Vocabulary {
-  const occurrences = new Map<string, string[]>();
-  for (const { pLower, sLower } of fields) {
-    for (const text of [pLower, sLower]) {
-      for (const word of text.match(/[a-z0-9]{4,}/g) ?? []) {
-        const texts = occurrences.get(word);
-        if (texts) texts.push(text);
-        else occurrences.set(word, [text]);
-      }
+export function buildSearchVocabulary(index: SearchIndexPayload) {
+  return wordPositions(fieldTexts(index).texts);
+}
+
+function wordPositions(texts: string[]) {
+  const occurrences = new Map<string, number[]>();
+  texts.forEach((text, position) => {
+    for (const word of new Set(text.match(/[a-z0-9]{4,}/g) ?? [])) {
+      const positions = occurrences.get(word);
+      if (positions) positions.push(position);
+      else occurrences.set(word, [position]);
     }
-  }
+  });
+  return [...occurrences];
+}
+
+function bucketVocabulary(occurrences: [string, number[]][]): Vocabulary {
   // Preserve the fuzzy matcher's first-or-second character rule.
   const vocabulary: Vocabulary = new Map();
   for (const entry of occurrences) {

@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { readingStudies } from "../../../readingStudies";
+import { readingStudies } from "../../../content/readingStudies";
 import { fields, studies, witnesses } from "../../../studies";
-import { guides } from "../../../guides";
+import { guides } from "../../../content/guides";
 import { studyScriptures } from "../../../scriptures";
 import { SiteHeader } from "../../../components/SiteHeader";
 import { SiteFooter } from "../../../components/SiteFooter";

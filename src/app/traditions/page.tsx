@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRight, ChevronRight } from "lucide-react";
 import { entries, getCanonicalWorks } from "../../catalog";
 import { studies } from "../../studies";
-import { traditionProfiles } from "../../traditions";
+import { traditionProfiles } from "../../content/traditions";
 import { SiteHeader } from "../../components/SiteHeader";
 import { SiteFooter } from "../../components/SiteFooter";
 import { Badge } from "../../components/Badge";

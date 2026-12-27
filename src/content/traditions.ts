@@ -1,4 +1,5 @@
-import { traditionClass, traditions, type Tradition } from "./catalog";
+import { traditionClass } from "../lib/source";
+import { traditions, type Tradition } from "./outline";
 
 export interface TraditionProfile {
   name: Tradition;

@@ -1,4 +1,4 @@
-import type { Doctrine } from "./catalog";
+import type { Doctrine } from "./outline";
 
 export const doctrineOverviews = {
   prolegomena:

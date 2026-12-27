@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
-import { controversies } from "../../curriculum";
+import { controversies } from "../../content/curriculum";
 import { studies } from "../../studies";
 import { SiteHeader } from "../../components/SiteHeader";
 import { SiteFooter } from "../../components/SiteFooter";

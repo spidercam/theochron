@@ -1,6 +1,6 @@
 "use client";
 
-import { readingStudies } from "../readingStudies";
+import { readingStudies } from "../content/readingStudies";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useProgressiveList } from "../lib/useProgressiveList";
 import Link from "next/link";

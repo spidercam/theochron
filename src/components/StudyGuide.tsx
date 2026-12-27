@@ -1,10 +1,10 @@
 "use client";
 
 import { Fragment, useState, type MouseEvent } from "react";
-import { readingStudies } from "../readingStudies";
+import { readingStudies } from "../content/readingStudies";
 import { DoctrineGuide } from "./DoctrineGuide";
 import { auditLabel, editionCredit } from "../lib/audit";
-import { doctrineOverviews } from "../doctrineOverviews";
+import { doctrineOverviews } from "../content/doctrineOverviews";
 import { CardPattern } from "./CardPattern";
 import { focusDialogTitle } from "../lib/dialogFocus";
 import { GuideLink, type Browse } from "./GuideLink";
@@ -66,7 +66,7 @@ import {
   witnesses,
   type Stance,
 } from "../studies";
-import { glossaryForStudy } from "../glossary";
+import { glossaryForStudy } from "../content/glossary";
 import { studyScriptures } from "../scriptures";
 import {
   witnessPosition,

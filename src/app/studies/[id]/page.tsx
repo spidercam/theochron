@@ -6,7 +6,7 @@ import {
   fields,
   studies,
 } from "../../../studies";
-import { glossaryForStudy } from "../../../glossary";
+import { glossaryForStudy } from "../../../content/glossary";
 import { studyScriptures } from "../../../scriptures";
 import { SiteHeader } from "../../../components/SiteHeader";
 import { SiteFooter } from "../../../components/SiteFooter";

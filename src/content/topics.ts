@@ -1,5 +1,5 @@
-import type { Tradition } from "./catalog";
-import type { Study, Area, Stance, Citation } from "./studies";
+import type { Tradition } from "./outline";
+import type { Study, Area, Stance, Citation } from "../studies";
 
 type Witness = {
   tradition: Tradition;

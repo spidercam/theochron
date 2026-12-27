@@ -1,6 +1,8 @@
 import { matchesTokens, tokenizeQuery } from "./lib/textFilter";
 export { matchesTokens, tokenizeQuery };
-import { displayYear, doctrines, sourceLink, type Entry } from "./catalog";
+import { displayYear, sourceLink } from "./lib/source";
+import { doctrines } from "./content/outline";
+import type { Entry } from "./catalog";
 
 export type CitationFormat =
   "plain" | "sbl" | "chicago" | "bibtex" | "markdown";

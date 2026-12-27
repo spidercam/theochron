@@ -35,19 +35,16 @@ import {
   Users,
 } from "lucide-react";
 import {
-  entries,
-  type works,
-  domId,
   traditions,
-  traditionClass,
   divisions,
   doctrines,
   doctrineKeys,
   type Doctrine,
-  type Entry,
   type Tradition,
   type Topic,
-} from "./catalog";
+} from "./content/outline";
+import type { Entry, works } from "./catalog";
+import { domId, traditionClass } from "./lib/source";
 import { copyText, formatCitation, matchesQuery } from "./utils";
 import { ThemeToggle } from "./components/ThemeToggle";
 import { topicIcons } from "./lib/topicIcons";
@@ -113,16 +110,29 @@ const QuoteCard = dynamic(
 
 const SIDEBAR_LIMIT = 6;
 
+const emptyEntries: Entry[] = [];
+
 export function App({
+  readings,
   studies,
   fields,
 }: {
+  readings: readonly Entry[];
   studies: readonly StudySummary[];
   fields: typeof import("./studies").fields;
 }) {
   const [path, setPath] = useState("");
   const { division, area, study, timeline } = getStudy(path, studies);
   const [home, setHome] = useState(true);
+  const [entries, setEntries] = useState<Entry[]>(emptyEntries);
+  const [loadFailed, setLoadFailed] = useState(false);
+  useEffect(() => {
+    if (home || entries.length || loadFailed) return;
+    import("./content/excerpts").then(
+      (module) => setEntries(module.entries),
+      () => setLoadFailed(true),
+    );
+  }, [home, entries, loadFailed]);
   const [doctrine, setDoctrine] = useState<Doctrine>("scripture");
   const current = doctrines[doctrine];
   const [allDoctrines, setAllDoctrines] = useState(false);
@@ -155,13 +165,31 @@ export function App({
   const lastHistoryKey = useRef("");
   const lastNavSignature = useRef("home");
 
-  // Hydrate client-only state (platform, URL params) synchronously on mount
+  // Resolve library links against the catalog before writing history. A later
+  // back/forward navigation must win if the import is still in flight.
   useLayoutEffect(() => {
     setMac(isMacPlatform());
 
-    const applyUrl = () => {
+    let revision = 0;
+    const applyUrl = async () => {
+      const currentRevision = ++revision;
+      setLoadFailed(false);
+      let next = readUrlState(undefined, emptyEntries);
+      if (!next.home) {
+        setHydrated(false);
+        try {
+          const module = await import("./content/excerpts");
+          if (revision !== currentRevision) return;
+          setEntries(module.entries);
+          next = readUrlState(undefined, module.entries);
+        } catch {
+          if (revision === currentRevision) setLoadFailed(true);
+          return;
+        }
+      }
+      setHydrated(true);
       setOverlay(undefined);
-      const next = readUrlState();
+
       setHome(next.home);
       setPath(next.path);
       setFilters(false);
@@ -184,11 +212,11 @@ export function App({
     };
 
     applyUrl();
-    setHydrated(true);
 
     window.addEventListener("popstate", applyUrl);
     window.addEventListener("hashchange", applyUrl);
     return () => {
+      revision++;
       window.removeEventListener("popstate", applyUrl);
       window.removeEventListener("hashchange", applyUrl);
     };
@@ -319,6 +347,8 @@ export function App({
       window.scrollTo(0, 0);
   }
   function goHome() {
+    setLoadFailed(false);
+    setHydrated(true);
     browse("");
     setDoctrine("scripture");
     setFilters(false);
@@ -414,7 +444,7 @@ export function App({
 
   const collection = useMemo(
     () => entries.filter((e) => e.doctrine === doctrine),
-    [doctrine],
+    [entries, doctrine],
   );
   const topics: readonly Topic[] = allDoctrines
     ? [...new Set(entries.map((e) => e.topic))]
@@ -436,11 +466,11 @@ export function App({
     return [...new Set(pool.map((e) => e.author))].sort((a, b) =>
       a.localeCompare(b),
     );
-  }, [allDoctrines, tab, savedSet, author, collection]);
+  }, [entries, allDoctrines, tab, savedSet, author, collection]);
 
   const matches = useMemo(
     () => entries.filter((e) => matchesQuery(e, normalizedQuery)),
-    [normalizedQuery],
+    [entries, normalizedQuery],
   );
 
   const base = useMemo(
@@ -687,7 +717,16 @@ export function App({
           <CardPattern className="volume-pattern page-pattern" tileSize={48} />
         </div>
       )}
-      {home && area ? (
+      {loadFailed ? (
+        <main id="main-content" className="wrap">
+          <p role="alert">The collection could not be loaded.</p>
+          <button type="button" onClick={() => window.location.reload()}>
+            Retry
+          </button>
+        </main>
+      ) : !home && !entries.length ? (
+        <LoadingView />
+      ) : home && area ? (
         <StudyGuide
           area={area}
           studyId={study?.id}
@@ -700,6 +739,7 @@ export function App({
         <DivisionGuide division={division} go={browse} />
       ) : home ? (
         <DoctrineIndex
+          readings={readings}
           studies={studies}
           fields={fields}
           go={browse}

@@ -1,10 +1,10 @@
 import { profiles } from "../profiles";
 import type { MetadataRoute } from "next";
-import { readingStudies } from "../readingStudies";
+import { readingStudies } from "../content/readingStudies";
 import { getCanonicalWorks } from "../catalog";
 import { isIndexedWork, SITE_MODIFIED, SITE_URL } from "../lib/seo";
 import { areas, divisionKeys, studies } from "../studies";
-import { traditionProfiles } from "../traditions";
+import { traditionProfiles } from "../content/traditions";
 
 export const dynamic = "force-static";
 

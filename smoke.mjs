@@ -9,9 +9,9 @@ import {
   entries,
 } from "./src/catalog.ts";
 import { fields, studies } from "./src/studies.ts";
-import { glossaryTerms } from "./src/glossary.ts";
+import { glossaryTerms } from "./src/content/glossary.ts";
 import { buildScriptureIndex } from "./src/scriptures.ts";
-import { readingStudies } from "./src/readingStudies.ts";
+import { readingStudies } from "./src/content/readingStudies.ts";
 
 const appUrl = process.env.APP_URL || "http://127.0.0.1:5173/";
 
@@ -81,7 +81,12 @@ async function newTestPage(options) {
 }
 
 async function reader() {
-  const p = await newTestPage({ viewport: { width: 1350, height: 940 } });
+  // This suite intercepts the search request to hold the loading state.
+  // The offline suite exercises real service worker registration separately.
+  const p = await newTestPage({
+    serviceWorkers: "block",
+    viewport: { width: 1350, height: 940 },
+  });
   p.setDefaultTimeout(5000);
 
   const pageErrors = [];

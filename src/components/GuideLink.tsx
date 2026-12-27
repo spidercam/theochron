@@ -5,7 +5,7 @@ import {
   divisionKeys,
   divisionForDoctrine,
   type Division,
-} from "../catalog";
+} from "../content/outline";
 import type { Study, Area } from "../studies";
 
 export type StudySummary = Pick<Study, "id" | "title" | "area">;

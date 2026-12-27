@@ -30,9 +30,9 @@ import {
 } from "@ui-sdk/react/segmented-control";
 import { auditLabel } from "../lib/audit";
 import { focusDialogTitle } from "../lib/dialogFocus";
-import { courses, controversies, story } from "../curriculum";
-import { guides, connections } from "../guides";
-import { readingStudies } from "../readingStudies";
+import { courses, controversies, story } from "../content/curriculum";
+import { guides, connections } from "../content/guides";
+import { readingStudies } from "../content/readingStudies";
 import {
   areas,
   divisions,
