@@ -164,6 +164,36 @@ async function reader() {
   // Open witness modal via keyboard, verify backdrop tint & focus return on Escape
   await positions.first().press("Enter");
   assert.ok((await p.locator(".early-church .evidence:visible").count()) >= 1);
+  // Compare rendered reading geometry rather than platform-dependent font pixels.
+  const originalSize = p.viewportSize();
+  for (const width of [375, 768, 1350]) {
+    await p.setViewportSize({ width, height: 900 });
+    await p.evaluate(() => document.fonts.ready);
+    const sample = p.locator(".early-church .evidence:visible").first();
+    const metrics = await sample.evaluate((el) => {
+      const text = el.querySelector("blockquote, p");
+      const style = getComputedStyle(text);
+      const rect = text.getBoundingClientRect();
+      const dialog = el.closest(".position-dialog");
+      return {
+        font: style.fontFamily,
+        size: parseFloat(style.fontSize),
+        leading: parseFloat(style.lineHeight) / parseFloat(style.fontSize),
+        left: rect.left,
+        right: rect.right,
+        width: rect.width,
+        overflow: dialog.scrollWidth - dialog.clientWidth,
+      };
+    });
+    assert.match(metrics.font, /^sourceSerif/);
+    assert.equal(metrics.size, 17);
+    assert.ok(Math.abs(metrics.leading - 1.52) < 0.01);
+    assert.ok(
+      metrics.left >= 0 && metrics.right <= width && metrics.overflow <= 1,
+    );
+    assert.ok(Math.abs(metrics.width - (width === 375 ? 314.5 : 586)) <= 2);
+  }
+  await p.setViewportSize(originalSize);
   const backgrounds = await p
     .locator(".position")
     .evaluateAll((els) =>
