@@ -1,10 +1,8 @@
 "use client";
 
 import { useEffect } from "react";
-import { usePathname } from "next/navigation";
 
 export function OfflineRegistrar() {
-  const pathname = usePathname();
   useEffect(() => {
     if (
       process.env.NODE_ENV !== "production" ||
@@ -13,8 +11,9 @@ export function OfflineRegistrar() {
     )
       return;
 
+    const pathname = window.location.pathname;
     // The first document and its assets can finish before the worker takes
-    // control. Client-side transitions also skip the HTML request entirely.
+    // control.
     const firstVisit = !navigator.serviceWorker.controller;
     async function rememberPage() {
       await navigator.serviceWorker.register("/sw.js");
@@ -26,7 +25,7 @@ export function OfflineRegistrar() {
             .filter(
               (url) =>
                 url.origin === location.origin &&
-                url.pathname.startsWith("/_next/static/"),
+                url.pathname.startsWith("/assets/"),
             )
             .map((url) => url.pathname)
         : [];
@@ -37,7 +36,7 @@ export function OfflineRegistrar() {
       });
     }
     void rememberPage().catch(() => undefined);
-  }, [pathname]);
+  }, []);
 
   return null;
 }

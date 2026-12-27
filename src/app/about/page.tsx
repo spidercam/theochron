@@ -1,6 +1,6 @@
 import { auditLabel } from "../../lib/audit";
 import { readingStudies } from "../../content/readingStudies";
-import Link from "next/link";
+import Link from "../../components/Link";
 import { ArrowUpRight, ChevronRight } from "lucide-react";
 import { entries, getCanonicalWorks, traditions } from "../../catalog";
 import { areas, divisionKeys, studies } from "../../studies";

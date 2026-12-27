@@ -1,16 +1,8 @@
-import { Cookie } from "next/font/google";
-import Link from "next/link";
+import { Link } from "../../components/Link";
 import { ArrowLeft } from "lucide-react";
-import "../../support.css";
 import { pageMetadata } from "../../lib/seo";
 import { SiteHeader } from "../../components/SiteHeader";
 import { SiteFooter } from "../../components/SiteFooter";
-
-const cookie = Cookie({
-  weight: "400",
-  subsets: ["latin"],
-  display: "swap",
-});
 
 const title = "Support Theochron";
 const description =
@@ -43,7 +35,7 @@ export default function Support() {
         </p>
         <div className="giving">
           <a
-            className={`coffee ${cookie.className}`}
+            className="coffee"
             href="https://buymeacoffee.com/spidercam"
             target="_blank"
             rel="noreferrer"

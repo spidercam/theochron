@@ -8,7 +8,7 @@ import { doctrineOverviews } from "../content/doctrineOverviews";
 import { CardPattern } from "./CardPattern";
 import { focusDialogTitle } from "../lib/dialogFocus";
 import { GuideLink, type Browse } from "./GuideLink";
-import Link from "next/link";
+import Link from "./Link";
 import {
   ArrowLeft,
   ArrowRight,

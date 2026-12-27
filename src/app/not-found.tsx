@@ -1,5 +1,5 @@
-import type { Metadata } from "next";
-import Link from "next/link";
+import type { PageMetadata as Metadata } from "../lib/seo";
+import Link from "../components/Link";
 import { SiteHeader } from "../components/SiteHeader";
 
 export const metadata: Metadata = {

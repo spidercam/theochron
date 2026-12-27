@@ -2,7 +2,7 @@
 
 import { memo, useMemo, useState } from "react";
 import { readingStudies } from "../content/readingStudies";
-import Link from "next/link";
+import Link from "./Link";
 import {
   AlertTriangle,
   Bookmark,

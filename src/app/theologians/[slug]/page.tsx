@@ -1,5 +1,7 @@
-import Link from "next/link";
-import { notFound } from "next/navigation";
+import Link from "../../../components/Link";
+function notFound(): never {
+  throw new Error("Not found");
+}
 import { profiles } from "../../../profiles";
 import { getCanonicalWorks, displayYear, sourceLink } from "../../../catalog";
 import { fields, studies } from "../../../studies";

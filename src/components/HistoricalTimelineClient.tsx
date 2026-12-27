@@ -2,7 +2,7 @@
 
 import { useProgressiveList } from "../lib/useProgressiveList";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "./Link";
 import {
   ArrowUpRight,
   Bookmark,

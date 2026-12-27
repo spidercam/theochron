@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "../../components/Link";
 import { ChevronRight } from "lucide-react";
 import { story } from "../../content/curriculum";
 import { studies } from "../../studies";

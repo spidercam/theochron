@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { auditLabel, editionCredit } from "../lib/audit";
-import Link from "next/link";
+import Link from "./Link";
 import {
   Bookmark,
   Check,

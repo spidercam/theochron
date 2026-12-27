@@ -1,3 +1,11 @@
+@font-face {
+  font-family: "Cookie";
+  src: url("./assets/fonts/cookie-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 .support-back {
   display: flex;
   justify-content: center;
@@ -104,6 +112,7 @@
   gap: 8px;
   color: #000000;
   background: #ffdd00;
+  font-family: "Cookie", cursive;
   font-size: 28px;
   font-weight: 400;
   line-height: 27px;

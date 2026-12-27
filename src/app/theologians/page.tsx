@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "../../components/Link";
 import { profiles } from "../../profiles";
 import { SiteHeader } from "../../components/SiteHeader";
 import { SiteFooter } from "../../components/SiteFooter";

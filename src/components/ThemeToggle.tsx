@@ -9,7 +9,7 @@ import { colorScheme, readerPaper } from "../theme";
 export function ThemeToggle() {
   const { resolved } = usePreference(colorScheme);
   const dark = resolved === "dark";
-  const lastToggle = useRef(0);
+  const lastToggle = useRef(-Infinity);
 
   return (
     <Toggle

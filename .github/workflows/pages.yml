@@ -30,7 +30,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm run format:check
       - run: pnpm run lint
-      # The production build generates route types and checks TypeScript.
+      # The production build checks TypeScript and generates the static site.
       - run: pnpm run test:unit
       - run: pnpm run build
       - name: Test production build in Chrome

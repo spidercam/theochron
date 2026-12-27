@@ -1,16 +1,23 @@
 "use client";
 
-import dynamic from "next/dynamic";
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { lazyComponent } from "../lib/lazy";
+import {
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+  type ReactNode,
+} from "react";
+import { SkipChromeContext } from "./ChromeContext";
 import { PrimaryNav } from "./PrimaryNav";
-import Link from "next/link";
+import { Link } from "./Link";
 import { Bookmark, Search } from "lucide-react";
 import { useNotebook } from "../lib/notebook";
 import { ReaderPrefs } from "./ReaderPrefs";
 import { ThemeToggle } from "./ThemeToggle";
 import { CardPattern } from "./CardPattern";
 
-const UnifiedSearch = dynamic(
+const UnifiedSearch = lazyComponent(
   () => import("./UnifiedSearch").then((m) => m.UnifiedSearch),
   { ssr: false },
 );
@@ -34,6 +41,7 @@ export function SiteHeader({
   active?: NavSection;
   rightSlot?: ReactNode;
 }) {
+  const skipChrome = useContext(SkipChromeContext);
   const { data } = useNotebook();
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchMounted, setSearchMounted] = useState(false);
@@ -72,6 +80,8 @@ export function SiteHeader({
   }, [openSearch]);
 
   const savedTotal = data.savedQuotes.length + data.savedStudies.length;
+
+  if (skipChrome) return null;
 
   return (
     <>

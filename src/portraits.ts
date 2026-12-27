@@ -8,14 +8,14 @@ import philaret from "./assets/portraits/philaret.webp";
 import spurgeon from "./assets/portraits/spurgeon.webp";
 
 export const portraits = {
-  bavinck: bavinck.src,
-  calvin: calvin.src,
-  dositheus: dositheus.src,
-  kuyper: kuyper.src,
-  leo: leo.src,
-  luther: luther.src,
-  philaret: philaret.src,
-  spurgeon: spurgeon.src,
+  bavinck,
+  calvin,
+  dositheus,
+  kuyper,
+  leo,
+  luther,
+  philaret,
+  spurgeon,
 } as const;
 
 export type PortraitKey = keyof typeof portraits;

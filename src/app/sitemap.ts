@@ -1,5 +1,4 @@
 import { profiles } from "../profiles";
-import type { MetadataRoute } from "next";
 import { readingStudies } from "../content/readingStudies";
 import { getCanonicalWorks } from "../catalog";
 import { isIndexedWork, SITE_MODIFIED, SITE_URL } from "../lib/seo";
@@ -10,8 +9,8 @@ export const dynamic = "force-static";
 
 const LAST_MODIFIED = new Date(SITE_MODIFIED);
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const staticPages: MetadataRoute.Sitemap = [
+export default function sitemap() {
+  const staticPages = [
     {
       url: `${SITE_URL}/`,
       lastModified: LAST_MODIFIED,
@@ -92,49 +91,49 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
   ];
 
-  const divisionPages: MetadataRoute.Sitemap = divisionKeys.map((div) => ({
+  const divisionPages = divisionKeys.map((div) => ({
     url: `${SITE_URL}/doctrines/${div}/`,
     lastModified: LAST_MODIFIED,
     changeFrequency: "monthly",
     priority: 0.92,
   }));
 
-  const areaPages: MetadataRoute.Sitemap = areas.map((area) => ({
+  const areaPages = areas.map((area) => ({
     url: `${SITE_URL}/doctrines/${area}/`,
     lastModified: LAST_MODIFIED,
     changeFrequency: "monthly",
     priority: 0.9,
   }));
 
-  const traditionPages: MetadataRoute.Sitemap = traditionProfiles.map((t) => ({
+  const traditionPages = traditionProfiles.map((t) => ({
     url: `${SITE_URL}/traditions/${t.slug}/`,
     lastModified: LAST_MODIFIED,
     changeFrequency: "monthly",
     priority: 0.85,
   }));
 
-  const studyPages: MetadataRoute.Sitemap = studies.map((s) => ({
+  const studyPages = studies.map((s) => ({
     url: `${SITE_URL}/studies/${s.id}/`,
     lastModified: LAST_MODIFIED,
     changeFrequency: "monthly",
     priority: 0.85,
   }));
 
-  const theologianPages: MetadataRoute.Sitemap = profiles.map((a) => ({
+  const theologianPages = profiles.map((a) => ({
     url: `${SITE_URL}/theologians/${a.slug}/`,
     lastModified: LAST_MODIFIED,
     changeFrequency: "monthly",
     priority: 0.75,
   }));
 
-  const readingPages: MetadataRoute.Sitemap = readingStudies.map((r) => ({
+  const readingPages = readingStudies.map((r) => ({
     url: `${SITE_URL}/readings/${r.id}/`,
     lastModified: LAST_MODIFIED,
     changeFrequency: "monthly",
     priority: 0.75,
   }));
 
-  const workPages: MetadataRoute.Sitemap = getCanonicalWorks()
+  const workPages = getCanonicalWorks()
     .filter(isIndexedWork)
     .map((w) => ({
       url: `${SITE_URL}/sources/${w.slug}/`,

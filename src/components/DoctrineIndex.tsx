@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type MouseEvent } from "react";
-import Link from "next/link";
+import Link from "./Link";
 import {
   ArrowLeft,
   ArrowRight,

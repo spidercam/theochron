@@ -7,7 +7,6 @@ import {
   useState,
   type KeyboardEvent,
 } from "react";
-import { useRouter } from "next/navigation";
 import {
   ArrowUpRight,
   Bookmark,
@@ -173,7 +172,6 @@ export function UnifiedSearch({
   initialQuery?: string;
   onApplyQuery?: (query: string) => void;
 }) {
-  const router = useRouter();
   const { data: notebook } = useNotebook();
   const [draft, setDraft] = useState(initialQuery);
   const [index, setIndex] = useState<SearchIndexPayload | null>(cachedIndex);
@@ -315,7 +313,7 @@ export function UnifiedSearch({
   function recordAndNavigate(href: string) {
     if (draft.trim()) setRecent(saveRecentSearch(draft));
     onOpenChange(false);
-    router.push(href);
+    window.location.assign(href);
   }
 
   const loading = !index && !loadError;
@@ -347,7 +345,7 @@ export function UnifiedSearch({
             if (onApplyQuery) {
               onApplyQuery(q);
             } else {
-              router.push(
+              window.location.assign(
                 q
                   ? `/?scope=all&q=${encodeURIComponent(q)}`
                   : "/?scope=all&tab=Timeline",
@@ -818,7 +816,7 @@ export function UnifiedSearch({
               onOpenChange(false);
               if (onApplyQuery) onApplyQuery(q);
               else
-                router.push(
+                window.location.assign(
                   q
                     ? `/?scope=all&q=${encodeURIComponent(q)}`
                     : "/?scope=all&tab=Timeline",

@@ -67,7 +67,7 @@ self.addEventListener("message", (event) => {
   if (/^\/[a-z0-9/-]*\/$/.test(pathname) && !pathname.includes("//"))
     tasks.push(remember(pathname, CACHE_NAME));
   for (const path of new Set(assets)) {
-    if (path.startsWith("/_next/static/") && !path.includes(".."))
+    if (path.startsWith("/assets/") && !path.includes(".."))
       tasks.push(remember(path, ASSETS));
   }
   event.waitUntil(Promise.allSettled(tasks));
@@ -88,7 +88,7 @@ self.addEventListener("fetch", (event) => {
   const req = event.request;
   const url = new URL(req.url);
   if (req.method !== "GET" || url.origin !== self.location.origin) return;
-  const asset = url.pathname.startsWith("/_next/static/");
+  const asset = url.pathname.startsWith("/assets/");
   const navigation = req.mode === "navigate";
   // The export serves identical HTML for each query on a page. Keep the
   // browser URL intact for the reader and never serve HTML for RSC requests.

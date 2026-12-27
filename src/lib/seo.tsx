@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 export { isIndexedWork, MIN_INDEXED_SOURCE_EXCERPTS } from "../catalog";
 
 export const SITE_URL = "https://www.theochron.com";
@@ -30,6 +29,34 @@ export const OG_IMAGE = {
   alt: "Theochron Systematic Theology — Historical Christian Doctrine",
 };
 
+export interface PageMetadata {
+  title?: string;
+  description?: string;
+  keywords?: string[];
+  alternates?: { canonical?: string };
+  robots?: { index?: boolean; follow?: boolean };
+  openGraph?: {
+    title?: string;
+    description?: string;
+    url?: string;
+    siteName?: string;
+    locale?: string;
+    type?: "website" | "article";
+    images?: Array<{
+      url: string;
+      width?: number;
+      height?: number;
+      alt?: string;
+    }>;
+  };
+  twitter?: {
+    card?: string;
+    title?: string;
+    description?: string;
+    images?: string[];
+  };
+}
+
 export function pageMetadata({
   title,
   description,
@@ -44,7 +71,7 @@ export function pageMetadata({
   type?: "website" | "article";
   keywords?: string[];
   noIndex?: boolean;
-}): Metadata {
+}): PageMetadata {
   const url = `${SITE_URL}${path}`;
   return {
     title,

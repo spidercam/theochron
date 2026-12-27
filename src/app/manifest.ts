@@ -1,10 +1,8 @@
-import type { MetadataRoute } from "next";
-
 import { areas, divisionKeys, studies } from "../studies";
 
 export const dynamic = "force-static";
 
-export default function manifest(): MetadataRoute.Manifest {
+export default function manifest() {
   return {
     name: "Theochron — Systematic Theology",
     short_name: "Theochron",

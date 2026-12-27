@@ -11,7 +11,7 @@ let staticRequests = 0;
 const server = createServer((request, response) => {
   if (!connected) return request.socket.destroy();
   requests++;
-  if (request.url.startsWith("/_next/static/")) staticRequests++;
+  if (request.url.startsWith("/assets/")) staticRequests++;
   return serve(request, response, { public: "dist" });
 });
 const browser = await chromium.launch({ channel: "chrome" });
@@ -33,7 +33,7 @@ try {
   await page.waitForFunction(async () => {
     const scripts = [...document.scripts]
       .map((s) => s.src)
-      .filter((url) => url.includes("/_next/static/"));
+      .filter((url) => url.includes("/assets/"));
     return (
       scripts.length &&
       (await Promise.all(scripts.map((url) => caches.match(url)))).every(

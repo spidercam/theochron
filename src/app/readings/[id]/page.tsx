@@ -1,5 +1,7 @@
-import Link from "next/link";
-import { notFound } from "next/navigation";
+import Link from "../../../components/Link";
+function notFound(): never {
+  throw new Error("Not found");
+}
 import { readingStudies } from "../../../content/readingStudies";
 import { fields, studies, witnesses } from "../../../studies";
 import { guides } from "../../../content/guides";
@@ -168,7 +170,9 @@ export default async function Page(props: Props) {
               detail from {r.ref} and identify one question the passage leaves
               open.
             </p>
-            <CompleteReading id={"reading-" + r.id} />
+            <span data-island="complete-reading" data-id={"reading-" + r.id}>
+              <CompleteReading id={"reading-" + r.id} />
+            </span>
           </section>
         </div>
         <nav className="ref-links">

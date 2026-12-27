@@ -1,8 +1,8 @@
 "use client";
 
 import { PrimaryNav } from "./components/PrimaryNav";
-import Link from "next/link";
-import dynamic from "next/dynamic";
+import { Link } from "./components/Link";
+import { lazyComponent } from "./lib/lazy";
 import { GuideLink, getStudy, type StudySummary } from "./components/GuideLink";
 import { DoctrineIndex } from "./components/DoctrineIndex";
 import { CardPattern } from "./components/CardPattern";
@@ -66,44 +66,44 @@ function LoadingView() {
   );
 }
 
-const StudyGuide = dynamic(
+const StudyGuide = lazyComponent(
   () => import("./components/StudyGuide").then((m) => m.StudyGuide),
   { loading: LoadingView },
 );
-const DivisionGuide = dynamic(
+const DivisionGuide = lazyComponent(
   () => import("./components/StudyGuide").then((m) => m.DivisionGuide),
   { loading: LoadingView },
 );
-const UnifiedSearch = dynamic(
+const UnifiedSearch = lazyComponent(
   () => import("./components/UnifiedSearch").then((m) => m.UnifiedSearch),
   { ssr: false },
 );
-const DoctrinePicker = dynamic(
+const DoctrinePicker = lazyComponent(
   () => import("./components/LibraryDialog").then((m) => m.DoctrinePicker),
   { loading: LoadingView },
 );
-const QuoteModal = dynamic(
+const QuoteModal = lazyComponent(
   () => import("./components/QuoteModal").then((m) => m.QuoteModal),
   { loading: LoadingView },
 );
-const CompareView = dynamic(
+const CompareView = lazyComponent(
   () => import("./components/CompareView").then((m) => m.CompareView),
   { loading: LoadingView },
 );
-const SourcesView = dynamic(
+const SourcesView = lazyComponent(
   () => import("./components/SourcesView").then((m) => m.SourcesView),
   { loading: LoadingView },
 );
-const TraditionTree = dynamic(
+const TraditionTree = lazyComponent(
   () => import("./components/TraditionTree").then((m) => m.TraditionTree),
   { loading: LoadingView },
 );
-const BranchTimelineFeed = dynamic(
+const BranchTimelineFeed = lazyComponent(
   () =>
     import("./components/BranchTimelineFeed").then((m) => m.BranchTimelineFeed),
   { loading: LoadingView },
 );
-const QuoteCard = dynamic(
+const QuoteCard = lazyComponent(
   () => import("./components/QuoteCard").then((m) => m.QuoteCard),
   { loading: LoadingView },
 );

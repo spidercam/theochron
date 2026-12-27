@@ -1,7 +1,7 @@
 "use client";
 
 import { auditLabel, editionCredit } from "../lib/audit";
-import Link from "next/link";
+import Link from "./Link";
 import { Bookmark, ExternalLink, Landmark, X } from "lucide-react";
 import {
   Dialog,

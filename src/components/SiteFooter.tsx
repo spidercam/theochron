@@ -1,6 +1,9 @@
-import Link from "next/link";
+import { useContext } from "react";
+import { SkipChromeContext } from "./ChromeContext";
+import Link from "./Link";
 
 export function SiteFooter() {
+  if (useContext(SkipChromeContext)) return null;
   return (
     <footer className="site-footer wrap">
       <div className="site-footer-inner">

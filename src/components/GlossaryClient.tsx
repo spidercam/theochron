@@ -3,7 +3,7 @@
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { focusDialogTitle } from "../lib/dialogFocus";
 import { useProgressiveList } from "../lib/useProgressiveList";
-import Link from "next/link";
+import Link from "./Link";
 import {
   ArrowLeft,
   ArrowRight,

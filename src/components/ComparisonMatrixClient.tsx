@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useEffect, useMemo, useState } from "react";
-import Link from "next/link";
+import Link from "./Link";
 import {
   ArrowUpRight,
   Bookmark,

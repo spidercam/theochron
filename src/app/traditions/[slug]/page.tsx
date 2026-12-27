@@ -1,6 +1,8 @@
-import type { Metadata } from "next";
-import Link from "next/link";
-import { notFound } from "next/navigation";
+import type { PageMetadata as Metadata } from "../../../lib/seo";
+import Link from "../../../components/Link";
+function notFound(): never {
+  throw new Error("Not found");
+}
 import { ArrowRight, ChevronRight } from "lucide-react";
 import {
   displayYear,

@@ -58,7 +58,7 @@ if (!development) {
   );
   assert.match(
     rawHtml,
-    /<link\s+rel="stylesheet"[^>]*href="\/_next\/static\/[^"]+\.css"/,
+    /<link\s+rel="stylesheet"[^>]*href="\/assets\/[^"]+\.css"/,
     "SSG HTML should link a cacheable stylesheet",
   );
   assert.match(
@@ -190,7 +190,7 @@ async function reader() {
         overflow: dialog.scrollWidth - dialog.clientWidth,
       };
     });
-    assert.match(metrics.font, /^sourceSerif/);
+    assert.match(metrics.font, /^"?Source Serif 4"?/);
     assert.equal(metrics.size, 17);
     assert.ok(Math.abs(metrics.leading - 1.52) < 0.01);
     assert.ok(

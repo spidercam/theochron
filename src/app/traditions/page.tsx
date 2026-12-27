@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "../../components/Link";
 import { ArrowRight, ChevronRight } from "lucide-react";
 import { entries, getCanonicalWorks } from "../../catalog";
 import { studies } from "../../studies";

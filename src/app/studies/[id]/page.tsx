@@ -1,5 +1,7 @@
-import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import type { PageMetadata as Metadata } from "../../../lib/seo";
+function notFound(): never {
+  throw new Error("Not found");
+}
 import {
   divisions,
   divisionForDoctrine,
