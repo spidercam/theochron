@@ -5,10 +5,6 @@ import {
   type PageMetadata,
 } from "../lib/seo";
 
-const CF_BEACON = JSON.stringify({
-  token: "712e873bcff84d50b6d1c47eb89d5d6e", // gitleaks:allow
-});
-
 export interface AssetManifest {
   css: string;
   supportCss: string;
@@ -153,7 +149,6 @@ export function renderDocument({
       ? `<script id="__THEOCHRON__" type="application/json">${JSON.stringify(props).replaceAll("<", "\\u003c")}</script>`
       : "";
   const entryScript = `<script type="module" src="${escapeAttr(assets.entries[entry])}"></script>`;
-  const beacon = `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon="${escapeAttr(CF_BEACON)}"></script>`;
 
-  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" media="(prefers-color-scheme: light)" content="#faf9f6"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1e1b18">${renderHeadTags(meta)}${preloads}${stylesheets}</head><body>${body}${propsTag}${entryScript}${beacon}</body></html>`;
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" media="(prefers-color-scheme: light)" content="#faf9f6"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1e1b18">${renderHeadTags(meta)}${preloads}${stylesheets}</head><body>${body}${propsTag}${entryScript}</body></html>`;
 }

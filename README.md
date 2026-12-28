@@ -54,7 +54,7 @@ The MIT license covers the project code. Source texts, portraits, and bundled fo
 
 Push to `master` to publish [theochron.com](https://www.theochron.com) through [GitHub Actions](https://github.com/spidercam/theochron/actions/workflows/pages.yml). The workflow type-checks and builds the app, tests the production output in Chrome, and deploys `dist/` to GitHub Pages only after those checks pass. To redeploy the same revision, run the workflow manually on `master`.
 
-GitHub Pages manages the custom domain and TLS certificate. Cloudflare provides DNS only. The apex points to GitHub Pages, and `www` aliases `spidercam.github.io`. The workflow needs no Cloudflare credentials.
+GitHub Pages serves the custom domain behind Cloudflare's proxy (with Cloudflare Web Analytics automatic setup). The apex points to GitHub Pages, and `www` aliases `spidercam.github.io`. The workflow needs no Cloudflare credentials.
 
 ## Local verification
 

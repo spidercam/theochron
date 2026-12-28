@@ -70,14 +70,8 @@ if (!development) {
 
 const browser = await chromium.launch({ channel: "chrome" });
 
-// Keep test visits out of analytics. Cloudflare rejects reports from localhost.
-const beaconUrl = "https://static.cloudflareinsights.com/beacon.min.js";
-async function newTestPage(options) {
-  const page = await browser.newPage(options);
-  await page.route(beaconUrl, (route) =>
-    route.fulfill({ contentType: "application/javascript", body: "" }),
-  );
-  return page;
+function newTestPage(options) {
+  return browser.newPage(options);
 }
 
 async function reader() {
@@ -103,10 +97,6 @@ async function reader() {
   });
 
   await p.goto(appUrl);
-  assert.equal(
-    await p.locator(`script[src="${beaconUrl}"][data-cf-beacon]`).count(),
-    1,
-  );
   const cards = p.locator(".volume");
   await cards.first().waitFor();
 
@@ -668,9 +658,6 @@ async function reader() {
 
 async function notebookChecks() {
   const context = await browser.newContext({ serviceWorkers: "block" });
-  await context.route(beaconUrl, (route) =>
-    route.fulfill({ contentType: "application/javascript", body: "" }),
-  );
   context.setDefaultTimeout(5000);
   const page = await context.newPage();
   const url = new URL("/saved/", appUrl).href;
@@ -938,9 +925,6 @@ async function accessibilityChecks() {
   });
   try {
     const a11yPage = await a11yContext.newPage();
-    await a11yPage.route(beaconUrl, (route) =>
-      route.fulfill({ contentType: "application/javascript", body: "" }),
-    );
     for (const route of ["/", "/learn/", "/studies/baptism/", "/support/"]) {
       await a11yPage.goto(new URL(route, appUrl).href);
       await a11yPage.evaluate(() => document.fonts.ready);

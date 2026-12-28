@@ -21,9 +21,6 @@ try {
   const page = await browser.newPage({
     viewport: { width: 1440, height: 960 },
   });
-  await page.route("https://static.cloudflareinsights.com/**", (route) =>
-    route.fulfill({ body: "", contentType: "application/javascript" }),
-  );
   await page.goto(`http://127.0.0.1:${server.address().port}/glossary/`);
   // Production registration should cover the very first visit on loopback.
   await page.evaluate(async () => {
