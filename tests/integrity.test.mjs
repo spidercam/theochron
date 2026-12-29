@@ -49,6 +49,7 @@ import {
   normalizeNotebookData,
 } from "../src/lib/notebookCore.ts";
 import { allTimelineEvents } from "../src/lib/timelineData.ts";
+import { rewriteLucideImports } from "../scripts/build.mjs";
 
 const studyIds = new Set(studies.map((s) => s.id));
 
@@ -565,4 +566,26 @@ test("reading path lengths, course names and timeline anchors are unambiguous", 
     );
     assert.equal(new Set(path.studies).size, path.studies.length, path.id);
   }
+});
+
+test("lucideDirectPlugin rewrites named icon imports and leaves import type untouched", () => {
+  const input = [
+    `import type { LucideIcon } from "lucide-react";`,
+    `import { ArrowRight, BookOpen as BookIcon, Heading2, type LucideProps } from "lucide-react";`,
+    `export const ok = true;`,
+  ].join("\n");
+
+  const expected = [
+    `import type { LucideIcon } from "lucide-react";`,
+    `import ArrowRight from "lucide-react/dist/esm/icons/arrow-right.mjs";`,
+    `import BookIcon from "lucide-react/dist/esm/icons/book-open.mjs";`,
+    `import Heading2 from "lucide-react/dist/esm/icons/heading-2.mjs";`,
+    `export const ok = true;`,
+  ].join("\n");
+
+  assert.equal(rewriteLucideImports(input), expected);
+  assert.equal(
+    rewriteLucideImports(`import { useState } from "react";`),
+    `import { useState } from "react";`,
+  );
 });

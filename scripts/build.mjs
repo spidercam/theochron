@@ -32,36 +32,40 @@ function runTypecheck() {
 
 // Rewrite barrel `import { X } from "lucide-react"` to direct per-icon imports
 // so esbuild only parses the ~40 icons used instead of all 2,500+ icons.
+export function rewriteLucideImports(text) {
+  if (!text.includes("lucide-react")) return text;
+  return text.replace(
+    /import\s+(type\s+)?\{([^}]+)\}\s*from\s*["']lucide-react["'];?/g,
+    (match, isType, names) => {
+      if (isType) return match;
+      return names
+        .split(",")
+        .map((n) => n.trim())
+        .filter(Boolean)
+        .map((spec) => {
+          if (spec.startsWith("type ")) return "";
+          const [orig, alias] = spec.split(/\s+as\s+/).map((s) => s.trim());
+          const kebab = orig
+            .replace(/([a-z0-9])([A-Z])/g, "$1-$2")
+            .replace(/([a-zA-Z])([0-9])/g, "$1-$2")
+            .toLowerCase();
+          return `import ${alias || orig} from "lucide-react/dist/esm/icons/${kebab}.mjs";`;
+        })
+        .filter(Boolean)
+        .join("\n");
+    },
+  );
+}
+
 const lucideDirectPlugin = {
   name: "lucide-direct",
   setup(build) {
     build.onLoad({ filter: /\.(ts|tsx)$/ }, async (args) => {
       if (args.path.includes("node_modules")) return;
-      let text = await readFile(args.path, "utf8");
-      if (!text.includes("lucide-react")) return;
-      text = text.replace(
-        /import\s+(type\s+)?\{([^}]+)\}\s*from\s*["']lucide-react["'];?/g,
-        (match, isType, names) => {
-          if (isType) return match;
-          return names
-            .split(",")
-            .map((n) => n.trim())
-            .filter(Boolean)
-            .map((spec) => {
-              if (spec.startsWith("type ")) return "";
-              const [orig, alias] = spec.split(/\s+as\s+/).map((s) => s.trim());
-              const kebab = orig
-                .replace(/([a-z0-9])([A-Z])/g, "$1-$2")
-                .replace(/([a-zA-Z])([0-9])/g, "$1-$2")
-                .toLowerCase();
-              return `import ${alias || orig} from "lucide-react/dist/esm/icons/${kebab}.mjs";`;
-            })
-            .filter(Boolean)
-            .join("\n");
-        },
-      );
+      const source = await readFile(args.path, "utf8");
+      if (!source.includes("lucide-react")) return;
       return {
-        contents: text,
+        contents: rewriteLucideImports(source),
         loader: args.path.endsWith(".tsx") ? "tsx" : "ts",
       };
     });
