@@ -2,6 +2,7 @@
 import { chromium } from "playwright";
 import fs from "node:fs";
 import assert from "node:assert/strict";
+import { readingStudies } from "../src/content/readingStudies.ts";
 const b = await chromium.launch({ channel: "chrome" });
 try {
   const p = await b.newPage({ viewport: { width: 320, height: 740 } });
@@ -99,7 +100,9 @@ try {
   await p.getByRole("button", { name: "Mark complete" }).click();
   await p.getByRole("button", { name: /Mark incomplete/ }).waitFor();
   await go("saved/");
-  await p.getByText(/1 of 152 guided/).waitFor();
+  await p
+    .getByText(new RegExp(`1 of ${readingStudies.length} guided`))
+    .waitFor();
   await go("doctrines/sin/");
   await p.locator(".guide-card").first().click();
   await p.getByRole("dialog").waitFor();

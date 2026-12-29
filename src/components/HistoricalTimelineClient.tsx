@@ -76,7 +76,6 @@ const TimelineCard = memo(function TimelineCard({
             if (!st) return null;
             return (
               <Link
-                prefetch={false}
                 key={sid}
                 href={`/studies/${sid}/`}
                 className="ref-link-pill"
@@ -263,7 +262,6 @@ export function HistoricalTimelineClient() {
             </div>
             <div className="study-actions-bar">
               <Link
-                prefetch={false}
                 href={`/studies/${activeStudyObj.id}/`}
                 className="pill-btn"
               >
@@ -562,7 +560,6 @@ export function HistoricalTimelineClient() {
                           )}
                           {ev.studyIds[0] && (
                             <Link
-                              prefetch={false}
                               href={`/studies/${ev.studyIds[0]}/`}
                               className="mini-action"
                             >

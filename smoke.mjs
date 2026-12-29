@@ -37,7 +37,6 @@ for (const name of requested) {
 // Verify pre-rendered HTML when running against a production preview build
 const rawHtml = await fetch(appUrl).then((r) => r.text());
 const development =
-  rawHtml.includes("/_next/static/development/") ||
   rawHtml.includes("hmr-client") ||
   rawHtml.includes("react-dom-client_development");
 if (!development) {
@@ -919,7 +918,7 @@ async function themeChecks() {
 }
 
 async function accessibilityChecks() {
-  // Automated WCAG 2.1 AA accessibility checks on key routes
+  // Automated WCAG 2.1/2.2 AA accessibility checks on key routes
   const a11yContext = await browser.newContext({
     viewport: { width: 1350, height: 940 },
   });
@@ -929,7 +928,7 @@ async function accessibilityChecks() {
       await a11yPage.goto(new URL(route, appUrl).href);
       await a11yPage.evaluate(() => document.fonts.ready);
       const results = await new AxeBuilder({ page: a11yPage })
-        .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+        .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
         .analyze();
       const blocking = results.violations.filter(
         (v) => v.impact === "critical" || v.impact === "serious",

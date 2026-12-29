@@ -14,42 +14,18 @@ export function SiteFooter() {
           </a>
         </p>
         <nav aria-label="Footer navigation" className="site-footer-links">
-          <Link prefetch={false} href="/learn/">
-            Learn
-          </Link>
-          <Link prefetch={false} href="/controversies/">
-            Controversies
-          </Link>
-          <Link prefetch={false} href="/biblical-story/">
-            Biblical Story
-          </Link>
-          <Link prefetch={false} href="/theologians/">
-            Theologians
-          </Link>
-          <Link prefetch={false} href="/compare/">
-            Compare
-          </Link>
-          <Link prefetch={false} href="/timeline/">
-            Timeline
-          </Link>
-          <Link prefetch={false} href="/traditions/">
-            Traditions
-          </Link>
-          <Link prefetch={false} href="/sources/">
-            Primary Sources
-          </Link>
-          <Link prefetch={false} href="/scripture/">
-            Scripture
-          </Link>
-          <Link prefetch={false} href="/glossary/">
-            Glossary
-          </Link>
-          <Link prefetch={false} href="/about/">
-            About
-          </Link>
-          <Link prefetch={false} href="/support/">
-            Support
-          </Link>
+          <Link href="/learn/">Learn</Link>
+          <Link href="/controversies/">Controversies</Link>
+          <Link href="/biblical-story/">Biblical Story</Link>
+          <Link href="/theologians/">Theologians</Link>
+          <Link href="/compare/">Compare</Link>
+          <Link href="/timeline/">Timeline</Link>
+          <Link href="/traditions/">Traditions</Link>
+          <Link href="/sources/">Primary Sources</Link>
+          <Link href="/scripture/">Scripture</Link>
+          <Link href="/glossary/">Glossary</Link>
+          <Link href="/about/">About</Link>
+          <Link href="/support/">Support</Link>
         </nav>
       </div>
     </footer>

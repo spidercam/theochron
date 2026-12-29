@@ -392,11 +392,7 @@ const GlossaryCard = memo(function GlossaryCard({
       </div>
       <h2>{item.term}</h2>
       {readingIds.has(item.id) && (
-        <Link
-          prefetch={false}
-          className="ref-link-pill"
-          href={`/readings/${item.id}/`}
-        >
+        <Link className="ref-link-pill" href={`/readings/${item.id}/`}>
           Guided study →
         </Link>
       )}
@@ -414,7 +410,6 @@ const GlossaryCard = memo(function GlossaryCard({
               if (!s) return null;
               return (
                 <Link
-                  prefetch={false}
                   key={id}
                   className="ref-link-pill"
                   href={`/studies/${s.id}/`}
@@ -424,7 +419,6 @@ const GlossaryCard = memo(function GlossaryCard({
               );
             })}
             <Link
-              prefetch={false}
               className="ref-link-pill"
               href={`/compare/#area=${item.area}`}
             >
@@ -441,7 +435,6 @@ const GlossaryCard = memo(function GlossaryCard({
             <div className="ref-links">
               {scRefs.map((ref) => (
                 <Link
-                  prefetch={false}
                   key={ref}
                   className="ref-link-pill"
                   href={`/scripture/#q=${encodeURIComponent(ref)}`}

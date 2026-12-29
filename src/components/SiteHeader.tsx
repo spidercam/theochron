@@ -90,55 +90,48 @@ export function SiteHeader({
       </a>
       <header>
         <div className="wrap top">
-          <Link prefetch={false} className="brand" href="/">
+          <Link className="brand" href="/">
             <img src="/mark.svg" alt="" width="39" height="39" />
             Theochron
           </Link>
           <PrimaryNav label="Primary navigation">
             <Link
-              prefetch={false}
               href="/"
               aria-current={active === "doctrines" ? "page" : undefined}
             >
               Doctrines
             </Link>
             <Link
-              prefetch={false}
               href="/compare/"
               aria-current={active === "compare" ? "page" : undefined}
             >
               Compare
             </Link>
             <Link
-              prefetch={false}
               href="/timeline/"
               aria-current={active === "timeline" ? "page" : undefined}
             >
               Timeline
             </Link>
             <Link
-              prefetch={false}
               href="/#scope=all&tab=Timeline"
               aria-current={active === "library" ? "page" : undefined}
             >
               Library
             </Link>
             <Link
-              prefetch={false}
               href="/scripture/"
               aria-current={active === "scripture" ? "page" : undefined}
             >
               Scripture
             </Link>
             <Link
-              prefetch={false}
               href="/glossary/"
               aria-current={active === "glossary" ? "page" : undefined}
             >
               Glossary
             </Link>
             <Link
-              prefetch={false}
               href="/support/"
               aria-current={active === "support" ? "page" : undefined}
             >
@@ -159,7 +152,6 @@ export function SiteHeader({
               <kbd>{mac ? " ⌘ K" : " Ctrl K"}</kbd>
             </button>
             <Link
-              prefetch={false}
               href="/saved/"
               className="saved"
               aria-label="Saved notebook"

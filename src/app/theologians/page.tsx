@@ -83,7 +83,6 @@ export default function Page() {
         <div className="ref-grid">
           {profiles.map((a) => (
             <Link
-              prefetch={false}
               className="ref-card flow"
               href={`/theologians/${a.slug}/`}
               key={a.slug}

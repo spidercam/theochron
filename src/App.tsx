@@ -536,15 +536,9 @@ export function App({
                 </button>
               );
             })}
-            <Link prefetch={false} href="/scripture/">
-              Scripture
-            </Link>
-            <Link prefetch={false} href="/glossary/">
-              Glossary
-            </Link>
-            <Link prefetch={false} href="/support/">
-              Support
-            </Link>
+            <Link href="/scripture/">Scripture</Link>
+            <Link href="/glossary/">Glossary</Link>
+            <Link href="/support/">Support</Link>
           </PrimaryNav>
           <div className="header-utils">
             <div className="search">

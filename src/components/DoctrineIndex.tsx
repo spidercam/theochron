@@ -126,19 +126,19 @@ export function DoctrineIndex({
         </p>
       </div>
       <nav className="learn-links" aria-label="Study tools">
-        <Link prefetch={false} href="/learn/">
+        <Link href="/learn/">
           <BookOpen aria-hidden="true" />
           Courses &amp; study guides
         </Link>
-        <Link prefetch={false} href="/learn/#map">
+        <Link href="/learn/#map">
           <Network aria-hidden="true" />
           Doctrine map
         </Link>
-        <Link prefetch={false} href="/learn/#debates">
+        <Link href="/learn/#debates">
           <MessagesSquare aria-hidden="true" />
           Controversies
         </Link>
-        <Link prefetch={false} href="/theologians/">
+        <Link href="/theologians/">
           <Users aria-hidden="true" />
           Theologians
         </Link>
@@ -176,7 +176,6 @@ export function DoctrineIndex({
           <span className="glossary-strip-label">Guided studies</span>
           {readingsFound.slice(0, 8).map((r) => (
             <Link
-              prefetch={false}
               className="glossary-chip"
               key={r.id}
               href={`/readings/${r.id}/`}
@@ -272,18 +271,10 @@ export function DoctrineIndex({
               <p>Choose a theme and follow the studies in order.</p>
             </div>
             <nav aria-label="Study resources" className="path-resources">
-              <Link prefetch={false} href="/traditions/">
-                Traditions
-              </Link>
-              <Link prefetch={false} href="/sources/">
-                Primary Sources
-              </Link>
-              <Link prefetch={false} href="/scripture/">
-                Scripture Index
-              </Link>
-              <Link prefetch={false} href="/glossary/">
-                Glossary
-              </Link>
+              <Link href="/traditions/">Traditions</Link>
+              <Link href="/sources/">Primary Sources</Link>
+              <Link href="/scripture/">Scripture Index</Link>
+              <Link href="/glossary/">Glossary</Link>
             </nav>
           </div>
           <div className="paths-grid">
@@ -335,7 +326,7 @@ export function DoctrineIndex({
             <ul>
               {divisionKeys.map((divKey) => (
                 <li key={divKey}>
-                  <Link prefetch={false} href={`/doctrines/${divKey}/`}>
+                  <Link href={`/doctrines/${divKey}/`}>
                     {divisions[divKey].roman}. {divisions[divKey].title}
                   </Link>
                 </li>
@@ -346,15 +337,11 @@ export function DoctrineIndex({
             <h2>Traditions</h2>
             <ul>
               <li>
-                <Link prefetch={false} href="/traditions/">
-                  All Traditions
-                </Link>
+                <Link href="/traditions/">All Traditions</Link>
               </li>
               {traditionProfiles.map((t) => (
                 <li key={t.slug}>
-                  <Link prefetch={false} href={`/traditions/${t.slug}/`}>
-                    {t.name}
-                  </Link>
+                  <Link href={`/traditions/${t.slug}/`}>{t.name}</Link>
                 </li>
               ))}
             </ul>
@@ -363,29 +350,19 @@ export function DoctrineIndex({
             <h2>Reference</h2>
             <ul>
               <li>
-                <Link prefetch={false} href="/sources/">
-                  Primary Sources
-                </Link>
+                <Link href="/sources/">Primary Sources</Link>
               </li>
               <li>
-                <Link prefetch={false} href="/scripture/">
-                  Scripture Index
-                </Link>
+                <Link href="/scripture/">Scripture Index</Link>
               </li>
               <li>
-                <Link prefetch={false} href="/glossary/">
-                  Theological Glossary
-                </Link>
+                <Link href="/glossary/">Theological Glossary</Link>
               </li>
               <li>
-                <Link prefetch={false} href="/about/">
-                  About &amp; Methodology
-                </Link>
+                <Link href="/about/">About &amp; Methodology</Link>
               </li>
               <li>
-                <Link prefetch={false} href="/support/">
-                  Support Theochron
-                </Link>
+                <Link href="/support/">Support Theochron</Link>
               </li>
             </ul>
           </div>

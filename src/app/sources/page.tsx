@@ -122,10 +122,7 @@ export default function SourcesIndexPage() {
                   id={`sources-${tradition.toLowerCase().replace(/\s+/g, "-")}`}
                   style={{ margin: 0 }}
                 >
-                  <Link
-                    prefetch={false}
-                    href={`/traditions/${traditionClass(tradition)}/`}
-                  >
+                  <Link href={`/traditions/${traditionClass(tradition)}/`}>
                     {tradition}
                   </Link>
                 </h2>
@@ -146,9 +143,7 @@ export default function SourcesIndexPage() {
                       <span className="tag">{displayYear(w)}</span>
                     </div>
                     <h3>
-                      <Link prefetch={false} href={`/sources/${w.slug}/`}>
-                        {w.title}
-                      </Link>
+                      <Link href={`/sources/${w.slug}/`}>{w.title}</Link>
                     </h3>
                     <p>
                       {w.author} · {w.entries.length}{" "}

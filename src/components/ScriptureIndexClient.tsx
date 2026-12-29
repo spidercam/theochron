@@ -88,7 +88,7 @@ export function ScriptureIndexClient({ studies }: { studies: PassageStudy[] }) {
         </p>
       </div>
       <nav className="ref-links">
-        <Link prefetch={false} className="ref-link-pill" href="/learn/#story">
+        <Link className="ref-link-pill" href="/learn/#story">
           Trace the biblical story →
         </Link>
         <button
@@ -190,7 +190,6 @@ export function ScriptureIndexClient({ studies }: { studies: PassageStudy[] }) {
                 "extent",
               ].map((id) => (
                 <Link
-                  prefetch={false}
                   key={id}
                   className="ref-link-pill"
                   href={`/studies/${id}/`}
@@ -210,7 +209,7 @@ export function ScriptureIndexClient({ studies }: { studies: PassageStudy[] }) {
           {readingsOpen &&
             guided.map((r) => (
               <p key={r.id}>
-                <Link prefetch={false} href={`/readings/${r.id}/`}>
+                <Link href={`/readings/${r.id}/`}>
                   {r.ref} · {r.term}
                 </Link>{" "}
                 · {r.question}
@@ -310,11 +309,7 @@ const ScriptureCard = memo(function ScriptureCard({
                 </div>
               </details>
               <div className="ref-links">
-                <Link
-                  prefetch={false}
-                  className="ref-link-pill"
-                  href={`/studies/${study.id}/`}
-                >
+                <Link className="ref-link-pill" href={`/studies/${study.id}/`}>
                   {study.title} · {study.discipline}
                 </Link>
               </div>

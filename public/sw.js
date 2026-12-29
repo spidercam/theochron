@@ -1,5 +1,5 @@
 const CACHE_NAME = "theochron-offline-v3";
-const ASSETS = "theochron-assets-v1";
+const ASSETS = "theochron-assets-v2";
 const MAX_CACHE_ENTRIES = 120;
 const PRECACHE_URLS = [
   "/",
@@ -44,7 +44,9 @@ self.addEventListener("activate", (event) => {
       await Promise.all(
         keys
           .filter(
-            (key) => key.startsWith("theochron-offline-") && key !== CACHE_NAME,
+            (key) =>
+              (key.startsWith("theochron-offline-") && key !== CACHE_NAME) ||
+              (key.startsWith("theochron-assets-") && key !== ASSETS),
           )
           .map((key) => caches.delete(key)),
       );

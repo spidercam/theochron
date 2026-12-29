@@ -12,7 +12,7 @@
     "preview": "serve dist -l tcp://127.0.0.1:5173 --no-clipboard",
     "test:preview": "node --import ./tests/ts-loader.mjs tests/preview.mjs && node tests/learning.mjs && node tests/glossary-offline.mjs",
     "typecheck": "tsc --noEmit",
-    "lint": "biome lint --diagnostic-level=warn src tests",
+    "lint": "biome lint --diagnostic-level=warn src tests scripts smoke.mjs",
     "test:unit": "node --import ./tests/ts-loader.mjs --test tests/integrity.test.mjs",
     "test:smoke": "node --import ./tests/ts-loader.mjs smoke.mjs",
     "test": "node --import ./tests/ts-loader.mjs smoke.mjs && node tests/learning.mjs",

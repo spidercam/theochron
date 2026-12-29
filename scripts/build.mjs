@@ -40,9 +40,10 @@ const lucideDirectPlugin = {
       let text = await readFile(args.path, "utf8");
       if (!text.includes("lucide-react")) return;
       text = text.replace(
-        /import\s*\{([^}]+)\}\s*from\s*["']lucide-react["'];?/g,
-        (_, names) =>
-          names
+        /import\s+(type\s+)?\{([^}]+)\}\s*from\s*["']lucide-react["'];?/g,
+        (match, isType, names) => {
+          if (isType) return match;
+          return names
             .split(",")
             .map((n) => n.trim())
             .filter(Boolean)
@@ -55,7 +56,9 @@ const lucideDirectPlugin = {
                 .toLowerCase();
               return `import ${alias || orig} from "lucide-react/dist/esm/icons/${kebab}.mjs";`;
             })
-            .join("\n"),
+            .filter(Boolean)
+            .join("\n");
+        },
       );
       return {
         contents: text,
