@@ -11,6 +11,18 @@ export function searchDoctrines(
       .filter(({ text }) => tokens.every((token) => text.includes(token)))
       .map(({ item }) => item);
   }
+  // Keep catalog order within each tier, including matches in the body only.
+  function ranked<T>(
+    rows: { item: T; text: string }[],
+    title: (item: T) => string,
+  ) {
+    function score(item: T) {
+      const name = title(item).toLowerCase();
+      if (name === tokens.join(" ")) return 2;
+      return tokens.every((token) => name.includes(token)) ? 1 : 0;
+    }
+    return find(rows).sort((a, b) => score(b) - score(a));
+  }
   if (!tokens.length)
     return {
       readingsFound: [],
@@ -19,14 +31,14 @@ export function searchDoctrines(
       matches: divisionKeys,
     };
 
-  const readingsFound = find(index.readings);
+  const readingsFound = ranked(index.readings, (r) => r.term);
   const matched = new Set(find(index.divisions));
   for (const reading of readingsFound)
     matched.add(doctrines[reading.area].division);
   return {
     readingsFound,
-    matchingStudies: find(index.studies),
-    matchingAreas: find(index.areas),
+    matchingStudies: ranked(index.studies, (s) => s.title),
+    matchingAreas: ranked(index.areas, (area) => doctrines[area].label),
     matches: divisionKeys.filter((key) => matched.has(key)),
   };
 }

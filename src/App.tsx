@@ -612,6 +612,7 @@ export function App({
         <LoadingView />
       ) : home && area ? (
         <StudyGuide
+          key={study?.id}
           area={area}
           studyId={study?.id}
           timeline={timeline}

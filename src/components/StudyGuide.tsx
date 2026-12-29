@@ -402,9 +402,9 @@ function SideBySideCompare({
     available.includes("Reformed") ? "Reformed" : (available[0] ?? "Reformed"),
   );
   const [right, setRight] = useState<Tradition>(
-    available.includes("Roman Catholic")
+    available.includes("Roman Catholic") && left !== "Roman Catholic"
       ? "Roman Catholic"
-      : (available[1] ?? available[0] ?? "Roman Catholic"),
+      : (available.find((name) => name !== left) ?? left),
   );
   const taxonomy = studyTaxonomies[study.id];
   const pair: [Tradition, Tradition] = [left, right];
@@ -421,7 +421,11 @@ function SideBySideCompare({
             <select
               aria-label="First tradition"
               value={left}
-              onChange={(e) => setLeft(e.currentTarget.value as Tradition)}
+              onChange={(e) => {
+                const chosen = e.currentTarget.value as Tradition;
+                if (chosen === right) setRight(left);
+                setLeft(chosen);
+              }}
             >
               {available.map((t) => (
                 <option key={t} value={t}>
@@ -439,7 +443,11 @@ function SideBySideCompare({
             <select
               aria-label="Second tradition"
               value={right}
-              onChange={(e) => setRight(e.currentTarget.value as Tradition)}
+              onChange={(e) => {
+                const chosen = e.currentTarget.value as Tradition;
+                if (chosen === left) setLeft(right);
+                setRight(chosen);
+              }}
             >
               {available.map((t) => (
                 <option key={t} value={t}>
@@ -518,7 +526,6 @@ function History({
   return (
     <section className="history" id="timeline">
       <h2>Doctrinal timeline</h2>
-      <p>{study.history}</p>
       <div className="forks">
         {branches.map((stance) => {
           const names = traditions.filter((t) =>
@@ -632,27 +639,15 @@ function History({
   );
 }
 
-const coreComparisonTraditions: readonly [Tradition, string][] = [
-  ["Early Church", "Early Church"],
-  ["Lutheran", "Lutheran"],
-  ["Reformed", "Reformed"],
-  ["Baptist", "Baptist"],
-  ["Roman Catholic", "Catholic"],
-  ["Eastern Orthodox", "Orthodox"],
-];
+// Follow the same order as the discipline pages, even when the catalog is interleaved.
+const readingOrder = areas.flatMap((area) =>
+  studies.filter((s) => s.area === area),
+);
 
-function formatComparisonHeading(study: Study): string {
-  const present = coreComparisonTraditions
-    .filter(([key]) => Boolean(study.views[key]))
-    .map(([, label]) => label);
-  if (present.length < 2) {
-    return `How Christian traditions approach ${study.title}`;
-  }
-  const list =
-    present.length === 2
-      ? `${present[0]} and ${present[1]}`
-      : `${present.slice(0, -1).join(", ")}, and ${present[present.length - 1]}`;
-  return `How ${list} traditions approach ${study.title}`;
+function jumpToSection(id: string) {
+  const section = document.getElementById(id);
+  section?.focus({ preventScroll: true });
+  section?.scrollIntoView({ block: "start" });
 }
 
 export function DivisionGuide({
@@ -774,7 +769,19 @@ export function StudyGuide({
   const readings = study
     ? readingStudies.filter((r) => r.study === study.id)
     : [];
-  const related = studies.filter((s) => s.area === area && s !== study);
+  function openStudy(id: string) {
+    go?.(id);
+    requestAnimationFrame(() =>
+      document.getElementById("study-heading")?.focus({ preventScroll: true }),
+    );
+  }
+  const studyIndex = study ? readingOrder.indexOf(study) : -1;
+  const previousStudy = study ? readingOrder[studyIndex - 1] : undefined;
+  const nextStudy = study ? readingOrder[studyIndex + 1] : undefined;
+  const related = studies.filter(
+    (s) =>
+      s.area === area && s !== study && s !== previousStudy && s !== nextStudy,
+  );
   const scriptures = study ? (studyScriptures[study.id] ?? []) : [];
   const terms = study ? glossaryForStudy(study.id) : [];
   const taxonomy = study ? studyTaxonomies[study.id] : undefined;
@@ -806,7 +813,9 @@ export function StudyGuide({
       {study ? (
         <>
           <div className="study-title flow">
-            <h1>{study.title}</h1>
+            <h1 id="study-heading" tabIndex={-1}>
+              {study.title}
+            </h1>
             <p>{study.claim}</p>
             <div className="study-actions-bar">
               <button
@@ -845,16 +854,26 @@ export function StudyGuide({
                 }
               />
               <PrintButton />
-              <Link className="pill-btn" href={`/compare/#area=${study.area}`}>
-                <Columns2 aria-hidden="true" />
-                Compare matrix
-              </Link>
-              <Link className="pill-btn" href={`/timeline/#study=${study.id}`}>
-                <GitFork aria-hidden="true" />
-                Historical timeline
-              </Link>
             </div>
           </div>
+          <nav className="study-jumps" aria-label="Study sections">
+            <button type="button" onClick={() => jumpToSection("comparison")}>
+              Compare traditions
+            </button>
+            {standards.length > 0 && (
+              <button
+                type="button"
+                onClick={() => jumpToSection("confessions")}
+              >
+                Creeds
+              </button>
+            )}
+            {scriptures.length > 0 && (
+              <button type="button" onClick={() => jumpToSection("passages")}>
+                Scripture
+              </button>
+            )}
+          </nav>
           {hasDebate(study) && (
             <div className="arguments">
               <div>
@@ -873,9 +892,7 @@ export function StudyGuide({
               </div>
             </div>
           )}
-          {effectiveMode !== "history" && (
-            <p className="study-context">{study.history}</p>
-          )}
+          <p className="study-context">{study.history}</p>
           {terms.length > 0 && (
             <section
               className="glossary-strip"
@@ -920,8 +937,8 @@ export function StudyGuide({
               ))}
             </section>
           )}
-          <h2 className="comparison-heading">
-            {formatComparisonHeading(study)}
+          <h2 id="comparison" tabIndex={-1} className="comparison-heading">
+            Compare traditions
           </h2>
           <div className="study-tools">
             <SegmentedControl
@@ -952,9 +969,11 @@ export function StudyGuide({
             </SegmentedControl>
           </div>
           <p className="method">
-            Position labels describe the cited witnesses. On the timeline, For
-            and Against refer to the claim above. Neutral marks a mixed or
-            qualified reading. None means the text leaves the question open.
+            {effectiveMode === "history"
+              ? "For and Against refer to the claim above. Neutral marks a mixed or qualified reading. None means the text leaves the question open."
+              : effectiveMode === "diff"
+                ? "Choose two traditions to compare their summaries and sources."
+                : "Select a tradition to read its sources. Position labels describe the cited witnesses."}
           </p>
           {taxonomy && effectiveMode === "views" && (
             <section
@@ -993,25 +1012,6 @@ export function StudyGuide({
               </div>
             </section>
           )}
-          {standards.length > 0 && (
-            <section className="standards" aria-label="Creeds and confessions">
-              <h2>Creeds &amp; confessions</h2>
-              {standards.map(({ source, stance, name }) => (
-                <a
-                  key={name + source.source}
-                  href={source.url}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  <span className="stance">{stance}</span>
-                  <span>
-                    {source.date} · {source.source}
-                  </span>
-                  <ArrowUpRight aria-hidden="true" />
-                </a>
-              ))}
-            </section>
-          )}
           {effectiveMode === "history" ? (
             <History
               key={study.id}
@@ -1040,6 +1040,37 @@ export function StudyGuide({
               onInspectWitness={setInspectedWitness}
             />
           )}
+          <div className="study-actions-bar">
+            <Link className="pill-btn" href={`/compare/#area=${study.area}`}>
+              <Columns2 aria-hidden="true" />
+              Compare matrix
+            </Link>
+            <Link className="pill-btn" href={`/timeline/#study=${study.id}`}>
+              <GitFork aria-hidden="true" />
+              Historical timeline
+            </Link>
+          </div>
+          {standards.length > 0 && (
+            <section className="standards" aria-label="Creeds and confessions">
+              <h2 id="confessions" tabIndex={-1}>
+                Creeds &amp; confessions
+              </h2>
+              {standards.map(({ source, stance, name }) => (
+                <a
+                  key={name + source.source}
+                  href={source.url}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <span className="stance">{stance}</span>
+                  <span>
+                    {source.date} · {source.source}
+                  </span>
+                  <ArrowUpRight aria-hidden="true" />
+                </a>
+              ))}
+            </section>
+          )}
           <WitnessDetailModal
             source={inspectedWitness}
             saved={Boolean(
@@ -1054,7 +1085,9 @@ export function StudyGuide({
               aria-label="Key Scripture passages"
             >
               <div className="scriptures-head">
-                <h2>Key Scripture passages</h2>
+                <h2 id="passages" tabIndex={-1}>
+                  Key Scripture passages
+                </h2>
                 <Link href="/scripture/">Full Scripture Index →</Link>
               </div>
               <ul className="scripture-list">
@@ -1112,6 +1145,49 @@ export function StudyGuide({
         </section>
       )}
       {!study && <DoctrineGuide area={area} />}
+      {study && (
+        <div className="study-finish">
+          <div className="study-progress">
+            <span>
+              Study {studyIndex + 1} of {readingOrder.length}
+            </span>
+            <button
+              type="button"
+              className="pill-btn"
+              aria-pressed={studyDone}
+              onClick={() => toggleCompleted(study.id)}
+            >
+              <CheckCircle2 aria-hidden="true" />
+              {studyDone ? "Studied" : "Mark studied"}
+            </button>
+          </div>
+          <nav className="doctrine-sequence" aria-label="Study sequence">
+            {previousStudy && (
+              <GuideLink
+                path={previousStudy.id}
+                go={go && study ? openStudy : go}
+              >
+                <small>
+                  <ArrowLeft aria-hidden="true" /> Previous study
+                </small>
+                {previousStudy.title}
+              </GuideLink>
+            )}
+            {nextStudy && (
+              <GuideLink
+                path={nextStudy.id}
+                go={go && study ? openStudy : go}
+                className="next-doctrine"
+              >
+                <small>
+                  Next study <ArrowRight aria-hidden="true" />
+                </small>
+                {nextStudy.title}
+              </GuideLink>
+            )}
+          </nav>
+        </div>
+      )}
       {related.length > 0 && (
         <section className="study-list">
           <h2>{study ? "Continue exploring" : "Dig Deeper"}</h2>
@@ -1129,7 +1205,7 @@ export function StudyGuide({
                     </p>
                   </div>
                 )}
-              <GuideLink path={s.id} go={go}>
+              <GuideLink path={s.id} go={go && study ? openStudy : go}>
                 <span>
                   <small>{s.group}</small>
                   <strong>{s.title}</strong>

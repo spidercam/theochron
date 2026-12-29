@@ -111,6 +111,18 @@ async function reader() {
 
   // Homepage search -> drill down into a study via matching studies / divisions
   const find = p.getByRole("searchbox", { name: "Find a doctrine" });
+  await find.fill("grace");
+  const results = p.getByRole("region", { name: "Matching doctrinal studies" });
+  const expand = results.getByRole("button", { name: /Show all/ });
+  await expand.waitFor();
+  assert.equal(await results.getByRole("link").count(), 8);
+  await expand.click();
+  assert.ok((await results.getByRole("link").count()) > 8);
+  await results.getByRole("button", { name: /Show fewer/ }).click();
+  assert.equal(await results.getByRole("link").count(), 8);
+  await find.fill("zzznoresults");
+  await p.getByRole("button", { name: /Clear search/ }).click();
+  assert.ok(await find.evaluate((input) => input === document.activeElement));
   await find.fill("Chalcedon");
   assert.ok((await cards.count()) >= 1);
   await p.getByRole("link", { name: /Could Christ Have Sinned/ }).click();
@@ -212,7 +224,20 @@ async function reader() {
   await sourceDialog.locator(".close").click();
 
   // Study Timeline mode, branch filtering, and back navigation
+  await p.locator(".study-jumps").getByText("Compare traditions").click();
+  assert.ok(await p.locator("#comparison:focus").count());
+  const switchTop = await p
+    .locator(".study-tools")
+    .evaluate((el) => el.getBoundingClientRect().top);
   await p.locator(".mode-switch").getByText("Timeline").click();
+  await p.locator(".events").waitFor();
+  assert.ok(
+    Math.abs(
+      (await p
+        .locator(".study-tools")
+        .evaluate((el) => el.getBoundingClientRect().top)) - switchTop,
+    ) < 2,
+  );
   await p.reload();
   await p.locator(".events").waitFor();
   const eventCount = await p.locator(".events li").count();
@@ -491,6 +516,16 @@ async function reader() {
   assert.ok((await p.locator(".scripture-list li").count()) >= 2);
   await p.locator(".mode-switch").getByText("Side-by-Side").click();
   assert.equal(await p.locator(".diff-col").count(), 2);
+  const first = p.getByLabel("First tradition", { exact: true });
+  const second = p.getByLabel("Second tradition", { exact: true });
+  const original = await first.inputValue();
+  await first.selectOption(await second.inputValue());
+  assert.equal(await second.inputValue(), original);
+  const nextStudyLink = p.locator(".study-finish .next-doctrine");
+  const destination = await nextStudyLink.getAttribute("href");
+  await nextStudyLink.click();
+  await p.waitForURL(new URL(destination, appUrl).href);
+  await p.locator(".study-finish a[href='/studies/supper/']").waitFor();
 
   await p.goto(new URL("/doctrines/salvation/", appUrl).href);
   await p

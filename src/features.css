@@ -3555,3 +3555,73 @@ a.pill-btn {
     padding-inline: 3px;
   }
 }
+
+/* Study navigation and reading preferences */
+.guide .arguments p,
+.guide .position-text,
+.guide .history p,
+.guide .diff-summary,
+.guide .position-dialog-summary,
+.guide .doctrine-overview p {
+  font-size: calc(17px * var(--reader-scale));
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+.study-jumps,
+.study-progress {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 1.4em;
+  font-size: 14px;
+  font-weight: 550;
+}
+.study-jumps {
+  --flow-space: 10px;
+  color: var(--red);
+}
+.study-jumps button {
+  min-height: 44px;
+}
+.study-jumps button:hover,
+.doctrine-sequence a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.guide h2[tabindex] {
+  scroll-margin-top: 20px;
+}
+@media (max-width: 960px) {
+  .guide h2[tabindex] {
+    scroll-margin-top: 84px;
+  }
+}
+.study-progress {
+  justify-content: space-between;
+  color: var(--muted);
+  padding-block: 16px;
+  border-block: var(--edge);
+  margin-bottom: 16px;
+}
+.study-finish .pill-btn {
+  min-height: 42px;
+}
+@media (max-width: 480px) {
+  .study-jumps {
+    font-size: 13px;
+    column-gap: 1em;
+  }
+  .study-finish .doctrine-sequence {
+    flex-direction: column;
+  }
+  .study-finish .doctrine-sequence a {
+    max-width: 100%;
+  }
+}
+@media print {
+  .study-jumps,
+  .study-finish {
+    display: none;
+  }
+}

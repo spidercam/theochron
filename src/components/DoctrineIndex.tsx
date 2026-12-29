@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type MouseEvent } from "react";
+import { useRef, useState, type MouseEvent, type ReactNode } from "react";
 import Link from "./Link";
 import {
   ArrowLeft,
@@ -69,6 +69,42 @@ function Reading({
   );
 }
 
+function SearchGroup<T>({
+  title,
+  label,
+  items,
+  children,
+}: {
+  title: string;
+  label: string;
+  items: readonly T[];
+  children: (item: T) => ReactNode;
+}) {
+  const [expanded, setExpanded] = useState(false);
+  const limit = 8;
+  if (!items.length) return null;
+  return (
+    <section className="glossary-strip doctrine-results" aria-label={label}>
+      <div className="result-heading">
+        <h3>
+          {title} ({items.length})
+        </h3>
+        {items.length > limit && (
+          <button
+            type="button"
+            aria-expanded={expanded}
+            onClick={() => setExpanded(!expanded)}
+          >
+            {expanded ? "Show fewer" : "Show all"}
+            <span className="sr-only"> {title.toLowerCase()}</span>
+          </button>
+        )}
+      </div>
+      {(expanded ? items : items.slice(0, limit)).map(children)}
+    </section>
+  );
+}
+
 export function DoctrineIndex({
   go,
   readings,
@@ -82,6 +118,7 @@ export function DoctrineIndex({
   fields: typeof import("../studies").fields;
   onRead: (entry: Entry) => void;
 }) {
+  const searchInput = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
   const { data } = useNotebook();
   const completedSet = new Set(data.completedStudies);
@@ -150,6 +187,7 @@ export function DoctrineIndex({
         <label>
           <Search aria-hidden="true" />
           <input
+            ref={searchInput}
             type="search"
             aria-label="Find a doctrine"
             placeholder="Find a doctrine or topic…"
@@ -171,10 +209,13 @@ export function DoctrineIndex({
         ) : (
           <p role="status">Loading search…</p>
         ))}
-      {readingsFound.length > 0 && (
-        <div className="glossary-strip">
-          <span className="glossary-strip-label">Guided studies</span>
-          {readingsFound.slice(0, 8).map((r) => (
+      <div key={query}>
+        <SearchGroup
+          title="Guided studies"
+          label="Guided studies"
+          items={readingsFound}
+        >
+          {(r) => (
             <Link
               className="glossary-chip"
               key={r.id}
@@ -182,37 +223,31 @@ export function DoctrineIndex({
             >
               {r.term}
             </Link>
-          ))}
-        </div>
-      )}
-      {tokens.length > 0 && matchingAreas.length > 0 && (
-        <section
-          className="glossary-strip"
-          aria-label="Matching subcategories"
-          style={{ maxWidth: "none", marginBottom: 12 }}
+          )}
+        </SearchGroup>
+        <SearchGroup
+          title="Matching disciplines"
+          label="Matching subcategories"
+          items={matchingAreas}
         >
-          <span className="glossary-strip-label">Matching disciplines</span>
-          {matchingAreas.slice(0, 8).map((area) => (
+          {(area) => (
             <GuideLink key={area} path={area} go={go} className="glossary-chip">
               {doctrines[area].number}. {fields[area][0]}
             </GuideLink>
-          ))}
-        </section>
-      )}
-      {tokens.length > 0 && matchingStudies.length > 0 && (
-        <section
-          className="glossary-strip"
-          aria-label="Matching doctrinal studies"
-          style={{ maxWidth: "none", marginBottom: 18 }}
+          )}
+        </SearchGroup>
+        <SearchGroup
+          title="Matching studies"
+          label="Matching doctrinal studies"
+          items={matchingStudies}
         >
-          <span className="glossary-strip-label">Matching studies</span>
-          {matchingStudies.slice(0, 8).map((s) => (
+          {(s) => (
             <GuideLink key={s.id} path={s.id} go={go} className="glossary-chip">
               {s.title}
             </GuideLink>
-          ))}
-        </section>
-      )}
+          )}
+        </SearchGroup>
+      </div>
       {/* biome-ignore lint/a11y/noStaticElementInteractions: decorative hover spotlight tracking */}
       <div
         className="volumes"
@@ -228,7 +263,10 @@ export function DoctrineIndex({
       >
         {matches.map((divKey) => {
           const div = divisions[divKey];
-          const subCount = div.doctrines.length;
+          const group = studies.filter(
+            (s) => doctrines[s.area].division === divKey,
+          );
+          const completed = group.filter((s) => completedSet.has(s.id)).length;
           return (
             <GuideLink key={divKey} go={go} path={divKey} className="volume">
               <CardPattern />
@@ -238,7 +276,9 @@ export function DoctrineIndex({
                   {div.roman}
                 </span>
                 <span className="field-name">
-                  {subCount} {subCount === 1 ? "discipline" : "disciplines"}
+                  {completed
+                    ? `${completed} of ${group.length} studied`
+                    : `${group.length} ${group.length === 1 ? "study" : "studies"}`}
                 </span>
               </span>
               <h2>{div.title}</h2>
@@ -256,7 +296,10 @@ export function DoctrineIndex({
         <button
           type="button"
           className="open-library"
-          onClick={() => setQuery("")}
+          onClick={() => {
+            setQuery("");
+            searchInput.current?.focus();
+          }}
         >
           <X aria-hidden="true" />
           No matches · Clear search

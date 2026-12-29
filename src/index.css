@@ -250,6 +250,43 @@ header {
   width: 100%;
   color: var(--ink);
 }
+.index .doctrine-results {
+  justify-content: flex-start;
+  max-width: none;
+  margin-bottom: 22px;
+}
+.result-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  border-bottom: var(--edge);
+  padding-bottom: 5px;
+  min-height: 36px;
+}
+.result-heading h3 {
+  font: 550 1.35rem/1.2 var(--display);
+  margin: 0;
+}
+.result-heading button {
+  color: var(--red);
+  font-size: 14px;
+  min-height: 36px;
+}
+.result-heading button:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.doctrine-results .glossary-chip {
+  padding: 8px 12px;
+  line-height: 1.4;
+  text-align: left;
+}
+@media (min-width: 611px) {
+  .index .volume h2 {
+    min-height: 2lh;
+  }
+}
 .volumes {
   display: grid;
   grid-auto-rows: 1fr;
@@ -657,6 +694,7 @@ main {
   --flow-space: var(--guide-section);
 }
 .doctrine-sequence a {
+  display: block;
   max-width: 48%;
   overflow-wrap: anywhere;
   font: 500 1.15rem/1.3 var(--serif);
@@ -1094,10 +1132,36 @@ main {
     margin-bottom: 24px;
   }
   .volume-roman {
-    font-size: 44px;
+    font-size: 34px;
+  }
+  .volume-heading {
+    margin-bottom: 6px;
   }
   .volume {
-    padding: 20px;
+    padding: 16px 18px;
+  }
+  .volume h2 {
+    font-size: 1.9rem;
+    margin: 4px 0 12px;
+  }
+  .volume-link {
+    padding-top: 12px;
+    padding-right: 42px;
+    min-height: 44px;
+    justify-content: center;
+  }
+  .index .volume-link {
+    display: block;
+    line-height: 1.65;
+    text-wrap: pretty;
+  }
+  .index .volume-link span + span::before {
+    content: " · ";
+    color: var(--red);
+    font-weight: 700;
+  }
+  .volume-link svg.lucide {
+    bottom: calc(50% - 22px);
   }
   .frontispiece {
     padding: 32px 0;

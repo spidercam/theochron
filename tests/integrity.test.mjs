@@ -208,6 +208,9 @@ test("tracks text and URL changes so old audit matches cannot carry over", () =>
 
 test("homepage search includes standards and readings and clears between queries", () => {
   const index = JSON.parse(JSON.stringify(buildDoctrineIndex()));
+  const grace = searchDoctrines(index, ["grace"]);
+  assert.match(grace.matchingStudies[0].title, /grace/i);
+  assert.match(doctrines[grace.matchingAreas[0]].label, /grace/i);
   const standards = searchDoctrines(index, ["westminster"]);
   assert.ok(standards.matchingStudies.some((s) => s.id === "inerrancy"));
   const result = searchDoctrines(index, ["romans", "5"]);
