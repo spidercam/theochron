@@ -930,11 +930,10 @@ async function accessibilityChecks() {
       const results = await new AxeBuilder({ page: a11yPage })
         .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
         .analyze();
-      const blocking = results.violations.filter(
-        (v) => v.impact === "critical" || v.impact === "serious",
-      );
       assert.deepEqual(
-        blocking.map((v) => `${v.id}: ${v.help}`),
+        results.violations.map(
+          (v) => `${v.impact ?? "unknown"}:${v.id}: ${v.help}`,
+        ),
         [],
         `Accessibility violations on ${route}`,
       );

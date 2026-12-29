@@ -635,6 +635,7 @@ export function App({
         />
       ) : (
         <main id="main-content">
+          {/* biome-ignore lint/a11y/noStaticElementInteractions: decorative hover spotlight tracking */}
           <section
             className="hero"
             onMouseMove={(e) => {
@@ -824,9 +825,8 @@ export function App({
                   {count === 1 ? "" : "s"}
                 </span>
                 {tab === "Timeline" && (
-                  <div
+                  <fieldset
                     className="view-switch"
-                    role="group"
                     aria-label="Timeline layout"
                   >
                     <button
@@ -845,7 +845,7 @@ export function App({
                       <GitBranch />
                       <span>Branches</span>
                     </button>
-                  </div>
+                  </fieldset>
                 )}
                 {tab === "Saved" && results.length > 0 && (
                   <button
@@ -873,11 +873,7 @@ export function App({
               </div>
 
               {hasFilters && (
-                <div
-                  className="active-filters"
-                  role="region"
-                  aria-label="Active filters"
-                >
+                <section className="active-filters" aria-label="Active filters">
                   {active.length !== traditions.length && (
                     <button
                       type="button"
@@ -921,7 +917,7 @@ export function App({
                   <button type="button" className="reset-link" onClick={reset}>
                     Reset all
                   </button>
-                </div>
+                </section>
               )}
 
               {tab === "Timeline" && (!allDoctrines || matches.length > 0) && (
@@ -987,9 +983,8 @@ export function App({
 
               {tab === "Compare" &&
                 (topics.length <= 8 ? (
-                  <div
+                  <fieldset
                     className="topic-strip"
-                    role="group"
                     aria-label="Filter by topic"
                   >
                     <button
@@ -1009,11 +1004,10 @@ export function App({
                         {t}
                       </button>
                     ))}
-                  </div>
+                  </fieldset>
                 ) : (
-                  <div
+                  <section
                     className="topic-filter-bar"
-                    role="region"
                     aria-label="Filter by topic"
                   >
                     <div className="topic-filter-row">
@@ -1100,7 +1094,7 @@ export function App({
                         ))}
                       </div>
                     )}
-                  </div>
+                  </section>
                 ))}
 
               {!count ? (

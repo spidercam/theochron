@@ -287,6 +287,7 @@ export function TraditionTree({
       {open && (
         <>
           <div className="branch-scroll" ref={frameFirstSplit}>
+            {/* biome-ignore lint/a11y/useSemanticElements: interactive SVG diagram uses role="group" for SVG children */}
             <svg
               className="branch-svg"
               viewBox="0 0 920 512"
@@ -505,6 +506,7 @@ export function TraditionTree({
               />
 
               {/* Clickable Early Church label above trunk */}
+              {/* biome-ignore lint/a11y/useSemanticElements: SVG <g> element cannot be a native HTML <button> */}
               <g
                 className="svg-lane-btn"
                 role="button"
@@ -552,6 +554,7 @@ export function TraditionTree({
                 const on = isActive(t);
                 const count = countsByTradition.get(t) ?? 0;
                 return (
+                  /* biome-ignore lint/a11y/useSemanticElements: SVG <g> element cannot be a native HTML <button> */
                   <g
                     key={t}
                     className="svg-lane-btn"
@@ -617,6 +620,7 @@ export function TraditionTree({
                 const topTag =
                   m.id === "schism-1054" || m.id === "reformation-1517";
                 return (
+                  /* biome-ignore lint/a11y/useSemanticElements: SVG <g> element cannot be a native HTML <button> */
                   <g
                     key={m.id}
                     className="svg-milestone"
@@ -705,6 +709,7 @@ export function TraditionTree({
                   Math.max(0, nodes.length - 1),
                 );
                 return (
+                  /* biome-ignore lint/a11y/useSemanticElements: SVG <g> element cannot be a native HTML <button> */
                   <g
                     key={entry.id}
                     ref={(el) => {

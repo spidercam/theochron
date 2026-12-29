@@ -42,6 +42,15 @@ export function PrimaryNav({
               if ((event.target as Element).closest("a, button"))
                 setOpen(false);
             }}
+            onKeyDown={(event) => {
+              const target = event.target as Element;
+              if (
+                (event.key === "Enter" && target.closest("a, button")) ||
+                (event.key === " " && target.closest("button"))
+              ) {
+                setOpen(false);
+              }
+            }}
           >
             {children}
           </nav>

@@ -26,6 +26,18 @@ jobs:
               status=$(curl -sS --max-time 10 -o homepage.html -w '%{http_code}' "$canonical") &&
               [[ "$status" == 200 ]] && grep -qi Theochron homepage.html; then
               echo "HTTPS, apex redirect and homepage verified."
+              headers=$(curl -sS --max-time 10 -I "$canonical" | tr -d '\r')
+              if ! printf '%s\n' "$headers" | grep -qi '^content-type:.*text/html'; then
+                echo "::error::Expected text/html content-type on $canonical"
+                exit 1
+              fi
+              for header in strict-transport-security x-content-type-options; do
+                if printf '%s\n' "$headers" | grep -qi "^${header}:"; then
+                  echo "Verified header: $header"
+                else
+                  echo "::warning::Recommended security header not served by $canonical: $header"
+                fi
+              done
               exit 0
             fi
             echo "Domain not ready (apex response ${redirect%% *})."

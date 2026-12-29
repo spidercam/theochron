@@ -186,9 +186,8 @@ export function DoctrineIndex({
         </div>
       )}
       {tokens.length > 0 && matchingAreas.length > 0 && (
-        <div
+        <section
           className="glossary-strip"
-          role="region"
           aria-label="Matching subcategories"
           style={{ maxWidth: "none", marginBottom: 12 }}
         >
@@ -198,12 +197,11 @@ export function DoctrineIndex({
               {doctrines[area].number}. {fields[area][0]}
             </GuideLink>
           ))}
-        </div>
+        </section>
       )}
       {tokens.length > 0 && matchingStudies.length > 0 && (
-        <div
+        <section
           className="glossary-strip"
-          role="region"
           aria-label="Matching doctrinal studies"
           style={{ maxWidth: "none", marginBottom: 18 }}
         >
@@ -213,8 +211,9 @@ export function DoctrineIndex({
               {s.title}
             </GuideLink>
           ))}
-        </div>
+        </section>
       )}
+      {/* biome-ignore lint/a11y/noStaticElementInteractions: decorative hover spotlight tracking */}
       <div
         className="volumes"
         onMouseMove={(e: MouseEvent<HTMLDivElement>) => {

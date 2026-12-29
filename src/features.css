@@ -1114,7 +1114,7 @@ html:has([data-slot="dialog-backdrop"]:popover-open) body {
   opacity: 1;
 }
 .scripture-filters,
-.scripture-filters [role="group"] {
+.scripture-filters fieldset {
   display: flex;
   gap: 8px;
 }
@@ -1133,7 +1133,7 @@ html:has([data-slot="dialog-backdrop"]:popover-open) body {
     width: 100%;
     font-size: 16px;
   }
-  .scripture-filters [role="group"] {
+  .scripture-filters fieldset {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     width: 100%;

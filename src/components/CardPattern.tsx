@@ -30,6 +30,7 @@ export function CardPattern({
           y="-1"
           overflow="visible"
           className="volume-pattern-squares"
+          aria-hidden="true"
         >
           {[
             [2, 0],

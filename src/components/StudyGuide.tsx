@@ -209,7 +209,7 @@ function Views({
 
   return (
     <>
-      <div className="positions" role="group" aria-label="Tradition summaries">
+      <fieldset className="positions" aria-label="Tradition summaries">
         {available.map((name) => {
           const view = study.views[name];
           if (!view) return null;
@@ -258,7 +258,7 @@ function Views({
             </div>
           );
         })}
-      </div>
+      </fieldset>
       <Dialog
         open={Boolean(activeTradition && activeView)}
         onOpenChange={(open) => {
@@ -556,10 +556,9 @@ function History({
         )}
       </div>
       {!filter && (
-        <div
+        <fieldset
           className="branch-chart"
           aria-label="Sources by position in chronological order"
-          role="group"
         >
           <div
             style={{
@@ -601,7 +600,7 @@ function History({
               </button>
             ))}
           </div>
-        </div>
+        </fieldset>
       )}
       <ol className="events">
         {events
@@ -687,6 +686,7 @@ export function DivisionGuide({
           <p>{div.description}</p>
         </div>
       </div>
+      {/* biome-ignore lint/a11y/noStaticElementInteractions: decorative hover spotlight tracking */}
       <div
         className="volumes"
         onMouseMove={(e: MouseEvent<HTMLDivElement>) => {
@@ -877,9 +877,8 @@ export function StudyGuide({
             <p className="study-context">{study.history}</p>
           )}
           {terms.length > 0 && (
-            <div
+            <section
               className="glossary-strip"
-              role="region"
               aria-label="Key theological terms"
             >
               <span className="glossary-strip-label">Key terms</span>
@@ -919,7 +918,7 @@ export function StudyGuide({
                   </PopoverContent>
                 </Popover>
               ))}
-            </div>
+            </section>
           )}
           <h2 className="comparison-heading">
             {formatComparisonHeading(study)}

@@ -494,9 +494,8 @@ export function Learning() {
               </p>
             </div>
           </div>
-          <div
+          <fieldset
             className="branch-chart debate-periods brand-accent"
-            role="group"
             aria-label="Jump to a historical period"
           >
             <div>
@@ -520,7 +519,7 @@ export function Learning() {
                 );
               })}
             </div>
-          </div>
+          </fieldset>
           <ol className="events story-timeline debate-timeline brand-accent">
             {controversies.map(([title, date, context, ids, period], idx) => {
               const count = ids.split(" ").length;

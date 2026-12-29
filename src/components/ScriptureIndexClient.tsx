@@ -113,7 +113,7 @@ export function ScriptureIndexClient({ studies }: { studies: PassageStudy[] }) {
           onChange={(e) => setQuery(e.currentTarget.value)}
         />
         <div className="scripture-filters">
-          <div role="group" aria-label="Testament">
+          <fieldset aria-label="Testament">
             {(["all", "Old Testament", "New Testament"] as const).map((t) => (
               <button
                 key={t}
@@ -125,8 +125,8 @@ export function ScriptureIndexClient({ studies }: { studies: PassageStudy[] }) {
                 {t === "all" ? "All Scripture" : t}
               </button>
             ))}
-          </div>
-          <div role="group" aria-label="Passage role">
+          </fieldset>
+          <fieldset aria-label="Passage role">
             {(["all", "primary", "tension"] as const).map((r) => (
               <button
                 key={r}
@@ -142,7 +142,7 @@ export function ScriptureIndexClient({ studies }: { studies: PassageStudy[] }) {
                     : "Contested tensions"}
               </button>
             ))}
-          </div>
+          </fieldset>
         </div>
       </div>
       <p className="method" aria-live="polite">

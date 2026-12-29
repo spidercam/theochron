@@ -268,9 +268,8 @@ export function ComparisonMatrixClient() {
           ))}
         </div>
 
-        <div
+        <fieldset
           className="matrix-traditions"
-          role="group"
           aria-label="Select traditions to compare"
         >
           <span className="matrix-label">Traditions (min 2)</span>
@@ -292,7 +291,7 @@ export function ComparisonMatrixClient() {
               );
             })}
           </div>
-        </div>
+        </fieldset>
 
         <div className="matrix-filter-row">
           <input

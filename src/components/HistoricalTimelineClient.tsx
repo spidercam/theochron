@@ -366,11 +366,7 @@ export function HistoricalTimelineClient() {
           />
         </div>
 
-        <div
-          className="timeline-era-pills"
-          role="group"
-          aria-label="Filter by era"
-        >
+        <fieldset className="timeline-era-pills" aria-label="Filter by era">
           <button
             type="button"
             className="search-chip"
@@ -390,13 +386,9 @@ export function HistoricalTimelineClient() {
               {era.label} ({era.span})
             </button>
           ))}
-        </div>
+        </fieldset>
 
-        <div
-          className="matrix-trad-pills"
-          role="group"
-          aria-label="Filter traditions"
-        >
+        <fieldset className="matrix-trad-pills" aria-label="Filter traditions">
           {traditions.map((t) => (
             <button
               key={t}
@@ -409,7 +401,7 @@ export function HistoricalTimelineClient() {
               {t}
             </button>
           ))}
-        </div>
+        </fieldset>
 
         <div className="timeline-summary">
           <p className="method" aria-live="polite">

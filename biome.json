@@ -14,13 +14,6 @@
   "linter": {
     "enabled": true,
     "rules": {
-      "a11y": {
-        "noSvgWithoutTitle": "off",
-        "useKeyWithClickEvents": "off",
-        "noStaticElementInteractions": "off",
-        "useSemanticElements": "off",
-        "noAutofocus": "off"
-      },
       "correctness": {
         "useExhaustiveDependencies": "warn"
       },

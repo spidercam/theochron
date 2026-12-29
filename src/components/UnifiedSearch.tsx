@@ -374,11 +374,7 @@ export function UnifiedSearch({
           <DialogClose aria-label="Close search">Esc</DialogClose>
         </form>
 
-        <div
-          className="search-filters"
-          role="group"
-          aria-label="Search filters"
-        >
+        <fieldset className="search-filters" aria-label="Search filters">
           <div className="search-cats">
             {(
               [
@@ -445,7 +441,7 @@ export function UnifiedSearch({
               Saved
             </button>
           </div>
-        </div>
+        </fieldset>
 
         <div className="search-summary" role="status">
           {loadError ? (

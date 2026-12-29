@@ -56,7 +56,7 @@ export function ReaderPrefs() {
         <div className="prefs-panel">
           <div className="prefs-row">
             <span>Theme</span>
-            <div className="prefs-group" role="group" aria-label="Color theme">
+            <fieldset className="prefs-group" aria-label="Color theme">
               {(
                 [
                   ["light", "Light"],
@@ -73,11 +73,11 @@ export function ReaderPrefs() {
                   {label}
                 </button>
               ))}
-            </div>
+            </fieldset>
           </div>
           <div className="prefs-row">
             <span>Reading size</span>
-            <div className="prefs-group" role="group" aria-label="Text size">
+            <fieldset className="prefs-group" aria-label="Text size">
               {(
                 [
                   ["sm", "Small"],
@@ -94,7 +94,7 @@ export function ReaderPrefs() {
                   {label}
                 </button>
               ))}
-            </div>
+            </fieldset>
           </div>
         </div>
       </PopoverContent>

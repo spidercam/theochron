@@ -430,9 +430,8 @@ export function NotebookClient() {
         )}
 
         {pendingImport && (
-          <div
+          <section
             className="notebook-import-panel"
-            role="region"
             aria-label="Import backup preview"
           >
             <h3>Review backup before importing</h3>
@@ -485,7 +484,7 @@ export function NotebookClient() {
                 Cancel
               </button>
             </div>
-          </div>
+          </section>
         )}
       </div>
 
