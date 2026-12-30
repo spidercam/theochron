@@ -15,9 +15,9 @@ sources = ["package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml", "mise.toml"]
 outputs = ["node_modules/.pnpm/lock.yaml"]
 
 [tasks.dev]
-description = "Start the local development server"
+description = "Start the local development server on http://127.0.0.1:${PORT:-4310}"
 depends = ["install"]
-run = "pnpm run dev"
+run = 'pnpm run dev -- --port "${PORT:-4310}"'
 raw = true
 
 [tasks.build]

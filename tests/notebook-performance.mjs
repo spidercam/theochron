@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { allWitnessRecords } from "../src/lib/witnesses.ts";
 
-const url = new URL("/saved/", process.env.APP_URL ?? "http://127.0.0.1:5173");
+const url = new URL("/saved/", process.env.APP_URL ?? "http://127.0.0.1:4310");
 const ids = allWitnessRecords.map(({ id }) => id);
 const browser = await chromium.launch();
 try {

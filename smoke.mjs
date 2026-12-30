@@ -13,7 +13,7 @@ import { glossaryTerms } from "./src/content/glossary.ts";
 import { buildScriptureIndex } from "./src/scriptures.ts";
 import { readingStudies } from "./src/content/readingStudies.ts";
 
-const appUrl = process.env.APP_URL || "http://127.0.0.1:5173/";
+const appUrl = process.env.APP_URL || "http://127.0.0.1:4310/";
 
 const entriesFor = (doctrine) => entries.filter((e) => e.doctrine === doctrine);
 const doctrineCount = (doctrine) => entriesFor(doctrine).length;

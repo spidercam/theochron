@@ -5,7 +5,7 @@ import serve from "serve-handler";
 import { buildSite } from "./build.mjs";
 
 const args = process.argv.slice(2);
-let port = 5173;
+let port = Number(process.env.PORT) || 4310;
 let host = "127.0.0.1";
 for (let i = 0; i < args.length; i++) {
   if ((args[i] === "-p" || args[i] === "--port") && args[i + 1]) {
