@@ -271,7 +271,7 @@ export async function generateSite({
       fields,
       studies: homeStudies,
     };
-    const homeJsonLd = extractJsonLd(<HomePage />);
+    const homeJsonLd = extractJsonLd(HomePage());
     const homeAppHtml = renderToString(
       <AppPreferences>
         <App {...homeProps} />
@@ -299,7 +299,7 @@ export async function generateSite({
         assets,
         body: renderInteractivePage({
           active: "compare",
-          jsonLdHtml: extractJsonLd(<ComparePage />),
+          jsonLdHtml: extractJsonLd(ComparePage()),
           clientNode: <ComparisonMatrixClient />,
         }),
         entry: "compare",
@@ -313,7 +313,7 @@ export async function generateSite({
         assets,
         body: renderInteractivePage({
           active: "timeline",
-          jsonLdHtml: extractJsonLd(<TimelinePage />),
+          jsonLdHtml: extractJsonLd(TimelinePage()),
           clientNode: <HistoricalTimelineClient />,
         }),
         entry: "timeline",
@@ -331,7 +331,7 @@ export async function generateSite({
         assets,
         body: renderInteractivePage({
           active: "glossary",
-          jsonLdHtml: extractJsonLd(<GlossaryPage />),
+          jsonLdHtml: extractJsonLd(GlossaryPage()),
           clientNode: <GlossaryClient {...glossaryProps} />,
         }),
         entry: "glossary",
@@ -355,7 +355,7 @@ export async function generateSite({
         assets,
         body: renderInteractivePage({
           active: "scripture",
-          jsonLdHtml: extractJsonLd(<ScripturePage />),
+          jsonLdHtml: extractJsonLd(ScripturePage()),
           clientNode: <ScriptureIndexClient {...scriptureProps} />,
         }),
         entry: "scripture",
@@ -383,7 +383,7 @@ export async function generateSite({
         meta: learnMeta,
         assets,
         body: renderInteractivePage({
-          jsonLdHtml: extractJsonLd(<LearnPage />),
+          jsonLdHtml: extractJsonLd(LearnPage()),
           clientNode: <Learning />,
         }),
         entry: "learn",

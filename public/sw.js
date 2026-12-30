@@ -79,9 +79,10 @@ function offlineNotice() {
   return new Response(
     `<!doctype html><html lang="en"><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark">
     <title>Offline · Theochron</title>
-    <main style="max-width:36rem;margin:12vh auto;padding:1rem;font:1.2rem/1.6 Georgia,serif">
-    <h1>You’re offline</h1><p>This page isn’t stored on this device. Reconnect to open it, or return to the <a href="/">reader</a> or <a href="/glossary/">glossary</a>.</p></main></html>`,
+    <style>body{margin:0;background:#faf9f6;color:#1f1c19;font:1.15rem/1.6 Georgia,serif}a{color:#832e24}@media(prefers-color-scheme:dark){body{background:#1e1b18;color:#ede8df}a{color:#d88c82}}main{max-width:36rem;margin:12vh auto;padding:1.25rem}</style>
+    <main><h1>You’re offline</h1><p>This page isn’t stored on this device. Reconnect to open it, or return to the <a href="/">reader</a> or <a href="/glossary/">glossary</a>.</p></main></html>`,
     { status: 503, headers: { "Content-Type": "text/html; charset=utf-8" } },
   );
 }
