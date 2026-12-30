@@ -1,7 +1,4 @@
 import { studies } from "../../studies";
-import { SiteHeader } from "../../components/SiteHeader";
-import { SiteFooter } from "../../components/SiteFooter";
-import { ComparisonMatrixClient } from "../../components/ComparisonMatrixClient";
 import {
   AUTHOR_PERSON,
   JsonLd,
@@ -60,12 +57,5 @@ export default function ComparePage() {
     ],
   };
 
-  return (
-    <>
-      <JsonLd data={jsonLd} />
-      <SiteHeader active="compare" />
-      <ComparisonMatrixClient />
-      <SiteFooter />
-    </>
-  );
+  return <JsonLd data={jsonLd} />;
 }

@@ -17,8 +17,6 @@ import { buildScriptureIndex } from "../../scriptures";
 import { fields, studies } from "../../studies";
 import { traditionProfiles } from "../../content/traditions";
 
-export const dynamic = "force-static";
-
 export async function GET() {
   const index: SearchIndexPayload = {
     studies: [

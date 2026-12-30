@@ -23,9 +23,6 @@ const ORG_PATTERN =
   /\b(council|synod|assembly|church|convention|seminary|baptists|mennonites|brethren|princes|formula of concord|authors of)\b/i;
 
 type Props = { params: Promise<{ slug: string }> };
-export function generateStaticParams() {
-  return profiles.map(({ slug }) => ({ slug }));
-}
 async function lookup({ params }: Props) {
   const { slug } = await params;
   return profiles.find((a) => a.slug === slug) ?? notFound();

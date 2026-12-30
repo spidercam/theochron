@@ -2,7 +2,6 @@ import { entries, displayYear, getAuthorityTier } from "../../catalog";
 import { studies, witnesses } from "../../studies";
 import { auditLabel, editionCredit } from "../../lib/audit";
 
-export const dynamic = "force-static";
 export function GET() {
   const rows = [
     [

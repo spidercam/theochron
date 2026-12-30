@@ -5,8 +5,6 @@ import { isIndexedWork, SITE_MODIFIED, SITE_URL } from "../lib/seo";
 import { areas, divisionKeys, studies } from "../studies";
 import { traditionProfiles } from "../content/traditions";
 
-export const dynamic = "force-static";
-
 const LAST_MODIFIED = new Date(SITE_MODIFIED);
 
 export default function sitemap() {

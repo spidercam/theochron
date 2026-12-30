@@ -28,10 +28,6 @@ import {
 
 const allWorks = getCanonicalWorks();
 
-export function generateStaticParams() {
-  return traditionProfiles.map((t) => ({ slug: t.slug }));
-}
-
 export async function generateMetadata(props: {
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {

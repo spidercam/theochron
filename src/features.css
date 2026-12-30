@@ -1341,9 +1341,6 @@ html:has([data-slot="dialog-backdrop"]:popover-open) body {
   .layout {
     display: block !important;
   }
-  .position-sources[hidden] {
-    display: block !important;
-  }
   article,
   .paper,
   .position,
@@ -1778,25 +1775,6 @@ html:has([data-slot="dialog-backdrop"]:popover-open) body {
 .glossary-sources-trigger svg.lucide {
   width: 16px;
   height: 16px;
-}
-.glossary-sources-details summary {
-  cursor: pointer;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--muted);
-}
-.glossary-sources-list {
-  list-style: none;
-  margin: 8px 0 0;
-  padding: 0;
-  display: grid;
-  gap: 8px;
-  font-size: 13px;
-}
-.glossary-sources-list p {
-  margin: 2px 0 0;
-  color: var(--muted);
-  font-family: var(--serif);
 }
 .glossary-popover-related {
   font-size: 12px;
@@ -2622,42 +2600,13 @@ html:has([data-slot="dialog-backdrop"]:popover-open) body {
   max-width: 100%;
   margin-top: 12px;
 }
-.map-edge {
-  display: grid;
-  align-items: center;
-  grid-template-columns: 1fr auto 1fr;
-  gap: 12px;
-  text-align: center;
-  margin: 20px 0;
-}
-.map-edge span,
 .audit-note {
   font:
     400 13px/1.5 var(--inter),
     sans-serif;
   color: var(--muted);
 }
-.map-edge button {
-  background: var(--surface);
-  color: var(--ink);
-  padding: 15px;
-  border: 1px solid var(--rule);
-  border-radius: 10px;
-  font: 500 1.2rem/1.25 var(--display);
-  justify-content: center;
-}
-.map-edge button[aria-pressed="true"] {
-  color: var(--red);
-  border-color: currentColor;
-}
-.map-edge p {
-  grid-column: 1/-1;
-  margin: 0 auto;
-}
 @media (max-width: 600px) {
-  .map-edge {
-    grid-template-columns: 1fr;
-  }
   .lesson-guide summary small {
     display: block;
     margin: 4px 0 0 22px;
@@ -3017,9 +2966,6 @@ a.pill-btn {
   color: var(--muted);
   letter-spacing: 0.03em;
   text-transform: uppercase;
-}
-.stage-num {
-  color: var(--red);
 }
 .learn-card h3 {
   margin: 0;

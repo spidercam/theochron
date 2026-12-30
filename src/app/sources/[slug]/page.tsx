@@ -29,10 +29,6 @@ import {
 
 const canonicalWorks = getCanonicalWorks();
 
-export function generateStaticParams() {
-  return canonicalWorks.map((w) => ({ slug: w.slug }));
-}
-
 export async function generateMetadata(props: {
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {

@@ -10,9 +10,6 @@ import {
   type Division,
 } from "../../../catalog";
 import { areas, fields, studies, type Area } from "../../../studies";
-import { SiteHeader } from "../../../components/SiteHeader";
-import { SiteFooter } from "../../../components/SiteFooter";
-import { DivisionGuide, StudyGuide } from "../../../components/StudyGuide";
 import {
   AUTHOR_PERSON,
   JsonLd,
@@ -21,13 +18,6 @@ import {
   SITE_NAME,
   SITE_URL,
 } from "../../../lib/seo";
-
-export function generateStaticParams() {
-  return [
-    ...divisionKeys.map((area) => ({ area })),
-    ...areas.map((area) => ({ area })),
-  ];
-}
 
 export async function generateMetadata(props: {
   params: Promise<{ area: string }>;
@@ -125,14 +115,7 @@ export default async function DoctrineAreaPage(props: {
       ],
     };
 
-    return (
-      <>
-        <JsonLd data={jsonLd} />
-        <SiteHeader active="doctrines" />
-        <DivisionGuide division={divKey} />
-        <SiteFooter />
-      </>
-    );
+    return <JsonLd data={jsonLd} />;
   }
 
   if (!areas.includes(area as Area)) notFound();
@@ -187,12 +170,5 @@ export default async function DoctrineAreaPage(props: {
     ],
   };
 
-  return (
-    <>
-      <JsonLd data={jsonLd} />
-      <SiteHeader active="doctrines" />
-      <StudyGuide area={key} timeline={false} />
-      <SiteFooter />
-    </>
-  );
+  return <JsonLd data={jsonLd} />;
 }

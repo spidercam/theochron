@@ -1,5 +1,3 @@
-import { SiteHeader } from "../../components/SiteHeader";
-import { SiteFooter } from "../../components/SiteFooter";
 import {
   AUTHOR_PERSON,
   JsonLd,
@@ -7,7 +5,6 @@ import {
   PUBLISHER_ORG,
   SITE_URL,
 } from "../../lib/seo";
-import { Learning } from "../../components/Learning";
 import { courses } from "../../content/curriculum";
 
 const title = "Courses & study guides · Theochron";
@@ -85,12 +82,5 @@ export default function Page() {
     ],
   };
 
-  return (
-    <>
-      <JsonLd data={jsonLd} />
-      <SiteHeader />
-      <Learning />
-      <SiteFooter />
-    </>
-  );
+  return <JsonLd data={jsonLd} />;
 }

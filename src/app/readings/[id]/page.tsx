@@ -20,9 +20,6 @@ import {
   SITE_URL,
 } from "../../../lib/seo";
 type Props = { params: Promise<{ id: string }> };
-export function generateStaticParams() {
-  return readingStudies.map(({ id }) => ({ id }));
-}
 async function lookup({ params }: Props) {
   const { id } = await params;
   return readingStudies.find((r) => r.id === id) ?? notFound();

@@ -1,5 +1,3 @@
-import { SiteHeader } from "../../components/SiteHeader";
-import { NotebookClient } from "../../components/NotebookClient";
 import { pageMetadata } from "../../lib/seo";
 
 const title = "Study Notebook · Theochron";
@@ -12,12 +10,3 @@ export const metadata = pageMetadata({
   path: "/saved/",
   noIndex: true,
 });
-
-export default function SavedPage() {
-  return (
-    <>
-      <SiteHeader active="saved" />
-      <NotebookClient />
-    </>
-  );
-}

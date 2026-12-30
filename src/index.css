@@ -905,12 +905,6 @@ main {
 .position-toggle[data-open] svg {
   transform: rotate(180deg);
 }
-.position .position-sources {
-  align-self: start;
-  color: var(--ink);
-  padding: 0 21px;
-  overflow: hidden;
-}
 .evidence {
   border-top: 1px solid var(--evidence-border);
   padding-block: 22px;

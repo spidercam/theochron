@@ -1,5 +1,5 @@
 import { getAuthorDossiers, type AuthorDossier } from "./catalog";
-export const biographies: Record<string, string> = {
+const biographies: Record<string, string> = {
   anonymous:
     "The Didache is an early Christian manual of uncertain authorship and date. Its instructions for baptism, fasting, meals and traveling teachers give a glimpse of community life outside the New Testament.",
   "authors-of-the-formula-of-concord":

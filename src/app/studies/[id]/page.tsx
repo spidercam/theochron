@@ -10,9 +10,6 @@ import {
 } from "../../../studies";
 import { glossaryForStudy } from "../../../content/glossary";
 import { studyScriptures } from "../../../scriptures";
-import { SiteHeader } from "../../../components/SiteHeader";
-import { SiteFooter } from "../../../components/SiteFooter";
-import { StudyGuide } from "../../../components/StudyGuide";
 import {
   AUTHOR_PERSON,
   JsonLd,
@@ -23,10 +20,6 @@ import {
   SITE_PUBLISHED,
   SITE_URL,
 } from "../../../lib/seo";
-
-export function generateStaticParams() {
-  return studies.map((s) => ({ id: s.id }));
-}
 
 export async function generateMetadata(props: {
   params: Promise<{ id: string }>;
@@ -126,12 +119,5 @@ export default async function StudyPage(props: {
     ],
   };
 
-  return (
-    <>
-      <JsonLd data={jsonLd} />
-      <SiteHeader active="doctrines" />
-      <StudyGuide area={study.area} studyId={study.id} timeline={false} />
-      <SiteFooter />
-    </>
-  );
+  return <JsonLd data={jsonLd} />;
 }

@@ -1,7 +1,4 @@
 import { studies } from "../../studies";
-import { SiteHeader } from "../../components/SiteHeader";
-import { SiteFooter } from "../../components/SiteFooter";
-import { HistoricalTimelineClient } from "../../components/HistoricalTimelineClient";
 import {
   AUTHOR_PERSON,
   JsonLd,
@@ -60,12 +57,5 @@ export default function TimelinePage() {
     ],
   };
 
-  return (
-    <>
-      <JsonLd data={jsonLd} />
-      <SiteHeader active="timeline" />
-      <HistoricalTimelineClient />
-      <SiteFooter />
-    </>
-  );
+  return <JsonLd data={jsonLd} />;
 }

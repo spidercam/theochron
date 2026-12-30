@@ -1,7 +1,4 @@
-import { fields, studies } from "../../studies";
-import { SiteHeader } from "../../components/SiteHeader";
-import { SiteFooter } from "../../components/SiteFooter";
-import { ScriptureIndexClient } from "../../components/ScriptureIndexClient";
+import { studies } from "../../studies";
 import { JsonLd, pageMetadata, SITE_NAME, SITE_URL } from "../../lib/seo";
 
 const title = "Scripture Index · Proof Texts & Contested Passages · Theochron";
@@ -51,20 +48,5 @@ export default function ScripturePage() {
     ],
   };
 
-  return (
-    <>
-      <JsonLd data={jsonLd} />
-      <SiteHeader active="scripture" />
-      <ScriptureIndexClient
-        studies={studies.map(({ id, title, area, history, objection }) => ({
-          id,
-          title,
-          discipline: fields[area][0],
-          history,
-          objection,
-        }))}
-      />
-      <SiteFooter />
-    </>
-  );
+  return <JsonLd data={jsonLd} />;
 }
