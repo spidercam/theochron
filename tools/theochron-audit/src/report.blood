@@ -1,0 +1,279 @@
+namespace theochron_audit.report
+
+@derive(std.Json)
+pub struct StudySnap {
+    pub id: str,
+    pub area: str,
+    pub traditions: Vec<str>,
+    pub mapped_traditions: u64,
+    pub scripture_count: u64,
+    pub quote_witnesses: u64,
+    pub paraphrase_witnesses: u64,
+    pub has_reading: bool,
+}
+
+@derive(std.Json)
+pub struct UnavailableItem {
+    pub kind: str,
+    pub id: str,
+    pub work: str,
+    pub url: str,
+}
+
+@derive(std.Json)
+pub struct AuditSummary {
+    pub matched: u64,
+    pub review: u64,
+    pub unavailable: u64,
+    pub unavailable_items: Vec<UnavailableItem>,
+}
+
+@derive(std.Json)
+pub struct NamedCount {
+    pub name: str,
+    pub count: u64,
+}
+
+@derive(std.Json)
+pub struct CatalogSnapshot {
+    pub total_areas: u64,
+    pub total_traditions: u64,
+    pub total_entries: u64,
+    pub total_works: u64,
+    pub total_glossary: u64,
+    pub total_language_terms: u64,
+    pub total_readings: u64,
+    pub entries_by_tradition: Vec<NamedCount>,
+    pub language_terms_by_area: Vec<NamedCount>,
+    pub studies: Vec<StudySnap>,
+    pub audit: AuditSummary,
+}
+
+@derive(std.Json)
+pub struct ThinStudy {
+    pub id: str,
+    pub area: str,
+    pub traditions: u64,
+}
+
+@derive(std.Json)
+pub struct GapReport {
+    pub total_studies: u64,
+    pub total_entries: u64,
+    pub total_language_terms: u64,
+    pub total_readings: u64,
+    pub full_tradition_studies: u64,
+    pub incomplete_mapping_studies: u64,
+    pub paraphrase_only_witnesses: u64,
+    pub total_witnesses: u64,
+    pub studies_missing_reading: Vec<str>,
+    pub thin_studies: Vec<ThinStudy>,
+    pub thin_language_areas: Vec<NamedCount>,
+    pub low_scripture_studies: Vec<str>,
+    pub low_entry_traditions: Vec<NamedCount>,
+    pub audit_matched: u64,
+    pub audit_review: u64,
+    pub audit_unavailable: u64,
+    pub unavailable_items: Vec<UnavailableItem>,
+}
+
+pub fn analyze_snapshot(snap: CatalogSnapshot) -> GapReport {
+    let full_tradition_studies: u64 = 0
+    let incomplete_mapping_studies: u64 = 0
+    let paraphrase_only_witnesses: u64 = 0
+    let total_witnesses: u64 = 0
+    let studies_missing_reading = Vec.new<str>()
+    let thin_studies = Vec.new<ThinStudy>()
+    let low_scripture_studies = Vec.new<str>()
+
+    for s in snap.studies {
+        let t_count = s.traditions.len()
+        if t_count >= snap.total_traditions {
+            full_tradition_studies = full_tradition_studies + 1
+        }
+        if t_count <= 2 {
+            thin_studies.push(ThinStudy {
+                id: s.id.clone(),
+                area: s.area.clone(),
+                traditions: t_count,
+            })
+        }
+        if s.mapped_traditions < snap.total_traditions {
+            incomplete_mapping_studies = incomplete_mapping_studies + 1
+        }
+        paraphrase_only_witnesses = paraphrase_only_witnesses + s.paraphrase_witnesses
+        total_witnesses = total_witnesses + s.quote_witnesses + s.paraphrase_witnesses
+        if !s.has_reading {
+            studies_missing_reading.push("${s.id} (${s.area})")
+        }
+        if s.scripture_count < 3 {
+            low_scripture_studies.push(s.id.clone())
+        }
+    }
+
+    let thin_language_areas = Vec.new<NamedCount>()
+    for a in snap.language_terms_by_area {
+        if a.count < 2 {
+            thin_language_areas.push(NamedCount {
+                name: a.name.clone(),
+                count: a.count,
+            })
+        }
+    }
+
+    let low_entry_traditions = Vec.new<NamedCount>()
+    for t in snap.entries_by_tradition {
+        if t.count < 20 {
+            low_entry_traditions.push(NamedCount {
+                name: t.name.clone(),
+                count: t.count,
+            })
+        }
+    }
+
+    let unavail = Vec.new<UnavailableItem>()
+    for u in snap.audit.unavailable_items {
+        unavail.push(UnavailableItem {
+            kind: u.kind.clone(),
+            id: u.id.clone(),
+            work: u.work.clone(),
+            url: u.url.clone(),
+        })
+    }
+
+    GapReport {
+        total_studies: snap.studies.len(),
+        total_entries: snap.total_entries,
+        total_language_terms: snap.total_language_terms,
+        total_readings: snap.total_readings,
+        full_tradition_studies,
+        incomplete_mapping_studies,
+        paraphrase_only_witnesses,
+        total_witnesses,
+        studies_missing_reading,
+        thin_studies,
+        thin_language_areas,
+        low_scripture_studies,
+        low_entry_traditions,
+        audit_matched: snap.audit.matched,
+        audit_review: snap.audit.review,
+        audit_unavailable: snap.audit.unavailable,
+        unavailable_items: unavail,
+    }
+}
+
+pub fn format_text(r: GapReport) -> str fails { std.Malformed } {
+    let out = std.bytes.Bytes.new()
+    out.push_str("=== Theochron Data Audit (Blood) ===\n")
+    out.push_str("Studies: ${r.total_studies} (${r.full_tradition_studies} with all traditions, ${r.incomplete_mapping_studies} with partial taxonomy mappings)\n")
+    out.push_str("Catalog excerpts: ${r.total_entries} | Witnesses: ${r.total_witnesses} (${r.paraphrase_only_witnesses} paraphrase-only)\n")
+    out.push_str("Guided readings: ${r.total_readings} (${r.studies_missing_reading.len()} studies without one)\n")
+    out.push_str("Original-language terms: ${r.total_language_terms} (${r.thin_language_areas.len()} areas with <2 terms)\n")
+    out.push_str("Studies with <3 Scripture refs: ${r.low_scripture_studies.len()}\n")
+    out.push_str("Source audit: ${r.audit_matched} matched, ${r.audit_review} review, ${r.audit_unavailable} unavailable\n")
+
+    if !r.low_entry_traditions.is_empty() {
+        out.push_str("\nUnder-represented traditions (<20 catalog excerpts):\n")
+        for t in r.low_entry_traditions {
+            out.push_str("  - ${t.name}: ${t.count}\n")
+        }
+    }
+
+    if !r.thin_studies.is_empty() {
+        out.push_str("\nStudies with <=2 traditions (${r.thin_studies.len()}):\n")
+        for s in r.thin_studies {
+            out.push_str("  - ${s.id} (${s.area}): ${s.traditions} traditions\n")
+        }
+    }
+
+    if !r.studies_missing_reading.is_empty() {
+        out.push_str("\nStudies missing guided reading (${r.studies_missing_reading.len()}):\n")
+        for id in r.studies_missing_reading {
+            out.push_str("  - ${id}\n")
+        }
+    }
+
+    if !r.thin_language_areas.is_empty() {
+        out.push_str("\nAreas with <2 original-language terms (${r.thin_language_areas.len()}):\n")
+        for a in r.thin_language_areas {
+            out.push_str("  - ${a.name}: ${a.count}\n")
+        }
+    }
+
+    if !r.low_scripture_studies.is_empty() {
+        out.push_str("\nStudies with <3 Scripture refs:\n")
+        for id in r.low_scripture_studies {
+            out.push_str("  - ${id}\n")
+        }
+    }
+
+    if !r.unavailable_items.is_empty() {
+        out.push_str("\nUnavailable sourceAudit entries (${r.unavailable_items.len()}):\n")
+        for u in r.unavailable_items {
+            out.push_str("  - [${u.kind}] ${u.id}: ${u.work} (${u.url})\n")
+        }
+    }
+
+    out.to_str()?
+}
+
+test "analyze_snapshot detects gaps accurately" {
+    let snap = CatalogSnapshot {
+        total_areas: 2,
+        total_traditions: 10,
+        total_entries: 25,
+        total_works: 5,
+        total_glossary: 10,
+        total_language_terms: 3,
+        total_readings: 1,
+        entries_by_tradition: [
+            NamedCount { name: "Pentecostal", count: 12 },
+            NamedCount { name: "Reformed", count: 98 },
+        ],
+        language_terms_by_area: [
+            NamedCount { name: "prolegomena", count: 1 },
+            NamedCount { name: "salvation", count: 6 },
+        ],
+        studies: [
+            StudySnap {
+                id: "fall",
+                area: "sin",
+                traditions: ["Early Church", "Reformed"],
+                mapped_traditions: 8,
+                scripture_count: 2,
+                quote_witnesses: 1,
+                paraphrase_witnesses: 1,
+                has_reading: false,
+            },
+        ],
+        audit: AuditSummary {
+            matched: 10,
+            review: 2,
+            unavailable: 1,
+            unavailable_items: [
+                UnavailableItem {
+                    kind: "witness",
+                    id: "gifts:Baptist",
+                    work: "Example",
+                    url: "https://example.org",
+                },
+            ],
+        },
+    }
+
+    let r = analyze_snapshot(snap)
+    assert r.total_studies == 1
+    assert r.full_tradition_studies == 0
+    assert r.incomplete_mapping_studies == 1
+    assert r.paraphrase_only_witnesses == 1
+    assert r.thin_studies.len() == 1
+    assert r.studies_missing_reading.len() == 1
+    assert r.thin_language_areas.len() == 1
+    assert r.low_scripture_studies.len() == 1
+    assert r.low_entry_traditions.len() == 1
+    assert r.audit_unavailable == 1
+
+    let encoded = std.json.encode(r)
+    let decoded = std.json.decode<GapReport>(encoded)?
+    assert decoded.audit_matched == 10
+}

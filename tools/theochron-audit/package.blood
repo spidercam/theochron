@@ -1,0 +1,4 @@
+Package {
+    name: "theochron_audit",
+    entry: "theochron_audit.main",
+}

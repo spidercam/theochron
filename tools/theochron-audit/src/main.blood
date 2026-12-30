@@ -1,0 +1,206 @@
+namespace theochron_audit
+
+@derive(std.Json)
+pub struct AuditInputItem {
+    pub signature: str,
+    pub url: str,
+    pub quote: str,
+}
+
+@derive(std.Json)
+struct UrlAuditJob {
+    url: str,
+    items: Vec<AuditInputItem>,
+}
+
+@derive(std.Json)
+struct AuditResultPair {
+    signature: str,
+    status: str,
+}
+
+pub fn main() fails { std.sys.IoError, std.Malformed, std.json.Bad } {
+    provide { std.sys.Host, std.tasks.PoolTasks } {
+        let args = std.os.args()
+        if args.is_empty() || args[0] == "help" || args[0] == "--help" || args[0] == "-h" {
+            print_usage()?
+            return
+        }
+
+        let cmd = args[0]
+        if cmd == "report" {
+            run_report(args)?
+        } else if cmd == "audit" {
+            run_audit(args)?
+        } else {
+            std.sys.Stdio.eprintln("Unknown subcommand: ${cmd}")
+            print_usage()?
+        }
+    }
+}
+
+priv fn print_usage() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let msg = "theochron-audit — native Blood CLI for Theochron data & source verification\n\nUsage:\n  theochron-audit report [--json] [SNAPSHOT.json]   Analyze catalog coverage & data gaps (reads stdin if no file)\n  theochron-audit audit <ITEMS.json> [OUTPUT.json]  Verify primary-source quotes in parallel and emit sourceAudit JSON\n  theochron-audit help                              Show this help\n"
+    std.sys.Stdio.write_out(std.bytes.of_str(msg))?
+}
+
+priv fn run_report(args: Vec<str>) needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
+    let as_json = false
+    let path = ""
+    for i in 1u64..args.len() {
+        let a = args[i]
+        if a == "--json" {
+            as_json = true
+        } else if path.is_empty() {
+            path = a.clone()
+        }
+    }
+
+    let raw = if path.is_empty() {
+        std.sys.Stdio.read_all_bytes(std.u64.MAX)?.to_str()?
+    } else {
+        std.sys.Fs.read_text(path)?
+    }
+
+    let snap = std.json.decode<theochron_audit.report.CatalogSnapshot>(raw)?
+    let rep = theochron_audit.report.analyze_snapshot(snap)
+
+    if as_json {
+        let buf = std.bytes.Bytes.new()
+        std.json.encode_pretty_into(rep, std.json.PrettyOptions { indent: 2, max_output: 0 }, mut buf)
+        buf.push_byte(10u8)
+        std.sys.Stdio.write_out(buf.view_of())?
+    } else {
+        let text = theochron_audit.report.format_text(rep)?
+        std.sys.Stdio.write_out(std.bytes.of_str(text))?
+    }
+}
+
+priv fn run_audit(args: Vec<str>) needs { std.sys.Fs, std.sys.Stdio, std.sys.Process, std.tasks.Tasks } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
+    if args.len() < 2 {
+        std.sys.Stdio.eprintln("audit requires <ITEMS.json> [OUTPUT.json]")
+        return
+    }
+    let input_path = args[1]
+    let output_path = if args.len() >= 3 { args[2] } else { "" }
+
+    let raw = std.sys.Fs.read_text(input_path)?
+    let items = std.json.decode<Vec<AuditInputItem>>(raw)?
+
+    // Group items by URL so each external page is fetched only once.
+    let by_url = Map.new<str, Vec<AuditInputItem>>()
+    for item in move items {
+        if !item.url.starts_with("https://") {
+            continue
+        }
+        let u = item.url.clone()
+        match by_url.remove(u) {
+            .Some(list) => {
+                let next = list
+                next.push(move item)
+                by_url.insert(move u, move next)
+            }
+            .None => {
+                let next = Vec.new<AuditInputItem>()
+                next.push(move item)
+                by_url.insert(move u, move next)
+            }
+        }
+    }
+
+    let jobs = Vec.new<UrlAuditJob>()
+    for pair in move by_url.into_entries() {
+        jobs.push(UrlAuditJob { url: pair.0, items: pair.1 })
+    }
+
+    let all_pairs = Vec.new<AuditResultPair>()
+    let batches = std.tasks.par_map(jobs) { job =>
+        verify_url_job(job)
+    }
+    for batch in move batches {
+        for p in move batch {
+            all_pairs.push(move p)
+        }
+    }
+
+    all_pairs.sort_by { (a: AuditResultPair, b: AuditResultPair) -> std.Ordering =>
+        a.signature.cmp(b.signature)
+    }
+
+    let matched_count: u64 = 0
+    let json_out = std.bytes.Bytes.new()
+    json_out.push_str("{\n")
+    for idx in 0u64..all_pairs.len() {
+        let p = all_pairs[idx]
+        if p.status == "matched" {
+            matched_count = matched_count + 1
+        }
+        json_out.push_str("  \"")
+        json_out.push_str(p.signature)
+        json_out.push_str("\": \"")
+        json_out.push_str(p.status)
+        if idx + 1 < all_pairs.len() {
+            json_out.push_str("\",\n")
+        } else {
+            json_out.push_str("\"\n")
+        }
+    }
+    json_out.push_str("}\n")
+
+    if matched_count == 0 {
+        std.sys.Stdio.eprintln("Warning: 0 matched quotes; check network connectivity before replacing sourceAudit.json")
+    }
+
+    let out_str = json_out.to_str()?
+    if output_path.is_empty() {
+        std.sys.Stdio.write_out(std.bytes.of_str(out_str))?
+    } else {
+        std.sys.write_text(output_path, out_str)?
+        std.sys.Stdio.eprintln("Wrote ${all_pairs.len()} audit entries (${matched_count} matched) to ${output_path}")
+    }
+}
+
+priv fn verify_url_job(job: UrlAuditJob) -> Vec<AuditResultPair> needs { std.sys.Process } {
+    let page_opt = fetch_normalized_page(job.url)
+    let results = Vec.new<AuditResultPair>()
+    for item in job.items {
+        let status = match page_opt {
+            .Some(page_norm) => theochron_audit.normalize.classify_normalized(page_norm, item.quote) ?? "review",
+            .None => "unavailable",
+        }
+        results.push(AuditResultPair {
+            signature: item.signature.clone(),
+            status,
+        })
+    }
+    results
+}
+
+priv fn fetch_normalized_page(url: str) -> Option<str> needs { std.sys.Process } {
+    let cmd = std.sys.Command {
+        program: "curl",
+        args: [
+            "-fsSL",
+            "-A",
+            "Theochron/1.0 (+https://www.theochron.com/about/)",
+            "--proto",
+            "=https",
+            "--max-time",
+            "20",
+            "--max-filesize",
+            "8000000",
+            url.clone(),
+        ],
+        cwd: "",
+        stdout: std.sys.Stream.Capture,
+        stderr: std.sys.Stream.Capture,
+        timeout_ns: 25_000_000_000,
+    }
+    try {
+        let out = std.sys.Process.run(cmd)?
+        let plain = theochron_audit.normalize.strip_html(out.stdout)?
+        .Some(theochron_audit.normalize.normalize_alnum(plain)?)
+    } catch {
+        std.sys.IoError { .. } | std.sys.Nonzero { .. } | std.Malformed { .. } => .None
+    }
+}

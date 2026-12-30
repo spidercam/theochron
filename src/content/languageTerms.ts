@@ -11,6 +11,16 @@ export const languageTerms: readonly GlossaryTerm[] = [
     studies: ["theology-method"],
   },
   {
+    area: "prolegomena",
+    id: "dogma",
+    term: "Dogma",
+    language: "Greek",
+    original: "δόγμα (dogma)",
+    definition:
+      "A settled teaching or decree confessed by the church as faithful to Scripture.",
+    studies: ["sources-theology"],
+  },
+  {
     area: "historical-theology",
     id: "creed",
     term: "Creed",
@@ -41,6 +51,16 @@ export const languageTerms: readonly GlossaryTerm[] = [
     studies: ["natural"],
   },
   {
+    area: "epistemology",
+    id: "sophia",
+    term: "Wisdom",
+    language: "Greek",
+    original: "σοφία (sophia)",
+    definition:
+      "Skillful understanding of reality ordered by the fear of God and revealed in Christ.",
+    studies: ["natural"],
+  },
+  {
     area: "apologetics",
     id: "defense",
     term: "Defense",
@@ -51,12 +71,32 @@ export const languageTerms: readonly GlossaryTerm[] = [
     studies: ["apologetic-method"],
   },
   {
+    area: "apologetics",
+    id: "martyria",
+    term: "Witness",
+    language: "Greek",
+    original: "μαρτυρία (martyria)",
+    definition:
+      "Testimony borne to what God has done in history, especially Christ’s resurrection.",
+    studies: ["miracles-evidence"],
+  },
+  {
     area: "divine-revelation",
     id: "revelation",
     term: "Revelation",
     language: "Greek",
     original: "ἀποκάλυψις (apokalypsis)",
     definition: "An unveiling of what would otherwise remain hidden.",
+    studies: ["revelation"],
+  },
+  {
+    area: "divine-revelation",
+    id: "mysterion",
+    term: "Mystery",
+    language: "Greek",
+    original: "μυστήριον (mystērion)",
+    definition:
+      "A divine purpose once hidden in God and now disclosed in the gospel.",
     studies: ["revelation"],
   },
   {
@@ -69,12 +109,32 @@ export const languageTerms: readonly GlossaryTerm[] = [
     studies: ["canon"],
   },
   {
+    area: "scripture",
+    id: "kanon",
+    term: "Canon",
+    language: "Greek",
+    original: "κανών (kanōn)",
+    definition:
+      "A measuring reed or rule, used by the church for the recognized list of inspired books.",
+    studies: ["canon"],
+  },
+  {
     area: "hermeneutics",
     id: "parable",
     term: "Parable",
     language: "Greek",
     original: "παραβολή (parabolē)",
     definition: "A comparison or story inviting hearers to discern its point.",
+    studies: ["interpretation"],
+  },
+  {
+    area: "hermeneutics",
+    id: "exegesis-term",
+    term: "Exposition",
+    language: "Greek",
+    original: "ἐξήγησις (exēgēsis)",
+    definition:
+      "Drawing out the meaning of a text by attending to its language, context, and structure.",
     studies: ["interpretation"],
   },
   {
@@ -126,12 +186,32 @@ export const languageTerms: readonly GlossaryTerm[] = [
     studies: ["decrees"],
   },
   {
+    area: "decrees-providence",
+    id: "pronoia",
+    term: "Providence",
+    language: "Greek",
+    original: "πρόνοια (pronoia)",
+    definition:
+      "Forethought and sustaining care, used in theology for God’s governance of all things.",
+    studies: ["providence"],
+  },
+  {
     area: "creation",
     id: "creation",
     term: "Creation",
     language: "Hebrew",
     original: "בָּרָא (bara)",
     definition: "A verb for creating used of God’s activity in Genesis 1.",
+    studies: ["ex-nihilo"],
+  },
+  {
+    area: "creation",
+    id: "ktisis",
+    term: "Created order",
+    language: "Greek",
+    original: "κτίσις (ktisis)",
+    definition:
+      "The act of creating or the cosmos itself as brought into being by God.",
     studies: ["ex-nihilo"],
   },
   {
@@ -144,6 +224,16 @@ export const languageTerms: readonly GlossaryTerm[] = [
     studies: ["ministry"],
   },
   {
+    area: "angels",
+    id: "angelos",
+    term: "Angel",
+    language: "Greek",
+    original: "ἄγγελος (angelos)",
+    definition:
+      "A messenger, used in the Septuagint and New Testament for heavenly servants of God.",
+    studies: ["ministry"],
+  },
+  {
     area: "man",
     id: "living-being",
     term: "Living being",
@@ -151,6 +241,16 @@ export const languageTerms: readonly GlossaryTerm[] = [
     original: "נֶפֶשׁ (nephesh)",
     definition: "Life, self or living creature, depending on context.",
     studies: ["body"],
+  },
+  {
+    area: "man",
+    id: "tselem",
+    term: "Image",
+    language: "Hebrew",
+    original: "צֶלֶם (tselem)",
+    definition:
+      "A likeness or representation, used in Genesis 1:26–27 for humanity made in God’s image.",
+    studies: ["image"],
   },
   {
     area: "sin",

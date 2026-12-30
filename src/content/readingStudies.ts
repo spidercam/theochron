@@ -1488,4 +1488,168 @@ export const readingStudies: readonly ReadingStudy[] = [
     ref: "1 John 3:1–3",
     study: "intermediate",
   },
+  {
+    area: "god",
+    id: "simplicity-reading",
+    term: "Undivided God",
+    definition:
+      "God is not assembled out of separable parts; his being and attributes are one.",
+    question:
+      "How does Israel’s confession that the LORD is one shape wholehearted devotion?",
+    ref: "Deuteronomy 6:4–5",
+    study: "simplicity",
+  },
+  {
+    area: "god",
+    id: "divine-infinity",
+    term: "Divine infinity",
+    definition:
+      "God is unbounded by space, measure, or created limits in his being and perfection.",
+    question:
+      "Why does Solomon say even the highest heaven cannot contain God?",
+    ref: "1 Kings 8:27–30",
+    study: "infinity",
+  },
+  {
+    area: "god",
+    id: "divine-omnipresence",
+    term: "Divine omnipresence",
+    definition:
+      "God is wholly present to every place without being confined to any part of creation.",
+    question:
+      "What comfort does David draw from the impossibility of fleeing God’s presence?",
+    ref: "Psalm 139:7–12",
+    study: "omnipresence",
+  },
+  {
+    area: "god",
+    id: "divine-omnipotence",
+    term: "Divine omnipotence",
+    definition:
+      "God possesses sovereign power to accomplish everything consistent with his holy will.",
+    question:
+      "How does Job respond when confronted with God’s unthwartable purpose?",
+    ref: "Job 42:1–6",
+    study: "omnipotence",
+  },
+  {
+    area: "god",
+    id: "divine-spirituality",
+    term: "Divine spirituality",
+    definition:
+      "God is immaterial Spirit, not bodily or localized, and is worshiped in spirit and truth.",
+    question:
+      "How does Jesus connect God’s nature as Spirit with true worship?",
+    ref: "John 4:21–24",
+    study: "spirituality",
+  },
+  {
+    area: "god",
+    id: "divine-wisdom",
+    term: "Divine wisdom",
+    definition:
+      "God’s unsearchable understanding that orders creation and redemption toward the highest good.",
+    question:
+      "Why does Paul break into doxology after tracing God’s redemptive plan?",
+    ref: "Romans 11:33–36",
+    study: "wisdom",
+  },
+  {
+    area: "god",
+    id: "divine-truthfulness",
+    term: "Divine truthfulness",
+    definition:
+      "God is completely faithful and incapable of falsehood, making his word wholly reliable.",
+    question:
+      "How does God’s inability to lie anchor Christian hope in his promises?",
+    ref: "Hebrews 6:17–20",
+    study: "truthfulness",
+  },
+  {
+    area: "god",
+    id: "divine-goodness",
+    term: "Divine goodness",
+    definition:
+      "God is the standard and fountain of all good, giving generously to his creatures.",
+    question:
+      "How does James contrast God’s unchanging generosity with human temptation?",
+    ref: "James 1:16–18",
+    study: "goodness",
+  },
+  {
+    area: "god",
+    id: "divine-love",
+    term: "Divine love",
+    definition:
+      "God’s self-giving affection, supremely displayed in sending his Son as a propitiation.",
+    question: "Where does John locate the clearest definition of God’s love?",
+    ref: "1 John 4:7–12",
+    study: "love",
+  },
+  {
+    area: "god",
+    id: "divine-mercy",
+    term: "Divine mercy",
+    definition:
+      "God’s compassionate pity toward the helpless and undeserved favor toward sinners.",
+    question:
+      "How does Paul connect God’s mercy with making the spiritually dead alive in Christ?",
+    ref: "Ephesians 2:4–7",
+    study: "mercy-grace",
+  },
+  {
+    area: "god",
+    id: "divine-righteousness",
+    term: "Divine righteousness",
+    definition:
+      "God’s unwavering moral uprightness in judging sin and justifying believers through Christ.",
+    question:
+      "How does the cross show God to be both just and the justifier of those who trust Jesus?",
+    ref: "Romans 3:21–26",
+    study: "righteousness",
+  },
+  {
+    area: "god",
+    id: "divine-wrath",
+    term: "Divine wrath",
+    definition:
+      "God’s settled, holy opposition to evil and injustice, rather than arbitrary temper.",
+    question:
+      "Why does Paul say God’s wrath is revealed against ungodliness and unrighteousness?",
+    ref: "Romans 1:18–21",
+    study: "wrath",
+  },
+  {
+    area: "christ",
+    id: "self-emptying",
+    term: "Self-emptying",
+    definition:
+      "The eternal Son’s voluntary humbling of himself in taking human nature and a servant’s form.",
+    question:
+      "How does Paul say Christ emptied himself without ceasing to be in the form of God?",
+    ref: "Philippians 2:5–11",
+    study: "kenosis",
+  },
+  {
+    area: "covenant-theology",
+    id: "eternal-counsel",
+    term: "Eternal counsel of redemption",
+    definition:
+      "The Father’s eternal purpose to give a people to the Son and redeem them through his obedience.",
+    question:
+      "What does Jesus say about the people the Father has given him before the world existed?",
+    ref: "John 17:1–6",
+    study: "pactum-salutis",
+  },
+  {
+    area: "ethics",
+    id: "civil-magistrate",
+    term: "Civil magistrate",
+    definition:
+      "Governing authorities ordained by God to restrain wrongdoing and uphold public order.",
+    question:
+      "What duties and limits does Paul place on both rulers and citizens?",
+    ref: "Romans 13:1–7",
+    study: "magistrate",
+  },
 ];

@@ -6,3 +6,4 @@ mise.lock
 next-env.d.ts
 .agents
 skills-lock.json
+*.blood

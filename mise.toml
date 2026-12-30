@@ -74,3 +74,11 @@ run = "node .github/scripts/site-check.mjs"
 [tasks."check:content"]
 description = "Validate Scripture references, reading paths, studies and source records"
 run = "pnpm run test:unit"
+
+[tasks."audit:test"]
+description = "Type-check, test, and lint the Blood audit CLI"
+run = "cd tools/theochron-audit && blood check && blood test && blood lint"
+
+[tasks."audit:report"]
+description = "Run the Blood data coverage and gap report against the catalog"
+run = "node --import ./tests/ts-loader.mjs scripts/export-audit-snapshot.mjs | (cd tools/theochron-audit && blood run -- report)"

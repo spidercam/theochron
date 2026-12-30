@@ -544,6 +544,11 @@ export const studyScriptures: Record<string, readonly ScriptureRef[]> = {
       "supporting",
       "God did not leave himself without witness in creation’s provision.",
     ),
+    s(
+      "Psalm 19:1–4",
+      "supporting",
+      "The heavens declare the glory of God day after day without speech.",
+    ),
   ],
   decrees: [
     s(
@@ -745,6 +750,11 @@ export const studyScriptures: Record<string, readonly ScriptureRef[]> = {
       "primary",
       "Sin came into the world through one man, and death through sin.",
     ),
+    s(
+      "1 Corinthians 15:21–22",
+      "supporting",
+      "As in Adam all die, so in Christ shall all be made alive.",
+    ),
   ],
   "nature-sin": [
     s(
@@ -835,6 +845,11 @@ export const studyScriptures: Record<string, readonly ScriptureRef[]> = {
       "supporting",
       "Though he was rich, yet for your sake he became poor.",
     ),
+    s(
+      "John 17:5",
+      "supporting",
+      "The Son asks to share again the glory he had with the Father before the world existed.",
+    ),
   ],
   impeccability: [
     s(
@@ -859,6 +874,11 @@ export const studyScriptures: Record<string, readonly ScriptureRef[]> = {
       "1 Peter 3:18–22",
       "supporting",
       "Christ’s suffering, resurrection, ascension, and session at God’s right hand.",
+    ),
+    s(
+      "Acts 2:32–36",
+      "supporting",
+      "God raised Jesus from the dead and exalted him as Lord and Christ.",
     ),
   ],
   offices: [
@@ -993,6 +1013,11 @@ export const studyScriptures: Record<string, readonly ScriptureRef[]> = {
       "supporting",
       "Devoted to apostolic teaching, fellowship, breaking of bread, and prayers.",
     ),
+    s(
+      "1 Peter 2:9",
+      "supporting",
+      "The church is a chosen race, royal priesthood, and holy nation.",
+    ),
   ],
   supper: [
     s(
@@ -1026,6 +1051,11 @@ export const studyScriptures: Record<string, readonly ScriptureRef[]> = {
       "Acts 1:8",
       "supporting",
       "Witnesses in Jerusalem, Judea, Samaria, and to the end of the earth.",
+    ),
+    s(
+      "Romans 10:14–15",
+      "supporting",
+      "Faith comes through hearing the proclaimed word by those who are sent.",
     ),
   ],
   millennium: [
@@ -1266,6 +1296,11 @@ export const studyScriptures: Record<string, readonly ScriptureRef[]> = {
       "supporting",
       "Mighty angels who do God’s word and obey his voice.",
     ),
+    s(
+      "Luke 2:13–14",
+      "supporting",
+      "A heavenly host praises God and announces Christ’s birth.",
+    ),
   ],
   satan: [
     s(
@@ -1341,6 +1376,11 @@ export const studyScriptures: Record<string, readonly ScriptureRef[]> = {
       "Romans 1:20",
       "primary",
       "Creation points intelligibly to an eternal, uncreated Maker.",
+    ),
+    s(
+      "Acts 17:24–25",
+      "supporting",
+      "The God who made the world and everything in it gives life and breath to all.",
     ),
   ],
   natural: [

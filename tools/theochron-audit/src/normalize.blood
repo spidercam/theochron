@@ -1,0 +1,222 @@
+namespace theochron_audit.normalize
+
+/// Strips `<script>`, `<style>`, and HTML tags, decoding common HTML entities
+/// into plain text suitable for quotation matching.
+pub fn strip_html(html: str) -> str fails { std.Malformed } {
+    let out = std.bytes.Bytes.with_capacity(html.len())
+    let n = html.len()
+    let i: u64 = 0
+    let skip_tag: u64 = 0 // 0 = none, 1 = script, 2 = style
+
+    while i < n {
+        let b = html.byte(i)
+        if b == 60u8 { // '<'
+            let tag_end = find_byte_from(html, 62u8, i + 1)
+            if tag_end >= n {
+                break
+            }
+            if skip_tag == 0 {
+                if starts_with_ci(html, i + 1, "script") && is_tag_delim(html, i + 7) {
+                    skip_tag = 1
+                } else if starts_with_ci(html, i + 1, "style") && is_tag_delim(html, i + 6) {
+                    skip_tag = 2
+                }
+            } else if skip_tag == 1 {
+                if starts_with_ci(html, i + 1, "/script") && is_tag_delim(html, i + 8) {
+                    skip_tag = 0
+                }
+            } else if skip_tag == 2 {
+                if starts_with_ci(html, i + 1, "/style") && is_tag_delim(html, i + 7) {
+                    skip_tag = 0
+                }
+            }
+            if skip_tag == 0 {
+                out.push_byte(32u8)
+            }
+            i = tag_end + 1
+        } else if skip_tag != 0 {
+            i = i + 1
+        } else if b == 38u8 { // '&'
+            let semi = find_entity_end(html, i + 1)
+            if semi < n {
+                decode_entity_into(html, i + 1, semi, mut out)
+                i = semi + 1
+            } else {
+                out.push_byte(b)
+                i = i + 1
+            }
+        } else {
+            out.push_byte(b)
+            i = i + 1
+        }
+    }
+
+    out.to_str()?
+}
+
+/// Normalizes text to lowercase ASCII alphanumerics (`[a-z0-9]`) for resilient
+/// primary-source quotation comparison across punctuation and typography.
+pub fn normalize_alnum(text: str) -> str fails { std.Malformed } {
+    let out = std.bytes.Bytes.with_capacity(text.len())
+    for c in text.chars() {
+        let folded = fold_char(c)
+        if folded != 0u8 {
+            out.push_byte(folded)
+        }
+    }
+    out.to_str()?
+}
+
+/// Classifies a quote against raw HTML fetched from its source URL.
+/// Mirrors `scripts/audit-sources.py`:
+/// - `"unavailable"` when stripped + normalized page text has fewer than 250 chars
+/// - `"matched"` when normalized quote appears in normalized page text
+/// - `"review"` otherwise
+pub fn classify_quote_html(raw_html: str, quote: str) -> str fails { std.Malformed } {
+    let plain = strip_html(raw_html)?
+    let page_norm = normalize_alnum(plain)?
+    classify_normalized(page_norm, quote)?
+}
+
+/// Classifies a quote against an already-normalized page string.
+pub fn classify_normalized(page_norm: str, quote: str) -> str fails { std.Malformed } {
+    if page_norm.len() < 250 {
+        return "unavailable"
+    }
+    let q_norm = normalize_alnum(quote)?
+    if q_norm.is_empty() {
+        return "review"
+    }
+    if page_norm.contains(q_norm) {
+        "matched"
+    } else {
+        "review"
+    }
+}
+
+priv fn find_byte_from(s: str, target: u8, start: u64) -> u64 {
+    let n = s.len()
+    let i = start
+    while i < n {
+        if s.byte(i) == target {
+            return i
+        }
+        i = i + 1
+    }
+    n
+}
+
+priv fn find_entity_end(s: str, start: u64) -> u64 {
+    let n = s.len()
+    let limit = if start + 12 < n { start + 12 } else { n }
+    let i = start
+    while i < limit {
+        let b = s.byte(i)
+        if b == 59u8 { // ';'
+            return i
+        }
+        if b == 32u8 || b == 60u8 || b == 38u8 {
+            return n
+        }
+        i = i + 1
+    }
+    n
+}
+
+priv fn is_tag_delim(s: str, idx: u64) -> bool {
+    if idx >= s.len() {
+        return true
+    }
+    let b = s.byte(idx)
+    b == 62u8 || b == 32u8 || b == 9u8 || b == 10u8 || b == 13u8 || b == 47u8
+}
+
+priv fn starts_with_ci(s: str, start: u64, prefix: str) -> bool {
+    let pn = prefix.len()
+    if start + pn > s.len() {
+        return false
+    }
+    let i: u64 = 0
+    while i < pn {
+        let a = ascii_lower(s.byte(start + i))
+        let b = ascii_lower(prefix.byte(i))
+        if a != b {
+            return false
+        }
+        i = i + 1
+    }
+    true
+}
+
+priv fn ascii_lower(b: u8) -> u8 {
+    if b >= 65u8 && b <= 90u8 { b + 32u8 } else { b }
+}
+
+priv fn decode_entity_into(s: str, start: u64, end: u64, mut out: std.bytes.Bytes) {
+    if end <= start {
+        return
+    }
+    let ent: view str = s[start..end]
+    if ent == "amp" {
+        out.push_byte(38u8)
+    } else if ent == "lt" {
+        out.push_byte(60u8)
+    } else if ent == "gt" {
+        out.push_byte(62u8)
+    } else if ent == "quot" {
+        out.push_byte(34u8)
+    } else if ent == "apos" || ent == "#39" || ent == "#x27" {
+        out.push_byte(39u8)
+    } else if ent == "nbsp" {
+        out.push_byte(32u8)
+    } else {
+        out.push_byte(32u8)
+    }
+}
+
+/// Folds ASCII letters/digits and common Latin-1 accented letters to lowercase
+/// ASCII `[a-z0-9]`; returns `0` for punctuation, whitespace, or other symbols.
+priv fn fold_char(c: u32) -> u8 {
+    if c >= 48u32 && c <= 57u32 {
+        return c.to_u8()
+    }
+    if c >= 97u32 && c <= 122u32 {
+        return c.to_u8()
+    }
+    if c >= 65u32 && c <= 90u32 {
+        return (c + 32u32).to_u8()
+    }
+    // Common Latin-1 Supplement diacritics (NFKD base letter)
+    if (c >= 0xC0u32 && c <= 0xC5u32) || (c >= 0xE0u32 && c <= 0xE5u32) { return 97u8 } // a
+    if c == 0xC7u32 || c == 0xE7u32 { return 99u8 } // c
+    if (c >= 0xC8u32 && c <= 0xCBu32) || (c >= 0xE8u32 && c <= 0xEBu32) { return 101u8 } // e
+    if (c >= 0xCCu32 && c <= 0xCFu32) || (c >= 0xECu32 && c <= 0xEFu32) { return 105u8 } // i
+    if c == 0xD1u32 || c == 0xF1u32 { return 110u8 } // n
+    if (c >= 0xD2u32 && c <= 0xD6u32) || (c >= 0xF2u32 && c <= 0xF6u32) { return 111u8 } // o
+    if (c >= 0xD9u32 && c <= 0xDCu32) || (c >= 0xF9u32 && c <= 0xFCu32) { return 117u8 } // u
+    if c == 0xDDu32 || c == 0xFDu32 || c == 0xFFu32 { return 121u8 } // y
+    0u8
+}
+
+test "strip_html removes scripts styles and tags" {
+    let html = "<html><head><style>body{color:red}</style><script>var x=1;</script></head><body><p>Faith &amp; grace</p></body></html>"
+    let plain = strip_html(html)?
+    assert normalize_alnum(plain)? == "faithgrace"
+}
+
+test "normalize_alnum folds case diacritics and punctuation" {
+    let norm = normalize_alnum("Sola Gratia — “Faith & Café” 1559!")?
+    assert norm == "solagratiafaithcafe1559"
+}
+
+test "classify_normalized handles unavailable matched and review" {
+    assert classify_normalized("shortpage", "faith")? == "unavailable"
+    let body = std.bytes.Bytes.new()
+    for _ in 0u64..30u64 {
+        body.push_str("thechurchconfesses")
+    }
+    body.push_str("justifiedbyfaithalone")
+    let page = body.to_str()?
+    assert classify_normalized(page, "Justified by faith alone!")? == "matched"
+    assert classify_normalized(page, "not present in source")? == "review"
+}

@@ -304,6 +304,7 @@ export const additionalStudies = [
       "Homily II.8",
       "For",
       "Basil counts the evening and morning of Genesis 1:5 as one complete cycle of twenty-four hours.",
+      "Now twenty-four hours fill up the space of one day — we mean of a day and of a night",
     ),
     document(
       "Reformed",
@@ -315,11 +316,13 @@ export const additionalStudies = [
       "on Genesis 1:5",
       "For",
       "Calvin argues that God spread the work itself over six days so that people could consider each work in turn.",
+      "Let us rather conclude that God himself took the space of six days, for the purpose of accommodating his works to the capacity of men.",
     ),
     catechism("section_two/chapter_one/article_1/paragraph_5_heaven_and_earth")(
       "§337",
       "Neutral",
       "The catechism reads the week as a symbolic presentation of God’s work and rest. It gives no duration for the creative acts.",
+      'Scripture presents the work of the Creator symbolically as a succession of six days of divine "work", concluded by the "rest" of the seventh day.',
     ),
   ),
   question(
@@ -341,6 +344,7 @@ export const additionalStudies = [
       "V.36.1",
       "For",
       "Irenaeus distinguishes the passing form of the world from the enduring creation that God made.",
+      "But when this [present] fashion [of things] passes away, and man has been renewed, and flourishes in an incorruptible state",
     ),
     document(
       "Reformed",
@@ -352,11 +356,13 @@ export const additionalStudies = [
       "on Romans 8:19–22",
       "For",
       "Calvin interprets creation’s labor pains as a sign that God will restore creatures to a better condition.",
+      "there is no element and no part of the world which, being touched, as it were, with a sense of its present misery, does not intensely hope for a resurrection.",
     ),
     wesley(1785, "Sermon 64, The New Creation", "sermon-64-the-new-creation")(
       "",
       "For",
       "Wesley pictures a renewed earth where even animals cease to inflict pain on one another.",
+      "for cruelty will be far away, and savageness and fierceness be forgotten. So that violence shall be heard no more",
     ),
     catechism(
       "section_two/chapter_three/article_12/vi_hope_of_the_new_heaven_and_the_new_earth",
@@ -364,6 +370,7 @@ export const additionalStudies = [
       "§§1047–1048",
       "For",
       "The catechism connects the transformation of the visible universe with the glory of the risen saints and leaves the manner of that change open.",
+      "The visible universe, then, is itself destined to be transformed",
     ),
   ),
   question(
@@ -2482,11 +2489,13 @@ export const additionalStudies = [
       "I, q. 113, aa. 2–4",
       "For",
       "Aquinas extends personal guardianship to every human being, since each person faces particular dangers on the way to their final end.",
+      "as guardians are appointed for men who have to pass by an unsafe road, so an angel guardian is assigned to each man",
     ),
     catechism("section_two/chapter_one/article_1/paragraph_5_heaven_and_earth")(
       "§336",
       "For",
       "The catechism describes an angel accompanying each believer as a shepherd and protector.",
+      "Beside each believer stands an angel as protector and shepherd leading him to life.",
     ),
     document(
       "Reformed",
@@ -2498,6 +2507,7 @@ export const additionalStudies = [
       "I.14.7",
       "Neutral",
       "Calvin finds comfort in the protection of the whole heavenly host and leaves open whether each believer has a particular guardian.",
+      "Whether or not each believer has a single angel assigned to him for his defence, I dare not positively affirm.",
     ),
     document(
       "Eastern Orthodox",
@@ -2509,6 +2519,7 @@ export const additionalStudies = [
       "",
       "For",
       "Farley explains why Orthodox Christians pray to a guardian angel who accompanies them throughout life.",
+      "the messenger from God whose military job it is to accompany the Christian throughout life.",
     ),
   ),
   question(
@@ -3096,6 +3107,18 @@ export const additionalStudies = [
       "The council understands Scripture and sacred tradition as flowing from one divine source and received together by the church.",
       "it is not from Sacred Scripture alone that the Church draws her certainty",
     ),
+    articles39(
+      "VI",
+      "For",
+      "The Thirty-Nine Articles affirm that Scripture contains everything necessary for salvation and excludes extra-biblical requirements of faith.",
+      "Holy Scripture containeth all things necessary to salvation: so that whatsoever is not read therein, nor may be proved thereby, is not to be required of any man",
+    ),
+    methodist(
+      "V",
+      "For",
+      "The Methodist Articles likewise confess the sufficiency of Holy Scripture for all articles necessary to salvation.",
+      "The Holy Scriptures contain all things necessary to salvation",
+    ),
   ),
   question(
     "prolegomena",
@@ -3116,12 +3139,19 @@ export const additionalStudies = [
       "II.40.60",
       "For",
       "Augustine urges readers to reclaim truths found among pagan philosophers for the service of the gospel.",
+      "if those who are called philosophers, and especially the Platonists, have said anything that is true and in harmony with our faith, we are not only not to shrink from it, but to claim it for our own use",
     ),
     summa("1001")(
       "I.1.5, reply 2",
       "For",
       "Aquinas says philosophy can help a learner understand sacred teaching, whose principles come from revelation.",
       "only in order to make its teaching clearer",
+    ),
+    west(
+      "1.6",
+      "Neutral",
+      "Westminster recognizes the light of nature and prudence in practical circumstances while keeping Scripture supreme in doctrine.",
+      "which are to be ordered by the light of nature, and Christian prudence, according to the general rules of the Word",
     ),
   ),
   question(
@@ -3149,6 +3179,13 @@ export const additionalStudies = [
       "VIII.1–2",
       "For",
       "Augsburg grounds the efficacy of the Word and sacraments in Christ’s command even when the minister acts wickedly.",
+      "it is lawful to use Sacraments administered by evil men",
+    ),
+    articles39(
+      "XXVI",
+      "For",
+      "Article XXVI affirms that unworthy ministers do not nullify Christ’s Word and sacraments, while still requiring discipline against them.",
+      "forasmuch as they do not the same in their own name but in Christes, and do minister by his commission and aucthoritie, we may vse their ministrie",
     ),
   ),
   question(
@@ -3170,11 +3207,19 @@ export const additionalStudies = [
       "§§22–24",
       "For",
       "Athanasius explains the Son’s relation to the Father through light and radiance, ruling out a physical division of God.",
+      "they all preach of Him as Radiance, thereby to signify His being from the essence, proper and indivisible, and His oneness with the Father.",
     ),
     augsburg("of-god")(
       "I.1–2",
       "For",
       "The Lutheran confessors explicitly receive Nicaea’s teaching about divine unity and the three persons.",
+      "Our Churches, with common consent, do teach that the decree of the Council of Nicaea concerning the Unity of the Divine Essence and concerning the Three Persons, is true and to be believed without any doubting",
+    ),
+    methodist(
+      "I",
+      "For",
+      "The Methodist Articles adopt Nicene substance language in confessing three persons of one substance, power, and eternity.",
+      "in unity of this Godhead there are three persons, of one substance, power, and eternity, the Father, the Son, and the Holy Ghost.",
     ),
   ),
   question(
@@ -3202,6 +3247,13 @@ export const additionalStudies = [
       "§8",
       "For",
       "The council traces growth to reflection, spiritual experience, and the preaching of those who succeed the apostles as bishops.",
+      "This tradition which comes from the Apostles develops in the Church with the help of the Holy Spirit.",
+    ),
+    articles39(
+      "XX",
+      "Neutral",
+      "Article XX affirms church authority in controversies of faith while forbidding any doctrinal development contrary to written Scripture.",
+      "And yet it is not lawfull for the Church to ordayne any thyng that is contrarie to Gods worde written",
     ),
   ),
   question(
@@ -3223,6 +3275,19 @@ export const additionalStudies = [
       "1.6, 21.1",
       "For",
       "Westminster permits prudence in circumstances common to human societies while reserving the institution of worship to God.",
+      "there are some circumstances concerning the worship of God, and government of the church, common to human actions and societies, which are to be ordered by the light of nature, and Christian prudence",
+    ),
+    articles39(
+      "XXXIV",
+      "For",
+      "The Thirty-Nine Articles affirm that outward ceremonies need not be identical across churches so long as nothing opposes Scripture.",
+      "It is not necessarie that traditions and ceremonies be in al places one, or vtterly like",
+    ),
+    methodist(
+      "XXII",
+      "For",
+      "The Methodist Articles allow rites and ceremonies to vary by country and time under the rule of God’s Word.",
+      "It is not necessary that rites and ceremonies should in all places be the same, or exactly alike",
     ),
   ),
   question(
@@ -3244,6 +3309,13 @@ export const additionalStudies = [
       "19.1",
       "For",
       "The Baptist confession distinguishes the universal law from the command about the fruit and connects Adam’s obedience to his descendants.",
+      "God gave to Adam a law of universal obedience written in his heart, and a particular precept of not eating the fruit of the tree of knowledge of good and evil",
+    ),
+    articles39(
+      "VII",
+      "Neutral",
+      "Article VII stresses the unity of the Old and New Testaments in offering life through Christ without formally naming an Adamic covenant of works.",
+      "The Old Testament is not contrary to the New: for both in the Old and New Testament everlasting life is offered to Mankind by Christ",
     ),
   ),
   question(
@@ -3259,12 +3331,19 @@ export const additionalStudies = [
       "8.1",
       "Neutral",
       "Westminster describes the eternal choice of Christ as mediator and the gift of a people to him without calling this a separate covenant in this paragraph.",
+      "It pleased God, in his eternal purpose, to choose and ordain the Lord Jesus, his only begotten Son, to be the Mediator between God and man",
     ),
     london(7)(
       "7.3",
       "For",
       "The Baptist confession expressly grounds the covenant revealed in the gospel in an eternal transaction between Father and Son.",
       "that eternal covenant transaction that was between the Father and the Son",
+    ),
+    articles39(
+      "XVII",
+      "Neutral",
+      "Article XVII speaks of God’s everlasting purpose and secret counsel to deliver the elect in Christ without framing it as a separate intra-Trinitarian covenant.",
+      "Predestination to Life is the everlasting purpose of God, whereby (before the foundations of the world were laid) he hath constantly decreed by his counsel secret to us",
     ),
   ),
   question(
@@ -3280,12 +3359,25 @@ export const additionalStudies = [
       "25.2, 28.4",
       "For",
       "Westminster counts the children of professing Christians in the visible church and directs that infants of believing parents be baptized.",
+      "Not only those that do actually profess faith in and obedience unto Christ, but also the infants of one, or both, believing parents, are to be baptized.",
     ),
     baptist(
       "VI–VII",
       "Against",
       "The Baptist statement describes a local congregation of baptized believers and requires faith before baptism and church membership.",
       "an autonomous local congregation of baptized believers",
+    ),
+    articles39(
+      "XXVII",
+      "For",
+      "The Thirty-Nine Articles retain infant baptism as most agreeable with Christ’s institution.",
+      "The Baptism of young Children is in any wise to be retained in the Church, as most agreeable with the institution of Christ.",
+    ),
+    dordrecht(
+      "VII",
+      "Against",
+      "The Dordrecht Confession reserves baptism for penitent believers who personally confess faith and renewal of life.",
+      "all penitent believers, who, through faith, regeneration, and the renewing of the Holy Ghost, are made one with God",
     ),
   ),
   question(
@@ -3301,12 +3393,19 @@ export const additionalStudies = [
       "8.1–3",
       "For",
       "The manual assigns Wednesday and Friday for fasting and directs Christians to pray the Lord’s Prayer three times daily.",
+      "fast on the fourth day and the Preparation (Friday).",
     ),
     augsburg("of-the-distinction-of-meats")(
       "XXVI.33–41",
       "Neutral",
       "Augsburg commends bodily discipline while rejecting rules that make particular days or foods a necessary service to God.",
       "we do not condemn fasting in itself",
+    ),
+    methodist(
+      "XXII",
+      "Neutral",
+      "The Methodist Articles treat church-appointed observances as adaptable disciplines that may vary by time and place under Scripture.",
+      "may be changed according to the diversity of countries, times, and men's manners, so that nothing be ordained against God's Word.",
     ),
   ),
   question(
@@ -3328,6 +3427,13 @@ export const additionalStudies = [
       "II–II.25.8–9",
       "For",
       "Aquinas distinguishes charity owed to all from special favors, while requiring readiness to help an enemy in need.",
+      "charity requires that we should love our enemies, namely, that in loving God and our neighbor, we should not exclude our enemies from the love given to our neighbor in general.",
+    ),
+    dordrecht(
+      "XIV",
+      "For",
+      "Dordrecht insists that Christ forbids all retaliation and commands his followers to renounce the sword toward enemies.",
+      "the Lord Christ has forbidden and set aside to His disciples and followers all revenge and retaliation, and commanded them to render to no one evil for evil",
     ),
   ),
   question(
@@ -3356,6 +3462,12 @@ export const additionalStudies = [
       "For",
       "The statement calls Christians to work with others for good causes and names racism and the neglect of vulnerable people among its public concerns.",
       "work with all men of good will in any good cause",
+    ),
+    dordrecht(
+      "XIII",
+      "Neutral",
+      "Dordrecht honors civil authority as ordained by God to maintain public order while keeping Christian discipleship distinct from wielding the sword.",
+      "God has ordained power and authority, and set them to punish the evil, and protect the good, to govern the world, and maintain countries and cities",
     ),
   ),
 ];

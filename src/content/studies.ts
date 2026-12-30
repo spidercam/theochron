@@ -910,12 +910,14 @@ export const studies: Study[] = [
         ),
       ),
       pro(
-        "Baptist pastor John Piper reads Paul as allowing prophecy until Christ returns. Baptists differ on this question.",
+        "The Baptist Faith and Message affirms that the Spirit bestows spiritual gifts for serving God through the church, though Baptists differ on extraordinary sign gifts.",
         cite(
-          "1990",
-          "John Piper · When Will Prophecy Cease?",
-          "the natural understanding of the text is that the gifts will continue until Jesus comes.",
-          "https://www.desiringgod.org/messages/when-will-prophecy-cease",
+          "2000",
+          "Baptist Faith and Message II.C",
+          "bestows the spiritual gifts by which they serve God through His church.",
+          "https://bfm.sbc.net/bfm2000/",
+          undefined,
+          true,
         ),
       ),
       pro(
@@ -1599,12 +1601,6 @@ export const studies: Study[] = [
       pro(
         "The catechism expressly protects civilians, prisoners and the wounded.",
         peace,
-        cite(
-          "2001",
-          "US Catholic Bishops · Living With Faith and Hope",
-          "civilians may not be the object of direct attack",
-          "https://www.usccb.org/resources/pastoral-message-living-faith-and-hope-after-september-11",
-        ),
       ),
       none(
         "Metropolitan Tikhon calls attention to innocent suffering without setting out a rule for prisoners.",
