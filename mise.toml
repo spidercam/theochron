@@ -6,7 +6,7 @@ pnpm = "12"
 lockfile = true
 
 [env]
-_.path = ["{{config_root}}/node_modules/.bin"]
+_.path = ["{{config_root}}/node_modules/.bin", "{{env.HOME}}/.blood/bin"]
 
 [tasks.install]
 description = "Install pnpm dependencies"
@@ -57,8 +57,9 @@ depends = ["install"]
 run = "pnpm run format:check"
 
 [tasks.verify]
-description = "Check formatting, lint, run unit tests, build and test the production preview"
+description = "Check formatting, lint, run Blood and JS unit tests, build and test the production preview"
 run = [
+  "cd tools/theochron-audit && blood check && blood lint && blood test",
   "pnpm run format:check",
   "pnpm run lint",
   "pnpm run test:unit",
@@ -82,3 +83,12 @@ run = "cd tools/theochron-audit && blood check && blood test && blood lint"
 [tasks."audit:report"]
 description = "Run the Blood data coverage and gap report against the catalog"
 run = "node --import ./tests/ts-loader.mjs scripts/export-audit-snapshot.mjs | (cd tools/theochron-audit && blood run -- report)"
+
+[tasks."audit:sources"]
+description = "Verify primary-source quotes in parallel using Blood and update src/lib/sourceAudit.json"
+run = """
+tmp="$(mktemp -t theochron-audit-items.XXXXXX.json)"
+trap 'rm -f "$tmp"' EXIT
+node --import ./tests/ts-loader.mjs scripts/export-audit-snapshot.mjs items > "$tmp"
+(cd tools/theochron-audit && blood run --release -- audit "$tmp" ../../src/lib/sourceAudit.json)
+"""

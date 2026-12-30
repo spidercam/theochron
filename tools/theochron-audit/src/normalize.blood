@@ -67,8 +67,7 @@ pub fn normalize_alnum(text: str) -> str fails { std.Malformed } {
     out.to_str()?
 }
 
-/// Classifies a quote against raw HTML fetched from its source URL.
-/// Mirrors `scripts/audit-sources.py`:
+/// Classifies a quote against raw HTML fetched from its source URL:
 /// - `"unavailable"` when stripped + normalized page text has fewer than 250 chars
 /// - `"matched"` when normalized quote appears in normalized page text
 /// - `"review"` otherwise
