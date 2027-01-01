@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { cp, mkdir, readFile, rm } from "node:fs/promises";
+import { cp, mkdir, readFile, rename, rm } from "node:fs/promises";
 import { availableParallelism } from "node:os";
 import path from "node:path";
 import { performance } from "node:perf_hooks";
@@ -9,7 +9,6 @@ import * as esbuild from "esbuild";
 
 const ROOT = process.cwd();
 const OUT_DIR = path.join(ROOT, "dist");
-const ASSETS_DIR = path.join(OUT_DIR, "assets");
 const SSR_OUT = path.join(ROOT, "node_modules/.cache/theochron-ssg");
 
 const skipTypecheck = process.argv.includes("--skip-typecheck");
@@ -90,16 +89,37 @@ function createWarmWorker(ssrBundlePath) {
     eval: true,
     workerData: { ssrBundlePath },
   });
+  let settled = false;
   return {
     run(msg) {
       return new Promise((resolve, reject) => {
         worker.once("message", (res) => {
+          settled = true;
           void worker.terminate();
           resolve(res);
         });
-        worker.once("error", reject);
+        worker.once("error", (err) => {
+          settled = true;
+          void worker.terminate();
+          reject(err);
+        });
+        worker.once("exit", (code) => {
+          if (!settled) {
+            settled = true;
+            reject(
+              new Error(`SSG worker exited unexpectedly with code ${code}`),
+            );
+          }
+        });
         worker.postMessage(msg);
       });
+    },
+    dispose() {
+      if (!settled) {
+        settled = true;
+        return worker.terminate();
+      }
+      return Promise.resolve(0);
     },
   };
 }
@@ -120,161 +140,208 @@ export async function buildSite({
   const typecheckPromise = typecheck ? runTypecheck() : Promise.resolve();
 
   const ssrBundlePath = path.join(SSR_OUT, `generate-${Date.now()}.mjs`);
+  const stageDir = path.join(
+    ROOT,
+    `.dist-staging-${process.pid}-${Date.now()}`,
+  );
+  const stageAssetsDir = path.join(stageDir, "assets");
+  const backupDir = path.join(
+    ROOT,
+    `.dist-backup-${process.pid}-${Date.now()}`,
+  );
   const modeDefine = {
     "process.env.NODE_ENV": JSON.stringify(dev ? "development" : "production"),
   };
 
   const useWorkers = availableParallelism() >= 4;
+  let workers = [];
+  let stageMoved = false;
 
-  // Run SSR esbuild and immediately pre-warm workers + main import while
-  // cleaning dist/ and running client esbuild in parallel!
-  const ssrReadyPromise = mkdir(SSR_OUT, { recursive: true })
-    .then(() =>
-      esbuild.build({
-        entryPoints: ["src/ssg/generate.tsx"],
-        bundle: true,
-        format: "esm",
-        platform: "node",
-        target: ["node22"],
-        jsx: "automatic",
-        external: ["react", "react-dom", "react-dom/server"],
-        outfile: ssrBundlePath,
-        define: modeDefine,
-        plugins: [
-          lucideDirectPlugin,
-          {
-            name: "resolve-static-assets",
-            setup(build) {
-              build.onLoad({ filter: /\.(webp|woff2)$/ }, () => ({
-                contents: `export default "";`,
-                loader: "js",
-              }));
+  try {
+    // Run SSR esbuild and immediately pre-warm workers + main import while
+    // preparing staging dir and running client esbuild in parallel!
+    const ssrReadyPromise = mkdir(SSR_OUT, { recursive: true })
+      .then(() =>
+        esbuild.build({
+          entryPoints: ["src/ssg/generate.tsx"],
+          bundle: true,
+          format: "esm",
+          platform: "node",
+          target: ["node22"],
+          jsx: "automatic",
+          external: ["react", "react-dom", "react-dom/server"],
+          outfile: ssrBundlePath,
+          define: modeDefine,
+          plugins: [
+            lucideDirectPlugin,
+            {
+              name: "resolve-static-assets",
+              setup(build) {
+                build.onLoad({ filter: /\.(webp|woff2)$/ }, () => ({
+                  contents: `export default "";`,
+                  loader: "js",
+                }));
+              },
             },
-          },
-        ],
+          ],
+        }),
+      )
+      .then(async () => {
+        workers = useWorkers
+          ? [
+              createWarmWorker(ssrBundlePath),
+              createWarmWorker(ssrBundlePath),
+              createWarmWorker(ssrBundlePath),
+            ]
+          : [];
+        const mod = await import(pathToFileURL(ssrBundlePath).href);
+        return { generateSite: mod.generateSite, workers };
+      });
+
+    await mkdir(stageDir, { recursive: true });
+
+    const [clientResult, , ssr] = await Promise.all([
+      esbuild.build({
+        entryPoints: {
+          shell: "src/ssg/client/shell.tsx",
+          reading: "src/ssg/client/reading.tsx",
+          home: "src/ssg/client/home.tsx",
+          compare: "src/ssg/client/compare.tsx",
+          timeline: "src/ssg/client/timeline.tsx",
+          glossary: "src/ssg/client/glossary.tsx",
+          scripture: "src/ssg/client/scripture.tsx",
+          saved: "src/ssg/client/saved.tsx",
+          learn: "src/ssg/client/learn.tsx",
+          doctrine: "src/ssg/client/doctrine.tsx",
+          styles: "src/ssg/styles.css",
+          support: "src/support.css",
+        },
+        bundle: true,
+        splitting: true,
+        format: "esm",
+        target: ["es2022"],
+        jsx: "automatic",
+        minify: !dev,
+        outdir: stageAssetsDir,
+        publicPath: "/assets/",
+        entryNames: "[name]-[hash]",
+        chunkNames: "chunks/[name]-[hash]",
+        assetNames: "media/[name]-[hash]",
+        external: ["/paper.webp"],
+        metafile: true,
+        define: modeDefine,
+        plugins: [lucideDirectPlugin],
+        loader: {
+          ".woff2": "file",
+          ".webp": "file",
+          ".svg": "file",
+          ".png": "file",
+        },
       }),
-    )
-    .then(async () => {
-      const workers = useWorkers
-        ? [
-            createWarmWorker(ssrBundlePath),
-            createWarmWorker(ssrBundlePath),
-            createWarmWorker(ssrBundlePath),
-          ]
-        : [];
-      const mod = await import(pathToFileURL(ssrBundlePath).href);
-      return { generateSite: mod.generateSite, workers };
-    });
-
-  await rm(OUT_DIR, { recursive: true, force: true });
-
-  const [clientResult, , ssr] = await Promise.all([
-    esbuild.build({
-      entryPoints: {
-        shell: "src/ssg/client/shell.tsx",
-        reading: "src/ssg/client/reading.tsx",
-        home: "src/ssg/client/home.tsx",
-        compare: "src/ssg/client/compare.tsx",
-        timeline: "src/ssg/client/timeline.tsx",
-        glossary: "src/ssg/client/glossary.tsx",
-        scripture: "src/ssg/client/scripture.tsx",
-        saved: "src/ssg/client/saved.tsx",
-        learn: "src/ssg/client/learn.tsx",
-        doctrine: "src/ssg/client/doctrine.tsx",
-        styles: "src/ssg/styles.css",
-        support: "src/support.css",
-      },
-      bundle: true,
-      splitting: true,
-      format: "esm",
-      target: ["es2022"],
-      jsx: "automatic",
-      minify: !dev,
-      outdir: ASSETS_DIR,
-      publicPath: "/assets/",
-      entryNames: "[name]-[hash]",
-      chunkNames: "chunks/[name]-[hash]",
-      assetNames: "media/[name]-[hash]",
-      external: ["/paper.webp"],
-      metafile: true,
-      define: modeDefine,
-      plugins: [lucideDirectPlugin],
-      loader: {
-        ".woff2": "file",
-        ".webp": "file",
-        ".svg": "file",
-        ".png": "file",
-      },
-    }),
-    cp(path.join(ROOT, "public"), OUT_DIR, { recursive: true }),
-    ssrReadyPromise,
-  ]);
-
-  // Extract hashed URLs for entries, CSS, and preloaded fonts
-  const entries = {};
-  let css = "";
-  let supportCss = "";
-  const preloadFonts = [];
-
-  for (const [outPath, info] of Object.entries(clientResult.metafile.outputs)) {
-    const rel = path.relative(OUT_DIR, path.resolve(ROOT, outPath));
-    const url = "/" + rel.split(path.sep).join("/");
-
-    if (info.entryPoint) {
-      const ep = info.entryPoint;
-      if (ep === "src/ssg/styles.css" && outPath.endsWith(".css")) {
-        css = url;
-      } else if (ep === "src/support.css" && outPath.endsWith(".css")) {
-        supportCss = url;
-      } else if (ep.startsWith("src/ssg/client/") && outPath.endsWith(".js")) {
-        const name = path.basename(ep, path.extname(ep));
-        entries[name] = url;
-      }
-    }
-
-    for (const inputPath of Object.keys(info.inputs)) {
-      if (
-        inputPath.endsWith(".woff2") &&
-        PRELOAD_FONT_BASENAMES.has(path.basename(inputPath))
-      ) {
-        preloadFonts.push(url);
-      }
-    }
-  }
-
-  const assets = {
-    css,
-    supportCss,
-    preloadFonts: [...new Set(preloadFonts)],
-    entries,
-  };
-
-  let pageCount = 0;
-  let fileCount = 0;
-
-  if (ssr.workers.length) {
-    const results = await Promise.all([
-      ssr.generateSite({ outDir: OUT_DIR, assets, shard: 0 }),
-      ssr.workers[0].run({ outDir: OUT_DIR, assets, shard: 1 }),
-      ssr.workers[1].run({ outDir: OUT_DIR, assets, shard: 2 }),
-      ssr.workers[2].run({ outDir: OUT_DIR, assets, shard: 3 }),
+      cp(path.join(ROOT, "public"), stageDir, { recursive: true }),
+      ssrReadyPromise,
     ]);
-    for (const r of results) {
-      pageCount += r.pageCount;
-      fileCount += r.fileCount;
+
+    // Extract hashed URLs for entries, CSS, and preloaded fonts
+    const entries = {};
+    let css = "";
+    let supportCss = "";
+    const preloadFonts = [];
+
+    for (const [outPath, info] of Object.entries(
+      clientResult.metafile.outputs,
+    )) {
+      const rel = path.relative(stageDir, path.resolve(ROOT, outPath));
+      const url = "/" + rel.split(path.sep).join("/");
+
+      if (info.entryPoint) {
+        const ep = info.entryPoint;
+        if (ep === "src/ssg/styles.css" && outPath.endsWith(".css")) {
+          css = url;
+        } else if (ep === "src/support.css" && outPath.endsWith(".css")) {
+          supportCss = url;
+        } else if (
+          ep.startsWith("src/ssg/client/") &&
+          outPath.endsWith(".js")
+        ) {
+          const name = path.basename(ep, path.extname(ep));
+          entries[name] = url;
+        }
+      }
+
+      for (const inputPath of Object.keys(info.inputs)) {
+        if (
+          inputPath.endsWith(".woff2") &&
+          PRELOAD_FONT_BASENAMES.has(path.basename(inputPath))
+        ) {
+          preloadFonts.push(url);
+        }
+      }
     }
-  } else {
-    const r = await ssr.generateSite({ outDir: OUT_DIR, assets });
-    pageCount = r.pageCount;
-    fileCount = r.fileCount;
+
+    const assets = {
+      css,
+      supportCss,
+      preloadFonts: [...new Set(preloadFonts)],
+      entries,
+    };
+
+    let pageCount = 0;
+    let fileCount = 0;
+
+    if (ssr.workers.length) {
+      const results = await Promise.all([
+        ssr.generateSite({ outDir: stageDir, assets, shard: 0 }),
+        ssr.workers[0].run({ outDir: stageDir, assets, shard: 1 }),
+        ssr.workers[1].run({ outDir: stageDir, assets, shard: 2 }),
+        ssr.workers[2].run({ outDir: stageDir, assets, shard: 3 }),
+      ]);
+      for (const r of results) {
+        pageCount += r.pageCount;
+        fileCount += r.fileCount;
+      }
+    } else {
+      const r = await ssr.generateSite({ outDir: stageDir, assets });
+      pageCount = r.pageCount;
+      fileCount = r.fileCount;
+    }
+
+    await typecheckPromise;
+
+    // Atomically swap staged build into dist/ so failures keep the previous export.
+    let backedUp = false;
+    try {
+      await rename(OUT_DIR, backupDir);
+      backedUp = true;
+    } catch (err) {
+      if (err?.code !== "ENOENT") throw err;
+    }
+    try {
+      await rename(stageDir, OUT_DIR);
+      stageMoved = true;
+    } catch (err) {
+      if (backedUp) {
+        await rename(backupDir, OUT_DIR).catch(() => {});
+      }
+      throw err;
+    }
+    if (backedUp) {
+      await rm(backupDir, { recursive: true, force: true });
+    }
+
+    const elapsed = ((performance.now() - start) / 1000).toFixed(2);
+    console.log(
+      `Built ${pageCount} pages (${fileCount} generated files) in ${elapsed}s`,
+    );
+  } finally {
+    await Promise.all([
+      ...workers.map((w) => w.dispose().catch(() => {})),
+      rm(ssrBundlePath, { force: true }).catch(() => {}),
+      stageMoved
+        ? Promise.resolve()
+        : rm(stageDir, { recursive: true, force: true }).catch(() => {}),
+    ]);
   }
-
-  await Promise.all([rm(ssrBundlePath, { force: true }), typecheckPromise]);
-
-  const elapsed = ((performance.now() - start) / 1000).toFixed(2);
-  console.log(
-    `Built ${pageCount} pages (${fileCount} generated files) in ${elapsed}s`,
-  );
 }
 
 if (
