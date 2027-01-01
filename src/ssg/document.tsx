@@ -150,5 +150,5 @@ export function renderDocument({
       : "";
   const entryScript = `<script type="module" src="${escapeAttr(assets.entries[entry])}"></script>`;
 
-  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="theme-color" media="(prefers-color-scheme: light)" content="#faf9f6"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1e1b18">${renderHeadTags(meta)}${preloads}${stylesheets}</head><body>${body}${propsTag}${entryScript}</body></html>`;
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8eef4"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1e1b18">${renderHeadTags(meta)}${preloads}${stylesheets}</head><body>${body}${propsTag}${entryScript}</body></html>`;
 }

@@ -62,8 +62,8 @@ if (!development) {
   );
   assert.match(
     rawHtml,
-    /theochron\.theme.*theochron\.paper.*theochron\.scale/,
-    "SSG HTML should hydrate theme, paper, and scale preferences before paint",
+    /theochron\.theme.*theochron\.scale/,
+    "SSG HTML should hydrate theme and scale preferences before paint",
   );
 }
 
@@ -924,20 +924,11 @@ async function themeChecks() {
   await themePage
     .getByRole("button", { name: "Reading theme and text size" })
     .click();
-  await themePage.getByRole("button", { name: "Sepia", exact: true }).click();
-  assert.equal(
-    await themePage.evaluate(() =>
-      document.documentElement.getAttribute("data-paper"),
-    ),
-    "sepia",
-  );
+  await themePage.getByRole("button", { name: "Light", exact: true }).click();
+  await themePage
+    .locator('button[aria-label="Dark mode"][aria-pressed="false"]')
+    .waitFor();
   await themePage.getByRole("button", { name: "Dark", exact: true }).click();
-  assert.equal(
-    await themePage.evaluate(() =>
-      document.documentElement.getAttribute("data-paper"),
-    ),
-    "default",
-  );
   await themePage
     .locator('button[aria-label="Dark mode"][aria-pressed="true"]')
     .waitFor();

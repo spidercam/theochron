@@ -10,7 +10,6 @@ import {
 import { usePreference } from "@ui-sdk/react/preferences";
 import {
   colorScheme,
-  readerPaper,
   readerScale,
   type ReaderScale,
   type ReaderTheme,
@@ -18,22 +17,15 @@ import {
 
 export function ReaderPrefs() {
   const { resolved } = usePreference(colorScheme);
-  const { value: paper } = usePreference(readerPaper);
   const { value: scale } = usePreference(readerScale);
 
-  const theme: ReaderTheme =
-    resolved === "dark" ? "dark" : paper === "sepia" ? "sepia" : "light";
+  const theme: ReaderTheme = resolved === "dark" ? "dark" : "light";
 
   function updateTheme(next: ReaderTheme) {
     const { system } = colorScheme.get();
     if (next === "dark") {
-      readerPaper.set("default");
       colorScheme.set(system === "dark" ? "system" : "dark");
-    } else if (next === "sepia") {
-      colorScheme.set(system === "light" ? "system" : "light");
-      readerPaper.set("sepia");
     } else {
-      readerPaper.set("default");
       colorScheme.set(system === "light" ? "system" : "light");
     }
   }
@@ -60,7 +52,6 @@ export function ReaderPrefs() {
               {(
                 [
                   ["light", "Light"],
-                  ["sepia", "Sepia"],
                   ["dark", "Dark"],
                 ] as const
               ).map(([value, label]) => (

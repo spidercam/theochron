@@ -8,8 +8,8 @@ export default function manifest() {
     start_url: "/",
     scope: "/",
     display: "standalone",
-    background_color: "#faf9f6",
-    theme_color: "#832e24",
+    background_color: "#e8eef4",
+    theme_color: "#255d9c",
     icons: [
       {
         src: "/mark.svg",
