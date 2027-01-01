@@ -70,7 +70,7 @@ try {
     "/timeline/",
     "/glossary/",
     "/saved/",
-    "/search-index.json",
+    "/search-index.json.gz",
     "/doctrine-index.json",
   ];
   const missing = await page.evaluate(async (routes) => {

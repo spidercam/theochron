@@ -618,7 +618,7 @@ async function reader() {
   // Unified search modal skeleton -> results layout stability
   const indexGate = Promise.withResolvers();
   await p.route(
-    "**/search-index.json",
+    /\/search-index\.json(?:\.gz)?$/,
     async (route) => {
       await indexGate.promise;
       await route.continue();

@@ -68,14 +68,29 @@ const QUICK_JUMP_LABELS: Record<SearchCategory, string> = {
 let cachedIndex: SearchIndexPayload | null = null;
 let inflightIndex: Promise<SearchIndexPayload> | null = null;
 
+async function fetchSearchIndex(): Promise<SearchIndexPayload> {
+  if (typeof DecompressionStream === "function") {
+    try {
+      const response = await fetch("/search-index.json.gz");
+      if (response.ok && response.body) {
+        const stream = response.body.pipeThrough(
+          new DecompressionStream("gzip"),
+        );
+        return await new Response(stream).json();
+      }
+    } catch {
+      // Older exports and hosts that transform gzip can still serve plain JSON.
+    }
+  }
+  const response = await fetch("/search-index.json");
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return response.json();
+}
+
 function loadSearchIndex(): Promise<SearchIndexPayload> {
   if (cachedIndex) return Promise.resolve(cachedIndex);
   if (!inflightIndex) {
-    inflightIndex = fetch("/search-index.json")
-      .then((res) => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json() as Promise<SearchIndexPayload>;
-      })
+    inflightIndex = fetchSearchIndex()
       .then((data) => {
         cachedIndex = data;
         return data;

@@ -1,4 +1,4 @@
-const CACHE_NAME = "theochron-offline-v3";
+const CACHE_NAME = "theochron-offline-v4";
 const ASSETS = "theochron-assets-v2";
 const MAX_CACHE_ENTRIES = 120;
 const PRECACHE_URLS = [
@@ -7,7 +7,9 @@ const PRECACHE_URLS = [
   "/timeline/",
   "/glossary/",
   "/saved/",
-  "/search-index.json",
+  typeof DecompressionStream === "function"
+    ? "/search-index.json.gz"
+    : "/search-index.json",
   "/doctrine-index.json",
   "/mark.svg",
   "/paper.webp",

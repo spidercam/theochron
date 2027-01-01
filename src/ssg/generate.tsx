@@ -1,5 +1,6 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { gzipSync } from "node:zlib";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup, renderToString } from "react-dom/server";
 
@@ -226,7 +227,7 @@ function buildRobotsTxt(): string {
 
 interface OutputFile {
   relPath: string;
-  content: string;
+  content: string | Uint8Array;
 }
 
 export async function generateSite({
@@ -678,6 +679,7 @@ export async function generateSite({
 
     files.push(
       { relPath: "search-index.json", content: searchJson },
+      { relPath: "search-index.json.gz", content: gzipSync(searchJson) },
       { relPath: "doctrine-index.json", content: doctrineJson },
       { relPath: "source-review.csv", content: sourceReviewCsv },
       { relPath: "sitemap.xml", content: buildSitemapXml() },
