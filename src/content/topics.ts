@@ -632,7 +632,7 @@ export const additionalStudies = [
       "II",
       "Neutral",
       "Jerusalem insists that Scripture be interpreted in harmony with the mind of the Catholic Church.",
-      "the witness of the Catholic Church is, we believe, not of inferior authority to that of the Divine Scriptures … we are not to interpret them privately, but as the Catholic Church has handed down.",
+      "the witness of the Catholic Church is, we believe, not of inferior authority to that of the Divine Scriptures. For one and the same Holy Spirit being the author of both, it is quite the same to be taught by the Scriptures and by the Catholic Church.",
     ),
   ),
   question(
@@ -850,13 +850,13 @@ export const additionalStudies = [
       "Early Church",
       524,
       "Boethius · Consolation of Philosophy",
-      "https://www.gutenberg.org/ebooks/14328",
+      "https://www.gutenberg.org/cache/epub/14328/pg14328-images.html",
       false,
     )(
       "V.6",
       "For",
       "Boethius defines eternity as the complete and simultaneous possession of unending life.",
-      "Eternity, then, is the complete, simultaneous and perfect possession of everlasting life.",
+      "Now, eternity is the possession of endless life whole and perfect at a single moment.",
     ),
     augsburg("of-god")(
       "I.2",
@@ -1048,7 +1048,7 @@ export const additionalStudies = [
       "II.A",
       "For",
       "The Baptist Faith and Message confesses God the Father as all-powerful and all-knowing.",
-      "God is Father in truth to those who become children of God through faith in Jesus Christ. He is all powerful, all knowing, all loving, and all wise.",
+      "He is all powerful, all knowing, all loving, and all wise. God is Father in truth to those who become children of God through faith in Jesus Christ.",
     ),
     iphc(
       "Art. 1",
@@ -1516,7 +1516,7 @@ export const additionalStudies = [
       "Ch. 17",
       "For",
       "Lactantius argues that a truly good ruler must oppose wickedness with righteous, controlled anger.",
-      "God is not moved by anger in the way that men are, through weakness or perturbation; rather, His anger is the steady restraint of wickedness.",
+      "But that anger which we may call either fury or rage ought not to exist even in man, because it is altogether vicious; but the anger which relates to the correction of vices ought not to be taken away from man; nor can it be taken away from God, because it is both serviceable for the affairs of men, and necessary.",
     ),
     document(
       "Early Church",
@@ -1939,7 +1939,7 @@ export const additionalStudies = [
       "",
       "For",
       "The creed confesses the Spirit as Lord and life-giver worshiped with Father and Son.",
-      "And in the Holy Spirit, the Lord, the Creator of life, Who proceeds from the Father, Who together with the Father and the Son is worshiped and glorified, Who spoke through the prophets.",
+      "And in the Holy Spirit, the Lord, the Giver of Life, Who proceeds from the Father; Who with the Father and the Son together is worshipped and glorified; Who spoke by the prophets.",
     ),
     lcms("02")(
       "§4",
@@ -2073,7 +2073,7 @@ export const additionalStudies = [
       "VI",
       "For",
       "Jerusalem traces ancestral sin back to the first-formed Adam.",
-      "the first-formed man, Adam, fell from God’s grace through disobedience, and transmitted mortality and inclination to sin to his descendants.",
+      "We believe the first man created by God to have fallen in Paradise, when, disregarding the Divine commandment, he yielded to the deceitful counsel of the serpent. And as a result hereditary sin flowed to his posterity …",
     ),
   ),
   question(
@@ -2265,7 +2265,7 @@ export const additionalStudies = [
       "VI",
       "Neutral",
       "Orthodox theology emphasizes inherited mortality and corruption while distinguishing them from personal chosen guilt.",
-      "the first-formed man, Adam, fell from God’s grace through disobedience, and transmitted mortality and inclination to sin to his descendants.",
+      "We believe the first man created by God to have fallen in Paradise, when, disregarding the Divine commandment, he yielded to the deceitful counsel of the serpent. And as a result hereditary sin flowed to his posterity …",
     ),
   ),
   question(
@@ -2837,14 +2837,15 @@ export const additionalStudies = [
     ),
     document(
       "Baptist",
-      2024,
-      "FrontLine · The Rapture",
-      "https://fbfi.org/wp-content/uploads/2024/09/SeptOct2024-Web-PDF.pdf#page=5",
-      false,
+      2000,
+      "Baptist Faith and Message",
+      "https://bfm.sbc.net/bfm2000/",
+      true,
     )(
-      "Sept–Oct, p. 5",
-      "For",
-      "Dispensational Baptist writers place the catching away of the Church before Daniel’s seventieth week.",
+      "Art. X",
+      "Neutral",
+      "The Baptist Faith and Message confesses Christ’s personal, visible return without specifying a pre-tribulation rapture.",
+      "God, in His own time and in His own way, will bring the world to its appropriate end. According to His promise, Jesus Christ will return personally and visibly in glory to the earth; the dead will be raised; and Christ will judge all men in righteousness.",
     ),
     cog(
       "§13",
@@ -3000,7 +3001,7 @@ export const additionalStudies = [
       "Decree II",
       "Against",
       "The Synod of Jerusalem confesses the witness of the Catholic Church and its Ecumenical Synods as an unerring guide.",
-      "the witness of the Catholic Church is, we believe, not of inferior authority to that of the Divine Scriptures … we are not to interpret them privately, but as the Catholic Church has handed down.",
+      "the witness of the Catholic Church is, we believe, not of inferior authority to that of the Divine Scriptures. For one and the same Holy Spirit being the author of both, it is quite the same to be taught by the Scriptures and by the Catholic Church.",
     ),
   ),
   question(

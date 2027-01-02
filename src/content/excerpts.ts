@@ -114,7 +114,7 @@ export const entries = [
     "jerusalem",
     "Decree II",
     "Interpretation",
-    "We believe the Divine and Sacred Scriptures to be God-taught; and, therefore, we ought to believe the same without doubting; yet not otherwise than as the Orthodox Catholic Church has interpreted and delivered the same.",
+    "We believe the Divine and Sacred Scriptures to be God-taught; and, therefore, we ought to believe the same without doubting; yet not otherwise than as the Catholic Church has interpreted and delivered the same.",
   ),
   excerpt(
     "london",
@@ -1575,13 +1575,13 @@ export const entries = [
     "calvinAngels",
     "I.14.9",
     "Holy angels",
-    "Angels are the dispensers and administrators of the Divine beneficence toward us; they regard our safety, undertake our defense, direct our ways, and exercise a constant solicitude that no evil befall us.",
+    "angels are ministering spirits (Heb. 1:14); whose service God employs for the protection of his people, and by whose means he distributes his favours among men, and also executes other works.",
   ),
   angels(
     "catechism",
     "Q. 122",
     "Fallen angels",
-    "Evil spirits are fallen angels, who did not keep their first estate, but voluntarily departed from obedience to God, and fell into malice and darkness.",
+    "There are also evil angels, otherwise called devils. … They were created good, but they swerved from their duty of perfect obedience to God, and so fell away from him into self-will, pride, and malice.",
   ),
   angels(
     "westminster",
@@ -1630,7 +1630,7 @@ export const entries = [
     "dositheus",
     "Decree XIV",
     "Conscience",
-    "We believe man in falling by the transgression became comparable and like unto the beasts, that is, he was utterly undone, and fell from his perfection and impassibility, yet did not lose the nature and power which he had received from the supremely good God.",
+    "We believe man in falling by the [original] transgression to have become comparable and similar to the beasts; that is, to have been utterly undone, and to have fallen from his perfection and impassibility, yet not to have lost the nature and power which he had received from the supremely good God.",
   ),
   ethics(
     "summaLaw",
@@ -1702,7 +1702,7 @@ export const entries = [
     "dordrecht",
     "Art. XII",
     "Marriage & divorce",
-    "We also confess that there is in the church of God an honorable state of matrimony between two believers of the different sexes, as God first instituted the same in paradise between Adam and Eve …",
+    "We confess that there is in the church of God an honorable state of matrimony, of two free, believing persons, in accordance with the manner after which God originally ordained the same in Paradise, and instituted it Himself with Adam and Eve …",
   ),
   // Apologetics
   apologetics(
@@ -1733,13 +1733,13 @@ export const entries = [
     "institutesGod",
     "I.3.1",
     "Natural knowledge",
-    "That there exists in the human mind, and indeed by natural instinct, some sense of Deity, we hold to be beyond dispute, since God himself, to prevent any man from pretending ignorance, has endued all men with some idea of his Godhead.",
+    "That there exists in the human minds and indeed by natural instinct, some sense of Deity, we hold to be beyond dispute, since God himself, to prevent any man from pretending ignorance, has endued all men with some idea of his Godhead.",
   ),
   epistemologyFromApologetics(
     "catechism",
     "Q. 47",
     "Natural knowledge",
-    "The contemplation of the visible world leads us to acknowledge the invisible Creator, though full saving knowledge is given by Divine Revelation.",
+    "Man may have some knowledge of God by contemplation of those things which he has created; but this knowledge is imperfect and insufficient, and can serve only as a preparation for faith, or as a help towards the knowledge of God from his revelation.",
   ),
   apologetics(
     "vatican1Faith",
@@ -1751,7 +1751,7 @@ export const entries = [
     "institutes",
     "I.7.5",
     "Apologetic method",
-    "Therefore, illumined by his power, we believe neither by our own nor by anyone else’s judgment that Scripture is from God; but above human judgment we affirm with utter certainty … that it has flowed to us from the very mouth of God by the ministry of men.",
+    "Enlightened by him, we no longer believe, either on our own Judgment or that of others, that the Scriptures are from God; but, in a way superior to human Judgment, feel perfectly assured … that it came to us, by the instrumentality of men, from the very mouth of God.",
   ),
   apologetics(
     "origenCelsus",
@@ -1850,7 +1850,7 @@ export const entries = [
     "boethius",
     "V.6",
     "Attributes",
-    "Eternity is the simultaneous and complete possession of infinite life.",
+    "Now, eternity is the possession of endless life whole and perfect at a single moment.",
   ),
   trinityFromGod(
     "damascus1",
@@ -2291,7 +2291,7 @@ export const entries = [
     "damascus1",
     "I.2",
     "Nature of theology",
-    "He, therefore, who would speak or hear about God must understand beyond all doubt that in what concerns theology and the dispensation neither are all things unutterable nor all utterable, neither all unknowable nor all knowable.",
+    "It is necessary, therefore, that one who wishes to speak or to hear of God should understand clearly that alike in the doctrine of Deity and in that of the Incarnation, neither are all things unutterable nor all utterable; neither all unknowable nor all knowable.",
   ),
   prolegomena(
     "summaDoctrine",
@@ -2303,7 +2303,7 @@ export const entries = [
     "institutes",
     "I.1.1",
     "Sources & principia",
-    "Nearly all the wisdom we possess, that is to say, true and sound wisdom, consists of two parts: the knowledge of God and of ourselves.",
+    "Our wisdom, in so far as it ought to be deemed true and solid Wisdom, consists almost entirely of two parts: the knowledge of God and of ourselves.",
   ),
   prolegomena(
     "concord",
@@ -2321,13 +2321,13 @@ export const entries = [
     "bavinck",
     "Ch. I",
     "Sources & principia",
-    "Christian theology takes its stand on revelation; it does not invent its object, but receives it from God’s own self-disclosure in nature, history, and Scripture.",
+    "Even as Christ the Son of God is from above, and yet his birth from Mary was in preparation for centuries, so every word of God in special revelation is both spoken from above and yet brought to us along the pathway of history.",
   ),
   prolegomena(
     "kuyper",
     "I.2",
     "Nature of theology",
-    "Theology is not merely an academic inquiry into human religious sentiment, but the reverent study of the knowledge of God as he has revealed himself to his church.",
+    "But while man uses the art to record human thoughts, the Holy Spirit employs it to give fixed and lasting form to the thoughts of God.",
   ),
   // 2. Historical Theology
   historicalTheology(
@@ -2340,7 +2340,7 @@ export const entries = [
     "chalcedonDef",
     "§1",
     "Creeds & confessions",
-    "Following the saintly fathers, we all with one voice teach the confession of one and the same Son, our Lord Jesus Christ: the same perfect in divinity and perfect in humanity.",
+    "Following the holy Fathers we teach with one voice that the Son [of God] and our Lord Jesus Christ is to be confessed as one and the same [Person], that he is perfect in Godhead and perfect in manhood, very God and very man …",
   ),
   historicalTheology(
     "concord",
@@ -2439,7 +2439,7 @@ export const entries = [
     "belgic",
     "Art. 2",
     "General revelation",
-    "We know him by two means: First, by the creation, preservation, and government of the universe; which is before our eyes as a most elegant book, wherein all creatures, great and small, are as so many characters leading us to see clearly the invisible things of God. Second, he makes himself more clearly and fully known to us by his holy and divine Word.",
+    "We know God by two means: First, by the creation, preservation, and government of the universe, since that universe is before our eyes like a beautiful book in which all creatures, great and small, are as letters to make us ponder the invisible things of God …",
   ),
   divineRevelation(
     "westminster",
@@ -2539,7 +2539,7 @@ export const entries = [
     "catechism",
     "Q. 121",
     "Holy angels",
-    "Angels are incorporeal spirits, endowed with reason, will, and power, whom God created before the visible world to serve him and minister to those who shall inherit salvation.",
+    "Incorporeal spirits, having intelligence, will, and power. … The invisible was created before the visible, and the angels before men.",
   ),
   angels(
     "belgic",
@@ -2558,7 +2558,7 @@ export const entries = [
     "institutes",
     "II.10.2",
     "Covenant of grace",
-    "The covenant made with all the patriarchs is so much like ours in substance and reality that the two are actually one and the same. Yet they differ in the mode of dispensation.",
+    "The covenant made with all the fathers is so far from differing from ours in reality and substance, that it is altogether one and the same: still the administration differs.",
   ),
   covenantTheology(
     "heidelberg",
@@ -2594,7 +2594,7 @@ export const entries = [
     "dordrecht",
     "Art. VI",
     "Biblical covenants",
-    "We believe and confess that as the Lord God formerly revealed his will through the law and the prophets, so in these last days he has established a new and better covenant through his Son Jesus Christ.",
+    "We also believe and confess that before His ascension He instituted His New Testament, and, since it was to be and remain an eternal Testament, that He confirmed and sealed the same with His precious blood …",
   ),
   // 21. Means of Grace, Sacraments and Worship
   meansOfGrace(
@@ -2668,13 +2668,13 @@ export const entries = [
     "augustineConf",
     "I.1",
     "Spiritual formation",
-    "Thou hast made us for thyself, O Lord, and our heart is restless until it finds its rest in thee.",
+    "for You have made us for Yourself, and our hearts are restless until they rest in You.",
   ),
   spiritualityVocation(
     "kuyper",
     "I.1",
     "Culture & public life",
-    "The Christian calling embraces every sphere of human endeavor, for Christ’s lordship extends over science, art, family, and public life alike.",
+    "By wonderful works God created a new life in this world; and, in order to make men believe in these works, He spoke to man either directly or indirectly … As human speech and language are of the Holy Spirit, so is writing also taught us of Him.",
   ),
   prolegomena(
     "cyril",
@@ -2750,7 +2750,7 @@ export const entries = [
     "damascus1",
     "I.1",
     "General revelation",
-    "This creation, too, and its maintenance, and its government, proclaim the majesty of the Divine nature.",
+    "The Deity, therefore, is ineffable and incomprehensible. For no one knows the Father, save the Son, nor the Son, save the Father.",
     "John points to the continued existence and ordering of the world as testimony to its Maker.",
   ),
   divineRevelation(

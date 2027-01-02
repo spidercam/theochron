@@ -127,11 +127,21 @@ priv fn run_audit(args: Vec<str>) needs { std.sys.Fs, std.sys.Stdio, std.sys.Pro
         a.signature.cmp(b.signature)
     }
 
+    // Deduplicate by signature (catalog excerpts and study witnesses can share one).
+    let unique_pairs = Vec.new<AuditResultPair>()
+    let prev_sig = ""
+    for p in move all_pairs {
+        if p.signature != prev_sig {
+            prev_sig = p.signature.clone()
+            unique_pairs.push(move p)
+        }
+    }
+
     let matched_count: u64 = 0
     let json_out = std.bytes.Bytes.new()
     json_out.push_str("{\n")
-    for idx in 0u64..all_pairs.len() {
-        let p = all_pairs[idx]
+    for idx in 0u64..unique_pairs.len() {
+        let p = unique_pairs[idx]
         if p.status == "matched" {
             matched_count = matched_count + 1
         }
@@ -139,7 +149,7 @@ priv fn run_audit(args: Vec<str>) needs { std.sys.Fs, std.sys.Stdio, std.sys.Pro
         json_out.push_str(p.signature)
         json_out.push_str("\": \"")
         json_out.push_str(p.status)
-        if idx + 1 < all_pairs.len() {
+        if idx + 1 < unique_pairs.len() {
             json_out.push_str("\",\n")
         } else {
             json_out.push_str("\"\n")
@@ -156,7 +166,7 @@ priv fn run_audit(args: Vec<str>) needs { std.sys.Fs, std.sys.Stdio, std.sys.Pro
         std.sys.Stdio.write_out(std.bytes.of_str(out_str))?
     } else {
         std.sys.write_text(output_path, out_str)?
-        std.sys.Stdio.eprintln("Wrote ${all_pairs.len()} audit entries (${matched_count} matched) to ${output_path}")
+        std.sys.Stdio.eprintln("Wrote ${unique_pairs.len()} audit entries (${matched_count} matched) to ${output_path}")
     }
 }
 
@@ -199,7 +209,7 @@ priv fn fetch_normalized_page(url: str) -> Option<str> needs { std.sys.Process }
     try {
         let out = std.sys.Process.run(cmd)?
         let plain = theochron_audit.normalize.strip_html(out.stdout)?
-        .Some(theochron_audit.normalize.normalize_alnum(plain)?)
+        .Some(theochron_audit.normalize.normalize_match(plain)?)
     } catch {
         std.sys.IoError { .. } | std.sys.Nonzero { .. } | std.Malformed { .. } => .None
     }

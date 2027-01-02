@@ -1102,7 +1102,8 @@ export const studyTaxonomies: Record<string, StudyTaxonomy> = {
       "Early Church": "cautious-open",
       Lutheran: "cautious-open",
       Reformed: "cessationist",
-      Baptist: "continuationist",
+      Baptist: "cautious-open",
+      Wesleyan: "cautious-open",
       Pentecostal: "continuationist",
       "Roman Catholic": "cautious-open",
       "Eastern Orthodox": "cautious-open",
@@ -1124,7 +1125,6 @@ export const studyTaxonomies: Record<string, StudyTaxonomy> = {
       },
     ],
     mapping: {
-      "Early Church": "monopatrism",
       "Eastern Orthodox": "monopatrism",
       "Roman Catholic": "double-procession",
       Lutheran: "double-procession",
@@ -1132,6 +1132,7 @@ export const studyTaxonomies: Record<string, StudyTaxonomy> = {
       Anglican: "double-procession",
       Baptist: "double-procession",
       Wesleyan: "double-procession",
+      Pentecostal: "double-procession",
     },
   },
   episcopal: {
@@ -1167,6 +1168,7 @@ export const studyTaxonomies: Record<string, StudyTaxonomy> = {
       "Eastern Orthodox": "episcopal",
       Anglican: "episcopal",
       Lutheran: "adiaphora",
+      Wesleyan: "adiaphora",
       Reformed: "presbyterian",
       Baptist: "congregational",
       Anabaptist: "congregational",
@@ -1234,7 +1236,6 @@ export const studyTaxonomies: Record<string, StudyTaxonomy> = {
       },
     ],
     mapping: {
-      "Early Church": "transubstantiation",
       "Roman Catholic": "transubstantiation",
       "Eastern Orthodox": "transubstantiation",
       Lutheran: "sacramental-union",
@@ -1243,7 +1244,6 @@ export const studyTaxonomies: Record<string, StudyTaxonomy> = {
       Wesleyan: "spiritual-presence",
       Anabaptist: "memorial",
       Baptist: "memorial",
-      Pentecostal: "memorial",
     },
   },
   marks: {
@@ -1308,12 +1308,18 @@ export const studyTaxonomies: Record<string, StudyTaxonomy> = {
         summary:
           "Christ returns after an era of widespread gospel blessing and kingdom growth in history.",
       },
+      {
+        id: "not-formulated",
+        label: "Not Formulated",
+        summary:
+          "Confesses Christ’s return, resurrection, and final judgment without defining a millennial timetable.",
+      },
     ],
     mapping: {
-      "Early Church": "historic-premill",
       Lutheran: "amillennial",
       Reformed: "amillennial",
-      Anglican: "amillennial",
+      Anglican: "not-formulated",
+      Anabaptist: "not-formulated",
       Baptist: "historic-premill",
       Pentecostal: "historic-premill",
       "Roman Catholic": "amillennial",
@@ -1359,7 +1365,6 @@ export const studyTaxonomies: Record<string, StudyTaxonomy> = {
     ],
     mapping: {
       "Early Church": "purification",
-      Lutheran: "immediate-presence",
       Reformed: "immediate-presence",
       Baptist: "immediate-presence",
       "Roman Catholic": "purification",
@@ -1382,16 +1387,16 @@ export const studyTaxonomies: Record<string, StudyTaxonomy> = {
       },
       {
         id: "not-formulated",
-        label: "Not Formulated in Early Witness",
+        label: "Not Formulated",
         summary:
-          "Early Christian writers expected the Church to endure final tribulation before Christ’s single visible return.",
+          "Confesses Christ’s personal, visible return without specifying a pre-tribulation rapture timetable.",
       },
     ],
     mapping: {
       "Early Church": "not-formulated",
       Lutheran: "single-return",
       Reformed: "single-return",
-      Baptist: "pre-trib-rapture",
+      Baptist: "not-formulated",
       Pentecostal: "pre-trib-rapture",
     },
   },
@@ -1435,7 +1440,6 @@ export const studyTaxonomies: Record<string, StudyTaxonomy> = {
       },
     ],
     mapping: {
-      "Early Church": "theosis-synergy",
       Lutheran: "forensic-imputed",
       Reformed: "forensic-imputed",
       Anglican: "forensic-imputed",
@@ -1509,13 +1513,13 @@ export const studyTaxonomies: Record<string, StudyTaxonomy> = {
       },
     ],
     mapping: {
-      "Early Church": "universal-provision",
       Lutheran: "universal-provision",
       Reformed: "definite",
+      Anglican: "universal-provision",
+      Anabaptist: "universal-provision",
       Baptist: "definite",
       Wesleyan: "universal-provision",
       "Roman Catholic": "universal-provision",
-      "Eastern Orthodox": "universal-provision",
     },
   },
   security: {
@@ -1719,7 +1723,6 @@ export const studyTaxonomies: Record<string, StudyTaxonomy> = {
       Anabaptist: "voluntary-agency",
       Baptist: "voluntary-agency",
       Wesleyan: "voluntary-agency",
-      Pentecostal: "voluntary-agency",
       "Roman Catholic": "voluntary-agency",
       "Eastern Orthodox": "voluntary-agency",
     },
@@ -2085,6 +2088,8 @@ export const studyTaxonomies: Record<string, StudyTaxonomy> = {
     ],
     mapping: {
       Reformed: "scriptural-sufficiency",
+      Anglican: "scriptural-sufficiency",
+      Wesleyan: "scriptural-sufficiency",
       "Roman Catholic": "one-deposit-of-faith",
     },
   },
@@ -2126,6 +2131,7 @@ export const studyTaxonomies: Record<string, StudyTaxonomy> = {
     mapping: {
       "Early Church": "credibility-of-the-teacher",
       Lutheran: "reliability-of-the-promise",
+      Anglican: "reliability-of-the-promise",
     },
   },
   "nicene-language": {
@@ -2146,6 +2152,7 @@ export const studyTaxonomies: Record<string, StudyTaxonomy> = {
     mapping: {
       "Early Church": "clarifying-sonship",
       Lutheran: "receiving-a-common-confession",
+      Wesleyan: "receiving-a-common-confession",
     },
   },
   "development-dogma": {
@@ -2185,6 +2192,8 @@ export const studyTaxonomies: Record<string, StudyTaxonomy> = {
     ],
     mapping: {
       Lutheran: "limits-of-required-agreement",
+      Anglican: "limits-of-required-agreement",
+      Wesleyan: "limits-of-required-agreement",
       Reformed: "elements-and-circumstances",
     },
   },
@@ -2225,6 +2234,7 @@ export const studyTaxonomies: Record<string, StudyTaxonomy> = {
     ],
     mapping: {
       Reformed: "eternal-appointment",
+      Anglican: "eternal-appointment",
       Baptist: "explicit-covenant-language",
     },
     authorityNotes: { Reformed: { authority: "confessional" } },
@@ -2246,6 +2256,8 @@ export const studyTaxonomies: Record<string, StudyTaxonomy> = {
     ],
     mapping: {
       Reformed: "household-inclusion",
+      Anglican: "household-inclusion",
+      Anabaptist: "membership-by-profession",
       Baptist: "membership-by-profession",
     },
   },
@@ -2267,6 +2279,7 @@ export const studyTaxonomies: Record<string, StudyTaxonomy> = {
     mapping: {
       "Early Church": "a-common-rule-of-practice",
       Lutheran: "freedom-of-conscience",
+      Wesleyan: "freedom-of-conscience",
     },
     authorityNotes: { Lutheran: { authority: "confessional" } },
   },
@@ -2287,6 +2300,7 @@ export const studyTaxonomies: Record<string, StudyTaxonomy> = {
     ],
     mapping: {
       "Early Church": "prayer-for-persecutors",
+      Anabaptist: "prayer-for-persecutors",
       "Roman Catholic": "common-and-particular-duties",
     },
   },
@@ -2307,6 +2321,7 @@ export const studyTaxonomies: Record<string, StudyTaxonomy> = {
     ],
     mapping: {
       "Early Church": "earthly-peace",
+      Anabaptist: "earthly-peace",
       Baptist: "cooperation-in-reform",
     },
   },

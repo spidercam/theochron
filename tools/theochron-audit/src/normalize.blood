@@ -1,12 +1,12 @@
 namespace theochron_audit.normalize
 
-/// Strips `<script>`, `<style>`, and HTML tags, decoding common HTML entities
-/// into plain text suitable for quotation matching.
+/// Strips `<script>`, `<style>`, `<sup>`, and HTML tags, decoding common HTML
+/// entities into plain text suitable for quotation matching.
 pub fn strip_html(html: str) -> str fails { std.Malformed } {
     let out = std.bytes.Bytes.with_capacity(html.len())
     let n = html.len()
     let i: u64 = 0
-    let skip_tag: u64 = 0 // 0 = none, 1 = script, 2 = style
+    let skip_tag: u64 = 0 // 0 = none, 1 = script, 2 = style, 3 = sup
 
     while i < n {
         let b = html.byte(i)
@@ -20,6 +20,8 @@ pub fn strip_html(html: str) -> str fails { std.Malformed } {
                     skip_tag = 1
                 } else if starts_with_ci(html, i + 1, "style") && is_tag_delim(html, i + 6) {
                     skip_tag = 2
+                } else if starts_with_ci(html, i + 1, "sup") && is_tag_delim(html, i + 4) {
+                    skip_tag = 3
                 }
             } else if skip_tag == 1 {
                 if starts_with_ci(html, i + 1, "/script") && is_tag_delim(html, i + 8) {
@@ -27,6 +29,10 @@ pub fn strip_html(html: str) -> str fails { std.Malformed } {
                 }
             } else if skip_tag == 2 {
                 if starts_with_ci(html, i + 1, "/style") && is_tag_delim(html, i + 7) {
+                    skip_tag = 0
+                }
+            } else if skip_tag == 3 {
+                if starts_with_ci(html, i + 1, "/sup") && is_tag_delim(html, i + 5) {
                     skip_tag = 0
                 }
             }
@@ -54,43 +60,138 @@ pub fn strip_html(html: str) -> str fails { std.Malformed } {
     out.to_str()?
 }
 
-/// Normalizes text to lowercase ASCII alphanumerics (`[a-z0-9]`) for resilient
-/// primary-source quotation comparison across punctuation and typography.
-pub fn normalize_alnum(text: str) -> str fails { std.Malformed } {
+/// Normalizes text to lowercase ASCII letters (`[a-z]`), ignoring inline
+/// footnote/verse digits and folding minor archaic/spelling variants
+/// (`hath`->`has`, `doth`->`does`, `worshipping`->`worshiping`,
+/// `worshipped`->`worshiped`) on word boundaries.
+pub fn normalize_match(text: str) -> str fails { std.Malformed } {
     let out = std.bytes.Bytes.with_capacity(text.len())
+    let word = std.bytes.Bytes.with_capacity(32)
     for c in text.chars() {
-        let folded = fold_char(c)
+        let folded = fold_letter(c)
         if folded != 0u8 {
-            out.push_byte(folded)
+            word.push_byte(folded)
+        } else if word.len() > 0 {
+            flush_word(mut word, mut out)
         }
+    }
+    if word.len() > 0 {
+        flush_word(mut word, mut out)
     }
     out.to_str()?
 }
 
+priv fn flush_word(mut word: std.bytes.Bytes, mut out: std.bytes.Bytes) {
+    let w = word.to_str() ?? ""
+    if w == "hath" {
+        out.push_str("has")
+    } else if w == "doth" {
+        out.push_str("does")
+    } else if w == "worshipping" {
+        out.push_str("worshiping")
+    } else if w == "worshipped" {
+        out.push_str("worshiped")
+    } else {
+        out.push_str(w)
+    }
+    word.clear()
+}
+
 /// Classifies a quote against raw HTML fetched from its source URL:
 /// - `"unavailable"` when stripped + normalized page text has fewer than 250 chars
-/// - `"matched"` when normalized quote appears in normalized page text
+/// - `"matched"` when normalized quote (or its ordered ellipsis fragments) appears
+///   in normalized page text
 /// - `"review"` otherwise
 pub fn classify_quote_html(raw_html: str, quote: str) -> str fails { std.Malformed } {
     let plain = strip_html(raw_html)?
-    let page_norm = normalize_alnum(plain)?
+    let page_norm = normalize_match(plain)?
     classify_normalized(page_norm, quote)?
 }
 
-/// Classifies a quote against an already-normalized page string.
+/// Classifies a quote against an already-normalized (`normalize_match`) page string.
 pub fn classify_normalized(page_norm: str, quote: str) -> str fails { std.Malformed } {
     if page_norm.len() < 250 {
         return "unavailable"
     }
-    let q_norm = normalize_alnum(quote)?
-    if q_norm.is_empty() {
+    let frags = split_ellipsis_fragments(quote)?
+    if frags.is_empty() {
         return "review"
     }
-    if page_norm.contains(q_norm) {
-        "matched"
-    } else {
-        "review"
+    let cursor: u64 = 0
+    for frag in frags {
+        let found = find_substring_from(page_norm, frag, cursor)
+        if found >= page_norm.len() {
+            return "review"
+        }
+        cursor = found + frag.len()
     }
+    "matched"
+}
+
+priv fn split_ellipsis_fragments(quote: str) -> Vec<str> fails { std.Malformed } {
+    let out = Vec.new<str>()
+    let cur = std.bytes.Bytes.new()
+    let n = quote.len()
+    let i: u64 = 0
+
+    while i < n {
+        let b = quote.byte(i)
+        // UTF-8 ellipsis U+2026: 0xE2 0x80 0xA6
+        let is_unicode_ellipsis =
+            b == 0xE2u8 && i + 2 < n && quote.byte(i + 1) == 0x80u8 && quote.byte(i + 2) == 0xA6u8
+        // ASCII triple dot "..."
+        let is_ascii_ellipsis =
+            b == 46u8 && i + 2 < n && quote.byte(i + 1) == 46u8 && quote.byte(i + 2) == 46u8
+
+        if is_unicode_ellipsis || is_ascii_ellipsis {
+            if cur.len() > 0 {
+                let norm = normalize_match(cur.to_str()?)?
+                if !norm.is_empty() {
+                    out.push(norm)
+                }
+                cur.clear()
+            }
+            i = i + 3
+        } else {
+            cur.push_byte(b)
+            i = i + 1
+        }
+    }
+
+    if cur.len() > 0 {
+        let norm = normalize_match(cur.to_str()?)?
+        if !norm.is_empty() {
+            out.push(norm)
+        }
+    }
+    out
+}
+
+priv fn find_substring_from(haystack: str, needle: str, start: u64) -> u64 {
+    let hn = haystack.len()
+    let nn = needle.len()
+    if nn == 0 {
+        return start
+    }
+    if start + nn > hn {
+        return hn
+    }
+    let first = needle.byte(0)
+    let limit = hn - nn
+    let i = start
+    while i <= limit {
+        if haystack.byte(i) == first {
+            let j: u64 = 1
+            while j < nn && haystack.byte(i + j) == needle.byte(j) {
+                j = j + 1
+            }
+            if j == nn {
+                return i
+            }
+        }
+        i = i + 1
+    }
+    hn
 }
 
 priv fn find_byte_from(s: str, target: u8, start: u64) -> u64 {
@@ -173,12 +274,7 @@ priv fn decode_entity_into(s: str, start: u64, end: u64, mut out: std.bytes.Byte
     }
 }
 
-/// Folds ASCII letters/digits and common Latin-1 accented letters to lowercase
-/// ASCII `[a-z0-9]`; returns `0` for punctuation, whitespace, or other symbols.
-priv fn fold_char(c: u32) -> u8 {
-    if c >= 48u32 && c <= 57u32 {
-        return c.to_u8()
-    }
+priv fn fold_letter(c: u32) -> u8 {
     if c >= 97u32 && c <= 122u32 {
         return c.to_u8()
     }
@@ -197,25 +293,29 @@ priv fn fold_char(c: u32) -> u8 {
     0u8
 }
 
-test "strip_html removes scripts styles and tags" {
-    let html = "<html><head><style>body{color:red}</style><script>var x=1;</script></head><body><p>Faith &amp; grace</p></body></html>"
+test "strip_html removes scripts styles sup and tags" {
+    let html = "<html><head><style>body{color:red}</style><script>var x=1;</script></head><body><p>Faith<sup>a</sup> &amp; grace<sup>12</sup></p></body></html>"
     let plain = strip_html(html)?
-    assert normalize_alnum(plain)? == "faithgrace"
+    assert normalize_match(plain)? == "faithgrace"
 }
 
-test "normalize_alnum folds case diacritics and punctuation" {
-    let norm = normalize_alnum("Sola Gratia — “Faith & Café” 1559!")?
-    assert norm == "solagratiafaithcafe1559"
+test "normalize_match folds case diacritics punctuation digits and archaic variants" {
+    let norm = normalize_match("Sola Gratia — “Faith & Café” 1559!")?
+    assert norm == "solagratiafaithcafe"
+    let a = normalize_match("God hath ordained without,8 above,9 worshipping Him who doth save")?
+    let b = normalize_match("God has ordained without, above, worshiping Him who does save")?
+    assert a == b
 }
 
-test "classify_normalized handles unavailable matched and review" {
+test "classify_normalized handles unavailable matched ellipsis and review" {
     assert classify_normalized("shortpage", "faith")? == "unavailable"
     let body = std.bytes.Bytes.new()
     for _ in 0u64..30u64 {
         body.push_str("thechurchconfesses")
     }
-    body.push_str("justifiedbyfaithalone")
+    body.push_str("godisjustifiedinterveningclausebyfaithalone")
     let page = body.to_str()?
-    assert classify_normalized(page, "Justified by faith alone!")? == "matched"
+    assert classify_normalized(page, "God is justified … by faith alone!")? == "matched"
+    assert classify_normalized(page, "by faith alone … God is justified")? == "review"
     assert classify_normalized(page, "not present in source")? == "review"
 }

@@ -1192,7 +1192,7 @@ export const works = {
     title: "The Consolation of Philosophy",
     context:
       "Composed while imprisoned in Pavia shortly before his execution; Book V shaped Western theology on divine eternity and foreknowledge.",
-    url: "https://www.ccel.org/ccel/boethius/consolation/consolation.vi.html",
+    url: "https://www.gutenberg.org/cache/epub/14328/pg14328-images.html",
   },
   orange529: {
     year: 529,
@@ -1550,6 +1550,14 @@ export const sectionUrls: Partial<
 > = {
   augustine: { "I.1": works.augustineReading.url },
   irenaeus: { "III.11.8": "https://www.newadvent.org/fathers/0103311.htm" },
+  institutes: {
+    "I.1.1": "https://www.ccel.org/ccel/calvin/institutes.iii.ii.html",
+    "I.3.1": "https://www.ccel.org/ccel/calvin/institutes.iii.iv.html",
+    "II.10.2": "https://www.ccel.org/ccel/calvin/institutes.iv.xi.html",
+  },
+  institutesGod: {
+    "I.3.1": "https://www.ccel.org/ccel/calvin/institutes.iii.iv.html",
+  },
   augsburg: {
     "Art. V": "https://bookofconcord.org/augsburg-confession/of-the-ministry/",
     "Art. IX": "https://bookofconcord.org/augsburg-confession/of-baptism/",
