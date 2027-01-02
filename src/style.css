@@ -26,41 +26,41 @@ fieldset {
 }
 :root,
 [data-color-scheme] {
-  --paper: light-dark(#e8eef4, #1e1b18);
+  --paper: light-dark(#f2f4ee, #1e1b18);
   --display: var(--garamond), Georgia, serif;
-  --red: light-dark(#255d9c, #99c6fa);
+  --red: light-dark(#00743e, #79dc9d);
   --on-red: light-dark(#ffffff, #1e1b18);
-  --rule: light-dark(#b7c4d3, #595044);
-  --surface: light-dark(#f3f6f9, #27231f);
-  --card: light-dark(#f7f9fb, #2d2823);
-  --subtle: light-dark(#dde5ee, #36302a);
-  --subtle-2: light-dark(#e4ebf2, #24201c);
-  --ink: light-dark(#1c2836, #f3ede4);
-  --ink-2: light-dark(#3a4b5e, #d2c9bc);
-  --ink-nav: light-dark(#2a3b4d, #dfd7cb);
-  --red-soft: light-dark(#d9e6f3, #1c3554);
-  --red-soft-hover: light-dark(#c9daec, #27466a);
-  --line: light-dark(#cfd8e3, #423b33);
-  --muted: light-dark(#546678, #b3a899);
+  --rule: light-dark(#bec8bd, #595044);
+  --surface: light-dark(#f9faf6, #27231f);
+  --card: light-dark(#fffefa, #2d2823);
+  --subtle: light-dark(#e6ece3, #36302a);
+  --subtle-2: light-dark(#edf1e9, #24201c);
+  --ink: light-dark(#1c2821, #f3ede4);
+  --ink-2: light-dark(#394b40, #d2c9bc);
+  --ink-nav: light-dark(#263b30, #dfd7cb);
+  --red-soft: light-dark(#dff4e5, #183c2a);
+  --red-soft-hover: light-dark(#d3eddb, #204832);
+  --line: light-dark(#d8dfd5, #423b33);
+  --muted: light-dark(#506155, #b3a899);
   --serif: var(--source-serif), "Source Serif 4 Fallback", Georgia, serif;
   --edge: 1px solid var(--line);
   --soft-shadow: 0 1px 2px #34180208, 0 3px 10px #34180203;
   --reader-scale: 1;
-  --tree-dot: light-dark(#255d9c18, #d8c8ad1c);
-  --hero-bg: light-dark(#1a3f6e, #122844);
-  --hero-btn: light-dark(#1a3f6eed, #122844ed);
-  --hero-btn-hover: light-dark(#2c6aad, #285581);
+  --tree-dot: light-dark(#00743e18, #d8c8ad1c);
+  --hero-bg: light-dark(#085733, #103523);
+  --hero-btn: light-dark(#085733ed, #103523ed);
+  --hero-btn-hover: light-dark(#006435, #15603a);
   --case-for: light-dark(#28664f, #69cba0);
   --split-year: light-dark(#935328, #e6a268);
   --split-bg: light-dark(#f5f2e8, #2f2922);
   --split-border: light-dark(#dfd8c5, #4d4337);
   --split-icon: light-dark(#915818, #dfa45c);
-  --fork-bg: light-dark(#e4edf5, #312b24);
-  --fork-border: light-dark(#c5d3e2, #544a3d);
-  --fork-text: light-dark(#314c6c, #dfd0b8);
-  --fork-stem: light-dark(#b4c5d9, #595044);
-  --context-bg: light-dark(#eaf0f6, #332d26);
-  --context-ink: light-dark(#364e62, #d4ccc0);
+  --fork-bg: light-dark(#e7f2e8, #312b24);
+  --fork-border: light-dark(#c5dcca, #544a3d);
+  --fork-text: light-dark(#255037, #dfd0b8);
+  --fork-stem: light-dark(#b2cbb8, #595044);
+  --context-bg: light-dark(#f2f4ee, #332d26);
+  --context-ink: light-dark(#2e4d3b, #d4ccc0);
   --shadow-card: 0 2px 4px light-dark(#322e1b06, #00000038);
   --shadow-hover: 0 4px 16px light-dark(#30290e12, #0000004d);
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -122,14 +122,14 @@ fieldset {
   left: 16px;
   z-index: 200;
   background: var(--red);
-  color: #fff;
+  color: var(--on-red);
   padding: 10px 16px;
   border-radius: 8px;
   font-weight: 600;
 }
 .skip-link:focus {
   top: 12px;
-  color: #fff;
+  color: var(--on-red);
 }
 .early-church {
   --accent: light-dark(#a24a59, #d47182);
@@ -2408,8 +2408,8 @@ footer em,
   display: flex;
   flex-direction: column;
   box-shadow:
-    0 24px 90px #07163155,
-    0 3px 14px #07163122;
+    0 24px 90px #07241355,
+    0 3px 14px #07241322;
 }
 @media (prefers-reduced-motion: no-preference) {
   [data-slot="dialog-content"].library-dialog[data-open] {
