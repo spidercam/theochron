@@ -77,14 +77,14 @@ export default function AboutPage() {
     <>
       <JsonLd data={jsonLd} />
       <SiteHeader active="about" />
-      <main className="guide wrap ref-page" id="main-content">
+      <main className="guide wrap ref-page flow" id="main-content">
         <nav className="crumbs" aria-label="Breadcrumb">
           <Link href="/">Doctrines</Link>
           <ChevronRight aria-hidden="true" />
           <span>About &amp; Methodology</span>
         </nav>
 
-        <div className="ref-header">
+        <div className="ref-header flow">
           <h1>About Theochron</h1>
           <p>
             <strong>Theochron Systematic Theology</strong> is an open historical

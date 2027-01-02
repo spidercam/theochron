@@ -788,6 +788,9 @@ h2 {
   font-weight: 550;
   color: var(--ink-2);
   gap: 6px;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
 }
 .view-switch button svg.lucide {
   width: 15px;
@@ -796,6 +799,16 @@ h2 {
 .view-switch button[aria-pressed="true"] {
   background: var(--red);
   color: var(--on-red);
+}
+@media (hover: hover) and (pointer: fine) {
+  .view-switch button:hover {
+    background: color-mix(in srgb, var(--ink) 7%, transparent);
+    color: var(--ink);
+  }
+  .view-switch button[aria-pressed="true"]:hover {
+    background: color-mix(in srgb, var(--red) 85%, var(--ink));
+    color: var(--on-red);
+  }
 }
 .copy-all {
   margin-left: auto;
@@ -807,6 +820,17 @@ h2 {
   font-weight: 550;
   color: var(--red);
   gap: 7px;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .copy-all:hover {
+    background: var(--red-soft);
+    border-color: var(--red);
+    color: var(--red);
+  }
 }
 .copy-all svg.lucide {
   width: 15px;
@@ -921,6 +945,17 @@ h2 {
   background: var(--surface);
   gap: 5px;
   white-space: nowrap;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .branch-toggle:hover {
+    background: var(--red-soft);
+    border-color: var(--red);
+    color: var(--red);
+  }
 }
 .branch-toggle svg.lucide {
   width: 15px;
@@ -1004,11 +1039,27 @@ h2 {
   color: var(--ink-2);
   background: var(--surface);
   border: 1px solid var(--line);
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
 }
 .milestone-pill.active {
   background: var(--red);
   color: var(--on-red);
   border-color: var(--red);
+}
+@media (hover: hover) and (pointer: fine) {
+  .milestone-pill:hover {
+    background: var(--red-soft);
+    border-color: var(--red);
+    color: var(--red);
+  }
+  .milestone-pill.active:hover {
+    background: color-mix(in srgb, var(--red) 85%, var(--ink));
+    border-color: color-mix(in srgb, var(--red) 85%, var(--ink));
+    color: var(--on-red);
+  }
 }
 .milestone-body p {
   font-size: 13.5px;
@@ -1419,11 +1470,13 @@ footer {
   min-width: 0;
 }
 footer a {
-  display: inline;
   position: relative;
   z-index: 1;
 }
-footer a:hover {
+footer a:not(.ref-link-pill):not(.pill-btn):not(.mini-action) {
+  display: inline;
+}
+footer a:not(.ref-link-pill):not(.pill-btn):not(.mini-action):hover {
   text-decoration: underline;
 }
 footer a svg.lucide {
@@ -1627,12 +1680,30 @@ footer em,
   background: var(--surface);
   border: 1px solid var(--line);
   color: var(--ink-2);
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
 }
 .topic-strip button[aria-pressed="true"],
 .topic-group-pills button[aria-pressed="true"] {
   background: var(--red);
   border-color: var(--red);
   color: var(--on-red);
+}
+@media (hover: hover) and (pointer: fine) {
+  .topic-strip button:hover,
+  .topic-group-pills button:hover {
+    background: var(--red-soft);
+    border-color: var(--red);
+    color: var(--red);
+  }
+  .topic-strip button[aria-pressed="true"]:hover,
+  .topic-group-pills button[aria-pressed="true"]:hover {
+    background: color-mix(in srgb, var(--red) 85%, var(--ink));
+    border-color: color-mix(in srgb, var(--red) 85%, var(--ink));
+    color: var(--on-red);
+  }
 }
 .topic-filter-bar {
   margin-bottom: 20px;
@@ -1678,6 +1749,10 @@ footer em,
   font-weight: 550;
   color: var(--ink-2);
   gap: 5px;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
 }
 .topic-clear-btn svg {
   width: 13px;
@@ -1693,6 +1768,18 @@ footer em,
   font-weight: 550;
   color: var(--ink-2);
   gap: 6px;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .topic-clear-btn:hover,
+  .topic-browse-btn:hover {
+    background: var(--red-soft);
+    border-color: var(--red);
+    color: var(--red);
+  }
 }
 .topic-browse-btn svg {
   width: 15px;
@@ -1862,12 +1949,23 @@ footer em,
 .modal-nav button {
   display: inline-flex;
   align-items: center;
+  padding: 6px 10px;
+  border-radius: 7px;
   font-size: 12.5px;
   font-weight: 550;
   color: var(--ink-2);
   gap: 6px;
   max-width: 48%;
   min-width: 0;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .modal-nav button:hover {
+    background: var(--subtle);
+    color: var(--red);
+  }
 }
 .modal-nav-label {
   min-width: 0;

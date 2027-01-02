@@ -166,7 +166,7 @@ export function GlossaryClient({
 
   return (
     <main className="wrap ref-page flow" id="main-content">
-      <div className="ref-header">
+      <div className="ref-header flow">
         <h1>Theological Glossary &amp; Encyclopedia</h1>
         <p>
           Essential Greek, Latin, Hebrew, and systematic theology concepts

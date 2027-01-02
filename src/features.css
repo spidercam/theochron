@@ -410,11 +410,24 @@ html:has([data-slot="dialog-backdrop"]:popover-open) body {
   font-size: 12px;
   font-weight: 600;
   color: var(--muted);
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
 }
 .prefs-group button[aria-pressed="true"] {
   background: var(--surface);
   color: var(--red);
   box-shadow: var(--soft-shadow);
+}
+@media (hover: hover) and (pointer: fine) {
+  .prefs-group button:hover {
+    background: color-mix(in srgb, var(--ink) 6%, transparent);
+    color: var(--ink);
+  }
+  .prefs-group button[aria-pressed="true"]:hover {
+    background: var(--surface);
+    color: var(--red);
+  }
 }
 
 /* Study Guide 10x enhancements */
@@ -436,6 +449,7 @@ html:has([data-slot="dialog-backdrop"]:popover-open) body {
   color: var(--ink);
   font-size: 13px;
   font-weight: 550;
+  text-decoration: none;
   transition:
     background-color 150ms ease,
     border-color 150ms ease,
@@ -443,6 +457,13 @@ html:has([data-slot="dialog-backdrop"]:popover-open) body {
 }
 @media (hover: hover) and (pointer: fine) {
   .pill-btn:hover {
+    background: var(--red-soft);
+    border-color: var(--red);
+    color: var(--red);
+    text-decoration: none;
+  }
+  .pill-btn[aria-pressed="true"]:hover {
+    background: var(--red-soft-hover);
     border-color: var(--red);
     color: var(--red);
   }
@@ -614,17 +635,26 @@ html:has([data-slot="dialog-backdrop"]:popover-open) body {
   font-weight: 550;
   text-decoration: none;
   transition:
+    background-color 150ms ease,
     border-color 150ms ease,
     color 150ms ease;
 }
 .mini-action[aria-pressed="true"] {
+  background: var(--red-soft);
   color: var(--red);
   border-color: var(--red);
 }
 @media (hover: hover) and (pointer: fine) {
   .mini-action:hover {
+    background: var(--red-soft);
     color: var(--red);
     border-color: var(--red);
+    text-decoration: none;
+  }
+  .mini-action[aria-pressed="true"]:hover {
+    background: var(--red-soft-hover);
+    border-color: var(--red);
+    color: var(--red);
   }
 }
 .mini-action svg {
@@ -778,11 +808,13 @@ html:has([data-slot="dialog-backdrop"]:popover-open) body {
   font-weight: 550;
   color: var(--ink);
   transition:
+    background-color 150ms ease,
     border-color 150ms ease,
     color 150ms ease;
 }
 @media (hover: hover) and (pointer: fine) {
   .glossary-chip:hover {
+    background: var(--red-soft);
     border-color: var(--red);
     color: var(--red);
   }
@@ -946,6 +978,7 @@ html:has([data-slot="dialog-backdrop"]:popover-open) body {
     border-color: var(--hover-border);
     background: var(--red-soft);
     color: var(--red);
+    text-decoration: none;
   }
 }
 
@@ -1056,12 +1089,20 @@ html:has([data-slot="dialog-backdrop"]:popover-open) body {
   --flow-space: clamp(24px, 2.8vw, 32px);
 }
 .ref-page.flow > .ref-header,
-.ref-page.flow > .ref-controls {
+.ref-page.flow > .ref-controls,
+.ref-page.flow > .tradition-overview,
+.ref-page.flow > .tradition-section,
+.ref-page.flow > .matrix-controls,
+.ref-page.flow > .timeline-controls,
+.ref-page.flow > .notebook-toolbar {
   margin-block-end: 0;
 }
 .ref-page.flow > .method,
 .ref-page.flow > .method + .ref-grid {
   --flow-space: clamp(18px, 2vw, 24px);
+}
+.ref-page.flow > section.flow > * + * {
+  margin-block-start: 14px;
 }
 .ref-page.flow > .pill-btn {
   margin-inline: auto;
@@ -1070,6 +1111,24 @@ html:has([data-slot="dialog-backdrop"]:popover-open) body {
   max-width: 720px;
   margin: 0 auto 32px;
   text-align: center;
+}
+.ref-header.flow {
+  --flow-space: 14px;
+}
+.ref-header.flow > * {
+  margin-block: 0;
+}
+.ref-header.flow > * + * {
+  margin-block-start: var(--flow-space, 14px);
+}
+.ref-header > .ref-link-pill {
+  width: fit-content;
+  min-height: 40px;
+  padding: 8px 16px;
+  font-size: 13.5px;
+}
+.ref-header .ref-links {
+  justify-content: center;
 }
 .ref-header h1 {
   color: var(--ink);
@@ -1172,6 +1231,28 @@ html:has([data-slot="dialog-backdrop"]:popover-open) body {
   flex-direction: column;
   gap: 8px;
 }
+a.ref-card {
+  align-items: stretch;
+  color: var(--ink);
+  text-decoration: none;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+a.ref-card :is(h2, h3) {
+  transition: color 150ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  a.ref-card:hover {
+    border-color: var(--hover-border);
+    box-shadow: var(--hover-shadow);
+    color: var(--ink);
+    text-decoration: none;
+  }
+  a.ref-card:hover :is(h2, h3) {
+    color: var(--red);
+  }
+}
 .ref-card-meta {
   display: flex;
   justify-content: space-between;
@@ -1256,6 +1337,9 @@ html:has([data-slot="dialog-backdrop"]:popover-open) body {
   padding-top: 6px;
 }
 .ref-link-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   padding: 4px 10px;
   border-radius: 999px;
   border: var(--edge);
@@ -1263,14 +1347,18 @@ html:has([data-slot="dialog-backdrop"]:popover-open) body {
   font-size: 12px;
   font-weight: 550;
   color: var(--ink);
+  text-decoration: none;
   transition:
+    background-color 150ms ease,
     border-color 150ms ease,
     color 150ms ease;
 }
 @media (hover: hover) and (pointer: fine) {
   .ref-link-pill:hover {
+    background: var(--red-soft);
     border-color: var(--red);
     color: var(--red);
+    text-decoration: none;
   }
 }
 
@@ -1622,6 +1710,10 @@ html:has([data-slot="dialog-backdrop"]:popover-open) body {
   font-size: 12px;
   font-weight: 550;
   cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
 }
 .search-cat-btn[aria-pressed="true"],
 .search-saved-btn[aria-pressed="true"],
@@ -1629,6 +1721,22 @@ html:has([data-slot="dialog-backdrop"]:popover-open) body {
   background: var(--ink);
   color: var(--paper);
   border-color: var(--ink);
+}
+@media (hover: hover) and (pointer: fine) {
+  .search-cat-btn:hover,
+  .search-saved-btn:hover,
+  .search-chip:hover {
+    background: var(--red-soft);
+    border-color: var(--red);
+    color: var(--red);
+  }
+  .search-cat-btn[aria-pressed="true"]:hover,
+  .search-saved-btn[aria-pressed="true"]:hover,
+  .search-chip[aria-pressed="true"]:hover {
+    background: color-mix(in srgb, var(--ink) 86%, var(--paper));
+    border-color: color-mix(in srgb, var(--ink) 86%, var(--paper));
+    color: var(--paper);
+  }
 }
 .search-saved-btn svg,
 .search-chip-label svg {
@@ -1902,11 +2010,27 @@ html:has([data-slot="dialog-backdrop"]:popover-open) body {
   font-size: 13px;
   font-weight: 550;
   cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
 }
 .folder-chip[aria-pressed="true"] {
   background: var(--ink);
   color: var(--paper);
   border-color: var(--ink);
+}
+@media (hover: hover) and (pointer: fine) {
+  .folder-chip:hover {
+    background: var(--red-soft);
+    border-color: var(--red);
+    color: var(--red);
+  }
+  .folder-chip[aria-pressed="true"]:hover {
+    background: color-mix(in srgb, var(--ink) 86%, var(--paper));
+    border-color: color-mix(in srgb, var(--ink) 86%, var(--paper));
+    color: var(--paper);
+  }
 }
 .folder-chip svg,
 .folder-del svg,
@@ -1918,9 +2042,19 @@ html:has([data-slot="dialog-backdrop"]:popover-open) body {
   margin-left: 2px;
   padding: 4px;
   border: none;
+  border-radius: 6px;
   background: transparent;
   color: var(--muted);
   cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .folder-del:hover {
+    background: var(--red-soft);
+    color: var(--red);
+  }
 }
 .folder-create {
   display: flex;
@@ -2003,11 +2137,27 @@ html:has([data-slot="dialog-backdrop"]:popover-open) body {
   color: var(--muted);
   font-size: 11px;
   cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
 }
 .mini-folder-pill[aria-pressed="true"] {
   background: var(--ink);
   color: var(--paper);
   border-color: var(--ink);
+}
+@media (hover: hover) and (pointer: fine) {
+  .mini-folder-pill:hover {
+    background: var(--red-soft);
+    border-color: var(--red);
+    color: var(--red);
+  }
+  .mini-folder-pill[aria-pressed="true"]:hover {
+    background: color-mix(in srgb, var(--ink) 86%, var(--paper));
+    border-color: color-mix(in srgb, var(--ink) 86%, var(--paper));
+    color: var(--paper);
+  }
 }
 .notebook-tag {
   display: inline-flex;
@@ -2108,10 +2258,26 @@ html:has([data-slot="dialog-backdrop"]:popover-open) body {
   font-size: 13px;
   font-weight: 550;
   cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
 }
 .trad-toggle[aria-pressed="true"] {
   border-color: var(--trad, var(--ink));
   background: color-mix(in srgb, var(--trad, var(--ink)) 14%, var(--surface));
+}
+@media (hover: hover) and (pointer: fine) {
+  .trad-toggle:not(:disabled):hover {
+    border-color: var(--trad, var(--red));
+    background: color-mix(in srgb, var(--trad, var(--red)) 10%, var(--surface));
+    color: var(--ink);
+  }
+  .trad-toggle[aria-pressed="true"]:not(:disabled):hover {
+    border-color: var(--trad, var(--ink));
+    background: color-mix(in srgb, var(--trad, var(--ink)) 22%, var(--surface));
+    color: var(--ink);
+  }
 }
 .trad-toggle:disabled {
   opacity: 0.65;
@@ -2572,7 +2738,7 @@ html:has([data-slot="dialog-backdrop"]:popover-open) body {
     height: 60%;
   }
 }
-.lesson-guide a:not(.ref-link-pill),
+.lesson-guide a:not(.ref-link-pill):not(.pill-btn):not(.mini-action),
 .audit-note a {
   color: var(--red);
   text-decoration: underline;
@@ -2869,7 +3035,20 @@ html:has([data-slot="dialog-backdrop"]:popover-open) body {
 /* ── /learn/ Hub ────────────────────────────────────────────────────────────── */
 a.ref-link-pill,
 a.mini-action,
-a.pill-btn {
+a.pill-btn,
+a.path-step-link,
+a.open-library,
+a.browse-doctrines,
+a.learn-theologians-link,
+a.map-study-cta,
+a.ref-link-pill:hover,
+a.mini-action:hover,
+a.pill-btn:hover,
+a.path-step-link:hover,
+a.open-library:hover,
+a.browse-doctrines:hover,
+a.learn-theologians-link:hover,
+a.map-study-cta:hover {
   text-decoration: none;
 }
 .learn-toolbar {
@@ -2915,6 +3094,21 @@ a.pill-btn {
   background: var(--red);
   color: var(--on-red);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+}
+@media (hover: hover) and (pointer: fine) {
+  .learn-tabs [data-slot="segmented-control-item"]:hover {
+    background: var(--subtle);
+    color: var(--ink);
+  }
+  .learn-tabs
+    [data-slot="segmented-control-item"]:is(
+      [aria-checked="true"],
+      [data-checked],
+      [data-selected]
+    ):hover {
+    background: color-mix(in srgb, var(--red) 85%, var(--ink));
+    color: var(--on-red);
+  }
 }
 .learn-theologians-link {
   display: inline-flex;
@@ -3088,6 +3282,10 @@ a.pill-btn {
   font:
     550 12px/1.1 var(--inter),
     sans-serif;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
 }
 .week-pill svg {
   width: 12px;
@@ -3101,6 +3299,18 @@ a.pill-btn {
 }
 .week-pill.active svg {
   color: var(--on-red);
+}
+@media (hover: hover) and (pointer: fine) {
+  .week-pill:hover {
+    background: var(--red-soft);
+    border-color: var(--red);
+    color: var(--red);
+  }
+  .week-pill.active:hover {
+    background: color-mix(in srgb, var(--red) 85%, var(--ink));
+    border-color: color-mix(in srgb, var(--red) 85%, var(--ink));
+    color: var(--on-red);
+  }
 }
 .week-lesson-title {
   margin: 4px 0 6px;
@@ -3221,6 +3431,14 @@ a.pill-btn {
   border-color: color-mix(in srgb, var(--red) 35%, var(--line));
   color: var(--red);
 }
+@media (hover: hover) and (pointer: fine) {
+  .map-study-cta:hover {
+    background: var(--red-soft-hover);
+    border-color: var(--red);
+    color: var(--red);
+    text-decoration: none;
+  }
+}
 .map-study-cta svg {
   width: 14px;
   height: 14px;
@@ -3317,11 +3535,27 @@ a.pill-btn {
   background: var(--paper);
   color: var(--ink);
   font: 500 1rem/1.2 var(--display);
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
 }
 .map-node[aria-pressed="true"] {
   border-color: var(--red);
   color: var(--red);
   background: color-mix(in srgb, var(--red) 8%, var(--paper));
+}
+@media (hover: hover) and (pointer: fine) {
+  .map-node:hover {
+    background: var(--red-soft);
+    border-color: var(--red);
+    color: var(--red);
+  }
+  .map-node[aria-pressed="true"]:hover {
+    background: var(--red-soft-hover);
+    border-color: var(--red);
+    color: var(--red);
+  }
 }
 .map-relation {
   font:

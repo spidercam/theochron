@@ -84,13 +84,13 @@ export default function SourcesIndexPage() {
     <>
       <JsonLd data={jsonLd} />
       <SiteHeader active="library" />
-      <main className="guide wrap ref-page" id="main-content">
+      <main className="guide wrap ref-page flow" id="main-content">
         <nav className="crumbs" aria-label="Breadcrumb">
           <Link href="/">Doctrines</Link>
           <ChevronRight aria-hidden="true" />
           <span>Primary Sources</span>
         </nav>
-        <div className="ref-header">
+        <div className="ref-header flow">
           <h1>Primary Sources</h1>
           <Link className="ref-link-pill" href="/theologians/">
             Browse authors &amp; councils →
@@ -107,7 +107,7 @@ export default function SourcesIndexPage() {
           return (
             <section
               key={tradition}
-              style={{ marginBottom: 36 }}
+              className="flow"
               aria-labelledby={`sources-${tradition.toLowerCase().replace(/\s+/g, "-")}`}
             >
               <div
@@ -115,7 +115,6 @@ export default function SourcesIndexPage() {
                   display: "flex",
                   alignItems: "center",
                   gap: 10,
-                  marginBottom: 14,
                 }}
               >
                 <h2
@@ -130,7 +129,11 @@ export default function SourcesIndexPage() {
               </div>
               <div className="ref-grid">
                 {group.map((w) => (
-                  <article key={w.slug} className="ref-card">
+                  <Link
+                    key={w.slug}
+                    href={`/sources/${w.slug}/`}
+                    className="ref-card"
+                  >
                     <div
                       style={{
                         display: "flex",
@@ -142,14 +145,12 @@ export default function SourcesIndexPage() {
                       <Badge name={w.tradition} />
                       <span className="tag">{displayYear(w)}</span>
                     </div>
-                    <h3>
-                      <Link href={`/sources/${w.slug}/`}>{w.title}</Link>
-                    </h3>
+                    <h3>{w.title}</h3>
                     <p>
                       {w.author} · {w.entries.length}{" "}
                       {w.entries.length === 1 ? "excerpt" : "excerpts"}
                     </p>
-                  </article>
+                  </Link>
                 ))}
               </div>
             </section>

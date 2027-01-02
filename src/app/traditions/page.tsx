@@ -86,14 +86,14 @@ export default function TraditionsIndexPage() {
     <>
       <JsonLd data={jsonLd} />
       <SiteHeader active="traditions" />
-      <main className="guide wrap ref-page" id="main-content">
+      <main className="guide wrap ref-page flow" id="main-content">
         <nav className="crumbs" aria-label="Breadcrumb">
           <Link href="/">Doctrines</Link>
           <ChevronRight aria-hidden="true" />
           <span>Traditions</span>
         </nav>
 
-        <div className="ref-header">
+        <div className="ref-header flow">
           <h1>Christian Traditions</h1>
           <p>
             Explore distinctive theological emphases, historic confessions, and

@@ -284,8 +284,8 @@ export function HistoricalTimelineClient() {
     selectedStudy !== "all" ? studyMap.get(selectedStudy) : undefined;
 
   return (
-    <main className="wrap ref-page timeline-page" id="main-content">
-      <div className="ref-header">
+    <main className="wrap ref-page timeline-page flow" id="main-content">
+      <div className="ref-header flow">
         <h1>Historical Theology Timeline</h1>
         <p>
           Explore two millennia of Christian councils, confessions, and primary

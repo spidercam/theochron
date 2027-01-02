@@ -100,7 +100,7 @@ export default function BiblicalStoryPage() {
           <span>The Biblical Story</span>
         </nav>
 
-        <div className="ref-header">
+        <div className="ref-header flow">
           <h1>The Biblical Story</h1>
           <p>
             Trace ten stages of redemptive history from creation to new

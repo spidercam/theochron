@@ -72,7 +72,7 @@ export default function Page() {
       <JsonLd data={jsonLd} />
       <SiteHeader />
       <main id="main-content" className="wrap ref-page flow">
-        <div className="ref-header">
+        <div className="ref-header flow">
           <h1>Theologians &amp; councils</h1>
           <p>
             Browse individual writers, the communities that issued confessions,

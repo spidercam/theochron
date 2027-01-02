@@ -112,7 +112,7 @@ export default async function WorkDossierPage(props: {
     <>
       <JsonLd data={jsonLd} />
       <SiteHeader active="library" />
-      <main className="guide wrap ref-page" id="main-content">
+      <main className="guide wrap ref-page flow" id="main-content">
         <nav className="crumbs" aria-label="Breadcrumb">
           <Link href="/">Doctrines</Link>
           <ChevronRight aria-hidden="true" />
@@ -120,8 +120,8 @@ export default async function WorkDossierPage(props: {
           <ChevronRight aria-hidden="true" />
           <span>{work.title}</span>
         </nav>
-        <div className="ref-header">
-          <div style={{ display: "inline-flex", gap: 8, marginBottom: 12 }}>
+        <div className="ref-header flow">
+          <div style={{ display: "inline-flex", gap: 8 }}>
             <Link href={`/traditions/${traditionClass(work.tradition)}/`}>
               <Badge name={work.tradition} />
             </Link>
@@ -134,11 +134,7 @@ export default async function WorkDossierPage(props: {
             {byDoctrine.length}{" "}
             {byDoctrine.length === 1 ? "doctrine" : "doctrines"}
           </p>
-          {work.context && (
-            <p className="study-context" style={{ marginTop: 14 }}>
-              {work.context}
-            </p>
-          )}
+          {work.context && <p className="study-context">{work.context}</p>}
           <div className="study-actions-bar">
             <Link
               className="pill-btn"

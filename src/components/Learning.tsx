@@ -221,7 +221,7 @@ export function Learning() {
 
   return (
     <main id="main-content" className="wrap ref-page flow learn">
-      <div className="ref-header">
+      <div className="ref-header flow">
         <h1>Study theology</h1>
         <p>
           Follow a weekly course, map how doctrines connect, trace the biblical

@@ -11,8 +11,8 @@ export default function NotFound() {
   return (
     <>
       <SiteHeader />
-      <main className="wrap ref-page" id="main-content">
-        <div className="ref-header">
+      <main className="wrap ref-page flow" id="main-content">
+        <div className="ref-header flow">
           <h1>Page not found</h1>
           <p>
             The doctrine, study, or source you requested could not be found in

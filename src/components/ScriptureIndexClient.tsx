@@ -80,7 +80,7 @@ export function ScriptureIndexClient({ studies }: { studies: PassageStudy[] }) {
 
   return (
     <main className="wrap ref-page flow" id="main-content">
-      <div className="ref-header">
+      <div className="ref-header flow">
         <h1>Scripture Index</h1>
         <p>
           Trace {index.length} key biblical proof texts and exegetical tensions

@@ -91,10 +91,19 @@
   background: var(--surface);
   font-size: 15px;
   font-weight: 600;
+  text-decoration: none;
   transition:
     background-color 150ms ease,
     border-color 150ms ease,
     color 150ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .giving > a:hover {
+    background: var(--red-soft);
+    border-color: var(--red);
+    color: var(--red);
+    text-decoration: none;
+  }
 }
 .giving svg {
   width: 19px;

@@ -133,7 +133,7 @@ export default async function TraditionHubPage(props: {
     <>
       <JsonLd data={jsonLd} />
       <SiteHeader active="traditions" />
-      <main className="guide wrap ref-page" id="main-content">
+      <main className="guide wrap ref-page flow" id="main-content">
         <nav className="crumbs" aria-label="Breadcrumb">
           <Link href="/">Doctrines</Link>
           <ChevronRight aria-hidden="true" />
@@ -142,8 +142,8 @@ export default async function TraditionHubPage(props: {
           <span>{profile.name}</span>
         </nav>
 
-        <div className="ref-header">
-          <div style={{ display: "inline-flex", gap: 8, marginBottom: 12 }}>
+        <div className="ref-header flow">
+          <div style={{ display: "inline-flex", gap: 8 }}>
             <Badge name={profile.name} />
             <span className="tag">{profile.era}</span>
           </div>

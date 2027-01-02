@@ -111,7 +111,7 @@ export default async function Page(p: Props) {
           <Link href="/theologians/">Theologians &amp; councils</Link> /{" "}
           {a.tradition}
         </nav>
-        <div className="ref-header">
+        <div className="ref-header flow">
           <h1>{a.name}</h1>
           {a.bio && <p>{a.bio}</p>}
         </div>

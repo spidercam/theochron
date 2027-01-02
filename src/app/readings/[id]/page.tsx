@@ -113,7 +113,7 @@ export default async function Page(props: Props) {
           <Link href="/learn/">Learn</Link> /{" "}
           <Link href={`/doctrines/${r.area}/`}>{fields[r.area][0]}</Link>
         </nav>
-        <div className="ref-header">
+        <div className="ref-header flow">
           <span className="field-name">
             Guided study {i + 1} of {group.length}
           </span>

@@ -106,7 +106,7 @@ export default function ControversiesPage() {
           <span>Historical Controversies</span>
         </nav>
 
-        <div className="ref-header">
+        <div className="ref-header flow">
           <h1>Historical Controversies</h1>
           <p>
             {controversies.length} turning points in church history where

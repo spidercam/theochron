@@ -320,8 +320,8 @@ export function NotebookClient() {
   );
 
   return (
-    <main className="wrap ref-page" id="main-content">
-      <div className="ref-header">
+    <main className="wrap ref-page flow" id="main-content">
+      <div className="ref-header flow">
         <h1>Study Notebook</h1>
         <p>
           Your personal theological research workspace—collections, tags,

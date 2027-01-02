@@ -220,8 +220,8 @@ export function ComparisonMatrixClient() {
   }
 
   return (
-    <main className="wrap ref-page compare-page" id="main-content">
-      <div className="ref-header">
+    <main className="wrap ref-page compare-page flow" id="main-content">
+      <div className="ref-header flow">
         <h1>Doctrinal Comparison Matrix</h1>
         <p>
           Compare two or more Christian traditions across all {studies.length}{" "}
