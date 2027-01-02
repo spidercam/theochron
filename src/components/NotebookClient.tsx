@@ -1,5 +1,3 @@
-"use client";
-
 import { memo, useMemo, useState } from "react";
 import { readingStudies } from "../content/readingStudies";
 import Link from "./Link";
@@ -19,7 +17,8 @@ import {
   Upload,
   X,
 } from "lucide-react";
-import { doctrines } from "../catalog";
+import { doctrines } from "../content/outline";
+import { SITE_URL } from "../lib/seo";
 import { areas, fields, studies } from "../studies";
 import {
   detectImportConflicts,
@@ -166,7 +165,7 @@ export function NotebookClient() {
         "## Completed guided studies",
         "",
         ...completedReadings.map(
-          (r) => `- [${r.term}](https://www.theochron.com/readings/${r.id}/)`,
+          (r) => `- [${r.term}](${SITE_URL}/readings/${r.id}/)`,
         ),
         "",
       );
@@ -178,7 +177,7 @@ export function NotebookClient() {
         lines.push(
           `- **${s.title}**${done} (${fields[s.area][0]}) — ${s.claim}`,
         );
-        lines.push(`  https://www.theochron.com/studies/${s.id}/`);
+        lines.push(`  ${SITE_URL}/studies/${s.id}/`);
         if (data.tags[key]?.length) {
           lines.push(`  Tags: ${data.tags[key].map((t) => `#${t}`).join(" ")}`);
         }

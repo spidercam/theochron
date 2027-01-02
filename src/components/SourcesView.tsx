@@ -1,5 +1,3 @@
-"use client";
-
 import Link from "./Link";
 import { ArrowUpRight } from "lucide-react";
 import {

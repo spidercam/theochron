@@ -1,4 +1,5 @@
-import { traditionClass, type Tradition } from "../catalog";
+import type { Tradition } from "../content/outline";
+import { traditionClass } from "../lib/source";
 
 export function Badge({
   name,

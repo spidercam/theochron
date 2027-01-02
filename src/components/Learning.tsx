@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect, useMemo, useState } from "react";
 import Link from "./Link";
 import {
@@ -43,7 +41,7 @@ import {
   witnesses,
   type Area,
 } from "../studies";
-import { doctrines } from "../catalog";
+import { doctrines } from "../content/outline";
 import { useNotebook } from "../lib/notebook";
 import { studyScriptures } from "../scriptures";
 import { CardPattern } from "./CardPattern";

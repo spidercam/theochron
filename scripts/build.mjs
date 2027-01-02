@@ -242,17 +242,38 @@ export async function buildSite({
       ssrReadyPromise,
     ]);
 
-    // Extract hashed URLs for entries, CSS, and preloaded fonts
+    // Extract hashed URLs for entries, CSS, preloaded fonts, and entry modulepreload graph
     const entries = {};
+    const entryPreloads = {};
     let css = "";
     let supportCss = "";
     const preloadFonts = [];
+    const outputs = clientResult.metafile.outputs;
 
-    for (const [outPath, info] of Object.entries(
-      clientResult.metafile.outputs,
-    )) {
+    function toAssetUrl(outPath) {
       const rel = path.relative(stageDir, path.resolve(ROOT, outPath));
-      const url = "/" + rel.split(path.sep).join("/");
+      return "/" + rel.split(path.sep).join("/");
+    }
+
+    function collectPreloads(entryOutPath) {
+      const seen = new Set();
+      const stack = [entryOutPath];
+      while (stack.length) {
+        const current = stack.pop();
+        const meta = outputs[current];
+        if (!meta?.imports) continue;
+        for (const imp of meta.imports) {
+          if (imp.kind !== "import-statement") continue;
+          if (!imp.path.endsWith(".js") || seen.has(imp.path)) continue;
+          seen.add(imp.path);
+          stack.push(imp.path);
+        }
+      }
+      return [...seen].map(toAssetUrl).sort();
+    }
+
+    for (const [outPath, info] of Object.entries(outputs)) {
+      const url = toAssetUrl(outPath);
 
       if (info.entryPoint) {
         const ep = info.entryPoint;
@@ -266,6 +287,7 @@ export async function buildSite({
         ) {
           const name = path.basename(ep, path.extname(ep));
           entries[name] = url;
+          entryPreloads[name] = collectPreloads(outPath);
         }
       }
 
@@ -284,6 +306,7 @@ export async function buildSite({
       supportCss,
       preloadFonts: [...new Set(preloadFonts)],
       entries,
+      entryPreloads,
     };
 
     let pageCount = 0;

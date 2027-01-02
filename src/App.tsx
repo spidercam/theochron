@@ -1,5 +1,4 @@
-"use client";
-
+import { useSearchShortcut } from "./lib/useSearchShortcut";
 import { PrimaryNav } from "./components/PrimaryNav";
 import { Link } from "./components/Link";
 import { lazyComponent } from "./lib/lazy";
@@ -152,6 +151,7 @@ export function App({
   const [mac, setMac] = useState(true);
   const { data: notebook, toggleQuote } = useNotebook();
   const saved = notebook.savedQuotes;
+  const savedTotal = notebook.savedQuotes.length + notebook.savedStudies.length;
 
   const [overlay, setOverlay] = useState<"search" | "doctrines">();
   const [searchMounted, setSearchMounted] = useState(false);
@@ -277,33 +277,7 @@ export function App({
     detail,
   ]);
 
-  useEffect(() => {
-    function shortcut(e: KeyboardEvent) {
-      const dialogOpen = Boolean(
-        document.querySelector('[role="dialog"], dialog[open]'),
-      );
-      if (dialogOpen) return;
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        openSearch();
-        return;
-      }
-      if (
-        e.key === "/" &&
-        !e.metaKey &&
-        !e.ctrlKey &&
-        !e.altKey &&
-        !(e.target instanceof HTMLInputElement) &&
-        !(e.target instanceof HTMLTextAreaElement) &&
-        !(e.target instanceof HTMLSelectElement)
-      ) {
-        e.preventDefault();
-        openSearch();
-      }
-    }
-    window.addEventListener("keydown", shortcut);
-    return () => window.removeEventListener("keydown", shortcut);
-  }, [openSearch]);
+  useSearchShortcut(openSearch);
 
   useEffect(() => {
     if (!copiedAll) return;
@@ -583,10 +557,10 @@ export function App({
                 aria-hidden="true"
                 fill={tab === "Saved" ? "currentColor" : "none"}
               />
-              <span>Saved{saved.length ? " (" + saved.length + ")" : ""}</span>
-              {saved.length > 0 && (
+              <span>Saved{savedTotal ? ` (${savedTotal})` : ""}</span>
+              {savedTotal > 0 && (
                 <b className="saved-badge" aria-hidden="true">
-                  {saved.length}
+                  {savedTotal}
                 </b>
               )}
             </button>

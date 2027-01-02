@@ -15,11 +15,15 @@ export function domId(entryId: string) {
   );
 }
 
-export function sourceLink(entry: Entry) {
+export function sourceLink(entry: Pick<Entry, "tradition" | "url" | "quote">) {
   if (entry.tradition !== "Early Church") return entry.url;
   const start = entry.quote.replace(/^… /, "").split(" ").slice(0, 7).join(" ");
   return entry.url + "#:~:text=" + encodeURIComponent(start);
 }
-export function displayYear(work: Work) {
+export function displayYear(work: Pick<Work, "year" | "approximate">) {
   return work.approximate ? `c. ${work.year}` : String(work.year);
+}
+
+export function canonicalWorkTitle(title: string): string {
+  return title.split(" · ")[0].trim();
 }

@@ -37,6 +37,9 @@ jobs:
       - name: Test production build in Chrome
         run: pnpm run test:preview
 
+      - name: Check route performance budgets
+        run: pnpm run test:perf
+
       - name: Check page budgets and accessibility
         run: node .github/scripts/site-check.mjs
       - if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'

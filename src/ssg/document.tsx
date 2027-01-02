@@ -10,6 +10,7 @@ export interface AssetManifest {
   supportCss: string;
   preloadFonts: string[];
   entries: Record<string, string>;
+  entryPreloads?: Record<string, string[]>;
 }
 
 function escapeAttr(value: string): string {
@@ -140,6 +141,9 @@ export function renderDocument({
         `<link rel="preload" as="font" type="font/woff2" crossorigin href="${escapeAttr(href)}">`,
     )
     .join("");
+  const modulePreloads = (assets.entryPreloads?.[entry] ?? [])
+    .map((href) => `<link rel="modulepreload" href="${escapeAttr(href)}">`)
+    .join("");
   const stylesheets = [
     `<link rel="stylesheet" href="${escapeAttr(assets.css)}">`,
     extraCss ? `<link rel="stylesheet" href="${escapeAttr(extraCss)}">` : "",
@@ -150,5 +154,5 @@ export function renderDocument({
       : "";
   const entryScript = `<script type="module" src="${escapeAttr(assets.entries[entry])}"></script>`;
 
-  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2f4ee"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1e1b18">${renderHeadTags(meta)}${preloads}${stylesheets}</head><body>${body}${propsTag}${entryScript}</body></html>`;
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2f4ee"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1e1b18">${renderHeadTags(meta)}${preloads}${modulePreloads}${stylesheets}</head><body>${body}${propsTag}${entryScript}</body></html>`;
 }

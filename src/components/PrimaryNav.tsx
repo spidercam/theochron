@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect, useState, type ReactNode } from "react";
 import { Menu, X } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@ui-sdk/react/popover";

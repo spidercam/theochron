@@ -1,4 +1,3 @@
-"use client";
 import { useNotebook } from "../lib/notebook";
 export function CompleteReading({ id }: { id: string }) {
   const { data, toggleCompleted } = useNotebook();

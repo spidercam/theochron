@@ -1,6 +1,4 @@
-"use client";
-
-import { readingStudies } from "../content/readingStudies";
+import type { ReadingStudy } from "../content/readingStudies";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useProgressiveList } from "../lib/useProgressiveList";
 import Link from "./Link";
@@ -21,6 +19,8 @@ const index = buildScriptureIndex();
 
 export function ScriptureIndexClient({ studies }: { studies: PassageStudy[] }) {
   const [readingsOpen, setReadingsOpen] = useState(false);
+  const [readingStudies, setReadingStudies] =
+    useState<readonly ReadingStudy[]>();
   const studyMap = useMemo(
     () => new Map(studies.map((s) => [s.id, s])),
     [studies],
@@ -47,13 +47,21 @@ export function ScriptureIndexClient({ studies }: { studies: PassageStudy[] }) {
   }, []);
   const tokens = useMemo(() => tokenizeQuery(query), [query]);
 
+  const needsReadings = readingsOpen || tokens.length > 0;
+  useEffect(() => {
+    if (!needsReadings || readingStudies) return;
+    void import("../content/readingStudies").then((module) =>
+      setReadingStudies(module.readingStudies),
+    );
+  }, [needsReadings, readingStudies]);
+
   const selectPassage = useCallback((ref: string) => {
     setRole("all");
     setTestament("all");
     setQuery(ref);
     search.current?.focus();
   }, []);
-  const guided = readingStudies.filter(
+  const guided = (readingStudies ?? []).filter(
     (r) =>
       matchesTokens([r.ref, r.term, r.question].join(" "), tokens) &&
       (testament === "all" || testament === testamentFor(r.ref)) &&
@@ -200,12 +208,14 @@ export function ScriptureIndexClient({ studies }: { studies: PassageStudy[] }) {
             </div>
           </section>
         )}
-      {!!guided.length && (
+      {(!readingStudies || guided.length > 0) && (
         <details
           className="lesson-guide"
           onToggle={(e) => setReadingsOpen(e.currentTarget.open)}
         >
-          <summary>Guided readings · {guided.length}</summary>
+          <summary>
+            Guided readings{readingStudies && ` · ${guided.length}`}
+          </summary>
           {readingsOpen &&
             guided.map((r) => (
               <p key={r.id}>

@@ -1,12 +1,13 @@
 import type { PortraitKey } from "./portraits";
 import type { Tradition } from "./content/outline";
+import { canonicalWorkTitle } from "./lib/source";
 import { works } from "./content/works";
 import { entries, type Entry } from "./content/excerpts";
 export * from "./content/outline";
 export { works } from "./content/works";
 export { entries, type Entry } from "./content/excerpts";
 export * from "./lib/source";
-export const entriesById: ReadonlyMap<string, Entry> = new Map(
+export const entriesById: ReadonlyMap<string, Entry> = /* @__PURE__ */ new Map(
   entries.map((entry) => [entry.id, entry]),
 );
 
@@ -56,10 +57,6 @@ export function isStandardWork(workKey: string, title: string): boolean {
     tier === "confession" ||
     tier === "catechism"
   );
-}
-
-export function canonicalWorkTitle(title: string): string {
-  return title.split(" · ")[0].trim();
 }
 
 function makeSlug(text: string): string {

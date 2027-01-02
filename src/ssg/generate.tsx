@@ -15,7 +15,10 @@ import {
 import { AppPreferences } from "../components/AppPreferences";
 import { SkipChromeContext } from "../components/ChromeContext";
 import { ComparisonMatrixClient } from "../components/ComparisonMatrixClient";
-import { GlossaryClient } from "../components/GlossaryClient";
+import {
+  GlossaryClient,
+  type GlossarySource,
+} from "../components/GlossaryClient";
 import { HistoricalTimelineClient } from "../components/HistoricalTimelineClient";
 import { Learning } from "../components/Learning";
 import { NotebookClient } from "../components/NotebookClient";
@@ -24,7 +27,9 @@ import { ScriptureIndexClient } from "../components/ScriptureIndexClient";
 import { SiteFooter } from "../components/SiteFooter";
 import { SiteHeader, type NavSection } from "../components/SiteHeader";
 import { DivisionGuide, StudyGuide } from "../components/StudyGuide";
+import { glossaryTerms, type GlossaryTerm } from "../content/glossary";
 import { readingStudies } from "../content/readingStudies";
+import { studyScriptures } from "../scriptures";
 import { traditionProfiles } from "../content/traditions";
 import { profiles } from "../profiles";
 import { areas, fields, studies, type Area } from "../studies";
@@ -321,9 +326,68 @@ export async function generateSite({
       }),
     );
 
+    const glossaryRelatedSourceIds: Record<string, string[]> = {};
+    const glossarySourcesById: Record<string, GlossarySource> = {};
+    const glossaryRelatedScriptures: Record<string, string[]> = {};
+    const glossaryReadingIds = readingStudies.map((r) => r.id);
+
+    for (const term of glossaryTerms as readonly GlossaryTerm[]) {
+      const needles = [
+        term.term.toLowerCase().split("(")[0].trim(),
+        ...(term.original
+          ? [
+              term.original
+                .toLowerCase()
+                .replace(/[^a-z\s]/g, "")
+                .trim(),
+            ]
+          : []),
+      ].filter((n) => n.length >= 4);
+      const direct = entries
+        .filter((e) => {
+          if (e.doctrine !== term.area) return false;
+          const hay =
+            `${e.quote} ${e.topic} ${e.title} ${e.context ?? ""}`.toLowerCase();
+          return needles.some((n) => hay.includes(n));
+        })
+        .slice(0, 3);
+      if (direct.length) {
+        glossaryRelatedSourceIds[term.id] = direct.map((e) => {
+          if (!glossarySourcesById[e.id]) {
+            glossarySourcesById[e.id] = {
+              id: e.id,
+              author: e.author,
+              title: e.title,
+              section: e.section,
+              year: e.year,
+              ...(e.approximate ? { approximate: e.approximate } : {}),
+              tradition: e.tradition,
+              quote: e.quote,
+              url: e.url,
+            };
+          }
+          return e.id;
+        });
+      }
+
+      const refs = new Set<string>();
+      for (const sid of term.studies) {
+        for (const sc of studyScriptures[sid] ?? []) {
+          refs.add(sc.ref);
+          if (refs.size >= 4) break;
+        }
+        if (refs.size >= 4) break;
+      }
+      if (refs.size) glossaryRelatedScriptures[term.id] = Array.from(refs);
+    }
+
     const glossaryProps = {
       fields,
       studies: studies.map(({ id, title }) => ({ id, title })),
+      relatedSourceIds: glossaryRelatedSourceIds,
+      sourcesById: glossarySourcesById,
+      relatedScriptures: glossaryRelatedScriptures,
+      readingIds: glossaryReadingIds,
     };
     addPage(
       "/glossary/",

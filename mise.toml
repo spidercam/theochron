@@ -65,12 +65,17 @@ run = [
   "pnpm run test:unit",
   "pnpm run build",
   "pnpm run test:preview",
+  "pnpm run test:perf",
   "node .github/scripts/site-check.mjs",
 ]
 
 [tasks."test:site"]
 description = "Check the existing export against performance and accessibility budgets"
 run = "node .github/scripts/site-check.mjs"
+
+[tasks."test:perf"]
+description = "Run route LCP, DOM budget, progressive list, and print checks against dist/"
+run = "pnpm run test:perf"
 
 [tasks."check:content"]
 description = "Validate Scripture references, reading paths, studies and source records"

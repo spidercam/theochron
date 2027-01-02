@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect, useState } from "react";
 import { auditLabel, editionCredit } from "../lib/audit";
 import Link from "./Link";
@@ -20,13 +18,10 @@ import {
   DialogContent,
   DialogTitle,
 } from "@ui-sdk/react/dialog";
-import {
-  canonicalWorkTitle,
-  displayYear,
-  sourceLink,
-  traditionMeta,
-  type Entry,
-} from "../catalog";
+import { canonicalWorkTitle, displayYear, sourceLink } from "../lib/source";
+import { traditionMeta } from "../content/outline";
+import type { Entry } from "../content/excerpts";
+import { SITE_URL } from "../lib/seo";
 import { portraits } from "../portraits";
 import { copyText, formatCitation, slugify } from "../utils";
 import { useNotebook } from "../lib/notebook";
@@ -187,7 +182,7 @@ export function QuoteModal({
               </button>
               <CiteMenu
                 getCitation={(fmt) => formatCitation(entry, fmt)}
-                permalink={`https://www.theochron.com/#doctrine=${entry.doctrine}&quote=${encodeURIComponent(entry.id)}`}
+                permalink={`${SITE_URL}/#doctrine=${entry.doctrine}&quote=${encodeURIComponent(entry.id)}`}
               />
               <button
                 type="button"

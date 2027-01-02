@@ -15,6 +15,7 @@ import {
   type Stance,
   type Study,
 } from "../studies";
+import { buildInlineWitnessId } from "./citationId";
 import { slugify } from "../utils";
 
 export type WitnessRecord = {
@@ -73,16 +74,6 @@ function parseAuthorAndTitle(source: string): {
     };
   }
   return { author: source.trim(), title: source.trim() };
-}
-
-function buildInlineWitnessId(
-  studyId: string,
-  tradition: Tradition,
-  citation: Pick<Citation, "year" | "source">,
-): string {
-  const tSlug = slugify(tradition);
-  const sSlug = slugify(citation.source).slice(0, 48);
-  return `w:${studyId}:${tSlug}:${citation.year}:${sSlug}`;
 }
 
 export function getCitationId(

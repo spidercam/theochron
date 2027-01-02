@@ -1,9 +1,8 @@
-"use client";
-
 import { Fragment, useState, type MouseEvent } from "react";
 import { readingStudies } from "../content/readingStudies";
 import { DoctrineGuide } from "./DoctrineGuide";
 import { auditLabel, editionCredit } from "../lib/audit";
+import { SITE_URL } from "../lib/seo";
 import { doctrineOverviews } from "../content/doctrineOverviews";
 import { CardPattern } from "./CardPattern";
 import { focusDialogTitle } from "../lib/dialogFocus";
@@ -840,13 +839,13 @@ export function StudyGuide({
                 {studyDone ? "Studied" : "Mark studied"}
               </button>
               <CiteMenu
-                permalink={`https://www.theochron.com/studies/${study.id}/`}
+                permalink={`${SITE_URL}/studies/${study.id}/`}
                 getCitation={(fmt) =>
                   formatStudyCitation(
                     {
                       source: `Theochron · ${study.title}`,
                       date: "2026",
-                      url: `https://www.theochron.com/studies/${study.id}/`,
+                      url: `${SITE_URL}/studies/${study.id}/`,
                       paraphrase: study.claim,
                     },
                     fmt,

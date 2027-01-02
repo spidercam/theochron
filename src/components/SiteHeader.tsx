@@ -1,5 +1,4 @@
-"use client";
-
+import { useSearchShortcut } from "../lib/useSearchShortcut";
 import { lazyComponent } from "../lib/lazy";
 import {
   useCallback,
@@ -58,26 +57,8 @@ export function SiteHeader({
         navigator.platform || navigator.userAgent || "",
       ),
     );
-    function onKey(e: KeyboardEvent) {
-      const activeEl = document.activeElement;
-      const typing =
-        activeEl instanceof HTMLInputElement ||
-        activeEl instanceof HTMLTextAreaElement ||
-        activeEl instanceof HTMLSelectElement ||
-        (activeEl instanceof HTMLElement && activeEl.isContentEditable);
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        openSearch();
-        return;
-      }
-      if (e.key === "/" && !e.metaKey && !e.ctrlKey && !e.altKey && !typing) {
-        e.preventDefault();
-        openSearch();
-      }
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [openSearch]);
+  }, []);
+  useSearchShortcut(openSearch);
 
   const savedTotal = data.savedQuotes.length + data.savedStudies.length;
 
@@ -102,16 +83,16 @@ export function SiteHeader({
               Doctrines
             </Link>
             <Link
-              href="/compare/"
-              aria-current={active === "compare" ? "page" : undefined}
-            >
-              Compare
-            </Link>
-            <Link
               href="/timeline/"
               aria-current={active === "timeline" ? "page" : undefined}
             >
               Timeline
+            </Link>
+            <Link
+              href="/compare/"
+              aria-current={active === "compare" ? "page" : undefined}
+            >
+              Compare
             </Link>
             <Link
               href="/#scope=all&tab=Timeline"

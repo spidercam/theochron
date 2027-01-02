@@ -1,5 +1,3 @@
-"use client";
-
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { focusDialogTitle } from "../lib/dialogFocus";
 import { useProgressiveList } from "../lib/useProgressiveList";
@@ -22,17 +20,10 @@ import {
   DialogContent,
   DialogTitle,
 } from "@ui-sdk/react/dialog";
-import {
-  canonicalWorkTitle,
-  displayYear,
-  entries,
-  sourceLink,
-  type Entry,
-} from "../catalog";
+import type { Entry } from "../content/excerpts";
+import { canonicalWorkTitle, displayYear, sourceLink } from "../lib/source";
 import { glossaryTerms, type GlossaryTerm } from "../content/glossary";
 import { auditLabel } from "../lib/audit";
-import { readingStudies } from "../content/readingStudies";
-import { studyScriptures } from "../scriptures";
 import type { Area, Study } from "../studies";
 import {
   formatCitation,
@@ -43,57 +34,35 @@ import {
 import { CardPattern } from "./CardPattern";
 import { CiteMenu } from "./CiteMenu";
 
-function findSources(term: GlossaryTerm): Entry[] {
-  const needles = [
-    term.term.toLowerCase().split("(")[0].trim(),
-    ...(term.original
-      ? [
-          term.original
-            .toLowerCase()
-            .replace(/[^a-z\s]/g, "")
-            .trim(),
-        ]
-      : []),
-  ].filter((n) => n.length >= 4);
-
-  const direct = entries.filter((e) => {
-    if (e.doctrine !== term.area) return false;
-    const hay =
-      `${e.quote} ${e.topic} ${e.title} ${e.context ?? ""}`.toLowerCase();
-    return needles.some((n) => hay.includes(n));
-  });
-  return direct.slice(0, 3);
-}
-
-const sourcesByTerm = new Map<string, Entry[]>();
-const readingIds = new Set(readingStudies.map((r) => r.id));
-
-function relatedSourcesForTerm(term: GlossaryTerm) {
-  const cached = sourcesByTerm.get(term.id);
-  if (cached) return cached;
-  const sources = findSources(term);
-  sourcesByTerm.set(term.id, sources);
-  return sources;
-}
-
-function relatedScripturesForTerm(term: GlossaryTerm): string[] {
-  const refs = new Set<string>();
-  for (const sid of term.studies) {
-    for (const sc of studyScriptures[sid] ?? []) {
-      refs.add(sc.ref);
-      if (refs.size >= 4) return Array.from(refs);
-    }
-  }
-  return Array.from(refs);
-}
+export type GlossarySource = Pick<
+  Entry,
+  | "id"
+  | "author"
+  | "title"
+  | "section"
+  | "year"
+  | "approximate"
+  | "tradition"
+  | "quote"
+  | "url"
+>;
 
 export function GlossaryClient({
   studies,
   fields,
+  relatedSourceIds,
+  sourcesById,
+  relatedScriptures,
+  readingIds,
 }: {
   studies: Pick<Study, "id" | "title">[];
   fields: typeof import("../studies").fields;
+  relatedSourceIds: Record<string, readonly string[]>;
+  sourcesById: Record<string, GlossarySource>;
+  relatedScriptures: Record<string, readonly string[]>;
+  readingIds: readonly string[];
 }) {
+  const readingIdSet = useMemo(() => new Set(readingIds), [readingIds]);
   const areas = Object.keys(fields) as Area[];
   const studyMap = useMemo(
     () => new Map(studies.map((s) => [s.id, s])),
@@ -144,15 +113,22 @@ export function GlossaryClient({
   }, [target, filtered, visible.length, reveal]);
 
   const activeSources = useMemo(
-    () => (activeTerm ? relatedSourcesForTerm(activeTerm) : []),
-    [activeTerm],
+    () =>
+      activeTerm
+        ? (relatedSourceIds[activeTerm.id] ?? [])
+            .map((id) => sourcesById[id])
+            .filter((src): src is GlossarySource => Boolean(src))
+        : [],
+    [activeTerm, relatedSourceIds, sourcesById],
   );
   const navigableTerms = useMemo(
     () =>
       activeTerm
-        ? filtered.filter((item) => relatedSourcesForTerm(item).length > 0)
+        ? filtered.filter(
+            (item) => (relatedSourceIds[item.id]?.length ?? 0) > 0,
+          )
         : [],
-    [filtered, activeTerm],
+    [filtered, activeTerm, relatedSourceIds],
   );
   const activeIndex = activeTerm
     ? navigableTerms.findIndex((item) => item.id === activeTerm.id)
@@ -236,6 +212,9 @@ export function GlossaryClient({
             studyMap={studyMap}
             key={item.id}
             fields={fields}
+            sourceCount={relatedSourceIds[item.id]?.length ?? 0}
+            scRefs={relatedScriptures[item.id]}
+            hasReading={readingIdSet.has(item.id)}
             onOpen={setActiveTerm}
           />
         ))}
@@ -375,15 +354,19 @@ const GlossaryCard = memo(function GlossaryCard({
   item,
   studyMap,
   fields,
+  sourceCount = 0,
+  scRefs = [],
+  hasReading,
   onOpen,
 }: {
   item: GlossaryTerm;
   studyMap: ReadonlyMap<string, Pick<Study, "id" | "title">>;
   fields: typeof import("../studies").fields;
+  sourceCount?: number;
+  scRefs?: readonly string[];
+  hasReading: boolean;
   onOpen: (term: GlossaryTerm) => void;
 }) {
-  const sources = relatedSourcesForTerm(item);
-  const scRefs = relatedScripturesForTerm(item);
   return (
     <article className="ref-card glossary-card flow" id={item.id}>
       <div className="path-meta">
@@ -391,7 +374,7 @@ const GlossaryCard = memo(function GlossaryCard({
         {item.language && <span>{item.language}</span>}
       </div>
       <h2>{item.term}</h2>
-      {readingIds.has(item.id) && (
+      {hasReading && (
         <Link className="ref-link-pill" href={`/readings/${item.id}/`}>
           Guided study →
         </Link>
@@ -446,7 +429,7 @@ const GlossaryCard = memo(function GlossaryCard({
           </div>
         )}
       </div>
-      {sources.length > 0 && (
+      {sourceCount > 0 && (
         <button
           type="button"
           className="glossary-sources-trigger"
@@ -454,8 +437,8 @@ const GlossaryCard = memo(function GlossaryCard({
           onClick={() => onOpen(item)}
         >
           <span>
-            {sources.length}{" "}
-            {sources.length === 1 ? "primary source" : "primary sources"}
+            {sourceCount}{" "}
+            {sourceCount === 1 ? "primary source" : "primary sources"}
           </span>
           <ChevronRight aria-hidden="true" />
         </button>

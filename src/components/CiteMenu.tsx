@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect, useState } from "react";
 import { Check, Copy, Link2 } from "lucide-react";
 import {

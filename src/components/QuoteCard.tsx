@@ -1,14 +1,9 @@
 import { auditLabel } from "../lib/audit";
 import { BookOpen, Bookmark, ExternalLink, Landmark, Info } from "lucide-react";
-import {
-  doctrines,
-  displayYear,
-  domId,
-  sourceLink,
-  traditionClass,
-  type Entry,
-  type Topic,
-} from "../catalog";
+import { doctrines, type Topic } from "../content/outline";
+import type { Entry } from "../content/excerpts";
+import { displayYear, domId, sourceLink, traditionClass } from "../lib/source";
+import { SITE_URL } from "../lib/seo";
 import { portraits } from "../portraits";
 import { formatCitation } from "../utils";
 import { Badge } from "./Badge";
@@ -121,7 +116,7 @@ export function QuoteCard({
           <CiteMenu
             compact
             getCitation={(fmt) => formatCitation(entry, fmt)}
-            permalink={`https://www.theochron.com/#doctrine=${entry.doctrine}&quote=${encodeURIComponent(entry.id)}`}
+            permalink={`${SITE_URL}/#doctrine=${entry.doctrine}&quote=${encodeURIComponent(entry.id)}`}
           />
           {onSelectTopic ? (
             <button

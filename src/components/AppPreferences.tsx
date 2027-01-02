@@ -1,5 +1,3 @@
-"use client";
-
 import type { ReactNode } from "react";
 import { Preferences } from "@ui-sdk/react/preferences";
 import { colorScheme, readerScale } from "../theme";

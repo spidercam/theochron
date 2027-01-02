@@ -1,5 +1,3 @@
-"use client";
-
 import { BookOpenText, SlidersHorizontal } from "lucide-react";
 import {
   Popover,
@@ -95,12 +93,7 @@ export function ReaderPrefs() {
 
 export function PrintButton() {
   return (
-    <button
-      type="button"
-      className="pill-btn"
-      onClick={() => window.print()}
-      aria-label="Print study sheet"
-    >
+    <button type="button" className="pill-btn" onClick={() => window.print()}>
       <SlidersHorizontal aria-hidden="true" />
       Print sheet
     </button>

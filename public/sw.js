@@ -1,6 +1,7 @@
 const CACHE_NAME = "theochron-offline-v4";
 const ASSETS = "theochron-assets-v2";
 const MAX_CACHE_ENTRIES = 120;
+const MAX_ASSET_ENTRIES = 320;
 const PRECACHE_URLS = [
   "/",
   "/compare/",
@@ -15,9 +16,9 @@ const PRECACHE_URLS = [
   "/paper.webp",
 ];
 
-async function pruneCache(cache) {
+async function pruneCache(cache, limit = MAX_CACHE_ENTRIES) {
   const keys = await cache.keys();
-  const excess = keys.length - MAX_CACHE_ENTRIES;
+  const excess = keys.length - limit;
   if (excess <= 0) return;
   const removable = keys.filter((key) => {
     const url = new URL(key.url);
@@ -61,7 +62,10 @@ async function remember(path, cacheName) {
   const cache = await caches.open(cacheName);
   if (await cache.match(path)) return;
   await cache.add(new Request(path, { cache: "force-cache" }));
-  await pruneCache(cache);
+  await pruneCache(
+    cache,
+    cacheName === ASSETS ? MAX_ASSET_ENTRIES : MAX_CACHE_ENTRIES,
+  );
 }
 
 self.addEventListener("message", (event) => {
@@ -114,7 +118,11 @@ self.addEventListener("fetch", (event) => {
       return { response };
     const saved = cache
       .put(key, response.clone())
-      .then(() => !cached && pruneCache(cache));
+      .then(
+        () =>
+          !cached &&
+          pruneCache(cache, asset ? MAX_ASSET_ENTRIES : MAX_CACHE_ENTRIES),
+      );
     return { response, saved };
   })();
   event.respondWith(result.then(({ response }) => response));

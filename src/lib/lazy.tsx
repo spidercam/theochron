@@ -1,5 +1,3 @@
-"use client";
-
 import { lazy, Suspense, useEffect, useState, type ComponentType } from "react";
 
 export function lazyComponent<P extends object>(

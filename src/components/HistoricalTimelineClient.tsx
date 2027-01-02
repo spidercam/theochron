@@ -1,5 +1,3 @@
-"use client";
-
 import { useProgressiveList } from "../lib/useProgressiveList";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import Link from "./Link";
@@ -16,7 +14,8 @@ import {
   SegmentedControl,
   SegmentedControlItem,
 } from "@ui-sdk/react/segmented-control";
-import { traditionClass, traditions, type Tradition } from "../catalog";
+import { traditions, type Tradition } from "../content/outline";
+import { traditionClass } from "../lib/source";
 import { areas, fields, studies, type Area } from "../studies";
 import {
   allTimelineEvents,

@@ -1,5 +1,3 @@
-"use client";
-
 import { auditLabel, editionCredit } from "../lib/audit";
 import Link from "./Link";
 import { Bookmark, ExternalLink, Landmark, X } from "lucide-react";
@@ -10,7 +8,7 @@ import {
   DialogContent,
   DialogTitle,
 } from "@ui-sdk/react/dialog";
-import { traditionMeta } from "../catalog";
+import { traditionMeta } from "../content/outline";
 import { studiesForSource, type ResolvedSource } from "../lib/witnesses";
 import { useNotebook } from "../lib/notebook";
 import { formatStudyCitation } from "../utils";

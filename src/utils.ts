@@ -25,7 +25,17 @@ export function slugify(text: string): string {
 }
 
 export function formatCitation(
-  entry: Entry,
+  entry: Pick<
+    Entry,
+    | "author"
+    | "title"
+    | "section"
+    | "year"
+    | "approximate"
+    | "tradition"
+    | "quote"
+    | "url"
+  >,
   format: CitationFormat = "plain",
 ): string {
   const year = displayYear(entry);

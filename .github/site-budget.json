@@ -10,11 +10,32 @@
       "totalKiB": 436
     },
     "/glossary/": {
-      "jsKiB": 312,
+      "jsKiB": 235,
       "cssKiB": 32,
       "imageKiB": 0,
       "fontKiB": 59,
-      "totalKiB": 484
+      "totalKiB": 420
+    },
+    "/compare/": {
+      "jsKiB": 360,
+      "cssKiB": 32,
+      "imageKiB": 0,
+      "fontKiB": 59,
+      "totalKiB": 520
+    },
+    "/timeline/": {
+      "jsKiB": 360,
+      "cssKiB": 32,
+      "imageKiB": 0,
+      "fontKiB": 59,
+      "totalKiB": 520
+    },
+    "/studies/baptism/": {
+      "jsKiB": 435,
+      "cssKiB": 32,
+      "imageKiB": 0,
+      "fontKiB": 59,
+      "totalKiB": 590
     }
   },
   "search": {

@@ -1338,6 +1338,7 @@ a.ref-card :is(h2, h3) {
 }
 .ref-link-pill {
   display: inline-flex;
+  min-height: 28px;
   align-items: center;
   gap: 5px;
   padding: 4px 10px;
@@ -2516,12 +2517,6 @@ a.ref-card :is(h2, h3) {
 }
 .timeline-summary .method {
   margin: 0;
-}
-@media screen {
-  .timeline-card {
-    content-visibility: auto;
-    contain-intrinsic-block-size: auto 170px;
-  }
 }
 .timeline-stream-list {
   list-style: none;

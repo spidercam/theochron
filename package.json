@@ -11,6 +11,7 @@
     "build": "node scripts/build.mjs",
     "preview": "serve dist -l tcp://127.0.0.1:4310 --no-clipboard",
     "test:preview": "node --import ./tests/ts-loader.mjs tests/preview.mjs && node tests/learning.mjs && node tests/glossary-offline.mjs",
+    "test:perf": "node tests/route-performance.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "biome lint --diagnostic-level=warn src tests scripts smoke.mjs",
     "test:unit": "node --import ./tests/ts-loader.mjs --test tests/integrity.test.mjs",

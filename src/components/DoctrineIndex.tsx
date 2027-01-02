@@ -1,5 +1,3 @@
-"use client";
-
 import { useRef, useState, type MouseEvent, type ReactNode } from "react";
 import Link from "./Link";
 import {

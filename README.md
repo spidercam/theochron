@@ -4,7 +4,7 @@
 
 ## Local development
 
-With [mise](https://mise.jdx.dev/) installed, run `mise run dev` (or `pnpm install --frozen-lockfile` and `pnpm run dev`) to start the server at `http://127.0.0.1:5173`. With that server running and Google Chrome installed, run `mise run test` (or `pnpm test`) in another terminal after building `dist/` for the smoke and learning tests. Set `APP_URL` if using a different port. Run `mise run build` (or `pnpm run build`) for a type-checked static site in `dist/`.
+With [mise](https://mise.jdx.dev/) installed, run `mise run dev` (or `pnpm install --frozen-lockfile` and `pnpm run dev`) to start the server at `http://127.0.0.1:4310`. With that server running and Google Chrome installed, run `mise run test` (or `pnpm test`) in another terminal after building `dist/` for the smoke and learning tests. Set `APP_URL` if using a different port. Run `mise run build` (or `pnpm run build`) for a type-checked static site in `dist/`.
 
 For a focused rerun against that server, use `pnpm run test:smoke theme`. Choose one or more of `reader`, `support`, `theme`, and `accessibility`. Each run also checks the homepage HTML on production previews. With no arguments all four suites run. Use `pnpm test` for the full check including the learning tests, which read the built `dist/` directory.
 

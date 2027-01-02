@@ -6,7 +6,7 @@ import { chromium } from "playwright";
 import serve from "serve-handler";
 
 const server = createServer((req, res) => serve(req, res, { public: "dist" }));
-const browser = await chromium.launch();
+const browser = await chromium.launch({ channel: "chrome" });
 try {
   server.listen(0, "127.0.0.1");
   await once(server, "listening");
@@ -99,31 +99,10 @@ try {
         await new Promise(requestAnimationFrame);
       }
     });
-    // Allow the last viewport's queued prefetches to settle.
-    await page.waitForTimeout(600);
-    const metrics = await page.evaluate(() => {
-      const routes = performance
-        .getEntriesByType("resource")
-        .filter((entry) => new URL(entry.name).pathname.endsWith(".txt"));
-      return {
-        routeRequests: routes.length,
-        decodedRouteBytes: routes.reduce(
-          (sum, entry) => sum + entry.decodedBodySize,
-          0,
-        ),
-      };
-    });
-    results.push({ route, initialLcpMs, ...initial, ...metrics });
+    results.push({ route, initialLcpMs, ...initial });
     await page.close();
   }
   console.table(results);
-  // Leave room for shared navigation, but catch eager loading of entire indexes.
-  for (const { route, routeRequests } of results) {
-    assert.ok(
-      routeRequests < 40,
-      `${route} prefetched ${routeRequests} route files`,
-    );
-  }
 } finally {
   await browser.close();
   server.close();

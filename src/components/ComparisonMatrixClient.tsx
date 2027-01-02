@@ -1,5 +1,3 @@
-"use client";
-
 import { Fragment, useEffect, useMemo, useState } from "react";
 import Link from "./Link";
 import {
@@ -11,7 +9,9 @@ import {
   Copy,
   Link2,
 } from "lucide-react";
-import { traditionClass, traditions, type Tradition } from "../catalog";
+import { traditions, type Tradition } from "../content/outline";
+import { traditionClass } from "../lib/source";
+import { SITE_URL } from "../lib/seo";
 import { areas, fields, studies, type Area, type Study } from "../studies";
 import { auditLabel } from "../lib/audit";
 import {
@@ -20,7 +20,7 @@ import {
   studyTaxonomies,
 } from "../positions";
 import { useNotebook } from "../lib/notebook";
-import { getCitationId } from "../lib/witnesses";
+import { getCitationId } from "../lib/citationId";
 import {
   copyText,
   formatStudyCitation,
@@ -210,7 +210,7 @@ export function ComparisonMatrixClient() {
         const label = witnessPosition(s, t);
         return pos ? `${pos} (${label})` : label;
       });
-      return `| [${s.title}](https://www.theochron.com/studies/${s.id}/) | ${cells.join(" | ")} |`;
+      return `| [${s.title}](${SITE_URL}/studies/${s.id}/) | ${cells.join(" | ")} |`;
     });
     const ok = await copyText([header, sep, ...rows].join("\n"));
     if (ok) {
