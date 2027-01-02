@@ -574,13 +574,21 @@ export function parseSearchQuery(raw: string): ParsedQuery {
   };
 }
 
+let dpPrev = new Uint16Array(64);
+let dpCurr = new Uint16Array(64);
+
 function editDistanceWithin(a: string, b: string, maxDist: number): boolean {
   if (Math.abs(a.length - b.length) > maxDist) return false;
   if (a === b) return true;
   const lenA = a.length;
   const lenB = b.length;
-  let prev = new Array<number>(lenB + 1);
-  let curr = new Array<number>(lenB + 1);
+  if (lenB + 1 > dpPrev.length) {
+    const nextSize = Math.max(lenB + 1, dpPrev.length * 2);
+    dpPrev = new Uint16Array(nextSize);
+    dpCurr = new Uint16Array(nextSize);
+  }
+  let prev = dpPrev;
+  let curr = dpCurr;
   for (let j = 0; j <= lenB; j++) prev[j] = j;
 
   for (let i = 1; i <= lenA; i++) {

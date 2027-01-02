@@ -146,6 +146,11 @@ export function HistoricalTimelineClient() {
   const [query, setQuery] = useState("");
   const [inspected, setInspected] = useState<ResolvedSource | undefined>();
   const [hydrated, setHydrated] = useState(false);
+  const [expandedState, setExpandedState] = useState<{
+    key: TimelineEvent[] | null;
+    set: Set<Tradition>;
+  }>({ key: null, set: new Set() });
+  const trackRefs = useRef<Map<Tradition, HTMLElement>>(new Map());
 
   useEffect(() => {
     const syncFromUrl = () => {
@@ -224,14 +229,47 @@ export function HistoricalTimelineClient() {
     view === "stream",
   );
 
+  const eraGroups = useMemo(() => {
+    const visibleByEra = new Map<HistoricalEraId, TimelineEvent[]>();
+    const totalByEra = new Map<HistoricalEraId, number>();
+    for (const ev of visible) {
+      const id = getEraForYear(ev.year);
+      const list = visibleByEra.get(id);
+      if (list) list.push(ev);
+      else visibleByEra.set(id, [ev]);
+    }
+    for (const ev of filtered) {
+      const id = getEraForYear(ev.year);
+      totalByEra.set(id, (totalByEra.get(id) ?? 0) + 1);
+    }
+    return HISTORICAL_ERAS.map((era) => ({
+      era,
+      events: visibleByEra.get(era.id) ?? [],
+      totalCount: totalByEra.get(era.id) ?? 0,
+    })).filter((group) => group.events.length > 0);
+  }, [visible, filtered]);
+
+  const tradEventsMap = useMemo(() => {
+    const map = new Map<Tradition, TimelineEvent[]>();
+    for (const ev of filtered) {
+      const list = map.get(ev.tradition);
+      if (list) list.push(ev);
+      else map.set(ev.tradition, [ev]);
+    }
+    return map;
+  }, [filtered]);
+
   const activeTradList = useMemo(
     () =>
       traditions.filter(
         (t) =>
-          activeTraditions.has(t) && filtered.some((ev) => ev.tradition === t),
+          activeTraditions.has(t) && (tradEventsMap.get(t)?.length ?? 0) > 0,
       ),
-    [activeTraditions, filtered],
+    [activeTraditions, tradEventsMap],
   );
+
+  const expandedTracks =
+    expandedState.key === filtered ? expandedState.set : undefined;
 
   function toggleTradition(t: Tradition) {
     setActiveTraditions((prev) => {
@@ -449,43 +487,32 @@ export function HistoricalTimelineClient() {
         </div>
       ) : view === "stream" ? (
         <div className="timeline-eras">
-          {HISTORICAL_ERAS.map((era) => {
-            const eraEvents = visible.filter(
-              (ev) => getEraForYear(ev.year) === era.id,
-            );
-            if (!eraEvents.length) return null;
-            return (
-              <section key={era.id} className="timeline-era-section">
-                <div className="timeline-era-head">
-                  <h2>{era.label}</h2>
-                  <span>
-                    {era.span} ·{" "}
-                    {
-                      filtered.filter((ev) => getEraForYear(ev.year) === era.id)
-                        .length
-                    }{" "}
-                    events
-                  </span>
-                </div>
-                <ol className="timeline-stream-list">
-                  {eraEvents.map((ev) => {
-                    const saved = Boolean(
-                      ev.sourceId && savedSet.has(ev.sourceId),
-                    );
-                    return (
-                      <TimelineCard
-                        key={ev.id}
-                        ev={ev}
-                        saved={saved}
-                        toggleQuote={toggleQuote}
-                        setInspected={setInspected}
-                      />
-                    );
-                  })}
-                </ol>
-              </section>
-            );
-          })}
+          {eraGroups.map(({ era, events, totalCount }) => (
+            <section key={era.id} className="timeline-era-section">
+              <div className="timeline-era-head">
+                <h2>{era.label}</h2>
+                <span>
+                  {era.span} · {totalCount} events
+                </span>
+              </div>
+              <ol className="timeline-stream-list">
+                {events.map((ev) => {
+                  const saved = Boolean(
+                    ev.sourceId && savedSet.has(ev.sourceId),
+                  );
+                  return (
+                    <TimelineCard
+                      key={ev.id}
+                      ev={ev}
+                      saved={saved}
+                      toggleQuote={toggleQuote}
+                      setInspected={setInspected}
+                    />
+                  );
+                })}
+              </ol>
+            </section>
+          ))}
           {hasMore && (
             <button
               ref={sentinel}
@@ -498,73 +525,126 @@ export function HistoricalTimelineClient() {
           )}
         </div>
       ) : (
-        <div className="timeline-tracks-scroll">
-          <div
-            className="timeline-tracks-grid"
-            style={{
-              gridTemplateColumns: `repeat(${Math.max(1, activeTradList.length)}, minmax(260px, 1fr))`,
-            }}
-          >
-            {activeTradList.map((trad) => {
-              const tradEvents = filtered.filter((ev) => ev.tradition === trad);
-              return (
-                <section
+        <div className="timeline-tracks-wrap">
+          {activeTradList.length > 1 && (
+            <nav
+              className="timeline-track-jumps"
+              aria-label="Jump to tradition track"
+            >
+              {activeTradList.map((trad) => (
+                <button
                   key={trad}
-                  className={`timeline-track ${traditionClass(trad)}`}
+                  type="button"
+                  className={`search-chip ${traditionClass(trad)}`}
+                  onClick={() =>
+                    trackRefs.current.get(trad)?.scrollIntoView({
+                      behavior: "smooth",
+                      inline: "start",
+                      block: "nearest",
+                    })
+                  }
                 >
-                  <div className="timeline-track-head">
-                    <span className="tradition-line">
-                      <span className="tradition-dot" aria-hidden="true" />
-                      <strong>{trad}</strong>
-                    </span>
-                    <small>{tradEvents.length} events</small>
-                  </div>
-                  <ol className="timeline-track-list">
-                    {tradEvents.map((ev) => (
-                      <li key={ev.id} className="timeline-track-item">
-                        <div className="timeline-card-meta">
-                          <time>{ev.date}</time>
-                          {ev.kind !== "witness" && (
-                            <span className="timeline-kind-pill">
-                              {ev.kind === "council" ? "Council" : "Confession"}
-                            </span>
+                  <span className="tradition-dot" aria-hidden="true" />
+                  {trad} ({tradEventsMap.get(trad)?.length ?? 0})
+                </button>
+              ))}
+            </nav>
+          )}
+          <div className="timeline-tracks-scroll">
+            <div
+              className="timeline-tracks-grid"
+              style={{
+                gridTemplateColumns: `repeat(${Math.max(1, activeTradList.length)}, minmax(260px, 1fr))`,
+              }}
+            >
+              {activeTradList.map((trad) => {
+                const tradEvents = tradEventsMap.get(trad) ?? [];
+                const isExpanded = expandedTracks?.has(trad) ?? false;
+                const shownEvents = isExpanded
+                  ? tradEvents
+                  : tradEvents.slice(0, 12);
+                return (
+                  <section
+                    key={trad}
+                    ref={(el) => {
+                      if (el) trackRefs.current.set(trad, el);
+                      else trackRefs.current.delete(trad);
+                    }}
+                    className={`timeline-track ${traditionClass(trad)}`}
+                  >
+                    <div className="timeline-track-head">
+                      <span className="tradition-line">
+                        <span className="tradition-dot" aria-hidden="true" />
+                        <strong>{trad}</strong>
+                      </span>
+                      <small>{tradEvents.length} events</small>
+                    </div>
+                    <ol className="timeline-track-list">
+                      {shownEvents.map((ev) => (
+                        <li key={ev.id} className="timeline-track-item">
+                          <div className="timeline-card-meta">
+                            <time>{ev.date}</time>
+                            {ev.kind !== "witness" && (
+                              <span className="timeline-kind-pill">
+                                {ev.kind === "council"
+                                  ? "Council"
+                                  : "Confession"}
+                              </span>
+                            )}
+                          </div>
+                          <h4>{ev.title}</h4>
+                          {ev.excerpt && (
+                            <p className="timeline-excerpt">
+                              “{ev.excerpt.slice(0, 140)}
+                              {ev.excerpt.length > 140 ? "…" : ""}”
+                            </p>
                           )}
-                        </div>
-                        <h4>{ev.title}</h4>
-                        {ev.excerpt && (
-                          <p className="timeline-excerpt">
-                            “{ev.excerpt.slice(0, 140)}
-                            {ev.excerpt.length > 140 ? "…" : ""}”
-                          </p>
-                        )}
-                        <div className="evidence-actions">
-                          {ev.sourceId && (
-                            <button
-                              type="button"
-                              className="mini-action"
-                              onClick={() => {
-                                const res = resolveSourceById(ev.sourceId!);
-                                if (res) setInspected(res);
-                              }}
-                            >
-                              Inspect
-                            </button>
-                          )}
-                          {ev.studyIds[0] && (
-                            <Link
-                              href={`/studies/${ev.studyIds[0]}/`}
-                              className="mini-action"
-                            >
-                              Study
-                            </Link>
-                          )}
-                        </div>
-                      </li>
-                    ))}
-                  </ol>
-                </section>
-              );
-            })}
+                          <div className="evidence-actions">
+                            {ev.sourceId && (
+                              <button
+                                type="button"
+                                className="mini-action"
+                                onClick={() => {
+                                  const res = resolveSourceById(ev.sourceId!);
+                                  if (res) setInspected(res);
+                                }}
+                              >
+                                Inspect
+                              </button>
+                            )}
+                            {ev.studyIds[0] && (
+                              <Link
+                                href={`/studies/${ev.studyIds[0]}/`}
+                                className="mini-action"
+                              >
+                                Study
+                              </Link>
+                            )}
+                          </div>
+                        </li>
+                      ))}
+                    </ol>
+                    {!isExpanded && tradEvents.length > 12 && (
+                      <button
+                        type="button"
+                        className="pill-btn timeline-track-more"
+                        onClick={() =>
+                          setExpandedState((prev) => {
+                            const next = new Set(
+                              prev.key === filtered ? prev.set : undefined,
+                            );
+                            next.add(trad);
+                            return { key: filtered, set: next };
+                          })
+                        }
+                      >
+                        Show all {tradEvents.length} {trad} events
+                      </button>
+                    )}
+                  </section>
+                );
+              })}
+            </div>
           </div>
         </div>
       )}

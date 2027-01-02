@@ -82,7 +82,11 @@ run = "cd tools/theochron-audit && blood check && blood test && blood lint"
 
 [tasks."audit:report"]
 description = "Run the Blood data coverage and gap report against the catalog"
-run = "node --import ./tests/ts-loader.mjs scripts/export-audit-snapshot.mjs | (cd tools/theochron-audit && blood run -- report)"
+run = """
+bin="${TMPDIR:-/tmp}/theochron-audit-release"
+(cd tools/theochron-audit && blood build --release --opt 3 --lto thin -o "$bin")
+node --import ./tests/ts-loader.mjs scripts/export-audit-snapshot.mjs | "$bin" report
+"""
 
 [tasks."audit:sources"]
 description = "Verify primary-source quotes in parallel using Blood and update src/lib/sourceAudit.json"

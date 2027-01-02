@@ -2379,8 +2379,10 @@ footer em,
     background-color 150ms ease,
     color 150ms ease;
 }
-.library-list button:focus-visible {
+.library-list button:focus-visible,
+.library-list button[aria-selected="true"] {
   background: var(--paper);
+  outline: 2px solid var(--red);
   outline-offset: -2px;
 }
 @media (hover: hover) and (pointer: fine) {

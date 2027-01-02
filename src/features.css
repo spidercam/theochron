@@ -2422,6 +2422,26 @@ html:has([data-slot="dialog-backdrop"]:popover-open) body {
   gap: 10px;
   margin-top: 4px;
 }
+.timeline-tracks-wrap {
+  display: grid;
+  gap: 12px;
+}
+.timeline-track-jumps {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 8px 0;
+  background: var(--paper);
+}
+.timeline-track-jumps .search-chip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
 .timeline-tracks-scroll {
   overflow-x: auto;
   padding-bottom: 12px;
@@ -2439,12 +2459,21 @@ html:has([data-slot="dialog-backdrop"]:popover-open) body {
   padding: 14px;
 }
 .timeline-track-head {
+  position: sticky;
+  top: 46px;
+  z-index: 2;
+  background: var(--surface);
   display: flex;
   justify-content: space-between;
   align-items: center;
   padding-bottom: 10px;
   margin-bottom: 10px;
   border-bottom: var(--edge);
+}
+.timeline-track-more {
+  width: 100%;
+  margin-top: 12px;
+  justify-content: center;
 }
 .timeline-track-head small {
   color: var(--muted);
